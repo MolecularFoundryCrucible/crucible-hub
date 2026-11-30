@@ -52,10 +52,28 @@ function AccountLayout() {
           activeOptions={{ includeSearch: false }}
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
-          to="/account/security"
+          to="/account/api-keys"
           viewTransition
         >
-          Security
+          API keys
+        </Link>
+        <Link
+          activeOptions={{ includeSearch: false }}
+          activeProps={resourceSectionActiveProps}
+          className={resourceSectionLinkClassName}
+          to="/account/sign-in"
+          viewTransition
+        >
+          Sign-in
+        </Link>
+        <Link
+          activeOptions={{ includeSearch: false }}
+          activeProps={resourceSectionActiveProps}
+          className={resourceSectionLinkClassName}
+          to="/account/sessions"
+          viewTransition
+        >
+          Sessions
         </Link>
       </ResourceSectionNavigation>
       <ResourceSectionPanel>

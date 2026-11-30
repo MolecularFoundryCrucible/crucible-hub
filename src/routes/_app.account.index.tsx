@@ -7,7 +7,10 @@ import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { AccountCapabilitiesCard } from "@/features/account-profile/account-capabilities-card"
 import { AccountProfileForm } from "@/features/account-profile/account-profile-form"
-import { securityTabHashes } from "@/features/account-profile/security-card"
+import {
+  accountSecurityPath,
+  securityPageFromHash,
+} from "@/features/account-profile/security-pages"
 
 export const Route = createFileRoute("/_app/account/")({
   component: AccountOverviewPage,
@@ -19,10 +22,8 @@ function AccountOverviewPage() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const hash = window.location.hash.slice(1)
-    if (securityTabHashes.includes(hash)) {
-      void navigate({ hash, replace: true, to: "/account/security" })
-    }
+    const page = securityPageFromHash(window.location.hash)
+    if (page) void navigate({ replace: true, to: accountSecurityPath(page) })
   }, [navigate])
 
   return (

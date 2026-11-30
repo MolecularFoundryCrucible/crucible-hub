@@ -29,6 +29,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { buttonVariants } from "@/components/ui/button"
+import { canManageUserApiKeys } from "@/data/crucible/administration"
 import { usePersonPage } from "@/features/people/person-page"
 import { formatUsername } from "@/lib/username"
 
@@ -148,15 +149,38 @@ export function UserPage() {
           >
             Overview
           </Link>
+          {adminUserResult.data &&
+          canManageUserApiKeys(adminUserResult.data) ? (
+            <Link
+              activeOptions={{ includeSearch: false }}
+              activeProps={resourceSectionActiveProps}
+              className={resourceSectionLinkClassName}
+              params={{ userId }}
+              to="/users/$userId/api-keys"
+              viewTransition
+            >
+              API keys
+            </Link>
+          ) : null}
           <Link
             activeOptions={{ includeSearch: false }}
             activeProps={resourceSectionActiveProps}
             className={resourceSectionLinkClassName}
             params={{ userId }}
-            to="/users/$userId/security"
+            to="/users/$userId/sign-in"
             viewTransition
           >
-            Security
+            Sign-in
+          </Link>
+          <Link
+            activeOptions={{ includeSearch: false }}
+            activeProps={resourceSectionActiveProps}
+            className={resourceSectionLinkClassName}
+            params={{ userId }}
+            to="/users/$userId/sessions"
+            viewTransition
+          >
+            Sessions
           </Link>
         </ResourceSectionNavigation>
       ) : null}

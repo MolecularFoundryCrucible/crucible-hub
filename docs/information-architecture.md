@@ -31,33 +31,33 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 
 ### Workspace
 
-| Route                                                          | Page                                                                                      |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `/`                                                            | Home                                                                                      |
-| `/data`                                                        | Global sample and dataset collection                                                      |
-| `/search`                                                      | Global or project-scoped search                                                           |
-| `/projects`, `/projects/new`                                   | Project directory and creation                                                            |
-| `/projects/:projectMfid`                                       | Project Data                                                                              |
-| `/projects/:projectMfid/overview`                              | Summary, Identity, scientific metadata, and People                                        |
-| `/projects/:projectMfid/settings`                              | Project Manage                                                                            |
-| `/instruments`, `/instruments/new`                             | Instrument directory and registration                                                     |
-| `/instruments/:instrumentMfid`                                 | Instrument Data                                                                           |
-| `/instruments/:instrumentMfid/overview`                        | Summary, Identity, scientific metadata, and People                                        |
-| `/instruments/:instrumentMfid/settings`                        | Instrument Manage                                                                         |
-| `/samples/new`, `/datasets/new`                                | Sample and dataset creation with optional project or instrument preselection              |
-| `/samples/:sampleMfid`, `/datasets/:datasetMfid`               | Resource Overview                                                                         |
-| `/datasets/:datasetMfid/processing`                            | Files, ingestion, and post-processing runs                                                |
-| `/samples/:sampleMfid/graph`, `/datasets/:datasetMfid/graph`   | Resource graph                                                                            |
-| `/samples/:sampleMfid/manage`, `/datasets/:datasetMfid/manage` | Resource Manage                                                                           |
-| `/deletion-requests`                                           | Deletion requests: `view=submitted`, `reviewable`, or `approved`                          |
-| `/join-requests`                                               | Join requests: `view=submitted` or `reviewable`                                           |
-| `/account`, `/account/security`                                | My profile: Overview, and Security (sign-in methods, sessions, API keys, sign-in history) |
-| `/preferences`                                                 | Preferences: General, Browsing (`tab=browsing`), and History (`tab=history`)              |
-| `/users/:userId`, `/users/:userId/security`                    | A person's profile, and their Security tab for administrators                             |
-| `/admin/users`                                                 | User directory, accounts awaiting approval, and user creation                             |
-| `/admin/service-accounts`                                      | Service-account directory and creation                                                    |
-| `/admin/service-accounts/:serviceAccountMfid`, `.../security`  | Service-account profile, and its API keys, key creation and rotation, and sign-in history |
-| `/admin/workers`                                               | Ingestion workers registered in the last day, with status, versions, stores and ingestors |
+| Route                                                                                | Page                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                                                  | Home                                                                                                                                                                              |
+| `/data`                                                                              | Global sample and dataset collection                                                                                                                                              |
+| `/search`                                                                            | Global or project-scoped search                                                                                                                                                   |
+| `/projects`, `/projects/new`                                                         | Project directory and creation                                                                                                                                                    |
+| `/projects/:projectMfid`                                                             | Project Data                                                                                                                                                                      |
+| `/projects/:projectMfid/overview`                                                    | Summary, Identity, scientific metadata, and People                                                                                                                                |
+| `/projects/:projectMfid/settings`                                                    | Project Manage                                                                                                                                                                    |
+| `/instruments`, `/instruments/new`                                                   | Instrument directory and registration                                                                                                                                             |
+| `/instruments/:instrumentMfid`                                                       | Instrument Data                                                                                                                                                                   |
+| `/instruments/:instrumentMfid/overview`                                              | Summary, Identity, scientific metadata, and People                                                                                                                                |
+| `/instruments/:instrumentMfid/settings`                                              | Instrument Manage                                                                                                                                                                 |
+| `/samples/new`, `/datasets/new`                                                      | Sample and dataset creation with optional project or instrument preselection                                                                                                      |
+| `/samples/:sampleMfid`, `/datasets/:datasetMfid`                                     | Resource Overview                                                                                                                                                                 |
+| `/datasets/:datasetMfid/processing`                                                  | Files, ingestion, and post-processing runs                                                                                                                                        |
+| `/samples/:sampleMfid/graph`, `/datasets/:datasetMfid/graph`                         | Resource graph                                                                                                                                                                    |
+| `/samples/:sampleMfid/manage`, `/datasets/:datasetMfid/manage`                       | Resource Manage                                                                                                                                                                   |
+| `/deletion-requests`                                                                 | Deletion requests: `view=submitted`, `reviewable`, or `approved`                                                                                                                  |
+| `/join-requests`                                                                     | Join requests: `view=submitted` or `reviewable`                                                                                                                                   |
+| `/account`, `/account/api-keys`, `/account/sign-in`, `/account/sessions`             | My profile: Overview, API keys, Sign-in (sign-in methods and password), and Sessions (active sessions and sign-in history); `/account/security` redirects to the matching section |
+| `/preferences`                                                                       | Preferences: General, Browsing (`tab=browsing`), and History (`tab=history`)                                                                                                      |
+| `/users/:userId`, `.../api-keys`, `.../sign-in`, `.../sessions`                      | A person's profile, and the same API keys, Sign-in and Sessions sections for administrators                                                                                       |
+| `/admin/users`                                                                       | User directory, accounts awaiting approval, and user creation                                                                                                                     |
+| `/admin/service-accounts`                                                            | Service-account directory and creation                                                                                                                                            |
+| `/admin/service-accounts/:serviceAccountMfid`, `.../api-keys`, `.../sign-in-history` | Service-account profile, its API keys with key creation and rotation, and its sign-in history                                                                                     |
+| `/admin/workers`                                                                     | Ingestion workers registered in the last day, with status, versions, stores and ingestors                                                                                         |
 
 ### Redirects
 
@@ -120,7 +120,7 @@ Tabs: Overview, Processing (datasets only), Graph, and Manage, under a persisten
 
 ### People and service accounts
 
-`/users/:userId` shows a public-safe profile; administrators in Administrator view also see projects, a Security tab, platform-role editing, and account disabling. Service-account pages use the same layout. Users, Service accounts and Ingestion workers require an eligible human administrator with Administrator view on; otherwise the route offers to turn it on or redirects to Home, and their server functions refuse with `403`.
+`/users/:userId` shows a public-safe profile; administrators in Administrator view also see projects, API keys, Sign-in and Sessions sections, platform-role editing, and account disabling. Service-account pages use the same layout. Users, Service accounts and Ingestion workers require an eligible human administrator with Administrator view on; otherwise the route offers to turn it on or redirects to Home, and their server functions refuse with `403`.
 
 ### Deletion and join requests
 

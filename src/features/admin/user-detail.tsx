@@ -1,5 +1,5 @@
 import { InlineError } from "@/components/crucible/form-error"
-import { useNavigate } from "@tanstack/react-router"
+import { Navigate, useNavigate } from "@tanstack/react-router"
 import { useEffect, useRef, useState } from "react"
 import { useStore } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -82,7 +82,12 @@ import {
   DisabledAccountBanner,
   UserAccountActions,
 } from "@/features/admin/user-account-status"
-import { PersonSecurityCard } from "@/features/account-profile/security-card"
+import { SecurityPanel } from "@/components/crucible/security-section"
+import { canManageUserApiKeys } from "@/data/crucible/administration"
+import { PersonSignInMethodsSection } from "@/features/account-profile/account-sign-in-methods-card"
+import { ApiKeysSection } from "@/features/account-profile/api-keys-section"
+import { SessionsSection } from "@/features/account-profile/sessions-section"
+import { SignInHistorySection } from "@/features/account-profile/sign-in-history-section"
 import { formatSignInMethods } from "@/lib/sign-in-methods"
 import { useAppForm } from "@/components/forms/app-form"
 
@@ -156,27 +161,56 @@ function userChanges(
   return changes
 }
 
+export type UserDetailSection = "api-keys" | "overview" | "sessions" | "sign-in"
+
 export function UserDetailView({
   scope,
   section = "overview",
   user,
 }: {
   scope: IdentityScope
-  section?: "overview" | "security"
+  section?: UserDetailSection
   user: WorkspaceAdminUser
 }) {
-  if (section === "security") {
+  const personName = personDisplayName(user)
+  const userId = user.unique_id
+  if (section === "api-keys") {
+    if (!canManageUserApiKeys(user)) {
+      return <Navigate params={{ userId }} replace to="/users/$userId" />
+    }
     return (
-      <PersonSecurityCard
-        canManageApiKeys={user.user_capabilities?.can_manage_api_key !== false}
-        password={{
-          canHavePassword: !user.is_service_account && !user.pending_at,
-          signInMethods: user.sign_in_methods,
-        }}
-        personName={personDisplayName(user)}
-        scope={scope}
-        userId={user.unique_id}
-      />
+      <SecurityPanel>
+        <ApiKeysSection
+          owner={{ kind: "person", name: personName, userId }}
+          scope={scope}
+        />
+      </SecurityPanel>
+    )
+  }
+  if (section === "sign-in") {
+    return (
+      <SecurityPanel>
+        <PersonSignInMethodsSection
+          password={{
+            canHavePassword: !user.is_service_account && !user.pending_at,
+            signInMethods: user.sign_in_methods,
+          }}
+          personName={personName}
+          scope={scope}
+          userId={userId}
+        />
+      </SecurityPanel>
+    )
+  }
+  if (section === "sessions") {
+    return (
+      <SecurityPanel>
+        <SessionsSection
+          owner={{ kind: "person", name: personName, userId }}
+          scope={scope}
+        />
+        <SignInHistorySection scope={scope} userId={userId} />
+      </SecurityPanel>
     )
   }
 

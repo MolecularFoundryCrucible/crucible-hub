@@ -1,42 +1,33 @@
-import { createContext, useContext, useId } from "react"
+import { useId } from "react"
 import type { ReactNode } from "react"
 
-import { cn } from "@/lib/utils"
+import { Card, CardContent } from "@/components/ui/card"
 
-export const SecuritySectionInTab = createContext(false)
+export function SecurityPanel({ children }: { children: ReactNode }) {
+  return (
+    <Card>
+      <CardContent className="flex flex-col gap-4 px-0">{children}</CardContent>
+    </Card>
+  )
+}
 
 export function SecuritySection({
   action,
   children,
-  id,
   title,
 }: {
   action?: ReactNode
   children: ReactNode
-  id?: string
   title: string
 }) {
   const headingId = useId()
-  const inTab = useContext(SecuritySectionInTab)
   return (
     <section
       aria-labelledby={headingId}
-      className={cn(
-        "flex scroll-mt-20 flex-col gap-2",
-        !inTab && "border-t pt-4 first:border-t-0 first:pt-0"
-      )}
-      id={id}
+      className="flex flex-col gap-2 border-t pt-4 first:border-t-0 first:pt-0"
     >
-      <div
-        className={cn(
-          "flex flex-wrap items-center justify-between gap-2 px-(--card-spacing)",
-          inTab ? (action ? "min-h-8 justify-end" : "sr-only") : "min-h-8"
-        )}
-      >
-        <h2
-          className={cn("font-heading text-label", inTab && "sr-only")}
-          id={headingId}
-        >
+      <div className="flex min-h-8 flex-wrap items-center justify-between gap-2 px-(--card-spacing)">
+        <h2 className="font-heading text-label" id={headingId}>
           {title}
         </h2>
         {action ? (
