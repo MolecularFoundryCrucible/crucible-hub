@@ -48,7 +48,7 @@ const minute = 60 * 1000
 function fixtureWorkers(scenario?: FixtureScenario): WorkspaceWorker[] {
   const source = readWorkspaceFixture(scenario)
   if (source.status === "unavailable") throw new Error(source.reason)
-  const reference = Date.parse(source.workspace.referenceTime)
+  const reference = Date.now()
   const at = (minutes: number) =>
     new Date(reference + minutes * minute).toISOString()
   const capabilities = [
