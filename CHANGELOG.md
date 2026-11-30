@@ -7,17 +7,19 @@ The public surface that versions protect is shareable URLs and their search para
 ## Unreleased
 
 - Files in S3-compatible stores can be downloaded, renamed, replaced and ingested like files in Google Cloud Storage.
-- Project and instrument Manage tabs move to `/manage`, matching datasets and samples; `/settings` links no longer open, and a project's Manage tab drops the deletion-request preview and shows join requests only while some are pending.
-- On narrow screens a dataset or sample Overview shows Summary, Identity, Thumbnails, Files, Relationships and Scientific metadata in that order, and two counts that repeated the list below them are gone.
-- Preferences sections have their own addresses, `/preferences/browsing` and `/preferences/history`, replacing `?tab=`.
-- Create sample and Create dataset move from the section row to the page header on project and instrument pages and use outline buttons everywhere, and a page title keeps its line with header buttons moving below it when space runs out.
-- Administrators create API keys for any person or service account from its Security tab, including keys that never expire; the account keeps its other keys, so a service account's key can be replaced without downtime.
-- My profile, people and service accounts show API keys, Sign-in and Sessions as their own sections instead of one Security tab, and old Security links open the matching section.
-- Administrators create API keys for any person or service account from its API keys section, including keys that never expire; the account keeps its other keys, so a service account's key can be replaced without downtime.
-- Add files and Request ingestion choose ingestors with a searchable picker that describes each ingestor, suggests the ones matching a file's extension, and says when no ingestor is available; one choice applies to every file and each file can be changed on its own line. New uploads default to Auto-detect, and No ingestion is now Don't ingest.
-- Add files warns when the dataset's project or instrument names a default store that is no longer configured on the server, so the files went to the next default store.
-- Administrators see the ingestion workers registered in the last day under Ingestion workers in Administrator view: whether each is live, when it was last seen, its versions, the stores it reads and the ingestors it offers.
-- An MFID too long for its column wraps instead of running under its copy button, which happened in Firefox at some window widths.
+- Project and instrument Manage tabs move to `/manage`, and old `/settings` links no longer open.
+- A project's Manage tab shows join requests only while some are pending and no longer previews deletion requests.
+- On narrow screens, a dataset Overview shows Files right after Thumbnails, before Relationships.
+- The Processing tab and the Data page drop counts that repeated the list below them.
+- Preferences sections open at `/preferences/browsing` and `/preferences/history` instead of `?tab=`.
+- Create sample and Create dataset sit in the page header of projects and instruments, as outline buttons like on Data.
+- Page titles stay on one line, and header buttons move below the title when there isn't room.
+- Security is split into API keys, Sign-in and Sessions sections on profiles and service accounts, and old Security links open the matching section.
+- Administrators can create API keys for any person or service account, including keys that never expire.
+- Add files and Request ingestion choose ingestors with a searchable picker that suggests them by file extension, and new uploads default to Auto-detect.
+- Add files warns when a project's or instrument's default store is no longer configured on the server.
+- Administrators see registered ingestion workers and whether each is live under Ingestion workers.
+- Long MFIDs wrap instead of running under their copy button in Firefox.
 - When the server has more than one store, Add files offers a Store choice, defaulting to the project's, then the instrument's, then the server's default store.
 - Project and instrument managers choose a default store for new uploads on the Manage tab when the server has more than one store; a save refused because the settings changed elsewhere asks to review and save again.
 - Dataset admins can restore or permanently delete removed files from a Recently deleted section on the Files tab while Crucible API 4.1.0 still keeps their content.
