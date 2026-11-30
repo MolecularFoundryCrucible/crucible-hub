@@ -32,7 +32,8 @@ const file: WorkspaceDatasetFile = {
   mfid: "file-1",
   sha256_hash: "",
   size: 10,
-  storage_backend: "gcs",
+  storage_backend: "s3",
+  store_id: "archive",
 }
 
 function renderActions(
@@ -107,7 +108,7 @@ describe("FileRowActions", () => {
 
   it("offers no rename for a file stored outside Crucible", () => {
     renderActions(
-      { storage_backend: "local" },
+      { storage_backend: "local", store_id: null },
       { canRemove: false, canRename: true, datasetMfid: "dataset-1" }
     )
 

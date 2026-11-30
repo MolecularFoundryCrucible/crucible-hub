@@ -81,6 +81,7 @@ import type {
   WorkspaceIngestionRequest,
   WorkspaceIngestionRequestPage,
 } from "@/data/crucible/workspace-source"
+import { isStoredFile } from "@/data/crucible/workspace-source"
 import {
   FileDownloadAction,
   FileOpenLink,
@@ -142,7 +143,7 @@ function FilesAndIngestionCard({
   const uploadExit = useExitSafeMount(uploadOpen)
   const uploadsEnabled = useUploadsEnabled()
   const uploadAvailable = canEdit && uploadsEnabled
-  const eligibleFiles = files?.filter((file) => file.storage_backend === "gcs")
+  const eligibleFiles = files?.filter(isStoredFile)
 
   return (
     <Card aria-busy={filesResult.isFetching || requestsResult.isFetching}>
@@ -512,10 +513,7 @@ function IngestionRequestDialog({
   const scope = useWorkspaceScope()
   const queryClient = useQueryClient()
   const scenario = fixtureScenarioFromScope(scope)
-  const eligibleFiles = useMemo(
-    () => files.filter((file) => file.storage_backend === "gcs"),
-    [files]
-  )
+  const eligibleFiles = useMemo(() => files.filter(isStoredFile), [files])
   const eligibleMfids = useMemo(
     () => eligibleFiles.map((file) => file.mfid),
     [eligibleFiles]
@@ -670,7 +668,7 @@ function IngestionRequestDialog({
               <div className="max-h-64 overflow-y-auto overscroll-contain pr-1">
                 <FieldGroup data-slot="checkbox-group">
                   {files.map((file) => {
-                    const eligible = file.storage_backend === "gcs"
+                    const eligible = isStoredFile(file)
                     const id = `ingestion-file-${file.mfid}`
                     return (
                       <Field

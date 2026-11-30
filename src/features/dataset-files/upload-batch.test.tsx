@@ -43,6 +43,7 @@ function stored(
       sha256_hash: "",
       size: 1,
       storage_backend: "gcs",
+      store_id: "foundry",
       ...overrides,
     },
   ]
@@ -104,7 +105,7 @@ describe("upload item issues", () => {
     expect(
       uploadReplaceTarget(
         staged,
-        new Map([stored("a.h5", { storage_backend: "globus" })])
+        new Map([stored("a.h5", { storage_backend: "globus", store_id: null })])
       )
     ).toBeUndefined()
     expect(

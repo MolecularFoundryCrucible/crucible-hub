@@ -26,6 +26,7 @@ import type {
   WorkspaceUploadSessionState,
   WorkspaceUploadSignedPart,
 } from "./workspace-source"
+import { isStoredFile } from "./workspace-source"
 
 type FixtureUploadSession = {
   acknowledgedPartNumbers: number[]
@@ -281,7 +282,7 @@ export async function initializeWorkspaceUploadSession(
       (file) => file.mfid === input.replace?.fileMfid
     )
     if (!target) throw new CrucibleResponseError(404)
-    if (target.storage_backend !== "gcs") throw new CrucibleResponseError(400)
+    if (!isStoredFile(target)) throw new CrucibleResponseError(400)
     if (target.etag !== input.replace.etag) return { state: "file_changed" }
   } else {
     const conflict = existing.find((file) => file.filename === input.filename)

@@ -533,6 +533,10 @@ export type WorkspaceDatasetFile = Omit<
   readonly etag?: string
 }
 
+export function isStoredFile(file: { store_id?: string | null }) {
+  return Boolean(file.store_id)
+}
+
 export type WorkspaceIngestionRequest = {
   datasetMfid: string | null
   fileMfid: string | null

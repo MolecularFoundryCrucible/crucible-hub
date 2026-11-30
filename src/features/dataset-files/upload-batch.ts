@@ -12,6 +12,7 @@ import { datasetIngestionRequestsQueryOptions } from "@/data/crucible/resources.
 import { HubApiClientError, unwrapHubResult } from "@/data/crucible/result"
 import { validateUploadFilename } from "@/data/crucible/uploads"
 import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
+import { isStoredFile } from "@/data/crucible/workspace-source"
 import {
   AUTO_INGESTOR,
   ingestorClassName,
@@ -98,7 +99,7 @@ export function uploadReplaceTarget(
   existingFiles: ReadonlyMap<string, WorkspaceDatasetFile>
 ): UploadReplaceTarget | undefined {
   const existing = existingFiles.get(item.filename)
-  if (existing?.storage_backend === "gcs" && existing.etag) {
+  if (existing && isStoredFile(existing) && existing.etag) {
     return { etag: existing.etag, fileMfid: existing.mfid }
   }
   return item.state.status === "error" ? item.state.replaceable : undefined

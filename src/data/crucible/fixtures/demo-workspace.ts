@@ -482,7 +482,7 @@ export const demoWorkspace = {
       etag: '"e7f0df3eff9ee56f6c5e690473d7ac5b"',
       dataset_mfid: "01J6Y8N4Q2R7M9K3T5V0W1X2Z9",
       filename: "activated-catalyst-map.ome.tiff",
-      storage_backend: "gcs",
+      storage_backend: "s3",
       store_id: "imaging-archive",
       size: 1_842_337_920,
       sha256_hash:
