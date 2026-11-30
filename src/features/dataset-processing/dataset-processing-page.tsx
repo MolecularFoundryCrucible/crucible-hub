@@ -9,7 +9,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { UseQueryResult } from "@tanstack/react-query"
 import { lazyNamed } from "@/lib/lazy-named"
 
-import { AddFilesIcon, RequestIngestionIcon } from "@/components/crucible/icons"
+import { Disclosure, DisclosureSummary } from "@/components/crucible/disclosure"
+import {
+  AddFilesIcon,
+  IngestionActionsIcon,
+  RequestIngestionIcon,
+} from "@/components/crucible/icons"
+import { TimeSince } from "@/components/crucible/time-since"
 import {
   AUTO_INGESTOR,
   IngestorPicker,
@@ -19,8 +25,6 @@ import {
   useIngestors,
 } from "@/features/ingestion/ingestor-picker"
 import type { IngestorChoice } from "@/features/ingestion/ingestor-picker"
-import { LocalDateTime } from "@/components/crucible/local-date-time"
-import { MfidText } from "@/components/crucible/mfid-text"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { ResourceIdentity } from "@/components/crucible/resource-identity"
 import { ResourceTypeIcon } from "@/components/crucible/resource-type-icon"
@@ -46,6 +50,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Field,
   FieldContent,
@@ -82,10 +92,7 @@ import type {
   WorkspaceIngestionRequestPage,
 } from "@/data/crucible/workspace-source"
 import { isStoredFile } from "@/data/crucible/workspace-source"
-import {
-  FileDownloadAction,
-  FileOpenLink,
-} from "@/features/dataset-files/dataset-files-card"
+import { FileOpenLink } from "@/features/dataset-files/dataset-files-card"
 import { useExitSafeMount } from "@/hooks/use-exit-safe"
 import { formatBytes } from "@/lib/format"
 
@@ -110,7 +117,7 @@ export function DatasetProcessingPage({
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <FilesAndIngestionCard
+      <IngestionCard
         canEdit={resourceResult.data?.capabilities?.can_edit === true}
         datasetMfid={datasetMfid}
         filesResult={filesResult}
@@ -124,7 +131,7 @@ export function DatasetProcessingPage({
   )
 }
 
-function FilesAndIngestionCard({
+function IngestionCard({
   canEdit,
   datasetMfid,
   filesResult,
@@ -138,18 +145,24 @@ function FilesAndIngestionCard({
   const files = filesResult.data
   const requestPage = requestsResult.data
   const requests = requestPage?.items
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogFiles, setDialogFiles] = useState<readonly string[]>()
   const [uploadOpen, setUploadOpen] = useState(false)
   const uploadExit = useExitSafeMount(uploadOpen)
   const uploadsEnabled = useUploadsEnabled()
   const uploadAvailable = canEdit && uploadsEnabled
-  const eligibleFiles = files?.filter(isStoredFile)
+  const storedFiles = files?.filter(isStoredFile) ?? []
+  const catalogOnly = (files?.length ?? 0) - storedFiles.length
+  const canRequest = canEdit && storedFiles.length > 0
+  const retry = () => {
+    void filesResult.refetch()
+    void requestsResult.refetch()
+  }
 
   return (
     <Card aria-busy={filesResult.isFetching || requestsResult.isFetching}>
       <CardHeader>
-        <CardTitle>Files and ingestion</CardTitle>
-        {uploadAvailable || eligibleFiles?.length ? (
+        <CardTitle>Ingestion</CardTitle>
+        {uploadAvailable || canRequest ? (
           <CardAction className="flex flex-wrap gap-2">
             {uploadAvailable ? (
               <Button
@@ -162,9 +175,11 @@ function FilesAndIngestionCard({
                 Add files
               </Button>
             ) : null}
-            {eligibleFiles?.length ? (
+            {canRequest ? (
               <Button
-                onClick={() => setDialogOpen(true)}
+                onClick={() =>
+                  setDialogFiles(storedFiles.map((file) => file.mfid))
+                }
                 size="sm"
                 type="button"
               >
@@ -178,126 +193,80 @@ function FilesAndIngestionCard({
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent className="flex flex-col px-0">
-        <section aria-labelledby="processing-files-heading">
-          <h3 className="sr-only" id="processing-files-heading">
-            Files
-          </h3>
-          {filesResult.isPending || requestsResult.isPending ? (
-            <TablePending
-              className="table-fixed"
-              colgroup={<ProcessingFilesColumns />}
-              columns={[
-                { label: "File" },
-                { className: "hidden @4xl:table-cell", label: "Storage" },
-                {
-                  className: "hidden @4xl:table-cell",
-                  kind: "numeric",
-                  label: "Size",
-                },
-                { label: "Status" },
-                { className: "hidden @3xl:table-cell", label: "Ingestor" },
-                {
-                  className: "hidden @3xl:table-cell",
-                  kind: "date",
-                  label: "Updated",
-                },
-                { kind: "action", label: "File action" },
-              ]}
-              label="file processing information"
-            />
-          ) : files !== undefined && requests !== undefined ? (
-            <>
-              {filesResult.isError || requestsResult.isError ? (
-                <div className="mb-4 px-4 sm:px-6">
-                  <PanelUpdateError
-                    description={hubErrorMessage(
-                      filesResult.error ?? requestsResult.error,
-                      "Some processing information could not be refreshed."
-                    )}
-                    retry={() => {
-                      void filesResult.refetch()
-                      void requestsResult.refetch()
-                    }}
-                  />
-                </div>
-              ) : null}
-              {files.length ? (
-                <ProcessingFilesTable
-                  historyComplete={
-                    (requestPage?.total ?? requests.length) <= requests.length
-                  }
-                  files={files}
-                  requests={requests}
+      <CardContent className="flex flex-col gap-4 px-0">
+        {filesResult.isPending || requestsResult.isPending ? (
+          <TablePending
+            columns={[
+              { label: "File" },
+              { label: "Status" },
+              { className: "hidden @3xl:table-cell", label: "Ingestor" },
+              { className: "hidden @xl:table-cell", label: "Updated" },
+              { kind: "action", label: "File action" },
+            ]}
+            label="ingestion status"
+          />
+        ) : files !== undefined && requests !== undefined ? (
+          <>
+            {filesResult.isError || requestsResult.isError ? (
+              <div className="px-(--card-spacing)">
+                <PanelUpdateError
+                  description={hubErrorMessage(
+                    filesResult.error ?? requestsResult.error,
+                    "Some ingestion information could not be refreshed."
+                  )}
+                  retry={retry}
                 />
-              ) : (
-                <PanelState title="No associated files" />
-              )}
-            </>
-          ) : (
-            <PanelState
-              description={hubErrorMessage(
-                filesResult.error ?? requestsResult.error,
-                "Try again or share the request reference if the problem continues."
-              )}
-              retry={() => {
-                void filesResult.refetch()
-                void requestsResult.refetch()
-              }}
-              role="alert"
-              title="Processing information could not be loaded"
-            />
-          )}
-        </section>
-        <section
-          aria-labelledby="ingestion-history-heading"
-          className="bg-muted/30 py-4"
-        >
-          <div className="mb-3 flex items-baseline gap-2 px-4 sm:px-6">
-            <h3
-              className="font-heading text-label"
-              id="ingestion-history-heading"
-            >
-              Request history
-            </h3>
-          </div>
-          {requestsResult.isPending ? (
-            <TablePending
-              columns={[
-                { label: "Request" },
-                { className: "hidden @3xl:table-cell", label: "File MFID" },
-                { label: "Status" },
-                { className: "hidden @3xl:table-cell", label: "Ingestor" },
-                { label: "Created" },
-                { className: "hidden @3xl:table-cell", label: "Completed" },
-              ]}
-              label="ingestion request history"
-            />
-          ) : requests !== undefined ? (
-            requests.length ? (
-              <IngestionRequestHistory
+              </div>
+            ) : null}
+            {storedFiles.length ? (
+              <IngestionTable
+                canEdit={canEdit}
+                files={storedFiles}
+                historyComplete={
+                  (requestPage?.total ?? requests.length) <= requests.length
+                }
+                onIngest={(fileMfid) => setDialogFiles([fileMfid])}
                 requests={requests}
-                total={requestPage?.total ?? requests.length}
               />
             ) : (
-              <div className="px-4 sm:px-6">
-                <PanelState title="No ingestion requests" />
-              </div>
-            )
-          ) : (
-            <div className="px-4 sm:px-6">
               <PanelState
-                description={hubErrorMessage(
-                  requestsResult.error,
-                  "Try again or share the request reference if the problem continues."
-                )}
-                retry={() => void requestsResult.refetch()}
-                role="alert"
-                title="Request history could not be loaded"
+                description="Files stored in Crucible can be ingested once they are added to this dataset."
+                title="No files to ingest yet"
               />
-            </div>
-          )}
-        </section>
+            )}
+            {catalogOnly > 0 ? (
+              <p className="px-(--card-spacing) text-supporting text-muted-foreground">
+                {catalogOnly === 1
+                  ? "1 file is recorded outside Crucible and can't be ingested."
+                  : `${catalogOnly} files are recorded outside Crucible and can't be ingested.`}
+              </p>
+            ) : null}
+            {requests.length ? (
+              <Disclosure className="border-t px-(--card-spacing) pt-3">
+                <DisclosureSummary className="text-label">
+                  Request history ({requestPage?.total ?? requests.length})
+                </DisclosureSummary>
+                <div className="-mx-(--card-spacing) mt-3">
+                  <IngestionRequestHistory
+                    files={files}
+                    requests={requests}
+                    total={requestPage?.total ?? requests.length}
+                  />
+                </div>
+              </Disclosure>
+            ) : null}
+          </>
+        ) : (
+          <PanelState
+            description={hubErrorMessage(
+              filesResult.error ?? requestsResult.error,
+              "Try again or share the request reference if the problem continues."
+            )}
+            retry={retry}
+            role="alert"
+            title="Ingestion information could not be loaded"
+          />
+        )}
       </CardContent>
       {uploadAvailable && uploadExit.mounted ? (
         <UploadFilesDialog
@@ -311,39 +280,31 @@ function FilesAndIngestionCard({
         <IngestionRequestDialog
           datasetMfid={datasetMfid}
           files={files}
-          onOpenChange={setDialogOpen}
-          open={dialogOpen}
+          initialMfids={dialogFiles}
+          onOpenChange={(open) => {
+            if (!open) setDialogFiles(undefined)
+          }}
+          open={dialogFiles !== undefined}
         />
       ) : null}
     </Card>
   )
 }
 
-function ProcessingFilesColumns() {
-  return (
-    <colgroup>
-      <col />
-      <col className="hidden @4xl:table-column @4xl:w-column-compact" />
-      <col className="hidden @4xl:table-column @4xl:w-column-compact" />
-      <col className="w-column-label" />
-      <col className="hidden @3xl:table-column @3xl:w-column-person" />
-      <col className="hidden @3xl:table-column @3xl:w-column-date" />
-      <col className="w-column-action" />
-    </colgroup>
-  )
-}
-
-function ProcessingFilesTable({
+function IngestionTable({
+  canEdit,
   files,
   historyComplete,
+  onIngest,
   requests,
 }: {
+  canEdit: boolean
   files: readonly WorkspaceDatasetFile[]
   historyComplete: boolean
+  onIngest: (fileMfid: string) => void
   requests: readonly WorkspaceIngestionRequest[]
 }) {
   const scope = useWorkspaceScope()
-  const identity = JSON.stringify(scope)
   const scenario = fixtureScenarioFromScope(scope)
   const latestRequests = useMemo(
     () => latestRequestsByFile(requests),
@@ -351,20 +312,13 @@ function ProcessingFilesTable({
   )
 
   return (
-    <Table aria-label="Files and ingestion" className="table-fixed">
-      <ProcessingFilesColumns />
+    <Table aria-label="Ingestion">
       <TableHeader>
         <TableRow>
           <TableHead>File</TableHead>
-          <TableHead className="hidden @4xl:table-cell">Storage</TableHead>
-          <TableHead kind="numeric" className="hidden pr-4 @4xl:table-cell">
-            Size
-          </TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="hidden @3xl:table-cell">Ingestor</TableHead>
-          <TableHead className="hidden @3xl:table-cell" kind="date">
-            Updated
-          </TableHead>
+          <TableHead className="hidden @xl:table-cell">Updated</TableHead>
           <TableHead kind="action">
             <span className="sr-only">File action</span>
           </TableHead>
@@ -378,47 +332,51 @@ function ProcessingFilesTable({
               <TableCell className="w-full max-w-0">
                 <ResourceIdentity
                   kind="file"
-                  mfid={file.mfid}
                   name={file.filename}
                   nameContent={<FileOpenLink file={file} scenario={scenario} />}
                   presentation="collection"
                 />
-                <span className="mt-0.5 block truncate pl-6 text-supporting text-muted-foreground @4xl:hidden">
-                  <span className="@3xl:hidden">
-                    {request?.ingestionClass ?? "Auto-detect"} ·{" "}
-                  </span>
-                  {formatBytes(file.size)}
-                </span>
-              </TableCell>
-              <TableCell className="hidden truncate @4xl:table-cell">
-                {file.storage_backend}
-              </TableCell>
-              <TableCell kind="numeric" className="hidden pr-4 @4xl:table-cell">
-                {formatBytes(file.size)}
               </TableCell>
               <TableCell>
                 <IngestionStatusBadge
                   emptyLabel={
-                    historyComplete ? "Not requested" : "No recent status"
+                    historyComplete ? "Not ingested" : "No recent status"
                   }
                   status={request?.status}
                 />
               </TableCell>
               <TableCell className="hidden truncate @3xl:table-cell">
-                {request?.ingestionClass ?? "Auto-detect"}
+                {request ? (
+                  (request.ingestionClass ?? "Auto-detect")
+                ) : (
+                  <span className="text-muted-foreground">None</span>
+                )}
               </TableCell>
-              <TableCell className="hidden @3xl:table-cell" kind="date">
-                <LocalDateTime
-                  fallback="-"
-                  value={request?.timeCompleted ?? request?.timeCreated}
-                />
+              <TableCell className="hidden @xl:table-cell">
+                <RequestChange request={request} />
               </TableCell>
               <TableCell kind="action">
-                <FileDownloadAction
-                  file={file}
-                  identity={identity}
-                  scenario={scenario}
-                />
+                {canEdit ? (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          aria-label={`Actions for ${file.filename}`}
+                          size="icon-sm"
+                          variant="ghost"
+                        />
+                      }
+                    >
+                      <IngestionActionsIcon aria-hidden="true" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => onIngest(file.mfid)}>
+                        <RequestIngestionIcon aria-hidden="true" />
+                        {request ? "Ingest again" : "Ingest"}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : null}
               </TableCell>
             </TableRow>
           )
@@ -428,31 +386,39 @@ function ProcessingFilesTable({
   )
 }
 
+function RequestChange({
+  request,
+}: {
+  request: WorkspaceIngestionRequest | undefined
+}) {
+  const value = request?.timeCompleted ?? request?.timeCreated
+  return value ? (
+    <TimeSince value={value} />
+  ) : (
+    <span className="text-muted-foreground">None</span>
+  )
+}
+
 function IngestionRequestHistory({
+  files,
   requests,
   total,
 }: {
+  files: readonly WorkspaceDatasetFile[]
   requests: readonly WorkspaceIngestionRequest[]
   total: number
 }) {
+  const names = new Map(files.map((file) => [file.mfid, file.filename]))
   return (
     <div className="flex flex-col gap-2">
-      {total > requests.length ? (
-        <p className="px-4 text-supporting text-muted-foreground sm:px-6">
-          Showing {requests.length} of {total}
-        </p>
-      ) : null}
-      <Table aria-label="Ingestion requests">
+      <Table aria-label="Ingestion request history">
         <TableHeader>
           <TableRow>
-            <TableHead>Request</TableHead>
-            <TableHead className="hidden @3xl:table-cell">File MFID</TableHead>
+            <TableHead>File</TableHead>
             <TableHead>Status</TableHead>
             <TableHead className="hidden @3xl:table-cell">Ingestor</TableHead>
-            <TableHead kind="date">Created</TableHead>
-            <TableHead className="hidden @3xl:table-cell" kind="date">
-              Completed
-            </TableHead>
+            <TableHead className="hidden @xl:table-cell">Requested</TableHead>
+            <TableHead className="hidden @3xl:table-cell">Finished</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -460,36 +426,43 @@ function IngestionRequestHistory({
             <TableRow
               key={request.id ?? `${request.fileMfid ?? "request"}-${index}`}
             >
-              <TableCell>
-                <span>{request.id ?? "-"}</span>
-                <span className="mt-0.5 block truncate text-supporting text-muted-foreground @3xl:hidden">
-                  {request.ingestionClass ?? "Auto-detect"}
-                </span>
-              </TableCell>
-              <TableCell className="hidden @3xl:table-cell">
-                {request.fileMfid ? <MfidText value={request.fileMfid} /> : "-"}
+              <TableCell className="w-full max-w-0 truncate">
+                {(request.fileMfid && names.get(request.fileMfid)) ?? (
+                  <span className="text-muted-foreground">Removed file</span>
+                )}
               </TableCell>
               <TableCell>
                 <IngestionStatusBadge status={request.status} />
               </TableCell>
-              <TableCell className="hidden @3xl:table-cell">
-                <span>{request.ingestionClass ?? "Auto-detect"}</span>
-                {request.ingestionGitHash ? (
-                  <span className="block font-mono text-supporting text-muted-foreground">
-                    {request.ingestionGitHash}
-                  </span>
+              <TableCell
+                className="hidden truncate @3xl:table-cell"
+                title={
+                  request.ingestionGitHash
+                    ? `Ingestor version ${request.ingestionGitHash}`
+                    : undefined
+                }
+              >
+                {request.ingestionClass ?? "Auto-detect"}
+              </TableCell>
+              <TableCell className="hidden @xl:table-cell">
+                {request.timeCreated ? (
+                  <TimeSince value={request.timeCreated} />
                 ) : null}
               </TableCell>
-              <TableCell kind="date">
-                <LocalDateTime fallback="-" value={request.timeCreated} />
-              </TableCell>
-              <TableCell className="hidden @3xl:table-cell" kind="date">
-                <LocalDateTime fallback="-" value={request.timeCompleted} />
+              <TableCell className="hidden @3xl:table-cell">
+                {request.timeCompleted ? (
+                  <TimeSince value={request.timeCompleted} />
+                ) : null}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      {total > requests.length ? (
+        <p className="px-(--card-spacing) text-supporting text-muted-foreground">
+          Showing the {requests.length} most recent of {total} requests
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -497,11 +470,13 @@ function IngestionRequestHistory({
 function IngestionRequestDialog({
   datasetMfid,
   files,
+  initialMfids,
   onOpenChange,
   open,
 }: {
   datasetMfid: string
   files: readonly WorkspaceDatasetFile[]
+  initialMfids?: readonly string[]
   onOpenChange: (open: boolean) => void
   open: boolean
 }) {
@@ -546,10 +521,13 @@ function IngestionRequestDialog({
 
   useEffect(() => {
     if (!open) return
-    setSelectedMfids(eligibleMfids)
+    setSelectedMfids(
+      initialMfids?.filter((mfid) => eligibleMfids.includes(mfid)) ??
+        eligibleMfids
+    )
     setChoices({})
     setError(undefined)
-  }, [eligibleMfids, open])
+  }, [eligibleMfids, initialMfids, open])
 
   function updateOpen(nextOpen: boolean) {
     if (mutation.isPending) return
@@ -662,18 +640,17 @@ function IngestionRequestDialog({
               </Field>
               <div className="max-h-64 overflow-y-auto overscroll-contain pr-1">
                 <FieldGroup data-slot="checkbox-group">
-                  {files.map((file) => {
-                    const eligible = isStoredFile(file)
+                  {eligibleFiles.map((file) => {
                     const id = `ingestion-file-${file.mfid}`
                     return (
                       <Field
-                        data-disabled={!eligible || mutation.isPending}
+                        data-disabled={mutation.isPending}
                         key={file.mfid}
                         orientation="horizontal"
                       >
                         <Checkbox
                           checked={selectedMfids.includes(file.mfid)}
-                          disabled={!eligible || mutation.isPending}
+                          disabled={mutation.isPending}
                           id={id}
                           onCheckedChange={(checked) =>
                             toggleFile(file.mfid, checked)
@@ -687,18 +664,13 @@ function IngestionRequestDialog({
                             />
                             <FieldContent>
                               <FieldTitle>{file.filename}</FieldTitle>
-                              <span className="flex flex-wrap gap-x-2 text-supporting text-muted-foreground">
-                                <MfidText
-                                  presentation="supporting"
-                                  value={file.mfid}
-                                />
-                                <span>{formatBytes(file.size)}</span>
-                                {!eligible ? <span>Unavailable</span> : null}
+                              <span className="text-supporting text-muted-foreground">
+                                {formatBytes(file.size)}
                               </span>
                             </FieldContent>
                           </span>
                         </FieldLabel>
-                        {eligible ? (
+                        {
                           <IngestorPicker
                             allowNone={false}
                             className="max-w-40 shrink-0"
@@ -715,7 +687,7 @@ function IngestionRequestDialog({
                             presentation="inline"
                             value={choiceFor(file.mfid)}
                           />
-                        ) : null}
+                        }
                       </Field>
                     )
                   })}
@@ -764,7 +736,7 @@ function latestRequestsByFile(requests: readonly WorkspaceIngestionRequest[]) {
 }
 
 function IngestionStatusBadge({
-  emptyLabel = "Not requested",
+  emptyLabel = "Not ingested",
   status,
 }: {
   emptyLabel?: string

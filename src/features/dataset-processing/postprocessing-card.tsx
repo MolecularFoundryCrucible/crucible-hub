@@ -2,11 +2,13 @@ import { InlineError } from "@/components/crucible/form-error"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useMemo, useState } from "react"
 
-import { ActivityTime } from "@/components/crucible/activity-time"
+import { Disclosure, DisclosureSummary } from "@/components/crucible/disclosure"
 import { PanelState } from "@/components/crucible/collection-state"
 import { notifySuccess } from "@/components/crucible/notifications"
+import { PersonLink } from "@/components/crucible/person-link"
 import { DelayedPendingIcon } from "@/components/crucible/pending-icon"
 import { StatusBadge } from "@/components/crucible/status-badge"
+import { TimeSince } from "@/components/crucible/time-since"
 import {
   useFeatureEnabled,
   useWorkspaceScope,
@@ -49,6 +51,7 @@ import {
   datasetPostprocessingRunsQueryOptions,
   pipelinesQueryOptions,
 } from "@/data/crucible/postprocessing.queries"
+import { personQueryOptions } from "@/data/crucible/people.queries"
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import {
   HubApiClientError,
@@ -151,10 +154,8 @@ function PostprocessingRunsTable({
         <TableRow>
           <TableHead className="pl-(--card-spacing)">Pipeline</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead kind="date">Requested</TableHead>
-          <TableHead className="pr-(--card-spacing)" kind="date">
-            Finished
-          </TableHead>
+          <TableHead>Requested</TableHead>
+          <TableHead className="pr-(--card-spacing)">Finished</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -170,21 +171,62 @@ function PostprocessingRunsTable({
                     {run.error}
                   </span>
                 ) : null}
+                <RunDetails run={run} />
               </span>
             </TableCell>
             <TableCell>
               <StatusBadge domain="ingestion" status={run.status} />
             </TableCell>
-            <TableCell kind="date">
-              <ActivityTime fallback="" value={run.requested_at} />
+            <TableCell>
+              <TimeSince value={run.requested_at} />
             </TableCell>
-            <TableCell className="pr-(--card-spacing)" kind="date">
-              <ActivityTime fallback="" value={run.finished_at} />
+            <TableCell className="pr-(--card-spacing)">
+              {run.finished_at ? <TimeSince value={run.finished_at} /> : null}
             </TableCell>
           </TableRow>
         ))}
       </TableBody>
     </Table>
+  )
+}
+
+function RunDetails({ run }: { run: WorkspacePostprocessingRun }) {
+  const parameters = Object.entries(run.parameters)
+  if (!run.requested_by && parameters.length === 0) return null
+  return (
+    <Disclosure className="mt-1">
+      <DisclosureSummary className="text-supporting text-muted-foreground">
+        Details
+      </DisclosureSummary>
+      <dl className="mt-2 flex flex-col gap-1 text-supporting">
+        {run.requested_by ? (
+          <div className="flex min-w-0 gap-2">
+            <dt className="text-muted-foreground">Requested by</dt>
+            <dd className="min-w-0 break-words">
+              <RequestedBy personId={run.requested_by} />
+            </dd>
+          </div>
+        ) : null}
+        {parameters.map(([name, value]) => (
+          <div className="flex min-w-0 gap-2" key={name}>
+            <dt className="text-muted-foreground">{name}</dt>
+            <dd className="min-w-0 break-words">
+              {typeof value === "string" ? value : JSON.stringify(value)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Disclosure>
+  )
+}
+
+function RequestedBy({ personId }: { personId: string }) {
+  const scope = useWorkspaceScope()
+  const person = useQuery(personQueryOptions(scope, personId)).data
+  return person ? (
+    <PersonLink nameStyle="abbreviated" person={person} />
+  ) : (
+    <span className="text-muted-foreground">{personId}</span>
   )
 }
 
@@ -339,7 +381,7 @@ function RunPipelineDialog({
               data-icon="inline-start"
               pending={mutation.isPending}
             />
-            Start
+            Run pipeline
           </Button>
         </DialogFooter>
       </DialogContent>

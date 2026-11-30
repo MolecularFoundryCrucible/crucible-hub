@@ -30,18 +30,18 @@ const catalogue: Record<StatusDomain, Partial<Record<string, StatusEntry>>> = {
     withdrawn: { tone: "outline" },
   },
   ingestion: {
-    complete: { tone: "success" },
-    completed: { tone: "success" },
-    error: { tone: "destructive" },
-    failed: { tone: "destructive" },
-    "in progress": { tone: "info" },
-    pending: { tone: "info" },
-    processing: { tone: "info" },
-    queued: { tone: "info" },
-    requested: { tone: "info" },
+    complete: { label: "Completed", tone: "success" },
+    completed: { label: "Completed", tone: "success" },
+    error: { label: "Failed", tone: "destructive" },
+    failed: { label: "Failed", tone: "destructive" },
+    "in progress": { label: "Running", tone: "info" },
+    pending: { label: "Waiting", tone: "info" },
+    processing: { label: "Running", tone: "info" },
+    queued: { label: "Waiting", tone: "info" },
+    requested: { label: "Waiting", tone: "info" },
     retrying: { tone: "warning" },
-    running: { tone: "info" },
-    success: { tone: "success" },
+    running: { label: "Running", tone: "info" },
+    success: { label: "Completed", tone: "success" },
   },
   resource: {
     active: { tone: "success" },
@@ -82,4 +82,11 @@ export function statusLabel(domain: StatusDomain, status: string) {
 
 export function statusTone(domain: StatusDomain, status: string): StatusTone {
   return catalogue[domain][statusKey(status)]?.tone ?? "outline"
+}
+
+const activeIngestionLabels = new Set(["Waiting", "Running", "Retrying"])
+
+/** Whether an ingestion or pipeline status still has work to do. */
+export function isActiveIngestionStatus(status: string) {
+  return activeIngestionLabels.has(statusLabel("ingestion", status))
 }
