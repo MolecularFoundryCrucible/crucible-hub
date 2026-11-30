@@ -1,5 +1,5 @@
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
-import type { WorkspaceAccount } from "./workspace-source"
+import type { WorkspaceAccount, WorkspaceAdminUser } from "./workspace-source"
 
 export function canUseAdministratorView(account: WorkspaceAccount) {
   return (
@@ -28,4 +28,8 @@ export function canOpenUserAdministration(
   privilegeMode: WorkspacePrivilegeMode
 ) {
   return canOpenPlatformAdministration(account, privilegeMode)
+}
+
+export function canManageUserApiKeys(user: WorkspaceAdminUser) {
+  return user.user_capabilities?.can_manage_api_key !== false
 }

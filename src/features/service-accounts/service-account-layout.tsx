@@ -132,10 +132,20 @@ function ServiceAccountAdminDetail({
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
           params={{ serviceAccountMfid }}
-          to="/admin/service-accounts/$serviceAccountMfid/security"
+          to="/admin/service-accounts/$serviceAccountMfid/api-keys"
           viewTransition
         >
-          Security
+          API keys
+        </Link>
+        <Link
+          activeOptions={{ includeSearch: false }}
+          activeProps={resourceSectionActiveProps}
+          className={resourceSectionLinkClassName}
+          params={{ serviceAccountMfid }}
+          to="/admin/service-accounts/$serviceAccountMfid/sign-in-history"
+          viewTransition
+        >
+          Sign-in history
         </Link>
       </ResourceSectionNavigation>
       <ResourceSectionPanel>

@@ -95,3 +95,18 @@ test("opens profile management from the account avatar, saves changes, and prote
   await discardDialog.getByRole("button", { name: "Discard changes" }).click()
   await expect(page).toHaveURL(/\/hub\/\?scenario=populated/)
 })
+
+test("sends an old Security link to the matching profile section", async ({
+  page,
+}) => {
+  await page.goto("/hub/account/security#api-keys")
+  await expect(page).toHaveURL(/\/hub\/account\/api-keys$/)
+  await expect(
+    page
+      .getByRole("navigation", { name: "Profile sections" })
+      .getByRole("link", { name: "API keys" })
+  ).toHaveAttribute("aria-current", "page")
+  await expect(
+    page.getByRole("heading", { level: 2, name: "API keys" })
+  ).toBeVisible()
+})

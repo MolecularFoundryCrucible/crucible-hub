@@ -25,6 +25,7 @@ import {
 } from "@/data/crucible/account-identities.functions"
 
 import { UserDetailView } from "./user-detail"
+import type { UserDetailSection } from "./user-detail"
 import { setWorkspaceUserDisabledFn } from "@/data/crucible/users.functions"
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {
@@ -223,7 +224,7 @@ const testUser: WorkspaceAdminUser = {
 
 function renderUserDetail(
   user: WorkspaceAdminUser = testUser,
-  section?: "overview" | "security"
+  section?: UserDetailSection
 ) {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -276,7 +277,7 @@ describe("UserDetailView sign-in methods", () => {
         },
       ],
     })
-    renderUserDetail(testUser, "security")
+    renderUserDetail(testUser, "sign-in")
 
     fireEvent.click(
       await screen.findByRole("button", {
@@ -322,7 +323,7 @@ describe("UserDetailView sign-in methods", () => {
         },
       ],
     })
-    renderUserDetail({ ...testUser, unique_id: "account" }, "security")
+    renderUserDetail({ ...testUser, unique_id: "account" }, "sign-in")
 
     fireEvent.click(
       await screen.findByRole("button", {
@@ -345,34 +346,6 @@ describe("UserDetailView sign-in methods", () => {
 
 describe("UserDetailView API keys", () => {
   afterEach(cleanup)
-
-  it("opens the API keys tab from #api-keys, counts each tab, and keeps the chosen tab in the address", async () => {
-    vi.mocked(getWorkspaceApiKeys).mockResolvedValue({
-      data: { items: [], nextCursor: null, total: 3 },
-      status: "ok",
-    })
-    window.history.replaceState(null, "", "#api-keys")
-    renderUserDetail(testUser, "security")
-
-    const keysTab = await screen.findByRole("tab", { name: /API keys/ })
-    await waitFor(() =>
-      expect(keysTab.getAttribute("aria-selected")).toBe("true")
-    )
-    await waitFor(() => expect(keysTab.textContent).toContain("3"))
-    window.history.replaceState(null, "", window.location.pathname)
-    cleanup()
-
-    window.history.replaceState(null, "", "/users/person-1")
-    renderUserDetail(testUser, "security")
-
-    fireEvent.click(await screen.findByRole("tab", { name: /Sessions/ }))
-    await waitFor(() => expect(window.location.hash).toBe("#sessions"))
-    expect(window.location.pathname).toBe("/users/person-1")
-
-    fireEvent.click(screen.getByRole("tab", { name: /Sign-in methods/ }))
-    await waitFor(() => expect(window.location.hash).toBe(""))
-    window.history.replaceState(null, "", "/")
-  })
 
   it("lists a person's keys and asks for a fresh sign-in to revoke one", async () => {
     vi.mocked(getWorkspaceApiKeys).mockResolvedValue({
@@ -403,9 +376,8 @@ describe("UserDetailView API keys", () => {
       },
       status: "error",
     })
-    renderUserDetail(testUser, "security")
+    renderUserDetail(testUser, "api-keys")
 
-    fireEvent.click(await screen.findByRole("tab", { name: /API keys/ }))
     const table = await screen.findByRole("table", { name: "Active API keys" })
     expect(within(table).getByText("Beamline laptop")).toBeTruthy()
     expect(screen.getByRole("button", { name: "New key" })).toBeTruthy()

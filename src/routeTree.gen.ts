@@ -30,7 +30,10 @@ import { Route as FilesUnavailableRouteImport } from './routes/files.unavailable
 import { Route as FixturesDesignSystemRouteImport } from './routes/fixtures.design-system'
 import { Route as FixturesScenariosRouteImport } from './routes/fixtures.scenarios'
 import { Route as AppAccountIndexRouteImport } from './routes/_app.account.index'
+import { Route as AppAccountApiKeysRouteImport } from './routes/_app.account.api-keys'
 import { Route as AppAccountSecurityRouteImport } from './routes/_app.account.security'
+import { Route as AppAccountSessionsRouteImport } from './routes/_app.account.sessions'
+import { Route as AppAccountSignInRouteImport } from './routes/_app.account.sign-in'
 import { Route as AppAdminWorkersRouteImport } from './routes/_app.admin.workers'
 import { Route as AppDatasetsDatasetMfidRouteImport } from './routes/_app.datasets.$datasetMfid'
 import { Route as AppDatasetsNewRouteImport } from './routes/_app.datasets.new'
@@ -67,9 +70,14 @@ import { Route as AppSamplesSampleMfidAccessRouteImport } from './routes/_app.sa
 import { Route as AppSamplesSampleMfidGraphRouteImport } from './routes/_app.samples.$sampleMfid.graph'
 import { Route as AppSamplesSampleMfidManageRouteImport } from './routes/_app.samples.$sampleMfid.manage'
 import { Route as AppUsersUserIdIndexRouteImport } from './routes/_app.users.$userId.index'
+import { Route as AppUsersUserIdApiKeysRouteImport } from './routes/_app.users.$userId.api-keys'
 import { Route as AppUsersUserIdSecurityRouteImport } from './routes/_app.users.$userId.security'
+import { Route as AppUsersUserIdSessionsRouteImport } from './routes/_app.users.$userId.sessions'
+import { Route as AppUsersUserIdSignInRouteImport } from './routes/_app.users.$userId.sign-in'
 import { Route as AppAdminServiceAccountsServiceAccountMfidIndexRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.index'
+import { Route as AppAdminServiceAccountsServiceAccountMfidApiKeysRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.api-keys'
 import { Route as AppAdminServiceAccountsServiceAccountMfidSecurityRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.security'
+import { Route as AppAdminServiceAccountsServiceAccountMfidSignInHistoryRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.sign-in-history'
 import { Route as AppInstrumentsInstrumentMfidSettingsIndexRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.index'
 import { Route as AppInstrumentsInstrumentMfidSettingsLifecycleRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.lifecycle'
 import { Route as AppInstrumentsInstrumentMfidSettingsOperatorsRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.operators'
@@ -182,9 +190,24 @@ const AppAccountIndexRoute = AppAccountIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppAccountRoute,
 } as any)
+const AppAccountApiKeysRoute = AppAccountApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppAccountRoute,
+} as any)
 const AppAccountSecurityRoute = AppAccountSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => AppAccountRoute,
+} as any)
+const AppAccountSessionsRoute = AppAccountSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => AppAccountRoute,
+} as any)
+const AppAccountSignInRoute = AppAccountSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => AppAccountRoute,
 } as any)
 const AppAdminWorkersRoute = AppAdminWorkersRouteImport.update({
@@ -388,9 +411,24 @@ const AppUsersUserIdIndexRoute = AppUsersUserIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppUsersUserIdRoute,
 } as any)
+const AppUsersUserIdApiKeysRoute = AppUsersUserIdApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => AppUsersUserIdRoute,
+} as any)
 const AppUsersUserIdSecurityRoute = AppUsersUserIdSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => AppUsersUserIdRoute,
+} as any)
+const AppUsersUserIdSessionsRoute = AppUsersUserIdSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => AppUsersUserIdRoute,
+} as any)
+const AppUsersUserIdSignInRoute = AppUsersUserIdSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
   getParentRoute: () => AppUsersUserIdRoute,
 } as any)
 const AppAdminServiceAccountsServiceAccountMfidIndexRoute =
@@ -399,10 +437,22 @@ const AppAdminServiceAccountsServiceAccountMfidIndexRoute =
     path: '/',
     getParentRoute: () => AppAdminServiceAccountsServiceAccountMfidRoute,
   } as any)
+const AppAdminServiceAccountsServiceAccountMfidApiKeysRoute =
+  AppAdminServiceAccountsServiceAccountMfidApiKeysRouteImport.update({
+    id: '/api-keys',
+    path: '/api-keys',
+    getParentRoute: () => AppAdminServiceAccountsServiceAccountMfidRoute,
+  } as any)
 const AppAdminServiceAccountsServiceAccountMfidSecurityRoute =
   AppAdminServiceAccountsServiceAccountMfidSecurityRouteImport.update({
     id: '/security',
     path: '/security',
+    getParentRoute: () => AppAdminServiceAccountsServiceAccountMfidRoute,
+  } as any)
+const AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute =
+  AppAdminServiceAccountsServiceAccountMfidSignInHistoryRouteImport.update({
+    id: '/sign-in-history',
+    path: '/sign-in-history',
     getParentRoute: () => AppAdminServiceAccountsServiceAccountMfidRoute,
   } as any)
 const AppInstrumentsInstrumentMfidSettingsIndexRoute =
@@ -468,7 +518,10 @@ export interface FileRoutesByFullPath {
   '/files/unavailable': typeof FilesUnavailableRoute
   '/fixtures/design-system': typeof FixturesDesignSystemRoute
   '/fixtures/scenarios': typeof FixturesScenariosRoute
+  '/account/api-keys': typeof AppAccountApiKeysRoute
   '/account/security': typeof AppAccountSecurityRoute
+  '/account/sessions': typeof AppAccountSessionsRoute
+  '/account/sign-in': typeof AppAccountSignInRoute
   '/admin/workers': typeof AppAdminWorkersRoute
   '/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidRouteWithChildren
   '/datasets/new': typeof AppDatasetsNewRoute
@@ -499,7 +552,10 @@ export interface FileRoutesByFullPath {
   '/samples/$sampleMfid/access': typeof AppSamplesSampleMfidAccessRoute
   '/samples/$sampleMfid/graph': typeof AppSamplesSampleMfidGraphRoute
   '/samples/$sampleMfid/manage': typeof AppSamplesSampleMfidManageRoute
+  '/users/$userId/api-keys': typeof AppUsersUserIdApiKeysRoute
   '/users/$userId/security': typeof AppUsersUserIdSecurityRoute
+  '/users/$userId/sessions': typeof AppUsersUserIdSessionsRoute
+  '/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/admin/service-accounts/': typeof AppAdminServiceAccountsIndexRoute
   '/admin/users/': typeof AppAdminUsersIndexRoute
   '/datasets/$datasetMfid/': typeof AppDatasetsDatasetMfidIndexRoute
@@ -507,7 +563,9 @@ export interface FileRoutesByFullPath {
   '/projects/$projectMfid/': typeof AppProjectsProjectMfidIndexRoute
   '/samples/$sampleMfid/': typeof AppSamplesSampleMfidIndexRoute
   '/users/$userId/': typeof AppUsersUserIdIndexRoute
+  '/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
+  '/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
   '/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
   '/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
   '/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
@@ -536,7 +594,10 @@ export interface FileRoutesByTo {
   '/fixtures/design-system': typeof FixturesDesignSystemRoute
   '/fixtures/scenarios': typeof FixturesScenariosRoute
   '/': typeof AppIndexRoute
+  '/account/api-keys': typeof AppAccountApiKeysRoute
   '/account/security': typeof AppAccountSecurityRoute
+  '/account/sessions': typeof AppAccountSessionsRoute
+  '/account/sign-in': typeof AppAccountSignInRoute
   '/admin/workers': typeof AppAdminWorkersRoute
   '/datasets/new': typeof AppDatasetsNewRoute
   '/instruments/new': typeof AppInstrumentsNewRoute
@@ -559,7 +620,10 @@ export interface FileRoutesByTo {
   '/samples/$sampleMfid/access': typeof AppSamplesSampleMfidAccessRoute
   '/samples/$sampleMfid/graph': typeof AppSamplesSampleMfidGraphRoute
   '/samples/$sampleMfid/manage': typeof AppSamplesSampleMfidManageRoute
+  '/users/$userId/api-keys': typeof AppUsersUserIdApiKeysRoute
   '/users/$userId/security': typeof AppUsersUserIdSecurityRoute
+  '/users/$userId/sessions': typeof AppUsersUserIdSessionsRoute
+  '/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/admin/service-accounts': typeof AppAdminServiceAccountsIndexRoute
   '/admin/users': typeof AppAdminUsersIndexRoute
   '/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidIndexRoute
@@ -567,7 +631,9 @@ export interface FileRoutesByTo {
   '/projects/$projectMfid': typeof AppProjectsProjectMfidIndexRoute
   '/samples/$sampleMfid': typeof AppSamplesSampleMfidIndexRoute
   '/users/$userId': typeof AppUsersUserIdIndexRoute
+  '/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
+  '/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
   '/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
   '/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
   '/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
@@ -599,7 +665,10 @@ export interface FileRoutesById {
   '/fixtures/design-system': typeof FixturesDesignSystemRoute
   '/fixtures/scenarios': typeof FixturesScenariosRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/account/api-keys': typeof AppAccountApiKeysRoute
   '/_app/account/security': typeof AppAccountSecurityRoute
+  '/_app/account/sessions': typeof AppAccountSessionsRoute
+  '/_app/account/sign-in': typeof AppAccountSignInRoute
   '/_app/admin/workers': typeof AppAdminWorkersRoute
   '/_app/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidRouteWithChildren
   '/_app/datasets/new': typeof AppDatasetsNewRoute
@@ -630,7 +699,10 @@ export interface FileRoutesById {
   '/_app/samples/$sampleMfid/access': typeof AppSamplesSampleMfidAccessRoute
   '/_app/samples/$sampleMfid/graph': typeof AppSamplesSampleMfidGraphRoute
   '/_app/samples/$sampleMfid/manage': typeof AppSamplesSampleMfidManageRoute
+  '/_app/users/$userId/api-keys': typeof AppUsersUserIdApiKeysRoute
   '/_app/users/$userId/security': typeof AppUsersUserIdSecurityRoute
+  '/_app/users/$userId/sessions': typeof AppUsersUserIdSessionsRoute
+  '/_app/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/_app/admin/service-accounts/': typeof AppAdminServiceAccountsIndexRoute
   '/_app/admin/users/': typeof AppAdminUsersIndexRoute
   '/_app/datasets/$datasetMfid/': typeof AppDatasetsDatasetMfidIndexRoute
@@ -638,7 +710,9 @@ export interface FileRoutesById {
   '/_app/projects/$projectMfid/': typeof AppProjectsProjectMfidIndexRoute
   '/_app/samples/$sampleMfid/': typeof AppSamplesSampleMfidIndexRoute
   '/_app/users/$userId/': typeof AppUsersUserIdIndexRoute
+  '/_app/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/_app/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
+  '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
   '/_app/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
   '/_app/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
   '/_app/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
@@ -670,7 +744,10 @@ export interface FileRouteTypes {
     | '/files/unavailable'
     | '/fixtures/design-system'
     | '/fixtures/scenarios'
+    | '/account/api-keys'
     | '/account/security'
+    | '/account/sessions'
+    | '/account/sign-in'
     | '/admin/workers'
     | '/datasets/$datasetMfid'
     | '/datasets/new'
@@ -701,7 +778,10 @@ export interface FileRouteTypes {
     | '/samples/$sampleMfid/access'
     | '/samples/$sampleMfid/graph'
     | '/samples/$sampleMfid/manage'
+    | '/users/$userId/api-keys'
     | '/users/$userId/security'
+    | '/users/$userId/sessions'
+    | '/users/$userId/sign-in'
     | '/admin/service-accounts/'
     | '/admin/users/'
     | '/datasets/$datasetMfid/'
@@ -709,7 +789,9 @@ export interface FileRouteTypes {
     | '/projects/$projectMfid/'
     | '/samples/$sampleMfid/'
     | '/users/$userId/'
+    | '/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/admin/service-accounts/$serviceAccountMfid/security'
+    | '/admin/service-accounts/$serviceAccountMfid/sign-in-history'
     | '/instruments/$instrumentMfid/settings/lifecycle'
     | '/instruments/$instrumentMfid/settings/operators'
     | '/instruments/$instrumentMfid/settings/ownership'
@@ -738,7 +820,10 @@ export interface FileRouteTypes {
     | '/fixtures/design-system'
     | '/fixtures/scenarios'
     | '/'
+    | '/account/api-keys'
     | '/account/security'
+    | '/account/sessions'
+    | '/account/sign-in'
     | '/admin/workers'
     | '/datasets/new'
     | '/instruments/new'
@@ -761,7 +846,10 @@ export interface FileRouteTypes {
     | '/samples/$sampleMfid/access'
     | '/samples/$sampleMfid/graph'
     | '/samples/$sampleMfid/manage'
+    | '/users/$userId/api-keys'
     | '/users/$userId/security'
+    | '/users/$userId/sessions'
+    | '/users/$userId/sign-in'
     | '/admin/service-accounts'
     | '/admin/users'
     | '/datasets/$datasetMfid'
@@ -769,7 +857,9 @@ export interface FileRouteTypes {
     | '/projects/$projectMfid'
     | '/samples/$sampleMfid'
     | '/users/$userId'
+    | '/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/admin/service-accounts/$serviceAccountMfid/security'
+    | '/admin/service-accounts/$serviceAccountMfid/sign-in-history'
     | '/instruments/$instrumentMfid/settings/lifecycle'
     | '/instruments/$instrumentMfid/settings/operators'
     | '/instruments/$instrumentMfid/settings/ownership'
@@ -800,7 +890,10 @@ export interface FileRouteTypes {
     | '/fixtures/design-system'
     | '/fixtures/scenarios'
     | '/_app/'
+    | '/_app/account/api-keys'
     | '/_app/account/security'
+    | '/_app/account/sessions'
+    | '/_app/account/sign-in'
     | '/_app/admin/workers'
     | '/_app/datasets/$datasetMfid'
     | '/_app/datasets/new'
@@ -831,7 +924,10 @@ export interface FileRouteTypes {
     | '/_app/samples/$sampleMfid/access'
     | '/_app/samples/$sampleMfid/graph'
     | '/_app/samples/$sampleMfid/manage'
+    | '/_app/users/$userId/api-keys'
     | '/_app/users/$userId/security'
+    | '/_app/users/$userId/sessions'
+    | '/_app/users/$userId/sign-in'
     | '/_app/admin/service-accounts/'
     | '/_app/admin/users/'
     | '/_app/datasets/$datasetMfid/'
@@ -839,7 +935,9 @@ export interface FileRouteTypes {
     | '/_app/projects/$projectMfid/'
     | '/_app/samples/$sampleMfid/'
     | '/_app/users/$userId/'
+    | '/_app/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/_app/admin/service-accounts/$serviceAccountMfid/security'
+    | '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history'
     | '/_app/instruments/$instrumentMfid/settings/lifecycle'
     | '/_app/instruments/$instrumentMfid/settings/operators'
     | '/_app/instruments/$instrumentMfid/settings/ownership'
@@ -1017,11 +1115,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountIndexRouteImport
       parentRoute: typeof AppAccountRoute
     }
+    '/_app/account/api-keys': {
+      id: '/_app/account/api-keys'
+      path: '/api-keys'
+      fullPath: '/account/api-keys'
+      preLoaderRoute: typeof AppAccountApiKeysRouteImport
+      parentRoute: typeof AppAccountRoute
+    }
     '/_app/account/security': {
       id: '/_app/account/security'
       path: '/security'
       fullPath: '/account/security'
       preLoaderRoute: typeof AppAccountSecurityRouteImport
+      parentRoute: typeof AppAccountRoute
+    }
+    '/_app/account/sessions': {
+      id: '/_app/account/sessions'
+      path: '/sessions'
+      fullPath: '/account/sessions'
+      preLoaderRoute: typeof AppAccountSessionsRouteImport
+      parentRoute: typeof AppAccountRoute
+    }
+    '/_app/account/sign-in': {
+      id: '/_app/account/sign-in'
+      path: '/sign-in'
+      fullPath: '/account/sign-in'
+      preLoaderRoute: typeof AppAccountSignInRouteImport
       parentRoute: typeof AppAccountRoute
     }
     '/_app/admin/workers': {
@@ -1276,11 +1395,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppUsersUserIdIndexRouteImport
       parentRoute: typeof AppUsersUserIdRoute
     }
+    '/_app/users/$userId/api-keys': {
+      id: '/_app/users/$userId/api-keys'
+      path: '/api-keys'
+      fullPath: '/users/$userId/api-keys'
+      preLoaderRoute: typeof AppUsersUserIdApiKeysRouteImport
+      parentRoute: typeof AppUsersUserIdRoute
+    }
     '/_app/users/$userId/security': {
       id: '/_app/users/$userId/security'
       path: '/security'
       fullPath: '/users/$userId/security'
       preLoaderRoute: typeof AppUsersUserIdSecurityRouteImport
+      parentRoute: typeof AppUsersUserIdRoute
+    }
+    '/_app/users/$userId/sessions': {
+      id: '/_app/users/$userId/sessions'
+      path: '/sessions'
+      fullPath: '/users/$userId/sessions'
+      preLoaderRoute: typeof AppUsersUserIdSessionsRouteImport
+      parentRoute: typeof AppUsersUserIdRoute
+    }
+    '/_app/users/$userId/sign-in': {
+      id: '/_app/users/$userId/sign-in'
+      path: '/sign-in'
+      fullPath: '/users/$userId/sign-in'
+      preLoaderRoute: typeof AppUsersUserIdSignInRouteImport
       parentRoute: typeof AppUsersUserIdRoute
     }
     '/_app/admin/service-accounts/$serviceAccountMfid/': {
@@ -1290,11 +1430,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminServiceAccountsServiceAccountMfidIndexRouteImport
       parentRoute: typeof AppAdminServiceAccountsServiceAccountMfidRoute
     }
+    '/_app/admin/service-accounts/$serviceAccountMfid/api-keys': {
+      id: '/_app/admin/service-accounts/$serviceAccountMfid/api-keys'
+      path: '/api-keys'
+      fullPath: '/admin/service-accounts/$serviceAccountMfid/api-keys'
+      preLoaderRoute: typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRouteImport
+      parentRoute: typeof AppAdminServiceAccountsServiceAccountMfidRoute
+    }
     '/_app/admin/service-accounts/$serviceAccountMfid/security': {
       id: '/_app/admin/service-accounts/$serviceAccountMfid/security'
       path: '/security'
       fullPath: '/admin/service-accounts/$serviceAccountMfid/security'
       preLoaderRoute: typeof AppAdminServiceAccountsServiceAccountMfidSecurityRouteImport
+      parentRoute: typeof AppAdminServiceAccountsServiceAccountMfidRoute
+    }
+    '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history': {
+      id: '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history'
+      path: '/sign-in-history'
+      fullPath: '/admin/service-accounts/$serviceAccountMfid/sign-in-history'
+      preLoaderRoute: typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRouteImport
       parentRoute: typeof AppAdminServiceAccountsServiceAccountMfidRoute
     }
     '/_app/instruments/$instrumentMfid/settings/': {
@@ -1350,12 +1504,18 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppAccountRouteChildren {
+  AppAccountApiKeysRoute: typeof AppAccountApiKeysRoute
   AppAccountSecurityRoute: typeof AppAccountSecurityRoute
+  AppAccountSessionsRoute: typeof AppAccountSessionsRoute
+  AppAccountSignInRoute: typeof AppAccountSignInRoute
   AppAccountIndexRoute: typeof AppAccountIndexRoute
 }
 
 const AppAccountRouteChildren: AppAccountRouteChildren = {
+  AppAccountApiKeysRoute: AppAccountApiKeysRoute,
   AppAccountSecurityRoute: AppAccountSecurityRoute,
+  AppAccountSessionsRoute: AppAccountSessionsRoute,
+  AppAccountSignInRoute: AppAccountSignInRoute,
   AppAccountIndexRoute: AppAccountIndexRoute,
 }
 
@@ -1494,12 +1654,18 @@ const AppSamplesSampleMfidRouteWithChildren =
   AppSamplesSampleMfidRoute._addFileChildren(AppSamplesSampleMfidRouteChildren)
 
 interface AppUsersUserIdRouteChildren {
+  AppUsersUserIdApiKeysRoute: typeof AppUsersUserIdApiKeysRoute
   AppUsersUserIdSecurityRoute: typeof AppUsersUserIdSecurityRoute
+  AppUsersUserIdSessionsRoute: typeof AppUsersUserIdSessionsRoute
+  AppUsersUserIdSignInRoute: typeof AppUsersUserIdSignInRoute
   AppUsersUserIdIndexRoute: typeof AppUsersUserIdIndexRoute
 }
 
 const AppUsersUserIdRouteChildren: AppUsersUserIdRouteChildren = {
+  AppUsersUserIdApiKeysRoute: AppUsersUserIdApiKeysRoute,
   AppUsersUserIdSecurityRoute: AppUsersUserIdSecurityRoute,
+  AppUsersUserIdSessionsRoute: AppUsersUserIdSessionsRoute,
+  AppUsersUserIdSignInRoute: AppUsersUserIdSignInRoute,
   AppUsersUserIdIndexRoute: AppUsersUserIdIndexRoute,
 }
 
@@ -1508,14 +1674,20 @@ const AppUsersUserIdRouteWithChildren = AppUsersUserIdRoute._addFileChildren(
 )
 
 interface AppAdminServiceAccountsServiceAccountMfidRouteChildren {
+  AppAdminServiceAccountsServiceAccountMfidApiKeysRoute: typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   AppAdminServiceAccountsServiceAccountMfidSecurityRoute: typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
+  AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute: typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
   AppAdminServiceAccountsServiceAccountMfidIndexRoute: typeof AppAdminServiceAccountsServiceAccountMfidIndexRoute
 }
 
 const AppAdminServiceAccountsServiceAccountMfidRouteChildren: AppAdminServiceAccountsServiceAccountMfidRouteChildren =
   {
+    AppAdminServiceAccountsServiceAccountMfidApiKeysRoute:
+      AppAdminServiceAccountsServiceAccountMfidApiKeysRoute,
     AppAdminServiceAccountsServiceAccountMfidSecurityRoute:
       AppAdminServiceAccountsServiceAccountMfidSecurityRoute,
+    AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute:
+      AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute,
     AppAdminServiceAccountsServiceAccountMfidIndexRoute:
       AppAdminServiceAccountsServiceAccountMfidIndexRoute,
   }

@@ -1,36 +1,24 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
-
-import { personDisplayName } from "@/components/crucible/person-identity"
-import { useAdministrationScope } from "@/components/crucible/workspace-provider"
-import { serviceAccountAdminQueryOptions } from "@/data/crucible/service-accounts.queries"
-import { ServiceAccountSecurityCard } from "@/features/account-profile/security-card"
-import { RotateServiceAccountKeyAction } from "@/features/service-accounts/service-account-detail"
+import { createFileRoute, useNavigate } from "@tanstack/react-router"
+import { useEffect } from "react"
 
 export const Route = createFileRoute(
   "/_app/admin/service-accounts/$serviceAccountMfid/security"
 )({
-  component: ServiceAccountSecurityPage,
+  component: ServiceAccountSecurityRedirect,
 })
 
-function ServiceAccountSecurityPage() {
+function ServiceAccountSecurityRedirect() {
   const { serviceAccountMfid } = Route.useParams()
-  const administrationScope = useAdministrationScope()
-  const { data: serviceAccount } = useSuspenseQuery(
-    serviceAccountAdminQueryOptions(administrationScope, serviceAccountMfid)
-  )
-  if (!serviceAccount) return null
-  return (
-    <ServiceAccountSecurityCard
-      name={personDisplayName(serviceAccount)}
-      rotateAction={
-        <RotateServiceAccountKeyAction
-          account={serviceAccount}
-          scope={administrationScope}
-        />
-      }
-      scope={administrationScope}
-      userId={serviceAccount.unique_id}
-    />
-  )
+  const navigate = useNavigate()
+  useEffect(() => {
+    void navigate({
+      params: { serviceAccountMfid },
+      replace: true,
+      to:
+        window.location.hash === "#history"
+          ? "/admin/service-accounts/$serviceAccountMfid/sign-in-history"
+          : "/admin/service-accounts/$serviceAccountMfid/api-keys",
+    })
+  }, [navigate, serviceAccountMfid])
+  return null
 }
