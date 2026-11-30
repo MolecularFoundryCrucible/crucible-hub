@@ -89,6 +89,13 @@ export function InstrumentPage() {
       </Breadcrumb>
 
       <PageHeader
+        actions={
+          <ResourceCreationActions
+            instrumentMfid={resource.unique_id}
+            kinds={["dataset"]}
+            variant="outline"
+          />
+        }
         icon={<ResourceTypeIcon className="size-5" type="instrument" />}
         identifier={
           resource.instrument_id && resource.instrument_id !== resource.name
@@ -100,20 +107,13 @@ export function InstrumentPage() {
 
       <ResourceSectionNavigation
         actions={
-          <>
-            <ResourceCreationActions
-              instrumentMfid={resource.unique_id}
-              kinds={["dataset"]}
-              variant="outline"
-            />
-            <EntityRefreshAction
-              exact={false}
-              label={`Refresh details for ${displayName}`}
-              queryKey={crucibleKeys.resourceDetails(scope, instrumentMfid)}
-              refreshedAt={dataUpdatedAt}
-              subject="Instrument details"
-            />
-          </>
+          <EntityRefreshAction
+            exact={false}
+            label={`Refresh details for ${displayName}`}
+            queryKey={crucibleKeys.resourceDetails(scope, instrumentMfid)}
+            refreshedAt={dataUpdatedAt}
+            subject="Instrument details"
+          />
         }
         label="Instrument sections"
       >
