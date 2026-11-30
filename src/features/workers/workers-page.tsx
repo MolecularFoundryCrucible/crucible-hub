@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { getRouteApi, useHydrated } from "@tanstack/react-router"
+import { getRouteApi } from "@tanstack/react-router"
 
 import { AdministrationUnavailable } from "@/components/crucible/administrator-view-required"
 import {
@@ -19,6 +19,7 @@ import {
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
 import { RefreshButton } from "@/components/crucible/refresh-button"
+import { TimeSince } from "@/components/crucible/time-since"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
 import {
   useAdministrationScope,
@@ -57,7 +58,7 @@ import type {
   WorkspaceStore,
   WorkspaceWorker,
 } from "@/data/crucible/workspace-source"
-import { formatTimeSince, formatZonedLocalDateTime } from "@/lib/format"
+import { formatZonedLocalDateTime } from "@/lib/format"
 
 const route = getRouteApi("/_app/admin/workers")
 
@@ -373,20 +374,6 @@ function WorkersTable({
         ))}
       </TableBody>
     </Table>
-  )
-}
-
-function TimeSince({ value }: { value: string }) {
-  const hydrated = useHydrated()
-  return (
-    <time
-      className="tabular-nums"
-      dateTime={value}
-      suppressHydrationWarning
-      title={formatZonedLocalDateTime(value) ?? undefined}
-    >
-      {hydrated ? formatTimeSince(value) : formatZonedLocalDateTime(value)}
-    </time>
   )
 }
 

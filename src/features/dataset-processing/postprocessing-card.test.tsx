@@ -87,7 +87,9 @@ describe("PostprocessingCard", () => {
     expect(
       within(dialog).getByText("Stitch image tiles into a mosaic.")
     ).toBeTruthy()
-    fireEvent.click(within(dialog).getByRole("button", { name: "Start" }))
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Run pipeline" })
+    )
 
     await waitFor(() =>
       expect(vi.mocked(startDatasetPostprocessingFn)).toHaveBeenCalledWith({

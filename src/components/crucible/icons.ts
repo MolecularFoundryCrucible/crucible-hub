@@ -170,6 +170,7 @@ export {
   Minus as IndeterminateSelectionIcon,
   LogIn as SignInMethodIcon,
   Ellipsis as CredentialActionsIcon,
+  Ellipsis as IngestionActionsIcon,
   Plus as AddSignInMethodIcon,
   Plus as CreateApiKeyIcon,
   Pencil as RenameApiKeyIcon,

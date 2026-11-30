@@ -15,6 +15,7 @@ import {
 } from "./resources.functions"
 import { fixtureScenarioFromScope } from "./fixture-scenarios"
 import { unwrapHubResult } from "./result"
+import { isActiveIngestionStatus } from "@/lib/status"
 import type {
   WorkspaceResourceDetail,
   WorkspaceResourceGraphRequest,
@@ -138,6 +139,12 @@ export function datasetIngestionRequestsQueryOptions(
           signal,
         })
       ),
+    refetchInterval: (query) =>
+      query.state.data?.items.some(
+        (request) => request.status && isActiveIngestionStatus(request.status)
+      )
+        ? 10_000
+        : false,
   })
 }
 
