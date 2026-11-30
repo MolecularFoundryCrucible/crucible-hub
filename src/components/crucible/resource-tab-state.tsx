@@ -4,6 +4,7 @@ import {
   ContentBoundary,
   ContentGrid,
   ContentGridItem,
+  detailAsideColumnClassName,
 } from "@/components/crucible/content-layout"
 import { EntityOverviewLayout } from "@/components/crucible/entity-overview-layout"
 import { CollectionTablePending } from "@/components/crucible/collection-state"
@@ -197,23 +198,27 @@ export function ResourceOverviewPending({
         <EntityOverviewPending />
       ) : (
         <ContentGrid variant="detailAside">
-          <ContentGridItem span="wide">
-            <ResourceCardPending title="Summary" />
-          </ContentGridItem>
           <ContentGridItem
-            className="flex flex-col gap-page-section [&>*]:min-w-0"
-            span="aside"
-          >
-            <ResourceCardPending title="Identity" />
-            {dataset ? <ResourceCardPending title="Thumbnails" /> : null}
-            <ResourceCardPending title="Relationships" />
-          </ContentGridItem>
-          <ContentGridItem
-            className="flex flex-col gap-page-section [&>*]:min-w-0"
+            className="order-1 @split/content:order-none"
             span="wide"
           >
-            {dataset ? <ResourceCardPending title="Files" /> : null}
-            <ResourceCardPending title="Scientific metadata" />
+            <ResourceCardPending title="Summary" />
+          </ContentGridItem>
+          <ContentGridItem className={detailAsideColumnClassName} span="aside">
+            <ResourceCardPending className="order-2" title="Identity" />
+            {dataset ? (
+              <ResourceCardPending className="order-3" title="Thumbnails" />
+            ) : null}
+            <ResourceCardPending className="order-5" title="Relationships" />
+          </ContentGridItem>
+          <ContentGridItem className={detailAsideColumnClassName} span="wide">
+            {dataset ? (
+              <ResourceCardPending className="order-4" title="Files" />
+            ) : null}
+            <ResourceCardPending
+              className="order-6"
+              title="Scientific metadata"
+            />
           </ContentGridItem>
         </ContentGrid>
       )}
@@ -238,9 +243,15 @@ export function ResourceManagementPending() {
   )
 }
 
-function ResourceCardPending({ title }: { title: string }) {
+function ResourceCardPending({
+  className,
+  title,
+}: {
+  className?: string
+  title: string
+}) {
   return (
-    <Card aria-busy="true">
+    <Card aria-busy="true" className={cn("min-w-0", className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>

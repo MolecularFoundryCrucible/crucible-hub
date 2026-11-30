@@ -260,11 +260,6 @@ function FilesAndIngestionCard({
             >
               Request history
             </h3>
-            {requestPage ? (
-              <span className="text-supporting text-muted-foreground tabular-nums">
-                {requestPage.total}
-              </span>
-            ) : null}
           </div>
           {requestsResult.isPending ? (
             <TablePending

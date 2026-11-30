@@ -7,6 +7,7 @@ import { LocalDateTime } from "@/components/crucible/local-date-time"
 import {
   ContentGrid,
   ContentGridItem,
+  detailAsideColumnClassName,
 } from "@/components/crucible/content-layout"
 import { PageHeader } from "@/components/crucible/page-header"
 import { EntityRefreshAction } from "@/components/crucible/entity-refresh-action"
@@ -290,40 +291,47 @@ export function ResourceOverview({
 
   return (
     <ContentGrid variant="detailAside">
-      <ContentGridItem span="wide">
-        <ResourceSummaryCard mode={mode} resource={resource} scope={scope} />
-      </ContentGridItem>
       <ContentGridItem
-        className="flex flex-col gap-page-section [&>*]:min-w-0"
-        span="aside"
-      >
-        <IdentityCard resource={resource} />
-        {resource.kind === "dataset" ? (
-          <DatasetThumbnailsCard
-            canEdit={resource.capabilities?.can_edit === true}
-            datasetMfid={resource.unique_id}
-            mode={mode}
-            scope={scope}
-          />
-        ) : null}
-        <ResourceRelationshipManager resource={resource} scope={scope} />
-      </ContentGridItem>
-      <ContentGridItem
-        className="flex flex-col gap-page-section [&>*]:min-w-0"
+        className="order-1 @split/content:order-none"
         span="wide"
       >
+        <ResourceSummaryCard mode={mode} resource={resource} scope={scope} />
+      </ContentGridItem>
+      <ContentGridItem className={detailAsideColumnClassName} span="aside">
+        <div className="order-2 min-w-0 empty:hidden">
+          <IdentityCard resource={resource} />
+        </div>
         {resource.kind === "dataset" ? (
-          <DatasetFiles
-            canDelete={resource.capabilities?.can_delete_files === true}
-            canEdit={resource.capabilities?.can_edit === true}
-            datasetMfid={resource.unique_id}
-          />
+          <div className="order-3 min-w-0 empty:hidden">
+            <DatasetThumbnailsCard
+              canEdit={resource.capabilities?.can_edit === true}
+              datasetMfid={resource.unique_id}
+              mode={mode}
+              scope={scope}
+            />
+          </div>
         ) : null}
-        <ScientificMetadataEditor
-          mode={mode}
-          resource={resource}
-          scope={scope}
-        />
+        <div className="order-5 min-w-0 empty:hidden">
+          <ResourceRelationshipManager resource={resource} scope={scope} />
+        </div>
+      </ContentGridItem>
+      <ContentGridItem className={detailAsideColumnClassName} span="wide">
+        {resource.kind === "dataset" ? (
+          <div className="order-4 min-w-0 empty:hidden">
+            <DatasetFiles
+              canDelete={resource.capabilities?.can_delete_files === true}
+              canEdit={resource.capabilities?.can_edit === true}
+              datasetMfid={resource.unique_id}
+            />
+          </div>
+        ) : null}
+        <div className="order-6 min-w-0 empty:hidden">
+          <ScientificMetadataEditor
+            mode={mode}
+            resource={resource}
+            scope={scope}
+          />
+        </div>
       </ContentGridItem>
     </ContentGrid>
   )
