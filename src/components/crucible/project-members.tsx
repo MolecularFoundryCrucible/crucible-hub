@@ -49,7 +49,7 @@ export function ProjectMembers({
           <Link
             className={buttonVariants({ size: "sm", variant: "ghost" })}
             params={{ projectMfid }}
-            to="/projects/$projectMfid/settings"
+            to="/projects/$projectMfid/manage"
           >
             Manage members
           </Link>

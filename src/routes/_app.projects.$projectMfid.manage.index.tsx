@@ -3,7 +3,7 @@ import { ResourceManagementPending } from "@/components/crucible/resource-tab-st
 import { preloadResourceDetail } from "@/data/crucible/resources.queries"
 import { ProjectManagePage } from "@/features/projects/project-settings-page"
 
-export const Route = createFileRoute("/_app/projects/$projectMfid/settings/")({
+export const Route = createFileRoute("/_app/projects/$projectMfid/manage/")({
   loader: async ({ context, parentMatchPromise }) => {
     const parent = (await parentMatchPromise).loaderData
     if (!parent?.projectMfid) return

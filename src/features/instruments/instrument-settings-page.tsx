@@ -13,14 +13,14 @@ import { OwnershipTransferCard } from "@/features/resource-ownership/ownership-t
 import { ResourceForcedDeletionCard } from "@/features/resource-deletion/resource-forced-deletion"
 import { DefaultStoreCard } from "@/features/storage-settings/default-store-card"
 
-const route = getRouteApi("/_app/instruments/$instrumentMfid/settings/")
+const route = getRouteApi("/_app/instruments/$instrumentMfid/manage/")
 
 export function InstrumentManagePage() {
   const { instrumentMfid } = route.useParams()
   const mode = useWorkspaceMode()
   const scope = useWorkspaceScope()
   const navigate = useNavigate({
-    from: "/instruments/$instrumentMfid/settings/",
+    from: "/instruments/$instrumentMfid/manage/",
   })
   const { data: resource } = useSuspenseQuery(
     resourceQueryOptions(scope, instrumentMfid)

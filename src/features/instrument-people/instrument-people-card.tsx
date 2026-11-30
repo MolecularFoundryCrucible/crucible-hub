@@ -30,7 +30,7 @@ export function InstrumentPeopleCard({
           <Link
             className={buttonVariants({ size: "sm", variant: "ghost" })}
             params={{ instrumentMfid }}
-            to="/instruments/$instrumentMfid/settings"
+            to="/instruments/$instrumentMfid/manage"
           >
             Manage members
           </Link>

@@ -39,11 +39,11 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 | `/projects`, `/projects/new`                                                         | Project directory and creation                                                                                                                                                    |
 | `/projects/:projectMfid`                                                             | Project Data                                                                                                                                                                      |
 | `/projects/:projectMfid/overview`                                                    | Summary, Identity, scientific metadata, and People                                                                                                                                |
-| `/projects/:projectMfid/settings`                                                    | Project Manage                                                                                                                                                                    |
+| `/projects/:projectMfid/manage`                                                      | Project Manage                                                                                                                                                                    |
 | `/instruments`, `/instruments/new`                                                   | Instrument directory and registration                                                                                                                                             |
 | `/instruments/:instrumentMfid`                                                       | Instrument Data                                                                                                                                                                   |
 | `/instruments/:instrumentMfid/overview`                                              | Summary, Identity, scientific metadata, and People                                                                                                                                |
-| `/instruments/:instrumentMfid/settings`                                              | Instrument Manage                                                                                                                                                                 |
+| `/instruments/:instrumentMfid/manage`                                                | Instrument Manage                                                                                                                                                                 |
 | `/samples/new`, `/datasets/new`                                                      | Sample and dataset creation with optional project or instrument preselection                                                                                                      |
 | `/samples/:sampleMfid`, `/datasets/:datasetMfid`                                     | Resource Overview                                                                                                                                                                 |
 | `/datasets/:datasetMfid/processing`                                                  | Files, ingestion, and post-processing runs                                                                                                                                        |
@@ -61,14 +61,12 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 
 ### Redirects
 
-| Route                                                                               | Redirects to                   |
-| ----------------------------------------------------------------------------------- | ------------------------------ |
-| `/resources/:resourceMfid`                                                          | The resource's canonical route |
-| `/projects/:projectMfid/members`                                                    | Project Overview               |
-| `/projects/:projectMfid/settings/members`, `.../settings/ownership`                 | Project Manage                 |
-| `/instruments/:instrumentMfid/datasets`                                             | Instrument Data                |
-| `/instruments/:instrumentMfid/settings/lifecycle`, `.../operators`, `.../ownership` | Instrument Manage              |
-| `/samples/:sampleMfid/access`, `/datasets/:datasetMfid/access`                      | Resource Manage                |
+| Route                                                          | Redirects to                   |
+| -------------------------------------------------------------- | ------------------------------ |
+| `/resources/:resourceMfid`                                     | The resource's canonical route |
+| `/projects/:projectMfid/members`                               | Project Overview               |
+| `/instruments/:instrumentMfid/datasets`                        | Instrument Data                |
+| `/samples/:sampleMfid/access`, `/datasets/:datasetMfid/access` | Resource Manage                |
 
 ### Outside the shell
 
@@ -103,7 +101,7 @@ The project and instrument directories have URL-backed search, sorting, a Filter
 
 ### Project
 
-Tabs: Data, Overview, and capability-gated Manage. A non-member sees Request to join. Overview holds Summary (editable when authorized), Identity, scientific metadata, and People, with the owner shown as Lead. Manage holds Access management (direct members and roles), pending join requests, a bounded deletion-request preview linking to the shared queue, and Resource management (ownership transfer, leaving, and permanent deletion of an empty project).
+Tabs: Data, Overview, and capability-gated Manage. A non-member sees Request to join. Overview holds Summary (editable when authorized), Identity, scientific metadata, and People, with the owner shown as Lead. Manage holds pending join requests (only while some are pending), Access management (direct members and roles), File storage, and Resource management (ownership transfer, leaving, and permanent deletion of an empty project).
 
 ### Instrument
 

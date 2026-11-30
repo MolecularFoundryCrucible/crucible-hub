@@ -150,7 +150,7 @@ export function InstrumentPage() {
             className={resourceSectionLinkClassName}
             params={{ instrumentMfid }}
             search={{}}
-            to="/instruments/$instrumentMfid/settings"
+            to="/instruments/$instrumentMfid/manage"
           >
             Manage
           </Link>

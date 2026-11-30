@@ -166,7 +166,7 @@ export function ProjectWorkspace() {
             params={{ projectMfid }}
             search={{}}
             state={{}}
-            to="/projects/$projectMfid/settings"
+            to="/projects/$projectMfid/manage"
           >
             Manage
           </Link>

@@ -1,13 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link, useNavigate, getRouteApi } from "@tanstack/react-router"
-import { CardViewAllLink } from "@/components/crucible/card-view-all-link"
+import { useNavigate, getRouteApi } from "@tanstack/react-router"
 import { ContentBoundary } from "@/components/crucible/content-layout"
 import {
   useWorkspaceMode,
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { projectQueryOptions } from "@/data/crucible/projects.queries"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { resourceQueryOptions } from "@/data/crucible/resources.queries"
@@ -16,23 +14,21 @@ import { projectMembershipActions } from "@/features/project-membership/project-
 import { ProjectMembershipCard } from "@/features/project-membership/project-membership-card"
 import { OwnershipTransferCard } from "@/features/resource-ownership/ownership-transfer-card"
 import { ResourceForcedDeletionCard } from "@/features/resource-deletion/resource-forced-deletion"
-import { DeletionRequestQueue } from "@/features/deletion-requests/deletion-request-queue"
 import { ProjectJoinRequestsCard } from "@/features/join-requests/join-request-review"
 import { DefaultStoreCard } from "@/features/storage-settings/default-store-card"
 
-const route = getRouteApi("/_app/projects/$projectMfid/settings/")
+const route = getRouteApi("/_app/projects/$projectMfid/manage/")
 
 export function ProjectManagePage() {
   const { projectMfid } = route.useParams()
   const mode = useWorkspaceMode()
   const scope = useWorkspaceScope()
   const navigate = useNavigate({
-    from: "/projects/$projectMfid/settings/",
+    from: "/projects/$projectMfid/manage/",
   })
   const { data: project } = useSuspenseQuery(
     projectQueryOptions(scope, projectMfid)
   )
-  const { data: account } = useSuspenseQuery(accountQueryOptions(scope))
   if (!project || !("organization" in project)) return null
 
   const canTransfer = project.capabilities?.can_transfer === true
@@ -51,45 +47,17 @@ export function ProjectManagePage() {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {canManageMembers ? (
+        <ContentBoundary className="empty:hidden" width="reading">
+          <ProjectJoinRequestsCard projectMfid={projectMfid} />
+        </ContentBoundary>
+      ) : null}
+      {canManageMembers ? (
         <ContentBoundary width="reading">
           <ProjectMembershipCard
             accountId={scope[2]}
             mode={mode}
             project={{ ...project, members: project.members ?? null }}
             scope={scope}
-          />
-        </ContentBoundary>
-      ) : null}
-      {canManageMembers ? (
-        <ContentBoundary width="reading">
-          <ProjectJoinRequestsCard projectMfid={projectMfid} />
-        </ContentBoundary>
-      ) : null}
-      {canManageMembers ? (
-        <ContentBoundary width="reading">
-          <DeletionRequestQueue
-            account={account}
-            action={
-              <CardViewAllLink
-                render={
-                  <Link
-                    search={{ projectMfid, view: "reviewable" }}
-                    to="/deletion-requests"
-                  />
-                }
-              />
-            }
-            emptyTitle="No requests need review"
-            filters={{
-              direction: "asc",
-              limit: 5,
-              projectMfid,
-              scope: "reviewable",
-              sort: "request_time",
-              status: "pending",
-            }}
-            scope={scope}
-            title="Deletion requests"
           />
         </ContentBoundary>
       ) : null}
