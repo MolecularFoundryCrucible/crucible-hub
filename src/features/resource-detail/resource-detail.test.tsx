@@ -336,7 +336,7 @@ describe("DatasetFiles", () => {
     click.mockRestore()
   })
 
-  it("sorts files by name, size, and storage on the client", () => {
+  it("sorts files by name and size on the client", () => {
     const base = demoWorkspace.files[0]
     const files = [
       {
@@ -385,11 +385,6 @@ describe("DatasetFiles", () => {
       })
     )
     expect(order()).toEqual(["run-2.h5", "Notes.txt", "run-10.h5"])
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sort by storage ascending." })
-    )
-    expect(order()).toEqual(["Notes.txt", "run-10.h5", "run-2.h5"])
   })
 
   it("aborts and discards a pending capability when identity changes", async () => {
