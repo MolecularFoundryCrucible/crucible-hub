@@ -94,7 +94,7 @@ export function EntityWorkspacePending({
 function pendingSection(kind: EntityWorkspacePendingKind, pathname: string) {
   if (pathname.endsWith("/graph")) return "graph"
   if (pathname.endsWith("/processing")) return "processing"
-  if (pathname.includes("/settings") || pathname.endsWith("/manage")) {
+  if (pathname.endsWith("/manage")) {
     return "manage"
   }
   if (pathname.endsWith("/overview")) return "overview"

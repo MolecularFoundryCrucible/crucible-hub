@@ -535,6 +535,18 @@ export function ProjectJoinRequestsCard({
 }: {
   projectMfid: string
 }) {
+  const scope = useWorkspaceScope()
+  const filters: Omit<JoinRequestFilters, "limit"> = {
+    projectMfid,
+    scope: "reviewable",
+    status: "pending",
+  }
+  const result = useInfiniteQuery(
+    joinRequestsInfiniteQueryOptions(scope, filters)
+  )
+  if (result.isPending || result.data?.pages[0]?.items.length === 0) {
+    return null
+  }
   return (
     <JoinRequestQueue
       action={
@@ -543,7 +555,7 @@ export function ProjectJoinRequestsCard({
         />
       }
       emptyTitle="No requests to join"
-      filters={{ projectMfid, scope: "reviewable", status: "pending" }}
+      filters={filters}
       paginate={false}
       title="Join requests"
     />

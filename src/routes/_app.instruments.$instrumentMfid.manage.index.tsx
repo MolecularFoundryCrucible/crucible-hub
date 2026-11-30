@@ -4,7 +4,7 @@ import { preloadResourceDetail } from "@/data/crucible/resources.queries"
 import { InstrumentManagePage } from "@/features/instruments/instrument-settings-page"
 
 export const Route = createFileRoute(
-  "/_app/instruments/$instrumentMfid/settings/"
+  "/_app/instruments/$instrumentMfid/manage/"
 )({
   loader: async ({ context, parentMatchPromise }) => {
     const parent = (await parentMatchPromise).loaderData

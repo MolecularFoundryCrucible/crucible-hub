@@ -59,12 +59,12 @@ import { Route as AppDatasetsDatasetMfidManageRouteImport } from './routes/_app.
 import { Route as AppDatasetsDatasetMfidProcessingRouteImport } from './routes/_app.datasets.$datasetMfid.processing'
 import { Route as AppInstrumentsInstrumentMfidIndexRouteImport } from './routes/_app.instruments.$instrumentMfid.index'
 import { Route as AppInstrumentsInstrumentMfidDatasetsRouteImport } from './routes/_app.instruments.$instrumentMfid.datasets'
+import { Route as AppInstrumentsInstrumentMfidManageRouteImport } from './routes/_app.instruments.$instrumentMfid.manage'
 import { Route as AppInstrumentsInstrumentMfidOverviewRouteImport } from './routes/_app.instruments.$instrumentMfid.overview'
-import { Route as AppInstrumentsInstrumentMfidSettingsRouteImport } from './routes/_app.instruments.$instrumentMfid.settings'
 import { Route as AppProjectsProjectMfidIndexRouteImport } from './routes/_app.projects.$projectMfid.index'
+import { Route as AppProjectsProjectMfidManageRouteImport } from './routes/_app.projects.$projectMfid.manage'
 import { Route as AppProjectsProjectMfidMembersRouteImport } from './routes/_app.projects.$projectMfid.members'
 import { Route as AppProjectsProjectMfidOverviewRouteImport } from './routes/_app.projects.$projectMfid.overview'
-import { Route as AppProjectsProjectMfidSettingsRouteImport } from './routes/_app.projects.$projectMfid.settings'
 import { Route as AppSamplesSampleMfidIndexRouteImport } from './routes/_app.samples.$sampleMfid.index'
 import { Route as AppSamplesSampleMfidAccessRouteImport } from './routes/_app.samples.$sampleMfid.access'
 import { Route as AppSamplesSampleMfidGraphRouteImport } from './routes/_app.samples.$sampleMfid.graph'
@@ -78,13 +78,8 @@ import { Route as AppAdminServiceAccountsServiceAccountMfidIndexRouteImport } fr
 import { Route as AppAdminServiceAccountsServiceAccountMfidApiKeysRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.api-keys'
 import { Route as AppAdminServiceAccountsServiceAccountMfidSecurityRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.security'
 import { Route as AppAdminServiceAccountsServiceAccountMfidSignInHistoryRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid.sign-in-history'
-import { Route as AppInstrumentsInstrumentMfidSettingsIndexRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.index'
-import { Route as AppInstrumentsInstrumentMfidSettingsLifecycleRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.lifecycle'
-import { Route as AppInstrumentsInstrumentMfidSettingsOperatorsRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.operators'
-import { Route as AppInstrumentsInstrumentMfidSettingsOwnershipRouteImport } from './routes/_app.instruments.$instrumentMfid.settings.ownership'
-import { Route as AppProjectsProjectMfidSettingsIndexRouteImport } from './routes/_app.projects.$projectMfid.settings.index'
-import { Route as AppProjectsProjectMfidSettingsMembersRouteImport } from './routes/_app.projects.$projectMfid.settings.members'
-import { Route as AppProjectsProjectMfidSettingsOwnershipRouteImport } from './routes/_app.projects.$projectMfid.settings.ownership'
+import { Route as AppInstrumentsInstrumentMfidManageIndexRouteImport } from './routes/_app.instruments.$instrumentMfid.manage.index'
+import { Route as AppProjectsProjectMfidManageIndexRouteImport } from './routes/_app.projects.$projectMfid.manage.index'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -346,22 +341,28 @@ const AppInstrumentsInstrumentMfidDatasetsRoute =
     path: '/datasets',
     getParentRoute: () => AppInstrumentsInstrumentMfidRoute,
   } as any)
+const AppInstrumentsInstrumentMfidManageRoute =
+  AppInstrumentsInstrumentMfidManageRouteImport.update({
+    id: '/manage',
+    path: '/manage',
+    getParentRoute: () => AppInstrumentsInstrumentMfidRoute,
+  } as any)
 const AppInstrumentsInstrumentMfidOverviewRoute =
   AppInstrumentsInstrumentMfidOverviewRouteImport.update({
     id: '/overview',
     path: '/overview',
     getParentRoute: () => AppInstrumentsInstrumentMfidRoute,
   } as any)
-const AppInstrumentsInstrumentMfidSettingsRoute =
-  AppInstrumentsInstrumentMfidSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
-    getParentRoute: () => AppInstrumentsInstrumentMfidRoute,
-  } as any)
 const AppProjectsProjectMfidIndexRoute =
   AppProjectsProjectMfidIndexRouteImport.update({
     id: '/',
     path: '/',
+    getParentRoute: () => AppProjectsProjectMfidRoute,
+  } as any)
+const AppProjectsProjectMfidManageRoute =
+  AppProjectsProjectMfidManageRouteImport.update({
+    id: '/manage',
+    path: '/manage',
     getParentRoute: () => AppProjectsProjectMfidRoute,
   } as any)
 const AppProjectsProjectMfidMembersRoute =
@@ -374,12 +375,6 @@ const AppProjectsProjectMfidOverviewRoute =
   AppProjectsProjectMfidOverviewRouteImport.update({
     id: '/overview',
     path: '/overview',
-    getParentRoute: () => AppProjectsProjectMfidRoute,
-  } as any)
-const AppProjectsProjectMfidSettingsRoute =
-  AppProjectsProjectMfidSettingsRouteImport.update({
-    id: '/settings',
-    path: '/settings',
     getParentRoute: () => AppProjectsProjectMfidRoute,
   } as any)
 const AppSamplesSampleMfidIndexRoute =
@@ -455,47 +450,17 @@ const AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute =
     path: '/sign-in-history',
     getParentRoute: () => AppAdminServiceAccountsServiceAccountMfidRoute,
   } as any)
-const AppInstrumentsInstrumentMfidSettingsIndexRoute =
-  AppInstrumentsInstrumentMfidSettingsIndexRouteImport.update({
+const AppInstrumentsInstrumentMfidManageIndexRoute =
+  AppInstrumentsInstrumentMfidManageIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AppInstrumentsInstrumentMfidSettingsRoute,
+    getParentRoute: () => AppInstrumentsInstrumentMfidManageRoute,
   } as any)
-const AppInstrumentsInstrumentMfidSettingsLifecycleRoute =
-  AppInstrumentsInstrumentMfidSettingsLifecycleRouteImport.update({
-    id: '/lifecycle',
-    path: '/lifecycle',
-    getParentRoute: () => AppInstrumentsInstrumentMfidSettingsRoute,
-  } as any)
-const AppInstrumentsInstrumentMfidSettingsOperatorsRoute =
-  AppInstrumentsInstrumentMfidSettingsOperatorsRouteImport.update({
-    id: '/operators',
-    path: '/operators',
-    getParentRoute: () => AppInstrumentsInstrumentMfidSettingsRoute,
-  } as any)
-const AppInstrumentsInstrumentMfidSettingsOwnershipRoute =
-  AppInstrumentsInstrumentMfidSettingsOwnershipRouteImport.update({
-    id: '/ownership',
-    path: '/ownership',
-    getParentRoute: () => AppInstrumentsInstrumentMfidSettingsRoute,
-  } as any)
-const AppProjectsProjectMfidSettingsIndexRoute =
-  AppProjectsProjectMfidSettingsIndexRouteImport.update({
+const AppProjectsProjectMfidManageIndexRoute =
+  AppProjectsProjectMfidManageIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AppProjectsProjectMfidSettingsRoute,
-  } as any)
-const AppProjectsProjectMfidSettingsMembersRoute =
-  AppProjectsProjectMfidSettingsMembersRouteImport.update({
-    id: '/members',
-    path: '/members',
-    getParentRoute: () => AppProjectsProjectMfidSettingsRoute,
-  } as any)
-const AppProjectsProjectMfidSettingsOwnershipRoute =
-  AppProjectsProjectMfidSettingsOwnershipRouteImport.update({
-    id: '/ownership',
-    path: '/ownership',
-    getParentRoute: () => AppProjectsProjectMfidSettingsRoute,
+    getParentRoute: () => AppProjectsProjectMfidManageRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -544,11 +509,11 @@ export interface FileRoutesByFullPath {
   '/datasets/$datasetMfid/manage': typeof AppDatasetsDatasetMfidManageRoute
   '/datasets/$datasetMfid/processing': typeof AppDatasetsDatasetMfidProcessingRoute
   '/instruments/$instrumentMfid/datasets': typeof AppInstrumentsInstrumentMfidDatasetsRoute
+  '/instruments/$instrumentMfid/manage': typeof AppInstrumentsInstrumentMfidManageRouteWithChildren
   '/instruments/$instrumentMfid/overview': typeof AppInstrumentsInstrumentMfidOverviewRoute
-  '/instruments/$instrumentMfid/settings': typeof AppInstrumentsInstrumentMfidSettingsRouteWithChildren
+  '/projects/$projectMfid/manage': typeof AppProjectsProjectMfidManageRouteWithChildren
   '/projects/$projectMfid/members': typeof AppProjectsProjectMfidMembersRoute
   '/projects/$projectMfid/overview': typeof AppProjectsProjectMfidOverviewRoute
-  '/projects/$projectMfid/settings': typeof AppProjectsProjectMfidSettingsRouteWithChildren
   '/samples/$sampleMfid/access': typeof AppSamplesSampleMfidAccessRoute
   '/samples/$sampleMfid/graph': typeof AppSamplesSampleMfidGraphRoute
   '/samples/$sampleMfid/manage': typeof AppSamplesSampleMfidManageRoute
@@ -566,14 +531,9 @@ export interface FileRoutesByFullPath {
   '/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
   '/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
-  '/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
-  '/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
-  '/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
-  '/projects/$projectMfid/settings/members': typeof AppProjectsProjectMfidSettingsMembersRoute
-  '/projects/$projectMfid/settings/ownership': typeof AppProjectsProjectMfidSettingsOwnershipRoute
   '/admin/service-accounts/$serviceAccountMfid/': typeof AppAdminServiceAccountsServiceAccountMfidIndexRoute
-  '/instruments/$instrumentMfid/settings/': typeof AppInstrumentsInstrumentMfidSettingsIndexRoute
-  '/projects/$projectMfid/settings/': typeof AppProjectsProjectMfidSettingsIndexRoute
+  '/instruments/$instrumentMfid/manage/': typeof AppInstrumentsInstrumentMfidManageIndexRoute
+  '/projects/$projectMfid/manage/': typeof AppProjectsProjectMfidManageIndexRoute
 }
 export interface FileRoutesByTo {
   '/fixture-uploads': typeof FixtureUploadsRoute
@@ -634,14 +594,9 @@ export interface FileRoutesByTo {
   '/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
   '/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
-  '/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
-  '/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
-  '/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
-  '/projects/$projectMfid/settings/members': typeof AppProjectsProjectMfidSettingsMembersRoute
-  '/projects/$projectMfid/settings/ownership': typeof AppProjectsProjectMfidSettingsOwnershipRoute
   '/admin/service-accounts/$serviceAccountMfid': typeof AppAdminServiceAccountsServiceAccountMfidIndexRoute
-  '/instruments/$instrumentMfid/settings': typeof AppInstrumentsInstrumentMfidSettingsIndexRoute
-  '/projects/$projectMfid/settings': typeof AppProjectsProjectMfidSettingsIndexRoute
+  '/instruments/$instrumentMfid/manage': typeof AppInstrumentsInstrumentMfidManageIndexRoute
+  '/projects/$projectMfid/manage': typeof AppProjectsProjectMfidManageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -691,11 +646,11 @@ export interface FileRoutesById {
   '/_app/datasets/$datasetMfid/manage': typeof AppDatasetsDatasetMfidManageRoute
   '/_app/datasets/$datasetMfid/processing': typeof AppDatasetsDatasetMfidProcessingRoute
   '/_app/instruments/$instrumentMfid/datasets': typeof AppInstrumentsInstrumentMfidDatasetsRoute
+  '/_app/instruments/$instrumentMfid/manage': typeof AppInstrumentsInstrumentMfidManageRouteWithChildren
   '/_app/instruments/$instrumentMfid/overview': typeof AppInstrumentsInstrumentMfidOverviewRoute
-  '/_app/instruments/$instrumentMfid/settings': typeof AppInstrumentsInstrumentMfidSettingsRouteWithChildren
+  '/_app/projects/$projectMfid/manage': typeof AppProjectsProjectMfidManageRouteWithChildren
   '/_app/projects/$projectMfid/members': typeof AppProjectsProjectMfidMembersRoute
   '/_app/projects/$projectMfid/overview': typeof AppProjectsProjectMfidOverviewRoute
-  '/_app/projects/$projectMfid/settings': typeof AppProjectsProjectMfidSettingsRouteWithChildren
   '/_app/samples/$sampleMfid/access': typeof AppSamplesSampleMfidAccessRoute
   '/_app/samples/$sampleMfid/graph': typeof AppSamplesSampleMfidGraphRoute
   '/_app/samples/$sampleMfid/manage': typeof AppSamplesSampleMfidManageRoute
@@ -713,14 +668,9 @@ export interface FileRoutesById {
   '/_app/admin/service-accounts/$serviceAccountMfid/api-keys': typeof AppAdminServiceAccountsServiceAccountMfidApiKeysRoute
   '/_app/admin/service-accounts/$serviceAccountMfid/security': typeof AppAdminServiceAccountsServiceAccountMfidSecurityRoute
   '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history': typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRoute
-  '/_app/instruments/$instrumentMfid/settings/lifecycle': typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
-  '/_app/instruments/$instrumentMfid/settings/operators': typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
-  '/_app/instruments/$instrumentMfid/settings/ownership': typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
-  '/_app/projects/$projectMfid/settings/members': typeof AppProjectsProjectMfidSettingsMembersRoute
-  '/_app/projects/$projectMfid/settings/ownership': typeof AppProjectsProjectMfidSettingsOwnershipRoute
   '/_app/admin/service-accounts/$serviceAccountMfid/': typeof AppAdminServiceAccountsServiceAccountMfidIndexRoute
-  '/_app/instruments/$instrumentMfid/settings/': typeof AppInstrumentsInstrumentMfidSettingsIndexRoute
-  '/_app/projects/$projectMfid/settings/': typeof AppProjectsProjectMfidSettingsIndexRoute
+  '/_app/instruments/$instrumentMfid/manage/': typeof AppInstrumentsInstrumentMfidManageIndexRoute
+  '/_app/projects/$projectMfid/manage/': typeof AppProjectsProjectMfidManageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -770,11 +720,11 @@ export interface FileRouteTypes {
     | '/datasets/$datasetMfid/manage'
     | '/datasets/$datasetMfid/processing'
     | '/instruments/$instrumentMfid/datasets'
+    | '/instruments/$instrumentMfid/manage'
     | '/instruments/$instrumentMfid/overview'
-    | '/instruments/$instrumentMfid/settings'
+    | '/projects/$projectMfid/manage'
     | '/projects/$projectMfid/members'
     | '/projects/$projectMfid/overview'
-    | '/projects/$projectMfid/settings'
     | '/samples/$sampleMfid/access'
     | '/samples/$sampleMfid/graph'
     | '/samples/$sampleMfid/manage'
@@ -792,14 +742,9 @@ export interface FileRouteTypes {
     | '/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/admin/service-accounts/$serviceAccountMfid/security'
     | '/admin/service-accounts/$serviceAccountMfid/sign-in-history'
-    | '/instruments/$instrumentMfid/settings/lifecycle'
-    | '/instruments/$instrumentMfid/settings/operators'
-    | '/instruments/$instrumentMfid/settings/ownership'
-    | '/projects/$projectMfid/settings/members'
-    | '/projects/$projectMfid/settings/ownership'
     | '/admin/service-accounts/$serviceAccountMfid/'
-    | '/instruments/$instrumentMfid/settings/'
-    | '/projects/$projectMfid/settings/'
+    | '/instruments/$instrumentMfid/manage/'
+    | '/projects/$projectMfid/manage/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/fixture-uploads'
@@ -860,14 +805,9 @@ export interface FileRouteTypes {
     | '/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/admin/service-accounts/$serviceAccountMfid/security'
     | '/admin/service-accounts/$serviceAccountMfid/sign-in-history'
-    | '/instruments/$instrumentMfid/settings/lifecycle'
-    | '/instruments/$instrumentMfid/settings/operators'
-    | '/instruments/$instrumentMfid/settings/ownership'
-    | '/projects/$projectMfid/settings/members'
-    | '/projects/$projectMfid/settings/ownership'
     | '/admin/service-accounts/$serviceAccountMfid'
-    | '/instruments/$instrumentMfid/settings'
-    | '/projects/$projectMfid/settings'
+    | '/instruments/$instrumentMfid/manage'
+    | '/projects/$projectMfid/manage'
   id:
     | '__root__'
     | '/_app'
@@ -916,11 +856,11 @@ export interface FileRouteTypes {
     | '/_app/datasets/$datasetMfid/manage'
     | '/_app/datasets/$datasetMfid/processing'
     | '/_app/instruments/$instrumentMfid/datasets'
+    | '/_app/instruments/$instrumentMfid/manage'
     | '/_app/instruments/$instrumentMfid/overview'
-    | '/_app/instruments/$instrumentMfid/settings'
+    | '/_app/projects/$projectMfid/manage'
     | '/_app/projects/$projectMfid/members'
     | '/_app/projects/$projectMfid/overview'
-    | '/_app/projects/$projectMfid/settings'
     | '/_app/samples/$sampleMfid/access'
     | '/_app/samples/$sampleMfid/graph'
     | '/_app/samples/$sampleMfid/manage'
@@ -938,14 +878,9 @@ export interface FileRouteTypes {
     | '/_app/admin/service-accounts/$serviceAccountMfid/api-keys'
     | '/_app/admin/service-accounts/$serviceAccountMfid/security'
     | '/_app/admin/service-accounts/$serviceAccountMfid/sign-in-history'
-    | '/_app/instruments/$instrumentMfid/settings/lifecycle'
-    | '/_app/instruments/$instrumentMfid/settings/operators'
-    | '/_app/instruments/$instrumentMfid/settings/ownership'
-    | '/_app/projects/$projectMfid/settings/members'
-    | '/_app/projects/$projectMfid/settings/ownership'
     | '/_app/admin/service-accounts/$serviceAccountMfid/'
-    | '/_app/instruments/$instrumentMfid/settings/'
-    | '/_app/projects/$projectMfid/settings/'
+    | '/_app/instruments/$instrumentMfid/manage/'
+    | '/_app/projects/$projectMfid/manage/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1318,6 +1253,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInstrumentsInstrumentMfidDatasetsRouteImport
       parentRoute: typeof AppInstrumentsInstrumentMfidRoute
     }
+    '/_app/instruments/$instrumentMfid/manage': {
+      id: '/_app/instruments/$instrumentMfid/manage'
+      path: '/manage'
+      fullPath: '/instruments/$instrumentMfid/manage'
+      preLoaderRoute: typeof AppInstrumentsInstrumentMfidManageRouteImport
+      parentRoute: typeof AppInstrumentsInstrumentMfidRoute
+    }
     '/_app/instruments/$instrumentMfid/overview': {
       id: '/_app/instruments/$instrumentMfid/overview'
       path: '/overview'
@@ -1325,18 +1267,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppInstrumentsInstrumentMfidOverviewRouteImport
       parentRoute: typeof AppInstrumentsInstrumentMfidRoute
     }
-    '/_app/instruments/$instrumentMfid/settings': {
-      id: '/_app/instruments/$instrumentMfid/settings'
-      path: '/settings'
-      fullPath: '/instruments/$instrumentMfid/settings'
-      preLoaderRoute: typeof AppInstrumentsInstrumentMfidSettingsRouteImport
-      parentRoute: typeof AppInstrumentsInstrumentMfidRoute
-    }
     '/_app/projects/$projectMfid/': {
       id: '/_app/projects/$projectMfid/'
       path: '/'
       fullPath: '/projects/$projectMfid/'
       preLoaderRoute: typeof AppProjectsProjectMfidIndexRouteImport
+      parentRoute: typeof AppProjectsProjectMfidRoute
+    }
+    '/_app/projects/$projectMfid/manage': {
+      id: '/_app/projects/$projectMfid/manage'
+      path: '/manage'
+      fullPath: '/projects/$projectMfid/manage'
+      preLoaderRoute: typeof AppProjectsProjectMfidManageRouteImport
       parentRoute: typeof AppProjectsProjectMfidRoute
     }
     '/_app/projects/$projectMfid/members': {
@@ -1351,13 +1293,6 @@ declare module '@tanstack/react-router' {
       path: '/overview'
       fullPath: '/projects/$projectMfid/overview'
       preLoaderRoute: typeof AppProjectsProjectMfidOverviewRouteImport
-      parentRoute: typeof AppProjectsProjectMfidRoute
-    }
-    '/_app/projects/$projectMfid/settings': {
-      id: '/_app/projects/$projectMfid/settings'
-      path: '/settings'
-      fullPath: '/projects/$projectMfid/settings'
-      preLoaderRoute: typeof AppProjectsProjectMfidSettingsRouteImport
       parentRoute: typeof AppProjectsProjectMfidRoute
     }
     '/_app/samples/$sampleMfid/': {
@@ -1451,54 +1386,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminServiceAccountsServiceAccountMfidSignInHistoryRouteImport
       parentRoute: typeof AppAdminServiceAccountsServiceAccountMfidRoute
     }
-    '/_app/instruments/$instrumentMfid/settings/': {
-      id: '/_app/instruments/$instrumentMfid/settings/'
+    '/_app/instruments/$instrumentMfid/manage/': {
+      id: '/_app/instruments/$instrumentMfid/manage/'
       path: '/'
-      fullPath: '/instruments/$instrumentMfid/settings/'
-      preLoaderRoute: typeof AppInstrumentsInstrumentMfidSettingsIndexRouteImport
-      parentRoute: typeof AppInstrumentsInstrumentMfidSettingsRoute
+      fullPath: '/instruments/$instrumentMfid/manage/'
+      preLoaderRoute: typeof AppInstrumentsInstrumentMfidManageIndexRouteImport
+      parentRoute: typeof AppInstrumentsInstrumentMfidManageRoute
     }
-    '/_app/instruments/$instrumentMfid/settings/lifecycle': {
-      id: '/_app/instruments/$instrumentMfid/settings/lifecycle'
-      path: '/lifecycle'
-      fullPath: '/instruments/$instrumentMfid/settings/lifecycle'
-      preLoaderRoute: typeof AppInstrumentsInstrumentMfidSettingsLifecycleRouteImport
-      parentRoute: typeof AppInstrumentsInstrumentMfidSettingsRoute
-    }
-    '/_app/instruments/$instrumentMfid/settings/operators': {
-      id: '/_app/instruments/$instrumentMfid/settings/operators'
-      path: '/operators'
-      fullPath: '/instruments/$instrumentMfid/settings/operators'
-      preLoaderRoute: typeof AppInstrumentsInstrumentMfidSettingsOperatorsRouteImport
-      parentRoute: typeof AppInstrumentsInstrumentMfidSettingsRoute
-    }
-    '/_app/instruments/$instrumentMfid/settings/ownership': {
-      id: '/_app/instruments/$instrumentMfid/settings/ownership'
-      path: '/ownership'
-      fullPath: '/instruments/$instrumentMfid/settings/ownership'
-      preLoaderRoute: typeof AppInstrumentsInstrumentMfidSettingsOwnershipRouteImport
-      parentRoute: typeof AppInstrumentsInstrumentMfidSettingsRoute
-    }
-    '/_app/projects/$projectMfid/settings/': {
-      id: '/_app/projects/$projectMfid/settings/'
+    '/_app/projects/$projectMfid/manage/': {
+      id: '/_app/projects/$projectMfid/manage/'
       path: '/'
-      fullPath: '/projects/$projectMfid/settings/'
-      preLoaderRoute: typeof AppProjectsProjectMfidSettingsIndexRouteImport
-      parentRoute: typeof AppProjectsProjectMfidSettingsRoute
-    }
-    '/_app/projects/$projectMfid/settings/members': {
-      id: '/_app/projects/$projectMfid/settings/members'
-      path: '/members'
-      fullPath: '/projects/$projectMfid/settings/members'
-      preLoaderRoute: typeof AppProjectsProjectMfidSettingsMembersRouteImport
-      parentRoute: typeof AppProjectsProjectMfidSettingsRoute
-    }
-    '/_app/projects/$projectMfid/settings/ownership': {
-      id: '/_app/projects/$projectMfid/settings/ownership'
-      path: '/ownership'
-      fullPath: '/projects/$projectMfid/settings/ownership'
-      preLoaderRoute: typeof AppProjectsProjectMfidSettingsOwnershipRouteImport
-      parentRoute: typeof AppProjectsProjectMfidSettingsRoute
+      fullPath: '/projects/$projectMfid/manage/'
+      preLoaderRoute: typeof AppProjectsProjectMfidManageIndexRouteImport
+      parentRoute: typeof AppProjectsProjectMfidManageRoute
     }
   }
 }
@@ -1546,34 +1446,25 @@ const AppDatasetsDatasetMfidRouteWithChildren =
     AppDatasetsDatasetMfidRouteChildren,
   )
 
-interface AppInstrumentsInstrumentMfidSettingsRouteChildren {
-  AppInstrumentsInstrumentMfidSettingsLifecycleRoute: typeof AppInstrumentsInstrumentMfidSettingsLifecycleRoute
-  AppInstrumentsInstrumentMfidSettingsOperatorsRoute: typeof AppInstrumentsInstrumentMfidSettingsOperatorsRoute
-  AppInstrumentsInstrumentMfidSettingsOwnershipRoute: typeof AppInstrumentsInstrumentMfidSettingsOwnershipRoute
-  AppInstrumentsInstrumentMfidSettingsIndexRoute: typeof AppInstrumentsInstrumentMfidSettingsIndexRoute
+interface AppInstrumentsInstrumentMfidManageRouteChildren {
+  AppInstrumentsInstrumentMfidManageIndexRoute: typeof AppInstrumentsInstrumentMfidManageIndexRoute
 }
 
-const AppInstrumentsInstrumentMfidSettingsRouteChildren: AppInstrumentsInstrumentMfidSettingsRouteChildren =
+const AppInstrumentsInstrumentMfidManageRouteChildren: AppInstrumentsInstrumentMfidManageRouteChildren =
   {
-    AppInstrumentsInstrumentMfidSettingsLifecycleRoute:
-      AppInstrumentsInstrumentMfidSettingsLifecycleRoute,
-    AppInstrumentsInstrumentMfidSettingsOperatorsRoute:
-      AppInstrumentsInstrumentMfidSettingsOperatorsRoute,
-    AppInstrumentsInstrumentMfidSettingsOwnershipRoute:
-      AppInstrumentsInstrumentMfidSettingsOwnershipRoute,
-    AppInstrumentsInstrumentMfidSettingsIndexRoute:
-      AppInstrumentsInstrumentMfidSettingsIndexRoute,
+    AppInstrumentsInstrumentMfidManageIndexRoute:
+      AppInstrumentsInstrumentMfidManageIndexRoute,
   }
 
-const AppInstrumentsInstrumentMfidSettingsRouteWithChildren =
-  AppInstrumentsInstrumentMfidSettingsRoute._addFileChildren(
-    AppInstrumentsInstrumentMfidSettingsRouteChildren,
+const AppInstrumentsInstrumentMfidManageRouteWithChildren =
+  AppInstrumentsInstrumentMfidManageRoute._addFileChildren(
+    AppInstrumentsInstrumentMfidManageRouteChildren,
   )
 
 interface AppInstrumentsInstrumentMfidRouteChildren {
   AppInstrumentsInstrumentMfidDatasetsRoute: typeof AppInstrumentsInstrumentMfidDatasetsRoute
+  AppInstrumentsInstrumentMfidManageRoute: typeof AppInstrumentsInstrumentMfidManageRouteWithChildren
   AppInstrumentsInstrumentMfidOverviewRoute: typeof AppInstrumentsInstrumentMfidOverviewRoute
-  AppInstrumentsInstrumentMfidSettingsRoute: typeof AppInstrumentsInstrumentMfidSettingsRouteWithChildren
   AppInstrumentsInstrumentMfidIndexRoute: typeof AppInstrumentsInstrumentMfidIndexRoute
 }
 
@@ -1581,10 +1472,10 @@ const AppInstrumentsInstrumentMfidRouteChildren: AppInstrumentsInstrumentMfidRou
   {
     AppInstrumentsInstrumentMfidDatasetsRoute:
       AppInstrumentsInstrumentMfidDatasetsRoute,
+    AppInstrumentsInstrumentMfidManageRoute:
+      AppInstrumentsInstrumentMfidManageRouteWithChildren,
     AppInstrumentsInstrumentMfidOverviewRoute:
       AppInstrumentsInstrumentMfidOverviewRoute,
-    AppInstrumentsInstrumentMfidSettingsRoute:
-      AppInstrumentsInstrumentMfidSettingsRouteWithChildren,
     AppInstrumentsInstrumentMfidIndexRoute:
       AppInstrumentsInstrumentMfidIndexRoute,
   }
@@ -1594,40 +1485,34 @@ const AppInstrumentsInstrumentMfidRouteWithChildren =
     AppInstrumentsInstrumentMfidRouteChildren,
   )
 
-interface AppProjectsProjectMfidSettingsRouteChildren {
-  AppProjectsProjectMfidSettingsMembersRoute: typeof AppProjectsProjectMfidSettingsMembersRoute
-  AppProjectsProjectMfidSettingsOwnershipRoute: typeof AppProjectsProjectMfidSettingsOwnershipRoute
-  AppProjectsProjectMfidSettingsIndexRoute: typeof AppProjectsProjectMfidSettingsIndexRoute
+interface AppProjectsProjectMfidManageRouteChildren {
+  AppProjectsProjectMfidManageIndexRoute: typeof AppProjectsProjectMfidManageIndexRoute
 }
 
-const AppProjectsProjectMfidSettingsRouteChildren: AppProjectsProjectMfidSettingsRouteChildren =
+const AppProjectsProjectMfidManageRouteChildren: AppProjectsProjectMfidManageRouteChildren =
   {
-    AppProjectsProjectMfidSettingsMembersRoute:
-      AppProjectsProjectMfidSettingsMembersRoute,
-    AppProjectsProjectMfidSettingsOwnershipRoute:
-      AppProjectsProjectMfidSettingsOwnershipRoute,
-    AppProjectsProjectMfidSettingsIndexRoute:
-      AppProjectsProjectMfidSettingsIndexRoute,
+    AppProjectsProjectMfidManageIndexRoute:
+      AppProjectsProjectMfidManageIndexRoute,
   }
 
-const AppProjectsProjectMfidSettingsRouteWithChildren =
-  AppProjectsProjectMfidSettingsRoute._addFileChildren(
-    AppProjectsProjectMfidSettingsRouteChildren,
+const AppProjectsProjectMfidManageRouteWithChildren =
+  AppProjectsProjectMfidManageRoute._addFileChildren(
+    AppProjectsProjectMfidManageRouteChildren,
   )
 
 interface AppProjectsProjectMfidRouteChildren {
+  AppProjectsProjectMfidManageRoute: typeof AppProjectsProjectMfidManageRouteWithChildren
   AppProjectsProjectMfidMembersRoute: typeof AppProjectsProjectMfidMembersRoute
   AppProjectsProjectMfidOverviewRoute: typeof AppProjectsProjectMfidOverviewRoute
-  AppProjectsProjectMfidSettingsRoute: typeof AppProjectsProjectMfidSettingsRouteWithChildren
   AppProjectsProjectMfidIndexRoute: typeof AppProjectsProjectMfidIndexRoute
 }
 
 const AppProjectsProjectMfidRouteChildren: AppProjectsProjectMfidRouteChildren =
   {
+    AppProjectsProjectMfidManageRoute:
+      AppProjectsProjectMfidManageRouteWithChildren,
     AppProjectsProjectMfidMembersRoute: AppProjectsProjectMfidMembersRoute,
     AppProjectsProjectMfidOverviewRoute: AppProjectsProjectMfidOverviewRoute,
-    AppProjectsProjectMfidSettingsRoute:
-      AppProjectsProjectMfidSettingsRouteWithChildren,
     AppProjectsProjectMfidIndexRoute: AppProjectsProjectMfidIndexRoute,
   }
 
