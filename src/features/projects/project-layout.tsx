@@ -105,7 +105,12 @@ export function ProjectWorkspace() {
               projectMfid={project.unique_id}
               projectName={displayName}
             />
-          ) : null
+          ) : (
+            <ResourceCreationActions
+              projectMfid={project.unique_id}
+              variant="outline"
+            />
+          )
         }
         icon={<ResourceTypeIcon className="size-5" type="project" />}
         identifier={
@@ -118,18 +123,12 @@ export function ProjectWorkspace() {
 
       <ResourceSectionNavigation
         actions={
-          <>
-            <ResourceCreationActions
-              projectMfid={project.unique_id}
-              variant="outline"
-            />
-            <EntityRefreshAction
-              label={`Refresh details for ${displayName}`}
-              queryKey={projectOptions.queryKey}
-              refreshedAt={dataUpdatedAt}
-              subject="Project details"
-            />
-          </>
+          <EntityRefreshAction
+            label={`Refresh details for ${displayName}`}
+            queryKey={projectOptions.queryKey}
+            refreshedAt={dataUpdatedAt}
+            subject="Project details"
+          />
         }
         label="Project sections"
       >

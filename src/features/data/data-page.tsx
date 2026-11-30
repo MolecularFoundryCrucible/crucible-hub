@@ -185,7 +185,7 @@ export function DataRoutePending() {
 function DataPageHeader() {
   return (
     <PageHeader
-      actions={<ResourceCreationActions />}
+      actions={<ResourceCreationActions variant="outline" />}
       divider={false}
       title="Samples and Datasets"
     />

@@ -891,10 +891,6 @@ body {
   grid-row: 2;
 }
 
-.page-header-inline {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
 .disclosure[open] > .disclosure-summary > .disclosure-icon {
   transform: rotate(90deg);
 }

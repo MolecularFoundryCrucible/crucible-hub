@@ -3,7 +3,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
 export function PageHeader({
-  actionLayout = "inline",
   actions,
   avatar,
   description,
@@ -13,7 +12,6 @@ export function PageHeader({
   identifier,
   title,
 }: {
-  actionLayout?: "inline" | "stacked"
   actions?: React.ReactNode
   /** Shown in place of the icon well, for a person. */
   avatar?: React.ReactNode
@@ -28,14 +26,11 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "gap-4",
-        divider && "border-b pb-6",
-        actionLayout === "inline"
-          ? "page-header-inline grid items-end"
-          : "flex flex-wrap items-end justify-between"
+        "flex flex-wrap items-end justify-between gap-4",
+        divider && "border-b pb-6"
       )}
     >
-      <div className="min-w-0 flex-1 basis-56">
+      <div className="max-w-full min-w-0 shrink-0 grow basis-auto">
         <div
           className={cn(
             "flex min-w-0 gap-2.5",
