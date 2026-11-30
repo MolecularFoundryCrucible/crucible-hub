@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { useState } from "react"
-import { Link, getRouteApi } from "@tanstack/react-router"
+import { Link, Outlet } from "@tanstack/react-router"
 import { ContentBoundary } from "@/components/crucible/content-layout"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
@@ -53,9 +53,6 @@ import { useClearRecentHistory } from "@/features/recently-viewed/recently-viewe
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { cn } from "@/lib/utils"
-
-const route = getRouteApi("/_app/preferences")
 
 const themeOptions = [
   { label: "System", value: "system" },
@@ -116,10 +113,10 @@ const datasetSequenceOptions = [
   { label: "Off", value: "off" },
 ] as const
 
-const preferenceTabs = [
-  { label: "General", value: "general" },
-  { label: "Browsing", value: "browsing" },
-  { label: "History", value: "history" },
+const preferenceSections = [
+  { label: "General", to: "/preferences" },
+  { label: "Browsing", to: "/preferences/browsing" },
+  { label: "History", to: "/preferences/history" },
 ] as const
 
 function PreferenceField({
@@ -355,7 +352,7 @@ function LabelPrinterField() {
   )
 }
 
-function GeneralPreferences() {
+export function GeneralPreferences() {
   const { preferences, update } = useAccountPreferences()
   const { setTheme, theme } = useThemePreference()
 
@@ -391,7 +388,7 @@ function GeneralPreferences() {
   )
 }
 
-function BrowsingPreferences() {
+export function BrowsingPreferences() {
   const { preferences, update } = useAccountPreferences()
 
   return (
@@ -532,7 +529,7 @@ function BrowsingPreferences() {
   )
 }
 
-function HistoryPreferences() {
+export function HistoryPreferences() {
   const { preferences, update } = useAccountPreferences()
   const [clearOpen, setClearOpen] = useState(false)
   const clearHistory = useClearRecentHistory(() => setClearOpen(false))
@@ -586,7 +583,6 @@ export function PreferencesPage() {
   const scope = useWorkspaceScope()
   useSuspenseQuery(accountPreferencesQueryOptions(scope))
   const { saving } = useAccountPreferences()
-  const { tab = "general" } = route.useSearch()
 
   return (
     <PageLayout>
@@ -611,17 +607,15 @@ export function PreferencesPage() {
         }
         label="Preference sections"
       >
-        {preferenceTabs.map((item) => (
+        {preferenceSections.map((item) => (
           <Link
-            aria-current={item.value === tab ? "page" : undefined}
-            className={cn(
-              resourceSectionLinkClassName,
-              item.value === tab && resourceSectionActiveProps.className
-            )}
-            key={item.value}
+            activeOptions={{ exact: true, includeSearch: false }}
+            activeProps={resourceSectionActiveProps}
+            className={resourceSectionLinkClassName}
+            key={item.to}
             resetScroll={false}
-            search={item.value === "general" ? {} : { tab: item.value }}
-            to="/preferences"
+            to={item.to}
+            viewTransition
           >
             {item.label}
           </Link>
@@ -631,13 +625,7 @@ export function PreferencesPage() {
         <ContentBoundary width="reading">
           <Card>
             <CardContent>
-              {tab === "browsing" ? (
-                <BrowsingPreferences />
-              ) : tab === "history" ? (
-                <HistoryPreferences />
-              ) : (
-                <GeneralPreferences />
-              )}
+              <Outlet />
             </CardContent>
           </Card>
         </ContentBoundary>

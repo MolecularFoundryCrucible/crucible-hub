@@ -40,6 +40,9 @@ import { Route as AppDatasetsNewRouteImport } from './routes/_app.datasets.new'
 import { Route as AppInstrumentsIndexRouteImport } from './routes/_app.instruments.index'
 import { Route as AppInstrumentsInstrumentMfidRouteImport } from './routes/_app.instruments.$instrumentMfid'
 import { Route as AppInstrumentsNewRouteImport } from './routes/_app.instruments.new'
+import { Route as AppPreferencesIndexRouteImport } from './routes/_app.preferences.index'
+import { Route as AppPreferencesBrowsingRouteImport } from './routes/_app.preferences.browsing'
+import { Route as AppPreferencesHistoryRouteImport } from './routes/_app.preferences.history'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app.projects.index'
 import { Route as AppProjectsProjectMfidRouteImport } from './routes/_app.projects.$projectMfid'
 import { Route as AppProjectsNewRouteImport } from './routes/_app.projects.new'
@@ -235,6 +238,21 @@ const AppInstrumentsNewRoute = AppInstrumentsNewRouteImport.update({
   id: '/instruments/new',
   path: '/instruments/new',
   getParentRoute: () => AppRoute,
+} as any)
+const AppPreferencesIndexRoute = AppPreferencesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppPreferencesRoute,
+} as any)
+const AppPreferencesBrowsingRoute = AppPreferencesBrowsingRouteImport.update({
+  id: '/browsing',
+  path: '/browsing',
+  getParentRoute: () => AppPreferencesRoute,
+} as any)
+const AppPreferencesHistoryRoute = AppPreferencesHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AppPreferencesRoute,
 } as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
   id: '/projects/',
@@ -472,7 +490,7 @@ export interface FileRoutesByFullPath {
   '/data': typeof AppDataRoute
   '/deletion-requests': typeof AppDeletionRequestsRoute
   '/join-requests': typeof AppJoinRequestsRoute
-  '/preferences': typeof AppPreferencesRoute
+  '/preferences': typeof AppPreferencesRouteWithChildren
   '/search': typeof AppSearchRoute
   '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -492,6 +510,8 @@ export interface FileRoutesByFullPath {
   '/datasets/new': typeof AppDatasetsNewRoute
   '/instruments/$instrumentMfid': typeof AppInstrumentsInstrumentMfidRouteWithChildren
   '/instruments/new': typeof AppInstrumentsNewRoute
+  '/preferences/browsing': typeof AppPreferencesBrowsingRoute
+  '/preferences/history': typeof AppPreferencesHistoryRoute
   '/projects/$projectMfid': typeof AppProjectsProjectMfidRouteWithChildren
   '/projects/new': typeof AppProjectsNewRoute
   '/resources/$resourceMfid': typeof AppResourcesResourceMfidRoute
@@ -502,6 +522,7 @@ export interface FileRoutesByFullPath {
   '/files/$fileMfid/open': typeof FilesFileMfidOpenRoute
   '/account/': typeof AppAccountIndexRoute
   '/instruments/': typeof AppInstrumentsIndexRoute
+  '/preferences/': typeof AppPreferencesIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/admin/service-accounts/$serviceAccountMfid': typeof AppAdminServiceAccountsServiceAccountMfidRouteWithChildren
   '/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
@@ -542,7 +563,6 @@ export interface FileRoutesByTo {
   '/data': typeof AppDataRoute
   '/deletion-requests': typeof AppDeletionRequestsRoute
   '/join-requests': typeof AppJoinRequestsRoute
-  '/preferences': typeof AppPreferencesRoute
   '/search': typeof AppSearchRoute
   '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -561,6 +581,8 @@ export interface FileRoutesByTo {
   '/admin/workers': typeof AppAdminWorkersRoute
   '/datasets/new': typeof AppDatasetsNewRoute
   '/instruments/new': typeof AppInstrumentsNewRoute
+  '/preferences/browsing': typeof AppPreferencesBrowsingRoute
+  '/preferences/history': typeof AppPreferencesHistoryRoute
   '/projects/new': typeof AppProjectsNewRoute
   '/resources/$resourceMfid': typeof AppResourcesResourceMfidRoute
   '/samples/new': typeof AppSamplesNewRoute
@@ -568,6 +590,7 @@ export interface FileRoutesByTo {
   '/files/$fileMfid/open': typeof FilesFileMfidOpenRoute
   '/account': typeof AppAccountIndexRoute
   '/instruments': typeof AppInstrumentsIndexRoute
+  '/preferences': typeof AppPreferencesIndexRoute
   '/projects': typeof AppProjectsIndexRoute
   '/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
   '/datasets/$datasetMfid/graph': typeof AppDatasetsDatasetMfidGraphRoute
@@ -608,7 +631,7 @@ export interface FileRoutesById {
   '/_app/data': typeof AppDataRoute
   '/_app/deletion-requests': typeof AppDeletionRequestsRoute
   '/_app/join-requests': typeof AppJoinRequestsRoute
-  '/_app/preferences': typeof AppPreferencesRoute
+  '/_app/preferences': typeof AppPreferencesRouteWithChildren
   '/_app/search': typeof AppSearchRoute
   '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
@@ -629,6 +652,8 @@ export interface FileRoutesById {
   '/_app/datasets/new': typeof AppDatasetsNewRoute
   '/_app/instruments/$instrumentMfid': typeof AppInstrumentsInstrumentMfidRouteWithChildren
   '/_app/instruments/new': typeof AppInstrumentsNewRoute
+  '/_app/preferences/browsing': typeof AppPreferencesBrowsingRoute
+  '/_app/preferences/history': typeof AppPreferencesHistoryRoute
   '/_app/projects/$projectMfid': typeof AppProjectsProjectMfidRouteWithChildren
   '/_app/projects/new': typeof AppProjectsNewRoute
   '/_app/resources/$resourceMfid': typeof AppResourcesResourceMfidRoute
@@ -639,6 +664,7 @@ export interface FileRoutesById {
   '/files/$fileMfid/open': typeof FilesFileMfidOpenRoute
   '/_app/account/': typeof AppAccountIndexRoute
   '/_app/instruments/': typeof AppInstrumentsIndexRoute
+  '/_app/preferences/': typeof AppPreferencesIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/admin/service-accounts/$serviceAccountMfid': typeof AppAdminServiceAccountsServiceAccountMfidRouteWithChildren
   '/_app/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
@@ -703,6 +729,8 @@ export interface FileRouteTypes {
     | '/datasets/new'
     | '/instruments/$instrumentMfid'
     | '/instruments/new'
+    | '/preferences/browsing'
+    | '/preferences/history'
     | '/projects/$projectMfid'
     | '/projects/new'
     | '/resources/$resourceMfid'
@@ -713,6 +741,7 @@ export interface FileRouteTypes {
     | '/files/$fileMfid/open'
     | '/account/'
     | '/instruments/'
+    | '/preferences/'
     | '/projects/'
     | '/admin/service-accounts/$serviceAccountMfid'
     | '/datasets/$datasetMfid/access'
@@ -753,7 +782,6 @@ export interface FileRouteTypes {
     | '/data'
     | '/deletion-requests'
     | '/join-requests'
-    | '/preferences'
     | '/search'
     | '/account/setup'
     | '/auth/callback'
@@ -772,6 +800,8 @@ export interface FileRouteTypes {
     | '/admin/workers'
     | '/datasets/new'
     | '/instruments/new'
+    | '/preferences/browsing'
+    | '/preferences/history'
     | '/projects/new'
     | '/resources/$resourceMfid'
     | '/samples/new'
@@ -779,6 +809,7 @@ export interface FileRouteTypes {
     | '/files/$fileMfid/open'
     | '/account'
     | '/instruments'
+    | '/preferences'
     | '/projects'
     | '/datasets/$datasetMfid/access'
     | '/datasets/$datasetMfid/graph'
@@ -839,6 +870,8 @@ export interface FileRouteTypes {
     | '/_app/datasets/new'
     | '/_app/instruments/$instrumentMfid'
     | '/_app/instruments/new'
+    | '/_app/preferences/browsing'
+    | '/_app/preferences/history'
     | '/_app/projects/$projectMfid'
     | '/_app/projects/new'
     | '/_app/resources/$resourceMfid'
@@ -849,6 +882,7 @@ export interface FileRouteTypes {
     | '/files/$fileMfid/open'
     | '/_app/account/'
     | '/_app/instruments/'
+    | '/_app/preferences/'
     | '/_app/projects/'
     | '/_app/admin/service-accounts/$serviceAccountMfid'
     | '/_app/datasets/$datasetMfid/access'
@@ -1119,6 +1153,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/instruments/new'
       preLoaderRoute: typeof AppInstrumentsNewRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/_app/preferences/': {
+      id: '/_app/preferences/'
+      path: '/'
+      fullPath: '/preferences/'
+      preLoaderRoute: typeof AppPreferencesIndexRouteImport
+      parentRoute: typeof AppPreferencesRoute
+    }
+    '/_app/preferences/browsing': {
+      id: '/_app/preferences/browsing'
+      path: '/browsing'
+      fullPath: '/preferences/browsing'
+      preLoaderRoute: typeof AppPreferencesBrowsingRouteImport
+      parentRoute: typeof AppPreferencesRoute
+    }
+    '/_app/preferences/history': {
+      id: '/_app/preferences/history'
+      path: '/history'
+      fullPath: '/preferences/history'
+      preLoaderRoute: typeof AppPreferencesHistoryRouteImport
+      parentRoute: typeof AppPreferencesRoute
     }
     '/_app/projects/': {
       id: '/_app/projects/'
@@ -1423,6 +1478,22 @@ const AppAccountRouteWithChildren = AppAccountRoute._addFileChildren(
   AppAccountRouteChildren,
 )
 
+interface AppPreferencesRouteChildren {
+  AppPreferencesBrowsingRoute: typeof AppPreferencesBrowsingRoute
+  AppPreferencesHistoryRoute: typeof AppPreferencesHistoryRoute
+  AppPreferencesIndexRoute: typeof AppPreferencesIndexRoute
+}
+
+const AppPreferencesRouteChildren: AppPreferencesRouteChildren = {
+  AppPreferencesBrowsingRoute: AppPreferencesBrowsingRoute,
+  AppPreferencesHistoryRoute: AppPreferencesHistoryRoute,
+  AppPreferencesIndexRoute: AppPreferencesIndexRoute,
+}
+
+const AppPreferencesRouteWithChildren = AppPreferencesRoute._addFileChildren(
+  AppPreferencesRouteChildren,
+)
+
 interface AppDatasetsDatasetMfidRouteChildren {
   AppDatasetsDatasetMfidAccessRoute: typeof AppDatasetsDatasetMfidAccessRoute
   AppDatasetsDatasetMfidGraphRoute: typeof AppDatasetsDatasetMfidGraphRoute
@@ -1587,7 +1658,7 @@ interface AppRouteChildren {
   AppDataRoute: typeof AppDataRoute
   AppDeletionRequestsRoute: typeof AppDeletionRequestsRoute
   AppJoinRequestsRoute: typeof AppJoinRequestsRoute
-  AppPreferencesRoute: typeof AppPreferencesRoute
+  AppPreferencesRoute: typeof AppPreferencesRouteWithChildren
   AppSearchRoute: typeof AppSearchRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAdminWorkersRoute: typeof AppAdminWorkersRoute
@@ -1613,7 +1684,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDataRoute: AppDataRoute,
   AppDeletionRequestsRoute: AppDeletionRequestsRoute,
   AppJoinRequestsRoute: AppJoinRequestsRoute,
-  AppPreferencesRoute: AppPreferencesRoute,
+  AppPreferencesRoute: AppPreferencesRouteWithChildren,
   AppSearchRoute: AppSearchRoute,
   AppIndexRoute: AppIndexRoute,
   AppAdminWorkersRoute: AppAdminWorkersRoute,

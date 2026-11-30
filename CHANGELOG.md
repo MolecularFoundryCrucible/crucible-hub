@@ -8,6 +8,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 - Files in S3-compatible stores can be downloaded, renamed, replaced and ingested like files in Google Cloud Storage.
 - Project and instrument Manage tabs move to `/manage`, matching datasets and samples; `/settings` links no longer open, and a project's Manage tab drops the deletion-request preview and shows join requests only while some are pending.
+- On narrow screens a dataset or sample Overview shows Summary, Identity, Thumbnails, Files, Relationships and Scientific metadata in that order, and two counts that repeated the list below them are gone.
+- Preferences sections have their own addresses, `/preferences/browsing` and `/preferences/history`, replacing `?tab=`.
 - Administrators create API keys for any person or service account from its Security tab, including keys that never expire; the account keeps its other keys, so a service account's key can be replaced without downtime.
 - My profile, people and service accounts show API keys, Sign-in and Sessions as their own sections instead of one Security tab, and old Security links open the matching section.
 - Administrators create API keys for any person or service account from its API keys section, including keys that never expire; the account keeps its other keys, so a service account's key can be replaced without downtime.

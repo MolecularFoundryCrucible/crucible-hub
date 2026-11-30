@@ -493,13 +493,7 @@ function DataResults({
             values={search}
           />
         }
-        toolbarPrimary={
-          <DataTypeFilters
-            datasetLabel={collectionLabel("Datasets", datasetPage)}
-            kind={kind}
-            sampleLabel={collectionLabel("Samples", samplePage)}
-          />
-        }
+        toolbarPrimary={<DataTypeFilters kind={kind} />}
       >
         {!hasReadableData && (samplePending || datasetPending) ? (
           <CollectionTablePending label="data" presentation="resources" />
@@ -782,26 +776,11 @@ function DataBrowseFrame({
   )
 }
 
-function collectionLabel(
-  label: string,
-  page: { items: readonly unknown[]; total: number | null } | undefined
-) {
-  return page?.total == null ? label : `${label} (${page.total})`
-}
-
-function DataTypeFilters({
-  datasetLabel = "Datasets",
-  kind,
-  sampleLabel = "Samples",
-}: {
-  datasetLabel?: string
-  kind: DataKindFilter
-  sampleLabel?: string
-}) {
+function DataTypeFilters({ kind }: { kind: DataKindFilter }) {
   const navigate = route.useNavigate()
   const options = [
-    { label: sampleLabel, value: "samples" },
-    { label: datasetLabel, value: "datasets" },
+    { label: "Samples", value: "samples" },
+    { label: "Datasets", value: "datasets" },
   ] as const
 
   return (

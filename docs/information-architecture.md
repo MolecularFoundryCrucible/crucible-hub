@@ -6,6 +6,7 @@ This document owns Hub routes, navigation, shell behavior, and URL-backed workfl
 
 - Canonical paths use stable MFIDs; collection views keep validated state in the URL.
 - Global navigation, entity context, and section navigation stay visibly distinct.
+- A page's sections are routes shown as one row of section links, never tabs nested inside a section; a segmented control with a search parameter only switches views or filters of the same list, such as samples and datasets in Data or the views of a request queue.
 - Opening a resource from a collection or the inspector preserves the collection context.
 - Authorized public-safe representations are valid content, not failed loads.
 - Navigation uses real links, so browser history, new tabs, and modifier keys work natively.
@@ -52,7 +53,7 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 | `/deletion-requests`                                                                 | Deletion requests: `view=submitted`, `reviewable`, or `approved`                                                                                                                  |
 | `/join-requests`                                                                     | Join requests: `view=submitted` or `reviewable`                                                                                                                                   |
 | `/account`, `/account/api-keys`, `/account/sign-in`, `/account/sessions`             | My profile: Overview, API keys, Sign-in (sign-in methods and password), and Sessions (active sessions and sign-in history); `/account/security` redirects to the matching section |
-| `/preferences`                                                                       | Preferences: General, Browsing (`tab=browsing`), and History (`tab=history`)                                                                                                      |
+| `/preferences`, `/preferences/browsing`, `/preferences/history`                      | Preferences: General, Browsing, and History                                                                                                                                       |
 | `/users/:userId`, `.../api-keys`, `.../sign-in`, `.../sessions`                      | A person's profile, and the same API keys, Sign-in and Sessions sections for administrators                                                                                       |
 | `/admin/users`                                                                       | User directory, accounts awaiting approval, and user creation                                                                                                                     |
 | `/admin/service-accounts`                                                            | Service-account directory and creation                                                                                                                                            |
