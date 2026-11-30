@@ -85,7 +85,7 @@ export function InspectorDatasetFiles({
                     <ResourceListItemContent className="px-0">
                       <ResourceIdentity
                         className="min-w-0 flex-1"
-                        context={`${file.storage_backend} · ${formatBytes(file.size)}`}
+                        context={formatBytes(file.size)}
                         kind="file"
                         name={file.filename}
                         presentation="collection"

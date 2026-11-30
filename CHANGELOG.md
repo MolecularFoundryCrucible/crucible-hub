@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- A dataset's Files card and the preview pane list each file's name and size without its storage location.
 - Ingestion workers says whether ingestion is running and which stores no live worker reads, lists workers like the other administration pages, and shows each worker's details in a side panel.
 - Files in S3-compatible stores can be downloaded, renamed, replaced and ingested like files in Google Cloud Storage.
 - Project and instrument Manage tabs move to `/manage`, and old `/settings` links no longer open.

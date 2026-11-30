@@ -50,15 +50,9 @@ import {
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { requestWorkspaceFileDownload } from "@/data/crucible/resources.functions"
-import {
-  datasetFilesQueryOptions,
-  storesQueryOptions,
-} from "@/data/crucible/resources.queries"
+import { datasetFilesQueryOptions } from "@/data/crucible/resources.queries"
 import { HubApiClientError, unwrapHubResult } from "@/data/crucible/result"
-import type {
-  WorkspaceDatasetFile,
-  WorkspaceStore,
-} from "@/data/crucible/workspace-source"
+import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
 import { isStoredFile } from "@/data/crucible/workspace-source"
 import { useExitSafeMount } from "@/hooks/use-exit-safe"
 import { formatBytes } from "@/lib/format"
@@ -87,7 +81,6 @@ export function DatasetFiles({
   const uploadExit = useExitSafeMount(uploadOpen)
   const scope = useWorkspaceScope()
   const filesResult = useQuery(datasetFilesQueryOptions(scope, datasetMfid))
-  const stores = useQuery(storesQueryOptions(scope)).data
   const files = filesResult.data
   const uploadAvailable = canEdit && uploadsEnabled
   return (
@@ -115,7 +108,6 @@ export function DatasetFiles({
           <TablePending
             columns={[
               { className: "w-full max-w-0", label: "Filename" },
-              { className: "hidden @md:table-cell", label: "Storage" },
               {
                 className: "hidden @md:table-cell",
                 kind: "numeric",
@@ -138,7 +130,6 @@ export function DatasetFiles({
             {files.length ? (
               <FilesTable
                 files={files}
-                stores={stores}
                 permissions={{
                   canRemove: canDelete,
                   canRename: canEdit,
@@ -175,50 +166,28 @@ export function DatasetFiles({
   )
 }
 
-type FileSortField = "name" | "storage" | "size"
+type FileSortField = "name" | "size"
 
 const fileNameCollator = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",
 })
 
-function fileStorageLabel(
-  file: WorkspaceDatasetFile,
-  stores: readonly WorkspaceStore[] | undefined
-) {
-  if (!file.store_id) return file.storage_backend
-  if (!stores) return file.store_id
-  return (
-    stores.find((store) => store.id === file.store_id)?.display_name ??
-    `${file.store_id} (not configured)`
-  )
-}
-
 function compareFiles(
   left: WorkspaceDatasetFile,
   right: WorkspaceDatasetFile,
-  field: FileSortField,
-  stores: readonly WorkspaceStore[] | undefined
+  field: FileSortField
 ) {
   if (field === "size") return left.size - right.size
-  if (field === "storage") {
-    const storage = fileNameCollator.compare(
-      fileStorageLabel(left, stores),
-      fileStorageLabel(right, stores)
-    )
-    if (storage !== 0) return storage
-  }
   return fileNameCollator.compare(left.filename, right.filename)
 }
 
 export function FilesTable({
   files,
   permissions,
-  stores,
 }: {
   files: readonly WorkspaceDatasetFile[]
   permissions?: FileRowPermissions
-  stores?: readonly WorkspaceStore[]
 }) {
   const scope = useWorkspaceScope()
   const identity = JSON.stringify(scope)
@@ -232,9 +201,9 @@ export function FilesTable({
   const sortedFiles = useMemo(() => {
     const factor = sort.direction === "asc" ? 1 : -1
     return [...files].sort(
-      (left, right) => factor * compareFiles(left, right, sort.field, stores)
+      (left, right) => factor * compareFiles(left, right, sort.field)
     )
-  }, [files, sort, stores])
+  }, [files, sort])
   const visibleFiles = expanded
     ? sortedFiles
     : sortedFiles.slice(0, COLLAPSED_LIST_LIMIT)
@@ -251,15 +220,6 @@ export function FilesTable({
               field="name"
               label="Filename"
               onChange={onSortChange}
-            />
-            <SortableTableHead
-              active={sort.field === "storage"}
-              className="hidden @md:table-cell"
-              direction={sort.direction}
-              field="storage"
-              label="Storage"
-              onChange={onSortChange}
-              preferredDirection="asc"
             />
             <SortableTableHead
               active={sort.field === "size"}
@@ -286,11 +246,8 @@ export function FilesTable({
                   presentation="collection"
                 />
                 <span className="mt-0.5 block pl-6 text-supporting text-muted-foreground @md:hidden">
-                  {fileStorageLabel(file, stores)} · {formatBytes(file.size)}
+                  {formatBytes(file.size)}
                 </span>
-              </TableCell>
-              <TableCell className="hidden @md:table-cell">
-                {fileStorageLabel(file, stores)}
               </TableCell>
               <TableCell className="hidden @md:table-cell" kind="numeric">
                 {formatBytes(file.size)}
