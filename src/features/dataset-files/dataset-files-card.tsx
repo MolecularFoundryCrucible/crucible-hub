@@ -59,6 +59,7 @@ import type {
   WorkspaceDatasetFile,
   WorkspaceStore,
 } from "@/data/crucible/workspace-source"
+import { isStoredFile } from "@/data/crucible/workspace-source"
 import { useExitSafeMount } from "@/hooks/use-exit-safe"
 import { formatBytes } from "@/lib/format"
 import { PendingIcon } from "@/components/crucible/pending-icon"
@@ -185,8 +186,7 @@ function fileStorageLabel(
   file: WorkspaceDatasetFile,
   stores: readonly WorkspaceStore[] | undefined
 ) {
-  if (file.storage_backend !== "gcs") return file.storage_backend
-  if (!file.store_id) return stores ? "Store not recorded" : "Stored"
+  if (!file.store_id) return file.storage_backend
   if (!stores) return file.store_id
   return (
     stores.find((store) => store.id === file.store_id)?.display_name ??
@@ -333,7 +333,7 @@ export function FileOpenLink({
   file: WorkspaceDatasetFile
   scenario: ReturnType<typeof fixtureScenarioFromScope>
 }) {
-  if (file.storage_backend !== "gcs") return file.filename
+  if (!isStoredFile(file)) return file.filename
   const search = scenario ? `?scenario=${encodeURIComponent(scenario)}` : ""
   return (
     <SelectableTextLink
@@ -370,7 +370,7 @@ export function FileDownloadAction({
     controller: AbortController
     target: string
   } | null>(null)
-  const supported = file.storage_backend === "gcs"
+  const supported = isStoredFile(file)
 
   useLayoutEffect(() => {
     committedTarget.current = target

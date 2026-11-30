@@ -242,8 +242,12 @@ describe("DatasetFiles", () => {
     click.mockRestore()
   })
 
-  it("does not request a download for a non-GCS file", async () => {
-    const file = { ...demoWorkspace.files[0], storage_backend: "catalog" }
+  it("does not request a download for a catalog-only file", async () => {
+    const file = {
+      ...demoWorkspace.files[0],
+      storage_backend: "globus",
+      store_id: null,
+    }
     vi.mocked(getWorkspaceDatasetFiles).mockResolvedValue({
       status: "ok",
       data: [file],
@@ -348,6 +352,7 @@ describe("DatasetFiles", () => {
         mfid: "f-b",
         size: 10,
         storage_backend: "local",
+        store_id: null,
       },
       {
         ...base,

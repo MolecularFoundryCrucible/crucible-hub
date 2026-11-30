@@ -31,6 +31,7 @@ import {
   unwrapHubResult,
 } from "@/data/crucible/result"
 import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
+import { isStoredFile } from "@/data/crucible/workspace-source"
 
 export type FileRowPermissions = {
   canRemove: boolean
@@ -53,7 +54,7 @@ function fileActionError(error: unknown, fallback: string) {
 }
 
 function canRenameFile(file: WorkspaceDatasetFile) {
-  return file.storage_backend === "gcs"
+  return isStoredFile(file)
 }
 
 export function FileRowActions({

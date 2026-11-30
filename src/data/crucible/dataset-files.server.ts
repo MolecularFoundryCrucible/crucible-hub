@@ -26,6 +26,7 @@ import type {
   WorkspaceIngestor,
   WorkspaceStore,
 } from "./workspace-source"
+import { isStoredFile } from "./workspace-source"
 
 import { fixtureWorkspace, readWorkspaceResource } from "./resources.server"
 
@@ -319,7 +320,7 @@ export async function requestWorkspaceFileIngestion(
       workspace.files.find((candidate) => candidate.mfid === fileMfid) ??
       findFixtureUploadedFile(fileMfid)
     if (!file) throw new CrucibleResponseError(404)
-    if (file.storage_backend !== "gcs") throw new CrucibleResponseError(400)
+    if (!isStoredFile(file)) throw new CrucibleResponseError(400)
     const createdHere = file.dataset_mfid.startsWith("fixture-dataset-")
     const dataset = createdHere
       ? undefined
@@ -420,7 +421,7 @@ export async function createWorkspaceFileDownload(
       (candidate) => candidate.mfid === fileMfid
     )
     if (!file) throw new CrucibleResponseError(404)
-    return file.storage_backend === "gcs"
+    return isStoredFile(file)
       ? {
           status: "ready",
           url: `https://downloads.crucible.invalid/files/${file.mfid}${disposition === "inline" ? "?disposition=inline" : ""}`,
