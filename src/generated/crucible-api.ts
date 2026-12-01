@@ -633,8 +633,8 @@ export interface paths {
         };
         /**
          * Generate Dataset Download Links
-         * @description Returns signed GCS download URLs (1-hour expiry) for all files in the dataset,
-         *     keyed by AssociatedFile mfid. Backfills missing storage_path records on the fly.
+         * @description Returns signed download URLs (1-hour expiry) for all files in the dataset,
+         *     keyed by AssociatedFile mfid.
          */
         get: operations["generate_dataset_download_links_datasets__dataset_mfid__download_links_get"];
         put?: never;
@@ -660,11 +660,11 @@ export interface paths {
         put?: never;
         /**
          * Add Associated File
-         * @description Adds a file record to a dataset.
+         * @description Adds a catalog-only record of a file kept elsewhere to a dataset; stored files are created by uploading them.
          *     Filenames are unique within a dataset, so identical content under different filenames gets separate records.
          *     Repeating a filename with the same sha256_hash, size, and storage_backend returns the existing record unchanged
          *     (storage_path and access_note are not compared); any other difference returns 409 `filename_exists` with the
-         *     existing file's MFID and ETag. Non-GCS filenames must be canonical relative POSIX paths (422 otherwise).
+         *     existing file's MFID and ETag. Filenames must be canonical relative POSIX paths (422 otherwise).
          *     Use POST /files/{file_id}/ingest to trigger ingestion.
          *     Requires contributor access.
          */
@@ -741,7 +741,7 @@ export interface paths {
         put?: never;
         /**
          * Postprocess Dataset
-         * @description Queue a postprocessing run on a dataset. Requires contributor access. Each request starts a new run unless it repeats an Idempotency-Key.
+         * @description Queue a postprocessing run on a dataset. Requires contributor access. Each request starts a new run unless it repeats an Idempotency-Key. When the message queue does not take the run at once, it is returned with `published_at` null and sent again automatically.
          */
         post: operations["postprocess_dataset_datasets__dataset_mfid__postprocess_post"];
         delete?: never;
@@ -1174,8 +1174,8 @@ export interface paths {
         };
         /**
          * Get File Download Link
-         * @description Returns a signed GCS download URL (1-hour expiry) for a single file.
-         *     Returns url=None for files whose storage_backend is not "gcs" (catalog-only).
+         * @description Returns a signed download URL (1-hour expiry) for a single file.
+         *     Returns url=None for catalog-only files.
          */
         get: operations["get_file_download_link_files__file_id__download_link_get"];
         put?: never;
@@ -1223,7 +1223,7 @@ export interface paths {
         put?: never;
         /**
          * Initiate Replace
-         * @description Start replacing an existing GCS file's content. Requires EDIT on its dataset. Upload parts and complete through the dataset's multipart routes; completion keeps the file MFID and filename. Send If-Match with the file's ETag to refuse the replace when the file has changed; `If-Match: *` matches any ETag.
+         * @description Start replacing an existing stored file's content. Requires EDIT on its dataset. Upload parts and complete through the dataset's multipart routes; completion keeps the file MFID and filename. Send If-Match with the file's ETag to refuse the replace when the file has changed; `If-Match: *` matches any ETag.
          */
         post: operations["initiate_replace_files__file_mfid__upload_multipart_initiate_post"];
         delete?: never;
@@ -2479,7 +2479,7 @@ export interface paths {
          *     Requires force=true and resource owner or platform-admin authority.
          *     Datasets and samples delete immediately. Projects and instruments first
          *     return a preview; pass confirm=true to execute the deletion, which still
-         *     requires them to be empty. Stored GCS objects are not deleted.
+         *     requires them to be empty. Stored objects are not deleted.
          */
         delete: operations["hard_delete_resource_route_resources__mfid__delete"];
         options?: never;
@@ -3243,8 +3243,8 @@ export interface paths {
         put?: never;
         /**
          * Disable User
-         * @description Switch an account off: every sign-in, API key and Hub session stops working. Other server
-         *     workers honor it within the API key cache lifetime. Platform administrators only.
+         * @description Switch an account off: every sign-in, API key and Hub session stops working on the next
+         *     request. Platform administrators only.
          */
         post: operations["disable_user_users__user_ref__disable_post"];
         delete?: never;
@@ -3808,10 +3808,13 @@ export interface components {
         };
         /** ApiKeyVerify */
         ApiKeyVerify: {
-            /** Created At */
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
             /** Expires At */
-            expires_at: string;
+            expires_at?: string | null;
             /** Last Used At */
             last_used_at?: string | null;
             /** Valid */
@@ -3819,14 +3822,11 @@ export interface components {
         };
         /**
          * AssociatedFileCreate
-         * @description Fields required to attach an associated file to a dataset.
-         *     filename should be in the format {cloud-bucket}/{path-to-file}
-         *     Ingestion is currently only supported for files in the crucible-uploads cloud-bucket.
-         *     storage_backend defaults to "gcs"; any other value marks this as a catalog-only
-         *     reference to a file living outside GCS (e.g. an HPC partition or Globus path) —
-         *     Crucible does not verify existence or broker access for non-gcs files.
-         *     For non-gcs files, filename must be a canonical relative POSIX path: no leading,
-         *     trailing, or repeated "/", no "." or ".." components, and no ASCII control characters.
+         * @description A catalog-only record of a file kept outside this server's storage, such as on an HPC file system
+         *     or behind Globus. Crucible does not verify that it exists or give access to it. storage_backend names
+         *     where it is; "gcs" is refused, since stored files are created by uploading them. filename must be a
+         *     canonical relative POSIX path: no leading, trailing, or repeated "/", no "." or ".." components, and
+         *     no ASCII control characters.
          */
         AssociatedFileCreate: {
             /** Access Note */
@@ -3839,12 +3839,12 @@ export interface components {
             size: number;
             /**
              * Storage Backend
-             * @default gcs
+             * @description Where the file is kept, such as globus or nersc-perlmutter. Required; store types (gcs, s3) are refused.
              */
-            storage_backend: string;
+            storage_backend?: string | null;
             /**
              * Storage Path
-             * @description Backend-specific location for a non-GCS catalog-only file.
+             * @description Where the file is, such as a file system path or a Globus URI.
              */
             storage_path?: string | null;
         };
@@ -3875,7 +3875,7 @@ export interface components {
             storage_path?: string | null;
             /**
              * Store Id
-             * @description The store holding a stored file (see GET /storage/stores); null for a catalog-only record, or a stored file whose store has not been recorded yet.
+             * @description The store holding a stored file (see GET /storage/stores); null for a catalog-only record.
              */
             store_id?: string | null;
         };
@@ -4448,7 +4448,10 @@ export interface components {
          * @description Response model for DeletionAuditLog.
          */
         DeletionAuditLogRead: {
-            /** Deleted At */
+            /**
+             * Deleted At
+             * Format: date-time
+             */
             deleted_at: string;
             /** Id */
             id: number;
@@ -4629,7 +4632,7 @@ export interface components {
             expires_in: number | null;
             /**
              * Url
-             * @description Signed URL, or null for files not stored in GCS (catalog-only records).
+             * @description Signed URL, or null for catalog-only records.
              */
             url: string | null;
         };
@@ -4851,13 +4854,16 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "no_live_worker" | "store_not_read";
+            code: "no_live_worker" | "store_not_read" | "queue_deferred";
             /** Ingestion Class */
             ingestion_class?: string | null;
             /** Message */
             message: string;
         };
-        /** IngestionRequestCreated */
+        /**
+         * IngestionRequestCreated
+         * @description The request as created, with the warnings it was created with.
+         */
         IngestionRequestCreated: {
             /** Dataset Mfid */
             dataset_mfid?: string | null;
@@ -4871,6 +4877,11 @@ export interface components {
             ingestion_class?: string | null;
             /** Ingestion Githash */
             ingestion_githash?: string | null;
+            /**
+             * Published At
+             * @description When the message queue took the request; null until then, while it is sent again automatically
+             */
+            published_at?: string | null;
             /** Status */
             status?: string | null;
             /** Time Completed */
@@ -4879,7 +4890,7 @@ export interface components {
             time_created?: string | null;
             /**
              * Warnings
-             * @description The request is queued either way: no_live_worker (no live worker offers the ingestor, or none is live), store_not_read (no live worker reads the file's bucket)
+             * @description What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)
              */
             warnings?: components["schemas"]["IngestWarning"][];
         };
@@ -4897,12 +4908,22 @@ export interface components {
             ingestion_class?: string | null;
             /** Ingestion Githash */
             ingestion_githash?: string | null;
+            /**
+             * Published At
+             * @description When the message queue took the request; null until then, while it is sent again automatically
+             */
+            published_at?: string | null;
             /** Status */
             status?: string | null;
             /** Time Completed */
             time_completed?: string | null;
             /** Time Created */
             time_created?: string | null;
+            /**
+             * Warnings
+             * @description What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)
+             */
+            warnings?: components["schemas"]["IngestWarning"][];
         };
         /**
          * IngestionRequestUpdate
@@ -4919,7 +4940,10 @@ export interface components {
             ingestion_githash?: string | null;
             /** Status */
             status?: string | null;
-            /** Time Completed */
+            /**
+             * Time Completed
+             * @description When the ingestion finished, with a time zone; stored and returned in UTC
+             */
             time_completed?: string | null;
         };
         /** IngestorDetail */
@@ -5736,6 +5760,11 @@ export interface components {
             /** Pipeline */
             pipeline: string;
             /**
+             * Published At
+             * @description When the message queue took the run; null until then, while it is sent again automatically
+             */
+            published_at?: string | null;
+            /**
              * Requested At
              * Format: date-time
              */
@@ -6451,10 +6480,16 @@ export interface components {
         };
         /** ServiceAccountKeyStatus */
         ServiceAccountKeyStatus: {
-            /** Created At */
+            /**
+             * Created At
+             * Format: date-time
+             */
             created_at: string;
-            /** Expires At */
-            expires_at: string;
+            /**
+             * Expires At
+             * @description Null for a key that never expires
+             */
+            expires_at?: string | null;
             /**
              * Last Used At
              * @description Last authenticated use, recorded at most every 10 minutes.
@@ -8749,7 +8784,7 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description The file's store is not configured on this server, or the file has no store recorded yet: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
+            /** @description The file's store is not configured on this server: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -8880,21 +8915,19 @@ export interface operations {
                     "application/json": components["schemas"]["AssociatedFileRead"];
                 };
             };
-            /** @description A file with this filename already exists in the dataset with different content: `{"detail": {"code": "filename_exists", "file_mfid": ..., "etag": ..., "message": ...}}`; update it through `PATCH /files/{file_mfid}` (remote files) or `POST /files/{file_mfid}/upload/multipart/initiate` (GCS files). A filename reserved by an active multipart upload returns a plain string detail */
+            /** @description A file with this filename already exists in the dataset with different content: `{"detail": {"code": "filename_exists", "file_mfid": ..., "etag": ..., "message": ...}}`; update it through `PATCH /files/{file_mfid}` (catalog-only files) or `POST /files/{file_mfid}/upload/multipart/initiate` (stored files). A filename reserved by an active multipart upload returns a plain string detail */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description `storage_backend` names a store type (`"gcs"`, `"s3"`) or is omitted (`stored_file_needs_upload`): stored files are created by uploading them */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
         };
     };
@@ -9085,13 +9118,6 @@ export interface operations {
             };
             /** @description Postprocessing is not enabled on this server (`feature_disabled`) */
             501: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The run could not be queued (`pipeline_unavailable`); it is recorded as failed */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10318,7 +10344,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The file's store is not configured on this server, or the file has no store recorded yet: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
+            /** @description The file's store is not configured on this server: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10381,7 +10407,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The request could not be queued (`ingestion_unavailable`, recorded as failed), or the file's store is not available (`store_unavailable`, with `store_id`) */
+            /** @description The file's store is not available (`store_unavailable`, with `store_id`) */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -10423,7 +10449,7 @@ export interface operations {
                     "application/json": components["schemas"]["MultipartStatus"];
                 };
             };
-            /** @description The file is a catalog-only (non-GCS) record; edit it with `PATCH /files/{file_id}` */
+            /** @description The file is a catalog-only record; edit it with `PATCH /files/{file_id}` */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -10460,7 +10486,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The file's store is not configured on this server, or the file has no store recorded yet: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
+            /** @description The file's store is not configured on this server: `{"detail": {"code": "store_unavailable", "store_id": ..., "message": ...}}` */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -11146,19 +11172,14 @@ export interface operations {
                     "application/json": components["schemas"]["ResourceSettingsRead"];
                 };
             };
-            /** @description If-Match does not match the current revision: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The patch is not an object, or the merged document has an unknown key, an unknown store (`unknown_store`), an invalid value, or exceeds 16 KiB */
+            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -13356,19 +13377,14 @@ export interface operations {
                     "application/json": components["schemas"]["ResourceSettingsRead"];
                 };
             };
-            /** @description If-Match does not match the current revision: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
-            412: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description The patch is not an object, or the merged document has an unknown key, an unknown store (`unknown_store`), an invalid value, or exceeds 16 KiB */
+            /** @description Validation Error */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

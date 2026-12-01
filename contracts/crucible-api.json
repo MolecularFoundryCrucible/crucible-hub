@@ -549,6 +549,7 @@
           "request_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -585,6 +586,7 @@
           "review_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -860,12 +862,21 @@
       "ApiKeyVerify": {
         "properties": {
           "created_at": {
+            "format": "date-time",
             "title": "Created At",
             "type": "string"
           },
           "expires_at": {
-            "title": "Expires At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
           },
           "last_used_at": {
             "anyOf": [
@@ -886,14 +897,13 @@
         },
         "required": [
           "valid",
-          "created_at",
-          "expires_at"
+          "created_at"
         ],
         "title": "ApiKeyVerify",
         "type": "object"
       },
       "AssociatedFileCreate": {
-        "description": "Fields required to attach an associated file to a dataset.\nfilename should be in the format {cloud-bucket}/{path-to-file}\nIngestion is currently only supported for files in the crucible-uploads cloud-bucket.\nstorage_backend defaults to \"gcs\"; any other value marks this as a catalog-only\nreference to a file living outside GCS (e.g. an HPC partition or Globus path) —\nCrucible does not verify existence or broker access for non-gcs files.\nFor non-gcs files, filename must be a canonical relative POSIX path: no leading,\ntrailing, or repeated \"/\", no \".\" or \"..\" components, and no ASCII control characters.",
+        "description": "A catalog-only record of a file kept outside this server's storage, such as on an HPC file system\nor behind Globus. Crucible does not verify that it exists or give access to it. storage_backend names\nwhere it is; \"gcs\" is refused, since stored files are created by uploading them. filename must be a\ncanonical relative POSIX path: no leading, trailing, or repeated \"/\", no \".\" or \"..\" components, and\nno ASCII control characters.",
         "properties": {
           "access_note": {
             "anyOf": [
@@ -919,9 +929,16 @@
             "type": "integer"
           },
           "storage_backend": {
-            "default": "gcs",
-            "title": "Storage Backend",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the file is kept, such as globus or nersc-perlmutter. Required; store types (gcs, s3) are refused.",
+            "title": "Storage Backend"
           },
           "storage_path": {
             "anyOf": [
@@ -932,7 +949,7 @@
                 "type": "null"
               }
             ],
-            "description": "Backend-specific location for a non-GCS catalog-only file.",
+            "description": "Where the file is, such as a file system path or a Globus URI.",
             "title": "Storage Path"
           }
         },
@@ -1011,7 +1028,7 @@
                 "type": "null"
               }
             ],
-            "description": "The store holding a stored file (see GET /storage/stores); null for a catalog-only record, or a stored file whose store has not been recorded yet.",
+            "description": "The store holding a stored file (see GET /storage/stores); null for a catalog-only record.",
             "title": "Store Id"
           }
         },
@@ -2650,6 +2667,7 @@
         "description": "Response model for DeletionAuditLog.",
         "properties": {
           "deleted_at": {
+            "format": "date-time",
             "title": "Deleted At",
             "type": "string"
           },
@@ -2694,6 +2712,7 @@
           "request_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -2745,6 +2764,7 @@
           "review_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -2957,6 +2977,7 @@
           "request_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3014,6 +3035,7 @@
           "review_time": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3144,7 +3166,7 @@
                 "type": "null"
               }
             ],
-            "description": "Signed URL, or null for files not stored in GCS (catalog-only records).",
+            "description": "Signed URL, or null for catalog-only records.",
             "title": "Url"
           }
         },
@@ -3662,7 +3684,8 @@
           "code": {
             "enum": [
               "no_live_worker",
-              "store_not_read"
+              "store_not_read",
+              "queue_deferred"
             ],
             "title": "Code",
             "type": "string"
@@ -3691,6 +3714,7 @@
         "type": "object"
       },
       "IngestionRequestCreated": {
+        "description": "The request as created, with the warnings it was created with.",
         "properties": {
           "dataset_mfid": {
             "anyOf": [
@@ -3751,6 +3775,19 @@
             ],
             "title": "Ingestion Githash"
           },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the message queue took the request; null until then, while it is sent again automatically",
+            "title": "Published At"
+          },
           "status": {
             "anyOf": [
               {
@@ -3765,6 +3802,7 @@
           "time_completed": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3776,6 +3814,7 @@
           "time_created": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3785,7 +3824,7 @@
             "title": "Time Created"
           },
           "warnings": {
-            "description": "The request is queued either way: no_live_worker (no live worker offers the ingestor, or none is live), store_not_read (no live worker reads the file's bucket)",
+            "description": "What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)",
             "items": {
               "$ref": "#/components/schemas/IngestWarning"
             },
@@ -3860,6 +3899,19 @@
             ],
             "title": "Ingestion Githash"
           },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the message queue took the request; null until then, while it is sent again automatically",
+            "title": "Published At"
+          },
           "status": {
             "anyOf": [
               {
@@ -3874,6 +3926,7 @@
           "time_completed": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3885,6 +3938,7 @@
           "time_created": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
@@ -3892,6 +3946,14 @@
               }
             ],
             "title": "Time Created"
+          },
+          "warnings": {
+            "description": "What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)",
+            "items": {
+              "$ref": "#/components/schemas/IngestWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -3963,13 +4025,14 @@
           "time_completed": {
             "anyOf": [
               {
-                "maxLength": 64,
+                "format": "date-time",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "When the ingestion finished, with a time zone; stored and returned in UTC",
             "title": "Time Completed"
           }
         },
@@ -6709,6 +6772,19 @@
             "title": "Pipeline",
             "type": "string"
           },
+          "published_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the message queue took the run; null until then, while it is sent again automatically",
+            "title": "Published At"
+          },
           "requested_at": {
             "format": "date-time",
             "title": "Requested At",
@@ -8719,12 +8795,22 @@
       "ServiceAccountKeyStatus": {
         "properties": {
           "created_at": {
+            "format": "date-time",
             "title": "Created At",
             "type": "string"
           },
           "expires_at": {
-            "title": "Expires At",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a key that never expires",
+            "title": "Expires At"
           },
           "last_used_at": {
             "anyOf": [
@@ -8746,8 +8832,7 @@
         },
         "required": [
           "valid",
-          "created_at",
-          "expires_at"
+          "created_at"
         ],
         "title": "ServiceAccountKeyStatus",
         "type": "object"
@@ -9909,7 +9994,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.1.1"
+    "version": "4.2.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -14397,7 +14482,7 @@
             "description": "Validation Error"
           },
           "503": {
-            "description": "The file's store is not configured on this server, or the file has no store recorded yet: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
+            "description": "The file's store is not configured on this server: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
           }
         },
         "security": [
@@ -14413,7 +14498,7 @@
     },
     "/datasets/{dataset_mfid}/download_links": {
       "get": {
-        "description": "Returns signed GCS download URLs (1-hour expiry) for all files in the dataset,\nkeyed by AssociatedFile mfid. Backfills missing storage_path records on the fly.",
+        "description": "Returns signed download URLs (1-hour expiry) for all files in the dataset,\nkeyed by AssociatedFile mfid.",
         "operationId": "generate_dataset_download_links_datasets__dataset_mfid__download_links_get",
         "parameters": [
           {
@@ -14609,7 +14694,7 @@
         ]
       },
       "post": {
-        "description": "Adds a file record to a dataset.\nFilenames are unique within a dataset, so identical content under different filenames gets separate records.\nRepeating a filename with the same sha256_hash, size, and storage_backend returns the existing record unchanged\n(storage_path and access_note are not compared); any other difference returns 409 `filename_exists` with the\nexisting file's MFID and ETag. Non-GCS filenames must be canonical relative POSIX paths (422 otherwise).\nUse POST /files/{file_id}/ingest to trigger ingestion.\nRequires contributor access.",
+        "description": "Adds a catalog-only record of a file kept elsewhere to a dataset; stored files are created by uploading them.\nFilenames are unique within a dataset, so identical content under different filenames gets separate records.\nRepeating a filename with the same sha256_hash, size, and storage_backend returns the existing record unchanged\n(storage_path and access_note are not compared); any other difference returns 409 `filename_exists` with the\nexisting file's MFID and ETag. Filenames must be canonical relative POSIX paths (422 otherwise).\nUse POST /files/{file_id}/ingest to trigger ingestion.\nRequires contributor access.",
         "operationId": "add_associated_file_datasets__dataset_mfid__files_post",
         "parameters": [
           {
@@ -14678,17 +14763,10 @@
             }
           },
           "409": {
-            "description": "A file with this filename already exists in the dataset with different content: `{\"detail\": {\"code\": \"filename_exists\", \"file_mfid\": ..., \"etag\": ..., \"message\": ...}}`; update it through `PATCH /files/{file_mfid}` (remote files) or `POST /files/{file_mfid}/upload/multipart/initiate` (GCS files). A filename reserved by an active multipart upload returns a plain string detail"
+            "description": "A file with this filename already exists in the dataset with different content: `{\"detail\": {\"code\": \"filename_exists\", \"file_mfid\": ..., \"etag\": ..., \"message\": ...}}`; update it through `PATCH /files/{file_mfid}` (catalog-only files) or `POST /files/{file_mfid}/upload/multipart/initiate` (stored files). A filename reserved by an active multipart upload returns a plain string detail"
           },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "`storage_backend` names a store type (`\"gcs\"`, `\"s3\"`) or is omitted (`stored_file_needs_upload`): stored files are created by uploading them"
           }
         },
         "security": [
@@ -14970,7 +15048,7 @@
     },
     "/datasets/{dataset_mfid}/postprocess": {
       "post": {
-        "description": "Queue a postprocessing run on a dataset. Requires contributor access. Each request starts a new run unless it repeats an Idempotency-Key.",
+        "description": "Queue a postprocessing run on a dataset. Requires contributor access. Each request starts a new run unless it repeats an Idempotency-Key. When the message queue does not take the run at once, it is returned with `published_at` null and sent again automatically.",
         "operationId": "postprocess_dataset_datasets__dataset_mfid__postprocess_post",
         "parameters": [
           {
@@ -15072,9 +15150,6 @@
           },
           "501": {
             "description": "Postprocessing is not enabled on this server (`feature_disabled`)"
-          },
-          "503": {
-            "description": "The run could not be queued (`pipeline_unavailable`); it is recorded as failed"
           }
         },
         "security": [
@@ -17995,7 +18070,7 @@
     },
     "/files/{file_id}/download_link": {
       "get": {
-        "description": "Returns a signed GCS download URL (1-hour expiry) for a single file.\nReturns url=None for files whose storage_backend is not \"gcs\" (catalog-only).",
+        "description": "Returns a signed download URL (1-hour expiry) for a single file.\nReturns url=None for catalog-only files.",
         "operationId": "get_file_download_link_files__file_id__download_link_get",
         "parameters": [
           {
@@ -18084,7 +18159,7 @@
             "description": "File storage is not configured on this server: `{\"detail\": {\"code\": \"storage_not_configured\", \"message\": ...}}`"
           },
           "503": {
-            "description": "The file's store is not configured on this server, or the file has no store recorded yet: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
+            "description": "The file's store is not configured on this server: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
           }
         },
         "security": [
@@ -18206,7 +18281,7 @@
             "description": "Ingestion is not enabled on this server (`feature_disabled`, only for `status=requested`) or file storage is not configured (`storage_not_configured`)"
           },
           "503": {
-            "description": "The request could not be queued (`ingestion_unavailable`, recorded as failed), or the file's store is not available (`store_unavailable`, with `store_id`)"
+            "description": "The file's store is not available (`store_unavailable`, with `store_id`)"
           }
         },
         "security": [
@@ -18222,7 +18297,7 @@
     },
     "/files/{file_mfid}/upload/multipart/initiate": {
       "post": {
-        "description": "Start replacing an existing GCS file's content. Requires EDIT on its dataset. Upload parts and complete through the dataset's multipart routes; completion keeps the file MFID and filename. Send If-Match with the file's ETag to refuse the replace when the file has changed; `If-Match: *` matches any ETag.",
+        "description": "Start replacing an existing stored file's content. Requires EDIT on its dataset. Upload parts and complete through the dataset's multipart routes; completion keeps the file MFID and filename. Send If-Match with the file's ETag to refuse the replace when the file has changed; `If-Match: *` matches any ETag.",
         "operationId": "initiate_replace_files__file_mfid__upload_multipart_initiate_post",
         "parameters": [
           {
@@ -18323,7 +18398,7 @@
             }
           },
           "400": {
-            "description": "The file is a catalog-only (non-GCS) record; edit it with `PATCH /files/{file_id}`"
+            "description": "The file is a catalog-only record; edit it with `PATCH /files/{file_id}`"
           },
           "409": {
             "description": "Another replace of this file is in progress: `{\"detail\": {\"code\": \"replace_in_progress\", \"upload_id\": ..., \"message\": ...}}`. A reused Idempotency-Key with a different request returns a plain string detail"
@@ -18345,7 +18420,7 @@
             "description": "Uploads is not enabled on this server: `{\"detail\": {\"code\": \"feature_disabled\", \"feature\": \"uploads\", \"message\": ...}}`"
           },
           "503": {
-            "description": "The file's store is not configured on this server, or the file has no store recorded yet: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
+            "description": "The file's store is not configured on this server: `{\"detail\": {\"code\": \"store_unavailable\", \"store_id\": ..., \"message\": ...}}`"
           }
         },
         "security": [
@@ -20198,11 +20273,15 @@
               }
             }
           },
-          "412": {
-            "description": "If-Match does not match the current revision: `{\"detail\": {\"code\": \"etag_mismatch\", \"etag\": ..., \"message\": ...}}`"
-          },
           "422": {
-            "description": "The patch is not an object, or the merged document has an unknown key, an unknown store (`unknown_store`), an invalid value, or exceeds 16 KiB"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -24934,11 +25013,15 @@
               }
             }
           },
-          "412": {
-            "description": "If-Match does not match the current revision: `{\"detail\": {\"code\": \"etag_mismatch\", \"etag\": ..., \"message\": ...}}`"
-          },
           "422": {
-            "description": "The patch is not an object, or the merged document has an unknown key, an unknown store (`unknown_store`), an invalid value, or exceeds 16 KiB"
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "security": [
@@ -25692,7 +25775,7 @@
     },
     "/resources/{mfid}": {
       "delete": {
-        "description": "Permanently delete a resource from the database without a deletion request.\nRequires force=true and resource owner or platform-admin authority.\nDatasets and samples delete immediately. Projects and instruments first\nreturn a preview; pass confirm=true to execute the deletion, which still\nrequires them to be empty. Stored GCS objects are not deleted.",
+        "description": "Permanently delete a resource from the database without a deletion request.\nRequires force=true and resource owner or platform-admin authority.\nDatasets and samples delete immediately. Projects and instruments first\nreturn a preview; pass confirm=true to execute the deletion, which still\nrequires them to be empty. Stored objects are not deleted.",
         "operationId": "hard_delete_resource_route_resources__mfid__delete",
         "parameters": [
           {
@@ -31597,7 +31680,7 @@
     },
     "/users/{user_ref}/disable": {
       "post": {
-        "description": "Switch an account off: every sign-in, API key and Hub session stops working. Other server\nworkers honor it within the API key cache lifetime. Platform administrators only.",
+        "description": "Switch an account off: every sign-in, API key and Hub session stops working on the next\nrequest. Platform administrators only.",
         "operationId": "disable_user_users__user_ref__disable_post",
         "parameters": [
           {

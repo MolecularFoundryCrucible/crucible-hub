@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.9.0 - 2026-12-01
+
 - A dataset's Files card and the preview pane list each file's name and size without its storage location.
 - The Processing tab lists ingestion per stored file with one set of statuses, relative times and an Ingest again action, keeps request history collapsed, refreshes while ingestion runs, and shows who requested each pipeline run and with which parameters.
 - Ingestion workers says whether ingestion is running and which stores no live worker reads, lists workers like the other administration pages, and shows each worker's details in a side panel.
@@ -27,7 +29,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Project and instrument managers choose a default store for new uploads on the Manage tab when the server has more than one store; a save refused because the settings changed elsewhere asks to review and save again.
 - Dataset admins can restore or permanently delete removed files from a Recently deleted section on the Files tab while Crucible API 4.1.0 still keeps their content.
 - The Storage column on a dataset's Files tab names the store holding each file (Crucible API 4.1.0 stores), and a file whose store isn't configured on the server shows its download as unavailable instead of failing.
-- The Hub is built against the Crucible API 4.1.1 contract and needs API 4.1.1 or later.
+- The Hub is built against the Crucible API 4.2.0 contract and needs API 4.2.0 or later.
 - Adding a relationship that would create a lineage cycle, or that touches a resource awaiting deletion, now says so instead of suggesting the relationship already exists.
 - `/hub/fixtures/design-system` and `/hub/fixtures/scenarios` return 404 unless the server runs on fixture data, so deployments on live data no longer serve them.
 - Pages download less code before they open: sign-in loads about 29% less JavaScript and CSS (284 kB instead of 399 kB gzipped) and Home about 6% less, and graph styles load only with the graph view.
@@ -41,7 +43,7 @@ The public surface that versions protect is shareable URLs and their search para
 - `HUB_AUTH_SESSION_MODE=single-instance` is removed; production sign-in requires `postgres`.
 - Every merge to `main` publishes `ghcr.io/molecularfoundrycrucible/crucible-hub:main` and `:sha-<commit>`, and every published image carries a signed GitHub build provenance attestation.
 - Agent instructions live only in `AGENTS.md`, which replaces `CLAUDE.md`, `skills/README.md` and the vendored shadcn agent skill, and `npm run docs:check` also verifies heading anchors.
-- The Compose guide points to the API bundle's new home in crucible-selfhost and uses its `/api/v4` address; `example.env` names Hub 1.8.2.
+- The Compose guide points to the API bundle's new home in crucible-selfhost and uses its `/api/v4` address; `example.env` names Hub 1.9.0.
 
 ## 1.8.2 - 2026-11-18
 
