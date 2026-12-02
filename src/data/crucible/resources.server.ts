@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only"
 
+import { createHash } from "node:crypto"
 import { z } from "zod"
 import type { components } from "@/generated/crucible-api"
 import { demoWorkspace } from "@/data/crucible/fixtures/demo-workspace"
@@ -19,6 +20,7 @@ import type {
   WorkspacePerson,
   WorkspaceResourceDetail,
   WorkspaceSampleDescriptiveUpdate,
+  WorkspaceScientificMetadata,
   WorkspaceScientificMetadataUpdate,
   WorkspaceScientificMetadataWrite,
 } from "./workspace-source"
@@ -504,16 +506,69 @@ export async function patchWorkspaceDatasetDescription(
 }
 
 function workspaceScientificMetadataUpdate(
-  value: Schema<"ScientificMetadataBinaryRead">
+  value: Schema<"ScientificMetadataBinaryRead">,
+  response: Response,
+  resourceMfid: string
 ): WorkspaceScientificMetadataUpdate {
   const metadata = normalizeScientificMetadata(value.scientific_metadata)
-  if (!metadata) {
+  if (!metadata || value.unique_id !== resourceMfid) {
     throw new Error("The scientific metadata response is invalid.")
   }
   return {
+    etag: response.headers.get("ETag"),
     scientific_metadata: metadata,
     unique_id: value.unique_id,
   }
+}
+
+function fixtureScientificMetadataUpdate(
+  metadata: WorkspaceScientificMetadata,
+  resourceMfid: string
+): WorkspaceScientificMetadataUpdate {
+  const digest = createHash("sha256").update(JSON.stringify(metadata))
+  return {
+    etag: `"${digest.digest("hex").slice(0, 32)}"`,
+    scientific_metadata: metadata,
+    unique_id: resourceMfid,
+  }
+}
+
+export async function readWorkspaceResourceMetadata(
+  resourceMfid: string,
+  scenario?: FixtureScenario,
+  requestSignal?: AbortSignal
+): Promise<WorkspaceScientificMetadataUpdate> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    const resource = await readWorkspaceResource(
+      resourceMfid,
+      scenario,
+      requestSignal
+    )
+    if (!resource) throw new CrucibleResponseError(404)
+    return fixtureScientificMetadataUpdate(
+      resource.scientific_metadata ?? {},
+      resourceMfid
+    )
+  }
+  const result = await createCrucibleClient(configuration).GET(
+    "/resources/{mfid}/metadata",
+    {
+      params: { path: { mfid: resourceMfid } },
+      signal: crucibleRequestSignal(requestSignal),
+    }
+  )
+  if (!result.data) {
+    throw new CrucibleResponseError(result.response, result.error)
+  }
+  return workspaceScientificMetadataUpdate(
+    result.data,
+    result.response,
+    resourceMfid
+  )
 }
 
 export async function writeWorkspaceResourceMetadata(
@@ -534,7 +589,7 @@ export async function writeWorkspaceResourceMetadata(
       requestSignal
     )
     if (!resource && resourceMfid.startsWith(`fixture-${resourceKind}-`)) {
-      return { scientific_metadata: update.metadata, unique_id: resourceMfid }
+      return fixtureScientificMetadataUpdate(update.metadata, resourceMfid)
     }
     if (!resource || resource.kind !== resourceKind) {
       throw new CrucibleResponseError(404)
@@ -544,10 +599,7 @@ export async function writeWorkspaceResourceMetadata(
       update.kind === "merge"
         ? { ...current, ...update.metadata }
         : update.metadata
-    return {
-      scientific_metadata: metadata,
-      unique_id: resource.unique_id,
-    }
+    return fixtureScientificMetadataUpdate(metadata, resource.unique_id)
   }
 
   const client = createCrucibleClient(configuration)
@@ -560,6 +612,7 @@ export async function writeWorkspaceResourceMetadata(
         })
       : await client.POST("/resources/{mfid}/metadata", {
           body: update.metadata,
+          headers: update.etag ? { "If-Match": update.etag } : undefined,
           params: {
             path: { mfid: resourceMfid },
             query: { overwrite: true },
@@ -569,9 +622,9 @@ export async function writeWorkspaceResourceMetadata(
   if (!result.data) {
     throw new CrucibleResponseError(result.response, result.error)
   }
-  const normalized = workspaceScientificMetadataUpdate(result.data)
-  if (normalized.unique_id !== resourceMfid) {
-    throw new Error("The scientific metadata response is invalid.")
-  }
-  return normalized
+  return workspaceScientificMetadataUpdate(
+    result.data,
+    result.response,
+    resourceMfid
+  )
 }

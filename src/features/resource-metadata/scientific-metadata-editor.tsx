@@ -71,6 +71,7 @@ export function ScientificMetadataEditor({
   return (
     <Suspense fallback={readView}>
       <ScientificMetadataForm
+        fallback={readView}
         mode={mode}
         onCancel={() => setEditing(false)}
         onSaved={() => setEditing(false)}

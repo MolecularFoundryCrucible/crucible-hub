@@ -76,7 +76,7 @@ export function useCreationMetadataSubmission({
             resourceKind,
             resourceMfid,
             scenario: fixtureScenarioFromScope(scope),
-            update: { kind: "replace", metadata },
+            update: { kind: "merge", metadata },
           },
         })
       ),

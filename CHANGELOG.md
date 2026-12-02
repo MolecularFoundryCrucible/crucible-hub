@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Saving scientific metadata no longer asks before removing fields, and warns instead of overwriting entries that ingestion added while you were editing.
+
 ## 1.9.0 - 2026-12-01
 
 - A dataset's Files card and the preview pane list each file's name and size without its storage location.

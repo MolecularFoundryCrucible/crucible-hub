@@ -12,6 +12,7 @@ import {
   getWorkspaceStores,
   getWorkspaceResource,
   getWorkspaceResourceGraph,
+  getWorkspaceResourceMetadata,
 } from "./resources.functions"
 import { fixtureScenarioFromScope } from "./fixture-scenarios"
 import { unwrapHubResult } from "./result"
@@ -103,6 +104,22 @@ export function resourceSummaryQueryOptions(
         })
       )
     },
+  })
+}
+
+export function resourceMetadataQueryOptions(
+  scope: IdentityScope,
+  resourceMfid: string
+) {
+  return queryOptions({
+    queryKey: crucibleKeys.resourceMetadata(scope, resourceMfid),
+    queryFn: async ({ signal }) =>
+      unwrapHubResult(
+        await getWorkspaceResourceMetadata({
+          data: { resourceMfid, scenario: fixtureScenarioFromScope(scope) },
+          signal,
+        })
+      ),
   })
 }
 
