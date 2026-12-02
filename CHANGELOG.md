@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.9.1 - 2026-12-02
+
 - Saving scientific metadata no longer asks before removing fields, and warns instead of overwriting entries that ingestion added while you were editing.
 
 ## 1.9.0 - 2026-12-01
