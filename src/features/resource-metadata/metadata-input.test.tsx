@@ -10,7 +10,10 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { identityScope } from "@/data/crucible/query-keys"
-import { updateWorkspaceResourceMetadata } from "@/data/crucible/resources.functions"
+import {
+  getWorkspaceResourceMetadata,
+  updateWorkspaceResourceMetadata,
+} from "@/data/crucible/resources.functions"
 import type { WorkspaceResourceDetail } from "@/data/crucible/workspace-source"
 
 import { draftFromMetadata } from "./metadata-input"
@@ -23,6 +26,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 
 vi.mock("@/data/crucible/resources.functions", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  getWorkspaceResourceMetadata: vi.fn(),
   updateWorkspaceResourceMetadata: vi.fn(),
 }))
 
@@ -53,12 +57,16 @@ function sample(
 }
 
 function renderForm(resource: ReturnType<typeof sample>) {
+  vi.mocked(getWorkspaceResourceMetadata).mockResolvedValue(
+    stored(resource.scientific_metadata!, '"v1"')
+  )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   render(
     <QueryClientProvider client={queryClient}>
       <ScientificMetadataForm
+        fallback={null}
         mode="fixture"
         onCancel={() => {}}
         onSaved={() => {}}
@@ -69,8 +77,11 @@ function renderForm(resource: ReturnType<typeof sample>) {
   )
 }
 
-function saved(metadata: Record<string, unknown>) {
-  return { data: { scientific_metadata: metadata }, status: "ok" } as never
+function stored(metadata: Record<string, unknown>, etag: string) {
+  return {
+    data: { etag, scientific_metadata: metadata, unique_id: "sample-mfid" },
+    status: "ok",
+  } as never
 }
 
 describe("metadata drafts", () => {
@@ -89,13 +100,13 @@ describe("metadata drafts", () => {
 })
 
 describe("scientific metadata editing", () => {
-  it("saves only the changed field from fields mode", async () => {
+  it("saves the whole document with the revision it was opened at", async () => {
     vi.mocked(updateWorkspaceResourceMetadata).mockResolvedValue(
-      saved({ phase: "solid", pressure: 3 })
+      stored({ phase: "solid", pressure: 3 }, '"v2"')
     )
     renderForm(sample({ phase: "solid", pressure: 2 }))
 
-    fireEvent.change(screen.getByLabelText("Field 2 value"), {
+    fireEvent.change(await screen.findByLabelText("Field 2 value"), {
       target: { value: "3" },
     })
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
@@ -104,30 +115,59 @@ describe("scientific metadata editing", () => {
       expect(updateWorkspaceResourceMetadata).toHaveBeenCalledWith(
         expect.objectContaining({
           data: expect.objectContaining({
-            update: { kind: "merge", metadata: { pressure: 3 } },
+            update: {
+              etag: '"v1"',
+              kind: "replace",
+              metadata: { phase: "solid", pressure: 3 },
+            },
           }),
         })
       )
     )
   })
 
-  it("asks before replacing everything when a field is removed", async () => {
+  it("keeps the draft and saves against the new revision after a conflict", async () => {
     vi.mocked(updateWorkspaceResourceMetadata).mockReset()
+    vi.mocked(updateWorkspaceResourceMetadata).mockResolvedValue({
+      error: {
+        conflictCode: "etag_mismatch",
+        correlationId: "test",
+        kind: "conflict",
+        message: "Changed.",
+        retryable: false,
+      },
+      status: "error",
+    } as never)
     renderForm(sample({ phase: "solid", pressure: 2 }))
-
-    fireEvent.click(screen.getByRole("button", { name: "Remove field 1" }))
+    fireEvent.change(await screen.findByLabelText("Field 2 value"), {
+      target: { value: "3" },
+    })
+    vi.mocked(getWorkspaceResourceMetadata).mockResolvedValue(
+      stored({ gas: "argon", phase: "solid", pressure: 2 }, '"v2"')
+    )
     fireEvent.click(screen.getByRole("button", { name: "Save" }))
 
     expect(
-      await screen.findByRole("alertdialog", {
-        name: "Replace scientific metadata?",
-      })
+      await screen.findByText(/changed since you started editing/)
     ).toBeTruthy()
-    expect(updateWorkspaceResourceMetadata).not.toHaveBeenCalled()
+    expect(screen.getByLabelText<HTMLInputElement>("Field 2 value").value).toBe(
+      "3"
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Save" }))
+    await waitFor(() =>
+      expect(updateWorkspaceResourceMetadata).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            update: expect.objectContaining({ etag: '"v2"' }),
+          }),
+        })
+      )
+    )
   })
 
   it("asks whether an uploaded file merges with or replaces the metadata", async () => {
     renderForm(sample({ phase: "solid", pressure: 2 }))
+    await screen.findByRole("button", { name: "Save" })
     const file = new File(['{"pressure": 5, "gas": "argon"}'], "run.json", {
       type: "application/json",
     })

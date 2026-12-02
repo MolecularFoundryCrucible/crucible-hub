@@ -248,6 +248,8 @@ export const crucibleKeys = {
   workers: (scope: IdentityScope) => [...scope, "workers"] as const,
   resourceSettings: (scope: IdentityScope, mfid: string) =>
     [...scope, "resources", "settings", mfid] as const,
+  resourceMetadata: (scope: IdentityScope, mfid: string) =>
+    [...scope, "resources", "metadata", mfid] as const,
   datasetDeletedFiles: (scope: IdentityScope, datasetMfid: string) =>
     [...scope, "datasets", "deleted-files", datasetMfid] as const,
   datasetThumbnails: (scope: IdentityScope, datasetMfid: string) =>

@@ -170,12 +170,15 @@ describe("workspace resource sources", () => {
 
   it.each([
     {
+      ifMatch: null,
       kind: "merge" as const,
       metadata: { sample_preparation: { atmosphere: "argon" } },
       method: "PATCH",
       query: {},
     },
     {
+      etag: '"v1"',
+      ifMatch: '"v1"',
       kind: "replace" as const,
       metadata: { sample_preparation: { atmosphere: "vacuum" } },
       method: "POST",
@@ -183,7 +186,7 @@ describe("workspace resource sources", () => {
     },
   ])(
     "uses the metadata API $kind operation and normalizes its response",
-    async ({ kind, metadata, method, query }) => {
+    async ({ etag, ifMatch, kind, metadata, method, query }) => {
       vi.stubEnv("NODE_ENV", "development")
       vi.stubEnv("HUB_DATA_SOURCE", "api")
       vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
@@ -193,22 +196,27 @@ describe("workspace resource sources", () => {
         "fetch",
         vi.fn(async (request: Request) => {
           requests.push(request)
-          return crucibleApiResponse({
-            scientific_metadata: {
-              acquisition: { energy_ev: { start: 7100 } },
-              ...metadata,
+          return crucibleApiResponse(
+            {
+              scientific_metadata: {
+                acquisition: { energy_ev: { start: 7100 } },
+                ...metadata,
+              },
+              unique_id: "selected-resource",
             },
-            unique_id: "selected-resource",
-          })
+            { headers: { ETag: '"v2"' } }
+          )
         })
       )
 
       await expect(
         writeWorkspaceResourceMetadata("selected-resource", "dataset", {
+          etag,
           kind,
           metadata,
         })
       ).resolves.toEqual({
+        etag: '"v2"',
         scientific_metadata: {
           acquisition: { energy_ev: { start: 7100 } },
           ...metadata,
@@ -220,6 +228,7 @@ describe("workspace resource sources", () => {
       const url = new URL(requests[0]!.url)
       expect(url.pathname).toBe("/resources/selected-resource/metadata")
       expect(Object.fromEntries(url.searchParams)).toEqual(query)
+      expect(requests[0]!.headers.get("If-Match")).toBe(ifMatch)
       expect(requests[0]!.headers.get("Authorization")).toBe(
         "Bearer local-test-key"
       )

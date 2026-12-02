@@ -470,11 +470,13 @@ export type WorkspaceScientificMetadataWrite =
       metadata: WorkspaceScientificMetadata
     }
   | {
+      etag?: string
       kind: "replace"
       metadata: WorkspaceScientificMetadata
     }
 
 export type WorkspaceScientificMetadataUpdate = {
+  etag: string | null
   scientific_metadata: WorkspaceScientificMetadata
   unique_id: string
 }

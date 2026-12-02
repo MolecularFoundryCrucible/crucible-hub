@@ -75,50 +75,19 @@ describe("scientific metadata editor", () => {
 
   it("does not create a write for semantic no-op changes", () => {
     expect(
-      scientificMetadataWrite(sample.scientific_metadata, {
-        acquisition: { scans: [1, 2], technique: "XAS" },
-        complete: false,
-        temperature_k: 298.15,
-      })
+      scientificMetadataWrite(
+        {
+          etag: '"v1"',
+          scientific_metadata: sample.scientific_metadata!,
+          unique_id: sample.unique_id,
+        },
+        {
+          acquisition: { scans: [1, 2], technique: "XAS" },
+          complete: false,
+          temperature_k: 298.15,
+        }
+      )
     ).toBeNull()
-  })
-
-  it("merges only added or replaced top-level fields", () => {
-    expect(
-      scientificMetadataWrite(sample.scientific_metadata, {
-        acquisition: { scans: [1, 2, 3], technique: "XAS" },
-        complete: true,
-        temperature_k: 298.15,
-        workflow: null,
-      })
-    ).toEqual({
-      kind: "merge",
-      metadata: {
-        acquisition: { scans: [1, 2, 3], technique: "XAS" },
-        complete: true,
-        workflow: null,
-      },
-    })
-  })
-
-  it("replaces the complete metadata object when a top-level field is removed or it is cleared", () => {
-    expect(
-      scientificMetadataWrite(sample.scientific_metadata, {
-        complete: false,
-        temperature_k: 298.15,
-      })
-    ).toEqual({
-      kind: "replace",
-      metadata: {
-        complete: false,
-        temperature_k: 298.15,
-      },
-    })
-
-    expect(scientificMetadataWrite(sample.scientific_metadata, {})).toEqual({
-      kind: "replace",
-      metadata: {},
-    })
   })
 
   it("updates only scientific metadata on rich and instrument resource detail", () => {

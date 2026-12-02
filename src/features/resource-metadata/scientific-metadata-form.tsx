@@ -1,10 +1,12 @@
 import { useState } from "react"
+import type { ReactNode } from "react"
 import { useStore } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
 import { EditableCardActions } from "@/components/crucible/editable-card-actions"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardAction,
@@ -17,13 +19,21 @@ import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { projectQueryOptions } from "@/data/crucible/projects.queries"
-import { resourceQueryOptions } from "@/data/crucible/resources.queries"
+import {
+  resourceMetadataQueryOptions,
+  resourceQueryOptions,
+} from "@/data/crucible/resources.queries"
 import { updateWorkspaceResourceMetadata } from "@/data/crucible/resources.functions"
-import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
+import {
+  HubApiClientError,
+  hubErrorMessage,
+  unwrapHubResult,
+} from "@/data/crucible/result"
 import type {
   WorkspaceMetadataValue,
   WorkspaceResourceDetail,
   WorkspaceScientificMetadata,
+  WorkspaceScientificMetadataUpdate,
   WorkspaceScientificMetadataWrite,
 } from "@/data/crucible/workspace-source"
 import {
@@ -34,8 +44,7 @@ import {
   fieldErrors,
   shouldShowFieldError,
 } from "@/components/forms/field-state"
-import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
-import { SaveError } from "@/components/crucible/form-error"
+import { InlineError, SaveError } from "@/components/crucible/form-error"
 import type { EditableResource } from "./scientific-metadata-editor"
 import {
   MetadataInput,
@@ -81,26 +90,15 @@ export function prettyScientificMetadata(
 }
 
 export function scientificMetadataWrite(
-  original: WorkspaceScientificMetadata | null,
+  stored: WorkspaceScientificMetadataUpdate,
   edited: WorkspaceScientificMetadata
 ): WorkspaceScientificMetadataWrite | null {
-  const current = original ?? {}
-  if (metadataEqual(current, edited)) return null
-
-  if (
-    Object.keys(current).some((key) => !Object.hasOwn(edited, key)) ||
-    (Object.keys(current).length > 0 && Object.keys(edited).length === 0)
-  ) {
-    return { kind: "replace", metadata: edited }
+  if (metadataEqual(stored.scientific_metadata, edited)) return null
+  return {
+    etag: stored.etag ?? undefined,
+    kind: "replace",
+    metadata: edited,
   }
-
-  const changed = Object.fromEntries(
-    Object.entries(edited).filter(
-      ([key, value]) =>
-        !Object.hasOwn(current, key) || !metadataEqual(current[key]!, value)
-    )
-  ) as WorkspaceScientificMetadata
-  return { kind: "merge", metadata: changed }
 }
 
 const scientificMetadataFormSchema = z.object({
@@ -123,21 +121,60 @@ export function mergeScientificMetadataUpdate(
 }
 
 export function ScientificMetadataForm({
-  mode,
-  onCancel,
-  onSaved,
-  resource,
-  scope,
+  fallback,
+  ...props
 }: {
+  fallback: ReactNode
   mode: "api" | "fixture"
   onCancel: () => void
   onSaved: () => void
   resource: EditableResource
   scope: IdentityScope
 }) {
+  const stored = useQuery({
+    ...resourceMetadataQueryOptions(props.scope, props.resource.unique_id),
+    refetchOnMount: "always",
+  })
+  if (stored.isError) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Scientific metadata</CardTitle>
+          <CardAction>
+            <Button onClick={props.onCancel} variant="outline">
+              Cancel
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <InlineError role="alert">
+            The scientific metadata could not be loaded for editing.
+          </InlineError>
+        </CardContent>
+      </Card>
+    )
+  }
+  if (!stored.data || !stored.isFetchedAfterMount) return fallback
+  return <ScientificMetadataDraft {...props} stored={stored.data} />
+}
+
+function ScientificMetadataDraft({
+  mode,
+  onCancel,
+  onSaved,
+  resource,
+  scope,
+  stored: initial,
+}: {
+  mode: "api" | "fixture"
+  onCancel: () => void
+  onSaved: () => void
+  resource: EditableResource
+  scope: IdentityScope
+  stored: WorkspaceScientificMetadataUpdate
+}) {
   const queryClient = useQueryClient()
-  const [pendingReplacement, setPendingReplacement] =
-    useState<WorkspaceScientificMetadataWrite>()
+  const [stored, setStored] = useState(initial)
   const [saveError, setSaveError] = useState<string>()
   const mutation = useMutation({
     mutationFn: async (update: WorkspaceScientificMetadataWrite) =>
@@ -154,24 +191,17 @@ export function ScientificMetadataForm({
   })
   const form = useAppForm({
     defaultValues: {
-      metadata: draftFromMetadata(resource.scientific_metadata),
+      metadata: draftFromMetadata(stored.scientific_metadata),
     },
     validators: { onChange: scientificMetadataFormSchema },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
       const result = metadataDraftResult(value.metadata)
       if (!result.ok) return
-      const update = scientificMetadataWrite(
-        resource.scientific_metadata,
-        result.metadata ?? {}
-      )
+      const update = scientificMetadataWrite(stored, result.metadata ?? {})
       if (!update) {
         form.reset()
         onSaved()
-        return
-      }
-      if (update.kind === "replace") {
-        setPendingReplacement(update)
         return
       }
       await save(update)
@@ -183,6 +213,36 @@ export function ScientificMetadataForm({
   const discard = useDiscardProtection(isDirty, onCancel)
   const formId = `scientific-metadata-${resource.unique_id}`
 
+  function showStoredMetadata(metadata: WorkspaceScientificMetadata) {
+    if (resource.kind === "project") {
+      queryClient.setQueryData(
+        projectQueryOptions(scope, resource.unique_id).queryKey,
+        (current) =>
+          current ? { ...current, scientific_metadata: metadata } : current
+      )
+    } else {
+      queryClient.setQueryData(
+        resourceQueryOptions(scope, resource.unique_id).queryKey,
+        (current) => mergeScientificMetadataUpdate(current, metadata)
+      )
+    }
+  }
+
+  async function reloadAfterConflict() {
+    setSaveError(
+      "The scientific metadata changed since you started editing, for example because ingestion added entries. Save again to replace it with your version, or cancel to see the current metadata."
+    )
+    try {
+      const latest = await queryClient.fetchQuery(
+        resourceMetadataQueryOptions(scope, resource.unique_id)
+      )
+      setStored(latest)
+      showStoredMetadata(latest.scientific_metadata)
+    } catch (error) {
+      setSaveError(scientificMetadataSaveError(error))
+    }
+  }
+
   async function save(update: WorkspaceScientificMetadataWrite) {
     try {
       const confirmed = await mutation.mutateAsync(update)
@@ -190,27 +250,7 @@ export function ScientificMetadataForm({
         resource.kind === "project"
           ? projectQueryOptions(scope, resource.unique_id).queryKey
           : resourceQueryOptions(scope, resource.unique_id).queryKey
-      if (resource.kind === "project") {
-        queryClient.setQueryData(
-          projectQueryOptions(scope, resource.unique_id).queryKey,
-          (current) =>
-            current
-              ? {
-                  ...current,
-                  scientific_metadata: confirmed.scientific_metadata,
-                }
-              : current
-        )
-      } else {
-        queryClient.setQueryData(
-          resourceQueryOptions(scope, resource.unique_id).queryKey,
-          (current) =>
-            mergeScientificMetadataUpdate(
-              current,
-              confirmed.scientific_metadata
-            )
-        )
-      }
+      showStoredMetadata(confirmed.scientific_metadata)
       if (mode === "api") {
         void queryClient.invalidateQueries({
           exact: true,
@@ -234,6 +274,13 @@ export function ScientificMetadataForm({
       notifySuccess("Scientific metadata saved")
       onSaved()
     } catch (error) {
+      if (
+        error instanceof HubApiClientError &&
+        error.details.conflictCode === "etag_mismatch"
+      ) {
+        await reloadAfterConflict()
+        return
+      }
       setSaveError(scientificMetadataSaveError(error))
     }
   }
@@ -293,40 +340,7 @@ export function ScientificMetadataForm({
         </form.Subscribe>
       </Card>
       <DiscardChangesDialog {...discard.dialog} />
-      <MetadataReplacementDialog
-        onConfirm={() => {
-          if (!pendingReplacement) return
-          const update = pendingReplacement
-          setPendingReplacement(undefined)
-          void save(update)
-        }}
-        onOpenChange={(open) => !open && setPendingReplacement(undefined)}
-        open={pendingReplacement !== undefined}
-      />
     </>
-  )
-}
-
-function MetadataReplacementDialog({
-  onConfirm,
-  onOpenChange,
-  open,
-}: {
-  onConfirm: () => void
-  onOpenChange: (open: boolean) => void
-  open: boolean
-}) {
-  return (
-    <ConfirmationDialog
-      cancelLabel="Keep editing"
-      confirmLabel="Replace metadata"
-      description="Saving replaces all scientific metadata with this JSON."
-      kind="alert"
-      onConfirm={onConfirm}
-      onOpenChange={onOpenChange}
-      open={open}
-      title="Replace scientific metadata?"
-    />
   )
 }
 

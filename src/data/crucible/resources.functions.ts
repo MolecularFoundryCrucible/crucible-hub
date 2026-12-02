@@ -31,6 +31,7 @@ import {
   patchWorkspaceDatasetDescription,
   patchWorkspaceSampleDescription,
   readWorkspaceResource,
+  readWorkspaceResourceMetadata,
   writeWorkspaceResourceMetadata,
 } from "./resources.server"
 import { readWorkspaceResourceGraph } from "./resource-graph.server"
@@ -333,11 +334,19 @@ const scientificMetadataWriteSchema = z.discriminatedUnion("kind", [
     ),
   z
     .object({
+      etag: z.string().min(1).max(256).optional(),
       kind: z.literal("replace"),
       metadata: scientificMetadataSchema,
     })
     .strict(),
 ])
+
+const resourceScientificMetadataInputSchema = z
+  .object({
+    resourceMfid: canonicalResourceMfidSchema,
+    scenario: fixtureScenarioSchema.optional(),
+  })
+  .strict()
 
 export const resourceScientificMetadataUpdateInputSchema = z
   .object({
@@ -735,6 +744,20 @@ export const updateWorkspaceDatasetDescription = createServerFn({
       patchWorkspaceDatasetDescription(
         data.resourceMfid,
         data.changes,
+        data.scenario,
+        context.requestSignal
+      )
+    )
+  })
+
+export const getWorkspaceResourceMetadata = createServerFn({ method: "GET" })
+  .middleware([queryCancellationMiddleware])
+  .validator(resourceScientificMetadataInputSchema)
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store")
+    return safeCrucibleCall(context.correlationId, () =>
+      readWorkspaceResourceMetadata(
+        data.resourceMfid,
         data.scenario,
         context.requestSignal
       )
