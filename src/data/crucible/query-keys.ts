@@ -246,8 +246,11 @@ export const crucibleKeys = {
   ingestors: (scope: IdentityScope) =>
     [...scope, "ingestion", "ingestors"] as const,
   stores: (scope: IdentityScope) => [...scope, "storage", "stores"] as const,
+  workersAll: (scope: IdentityScope) => [...scope, "workers"] as const,
   workers: (scope: IdentityScope, kind: WorkspaceWorkerKind) =>
-    [...scope, "workers", kind] as const,
+    [...scope, "workers", "list", kind] as const,
+  workerDeployment: (scope: IdentityScope, name: string) =>
+    [...scope, "workers", "deployment", name] as const,
   resourceSettings: (scope: IdentityScope, mfid: string) =>
     [...scope, "resources", "settings", mfid] as const,
   resourceMetadata: (scope: IdentityScope, mfid: string) =>

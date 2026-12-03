@@ -34,7 +34,6 @@ import { Route as AppAccountApiKeysRouteImport } from './routes/_app.account.api
 import { Route as AppAccountSecurityRouteImport } from './routes/_app.account.security'
 import { Route as AppAccountSessionsRouteImport } from './routes/_app.account.sessions'
 import { Route as AppAccountSignInRouteImport } from './routes/_app.account.sign-in'
-import { Route as AppAdminWorkersRouteImport } from './routes/_app.admin.workers'
 import { Route as AppDatasetsDatasetMfidRouteImport } from './routes/_app.datasets.$datasetMfid'
 import { Route as AppDatasetsNewRouteImport } from './routes/_app.datasets.new'
 import { Route as AppInstrumentsIndexRouteImport } from './routes/_app.instruments.index'
@@ -55,6 +54,8 @@ import { Route as FilesFileMfidOpenRouteImport } from './routes/files.$fileMfid.
 import { Route as AppAdminServiceAccountsIndexRouteImport } from './routes/_app.admin.service-accounts.index'
 import { Route as AppAdminServiceAccountsServiceAccountMfidRouteImport } from './routes/_app.admin.service-accounts.$serviceAccountMfid'
 import { Route as AppAdminUsersIndexRouteImport } from './routes/_app.admin.users.index'
+import { Route as AppAdminWorkersIndexRouteImport } from './routes/_app.admin.workers.index'
+import { Route as AppAdminWorkersDeploymentRouteImport } from './routes/_app.admin.workers.$deployment'
 import { Route as AppDatasetsDatasetMfidIndexRouteImport } from './routes/_app.datasets.$datasetMfid.index'
 import { Route as AppDatasetsDatasetMfidAccessRouteImport } from './routes/_app.datasets.$datasetMfid.access'
 import { Route as AppDatasetsDatasetMfidGraphRouteImport } from './routes/_app.datasets.$datasetMfid.graph'
@@ -208,11 +209,6 @@ const AppAccountSignInRoute = AppAccountSignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => AppAccountRoute,
 } as any)
-const AppAdminWorkersRoute = AppAdminWorkersRouteImport.update({
-  id: '/admin/workers',
-  path: '/admin/workers',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppDatasetsDatasetMfidRoute = AppDatasetsDatasetMfidRouteImport.update({
   id: '/datasets/$datasetMfid',
   path: '/datasets/$datasetMfid',
@@ -317,6 +313,17 @@ const AppAdminUsersIndexRoute = AppAdminUsersIndexRouteImport.update({
   path: '/admin/users/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAdminWorkersIndexRoute = AppAdminWorkersIndexRouteImport.update({
+  id: '/admin/workers/',
+  path: '/admin/workers/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminWorkersDeploymentRoute =
+  AppAdminWorkersDeploymentRouteImport.update({
+    id: '/admin/workers/$deployment',
+    path: '/admin/workers/$deployment',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppDatasetsDatasetMfidIndexRoute =
   AppDatasetsDatasetMfidIndexRouteImport.update({
     id: '/',
@@ -505,7 +512,6 @@ export interface FileRoutesByFullPath {
   '/account/security': typeof AppAccountSecurityRoute
   '/account/sessions': typeof AppAccountSessionsRoute
   '/account/sign-in': typeof AppAccountSignInRoute
-  '/admin/workers': typeof AppAdminWorkersRoute
   '/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidRouteWithChildren
   '/datasets/new': typeof AppDatasetsNewRoute
   '/instruments/$instrumentMfid': typeof AppInstrumentsInstrumentMfidRouteWithChildren
@@ -525,6 +531,7 @@ export interface FileRoutesByFullPath {
   '/preferences/': typeof AppPreferencesIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
   '/admin/service-accounts/$serviceAccountMfid': typeof AppAdminServiceAccountsServiceAccountMfidRouteWithChildren
+  '/admin/workers/$deployment': typeof AppAdminWorkersDeploymentRoute
   '/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
   '/datasets/$datasetMfid/graph': typeof AppDatasetsDatasetMfidGraphRoute
   '/datasets/$datasetMfid/manage': typeof AppDatasetsDatasetMfidManageRoute
@@ -544,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/admin/service-accounts/': typeof AppAdminServiceAccountsIndexRoute
   '/admin/users/': typeof AppAdminUsersIndexRoute
+  '/admin/workers/': typeof AppAdminWorkersIndexRoute
   '/datasets/$datasetMfid/': typeof AppDatasetsDatasetMfidIndexRoute
   '/instruments/$instrumentMfid/': typeof AppInstrumentsInstrumentMfidIndexRoute
   '/projects/$projectMfid/': typeof AppProjectsProjectMfidIndexRoute
@@ -578,7 +586,6 @@ export interface FileRoutesByTo {
   '/account/security': typeof AppAccountSecurityRoute
   '/account/sessions': typeof AppAccountSessionsRoute
   '/account/sign-in': typeof AppAccountSignInRoute
-  '/admin/workers': typeof AppAdminWorkersRoute
   '/datasets/new': typeof AppDatasetsNewRoute
   '/instruments/new': typeof AppInstrumentsNewRoute
   '/preferences/browsing': typeof AppPreferencesBrowsingRoute
@@ -592,6 +599,7 @@ export interface FileRoutesByTo {
   '/instruments': typeof AppInstrumentsIndexRoute
   '/preferences': typeof AppPreferencesIndexRoute
   '/projects': typeof AppProjectsIndexRoute
+  '/admin/workers/$deployment': typeof AppAdminWorkersDeploymentRoute
   '/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
   '/datasets/$datasetMfid/graph': typeof AppDatasetsDatasetMfidGraphRoute
   '/datasets/$datasetMfid/manage': typeof AppDatasetsDatasetMfidManageRoute
@@ -609,6 +617,7 @@ export interface FileRoutesByTo {
   '/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/admin/service-accounts': typeof AppAdminServiceAccountsIndexRoute
   '/admin/users': typeof AppAdminUsersIndexRoute
+  '/admin/workers': typeof AppAdminWorkersIndexRoute
   '/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidIndexRoute
   '/instruments/$instrumentMfid': typeof AppInstrumentsInstrumentMfidIndexRoute
   '/projects/$projectMfid': typeof AppProjectsProjectMfidIndexRoute
@@ -647,7 +656,6 @@ export interface FileRoutesById {
   '/_app/account/security': typeof AppAccountSecurityRoute
   '/_app/account/sessions': typeof AppAccountSessionsRoute
   '/_app/account/sign-in': typeof AppAccountSignInRoute
-  '/_app/admin/workers': typeof AppAdminWorkersRoute
   '/_app/datasets/$datasetMfid': typeof AppDatasetsDatasetMfidRouteWithChildren
   '/_app/datasets/new': typeof AppDatasetsNewRoute
   '/_app/instruments/$instrumentMfid': typeof AppInstrumentsInstrumentMfidRouteWithChildren
@@ -667,6 +675,7 @@ export interface FileRoutesById {
   '/_app/preferences/': typeof AppPreferencesIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
   '/_app/admin/service-accounts/$serviceAccountMfid': typeof AppAdminServiceAccountsServiceAccountMfidRouteWithChildren
+  '/_app/admin/workers/$deployment': typeof AppAdminWorkersDeploymentRoute
   '/_app/datasets/$datasetMfid/access': typeof AppDatasetsDatasetMfidAccessRoute
   '/_app/datasets/$datasetMfid/graph': typeof AppDatasetsDatasetMfidGraphRoute
   '/_app/datasets/$datasetMfid/manage': typeof AppDatasetsDatasetMfidManageRoute
@@ -686,6 +695,7 @@ export interface FileRoutesById {
   '/_app/users/$userId/sign-in': typeof AppUsersUserIdSignInRoute
   '/_app/admin/service-accounts/': typeof AppAdminServiceAccountsIndexRoute
   '/_app/admin/users/': typeof AppAdminUsersIndexRoute
+  '/_app/admin/workers/': typeof AppAdminWorkersIndexRoute
   '/_app/datasets/$datasetMfid/': typeof AppDatasetsDatasetMfidIndexRoute
   '/_app/instruments/$instrumentMfid/': typeof AppInstrumentsInstrumentMfidIndexRoute
   '/_app/projects/$projectMfid/': typeof AppProjectsProjectMfidIndexRoute
@@ -724,7 +734,6 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/account/sessions'
     | '/account/sign-in'
-    | '/admin/workers'
     | '/datasets/$datasetMfid'
     | '/datasets/new'
     | '/instruments/$instrumentMfid'
@@ -744,6 +753,7 @@ export interface FileRouteTypes {
     | '/preferences/'
     | '/projects/'
     | '/admin/service-accounts/$serviceAccountMfid'
+    | '/admin/workers/$deployment'
     | '/datasets/$datasetMfid/access'
     | '/datasets/$datasetMfid/graph'
     | '/datasets/$datasetMfid/manage'
@@ -763,6 +773,7 @@ export interface FileRouteTypes {
     | '/users/$userId/sign-in'
     | '/admin/service-accounts/'
     | '/admin/users/'
+    | '/admin/workers/'
     | '/datasets/$datasetMfid/'
     | '/instruments/$instrumentMfid/'
     | '/projects/$projectMfid/'
@@ -797,7 +808,6 @@ export interface FileRouteTypes {
     | '/account/security'
     | '/account/sessions'
     | '/account/sign-in'
-    | '/admin/workers'
     | '/datasets/new'
     | '/instruments/new'
     | '/preferences/browsing'
@@ -811,6 +821,7 @@ export interface FileRouteTypes {
     | '/instruments'
     | '/preferences'
     | '/projects'
+    | '/admin/workers/$deployment'
     | '/datasets/$datasetMfid/access'
     | '/datasets/$datasetMfid/graph'
     | '/datasets/$datasetMfid/manage'
@@ -828,6 +839,7 @@ export interface FileRouteTypes {
     | '/users/$userId/sign-in'
     | '/admin/service-accounts'
     | '/admin/users'
+    | '/admin/workers'
     | '/datasets/$datasetMfid'
     | '/instruments/$instrumentMfid'
     | '/projects/$projectMfid'
@@ -865,7 +877,6 @@ export interface FileRouteTypes {
     | '/_app/account/security'
     | '/_app/account/sessions'
     | '/_app/account/sign-in'
-    | '/_app/admin/workers'
     | '/_app/datasets/$datasetMfid'
     | '/_app/datasets/new'
     | '/_app/instruments/$instrumentMfid'
@@ -885,6 +896,7 @@ export interface FileRouteTypes {
     | '/_app/preferences/'
     | '/_app/projects/'
     | '/_app/admin/service-accounts/$serviceAccountMfid'
+    | '/_app/admin/workers/$deployment'
     | '/_app/datasets/$datasetMfid/access'
     | '/_app/datasets/$datasetMfid/graph'
     | '/_app/datasets/$datasetMfid/manage'
@@ -904,6 +916,7 @@ export interface FileRouteTypes {
     | '/_app/users/$userId/sign-in'
     | '/_app/admin/service-accounts/'
     | '/_app/admin/users/'
+    | '/_app/admin/workers/'
     | '/_app/datasets/$datasetMfid/'
     | '/_app/instruments/$instrumentMfid/'
     | '/_app/projects/$projectMfid/'
@@ -1112,13 +1125,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountSignInRouteImport
       parentRoute: typeof AppAccountRoute
     }
-    '/_app/admin/workers': {
-      id: '/_app/admin/workers'
-      path: '/admin/workers'
-      fullPath: '/admin/workers'
-      preLoaderRoute: typeof AppAdminWorkersRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/datasets/$datasetMfid': {
       id: '/_app/datasets/$datasetMfid'
       path: '/datasets/$datasetMfid'
@@ -1257,6 +1263,20 @@ declare module '@tanstack/react-router' {
       path: '/admin/users'
       fullPath: '/admin/users/'
       preLoaderRoute: typeof AppAdminUsersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/workers/': {
+      id: '/_app/admin/workers/'
+      path: '/admin/workers'
+      fullPath: '/admin/workers/'
+      preLoaderRoute: typeof AppAdminWorkersIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/workers/$deployment': {
+      id: '/_app/admin/workers/$deployment'
+      path: '/admin/workers/$deployment'
+      fullPath: '/admin/workers/$deployment'
+      preLoaderRoute: typeof AppAdminWorkersDeploymentRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/datasets/$datasetMfid/': {
@@ -1661,7 +1681,6 @@ interface AppRouteChildren {
   AppPreferencesRoute: typeof AppPreferencesRouteWithChildren
   AppSearchRoute: typeof AppSearchRoute
   AppIndexRoute: typeof AppIndexRoute
-  AppAdminWorkersRoute: typeof AppAdminWorkersRoute
   AppDatasetsDatasetMfidRoute: typeof AppDatasetsDatasetMfidRouteWithChildren
   AppDatasetsNewRoute: typeof AppDatasetsNewRoute
   AppInstrumentsInstrumentMfidRoute: typeof AppInstrumentsInstrumentMfidRouteWithChildren
@@ -1675,8 +1694,10 @@ interface AppRouteChildren {
   AppInstrumentsIndexRoute: typeof AppInstrumentsIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
   AppAdminServiceAccountsServiceAccountMfidRoute: typeof AppAdminServiceAccountsServiceAccountMfidRouteWithChildren
+  AppAdminWorkersDeploymentRoute: typeof AppAdminWorkersDeploymentRoute
   AppAdminServiceAccountsIndexRoute: typeof AppAdminServiceAccountsIndexRoute
   AppAdminUsersIndexRoute: typeof AppAdminUsersIndexRoute
+  AppAdminWorkersIndexRoute: typeof AppAdminWorkersIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -1687,7 +1708,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppPreferencesRoute: AppPreferencesRouteWithChildren,
   AppSearchRoute: AppSearchRoute,
   AppIndexRoute: AppIndexRoute,
-  AppAdminWorkersRoute: AppAdminWorkersRoute,
   AppDatasetsDatasetMfidRoute: AppDatasetsDatasetMfidRouteWithChildren,
   AppDatasetsNewRoute: AppDatasetsNewRoute,
   AppInstrumentsInstrumentMfidRoute:
@@ -1703,8 +1723,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppProjectsIndexRoute: AppProjectsIndexRoute,
   AppAdminServiceAccountsServiceAccountMfidRoute:
     AppAdminServiceAccountsServiceAccountMfidRouteWithChildren,
+  AppAdminWorkersDeploymentRoute: AppAdminWorkersDeploymentRoute,
   AppAdminServiceAccountsIndexRoute: AppAdminServiceAccountsIndexRoute,
   AppAdminUsersIndexRoute: AppAdminUsersIndexRoute,
+  AppAdminWorkersIndexRoute: AppAdminWorkersIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
