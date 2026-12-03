@@ -1,4 +1,5 @@
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
+import type { WorkspaceWorkerKind } from "./workspace-source"
 
 export type IdentityScope = readonly [
   "crucible",
@@ -245,7 +246,8 @@ export const crucibleKeys = {
   ingestors: (scope: IdentityScope) =>
     [...scope, "ingestion", "ingestors"] as const,
   stores: (scope: IdentityScope) => [...scope, "storage", "stores"] as const,
-  workers: (scope: IdentityScope) => [...scope, "workers"] as const,
+  workers: (scope: IdentityScope, kind: WorkspaceWorkerKind) =>
+    [...scope, "workers", kind] as const,
   resourceSettings: (scope: IdentityScope, mfid: string) =>
     [...scope, "resources", "settings", mfid] as const,
   resourceMetadata: (scope: IdentityScope, mfid: string) =>

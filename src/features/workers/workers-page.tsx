@@ -50,12 +50,41 @@ import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { canOpenPlatformAdministration } from "@/data/crucible/administration"
 import { storesQueryOptions } from "@/data/crucible/resources.queries"
 import { workersQueryOptions } from "@/data/crucible/workers.queries"
-import type { WorkspaceWorker } from "@/data/crucible/workspace-source"
+import type {
+  WorkspaceWorker,
+  WorkspaceWorkerKind,
+} from "@/data/crucible/workspace-source"
 import { formatZonedLocalDateTime } from "@/lib/format"
 
 const route = getRouteApi("/_app/admin/workers")
 
-const title = "Ingestion workers"
+const title = "Workers"
+
+const kindOptions = [
+  { label: "Ingestion", value: "ingestion" },
+  { label: "Post-processing", value: "postprocessing" },
+] as const
+
+const kindCopy = {
+  ingestion: {
+    capabilities: "Ingestors",
+    capability: (count: number) =>
+      count === 1 ? "1 ingestor" : `${count} ingestors`,
+    description: "ingestion worker",
+    empty: "No ingestion workers",
+    none: "This worker offers no ingestors.",
+    waiting: "Ingestion requests wait in the queue until one is running.",
+  },
+  postprocessing: {
+    capabilities: "Pipelines",
+    capability: (count: number) =>
+      count === 1 ? "1 pipeline" : `${count} pipelines`,
+    description: "post-processing worker",
+    empty: "No post-processing workers",
+    none: "This worker offers no pipelines.",
+    waiting: "Post-processing runs wait in the queue until one is running.",
+  },
+} satisfies Record<WorkspaceWorkerKind, unknown>
 
 const statusOptions = [
   { label: "All", value: "all" },
@@ -66,7 +95,7 @@ const pendingColumns = [
   { label: "Worker" },
   { label: "Status" },
   { label: "Last seen" },
-  { className: "hidden @3xl:table-cell", label: "Ingestors" },
+  { className: "hidden @3xl:table-cell", label: "Capabilities" },
   { className: "hidden @xl:table-cell", label: "Version" },
 ]
 
@@ -78,10 +107,12 @@ export function WorkersPage() {
   const privilegeMode = useWorkspacePrivilegeMode()
   const { data: account } = useSuspenseQuery(accountQueryOptions(scope))
   const allowed = canOpenPlatformAdministration(account, privilegeMode)
-  const { status } = route.useSearch()
+  const search = route.useSearch()
+  const kind: WorkspaceWorkerKind = search.kind ?? "ingestion"
+  const copy = kindCopy[kind]
   const navigate = route.useNavigate()
   const workers = useQuery({
-    ...workersQueryOptions(administrationScope),
+    ...workersQueryOptions(administrationScope, kind),
     enabled: allowed,
   })
   const stores = useQuery({ ...storesQueryOptions(scope), enabled: allowed })
@@ -91,7 +122,7 @@ export function WorkersPage() {
     return (
       <AdministrationUnavailable
         account={account}
-        description="Turn on administrator view to see the ingestion workers registered with Crucible."
+        description="Turn on administrator view to see the workers registered with Crucible."
         title={title}
       />
     )
@@ -101,7 +132,7 @@ export function WorkersPage() {
     stores.data?.find((store) => store.id === id)?.display_name ?? id
   const all = workers.data ?? []
   const shown = sortWorkers(
-    status === "live" ? all.filter((worker) => worker.live) : all
+    search.status === "live" ? all.filter((worker) => worker.live) : all
   )
   const selected = all.find((worker) => worker.worker_id === selectedId)
 
@@ -112,60 +143,80 @@ export function WorkersPage() {
         <CollectionToolbar
           actions={
             <RefreshButton
-              label="Refresh ingestion workers"
+              label="Refresh workers"
               onClick={() => void workers.refetch()}
               refreshing={workers.isFetching}
             />
           }
-          primary={
+          filters={
             <SegmentedControl
               ariaLabel="Workers to show"
               onValueChange={(value) =>
                 void navigate({
                   replace: true,
-                  search: { status: value === "live" ? "live" : undefined },
+                  search: (previous) => ({
+                    ...previous,
+                    status: value === "live" ? "live" : undefined,
+                  }),
                 })
               }
               options={statusOptions}
-              value={status ?? "all"}
+              value={search.status ?? "all"}
+            />
+          }
+          primary={
+            <SegmentedControl
+              ariaLabel="Kind of worker"
+              onValueChange={(value) =>
+                void navigate({
+                  replace: true,
+                  search: (previous) => ({
+                    ...previous,
+                    kind: value === "postprocessing" ? value : undefined,
+                  }),
+                })
+              }
+              options={kindOptions}
+              value={kind}
             />
           }
         />
         {workers.isPending ? (
           <Card>
             <CardContent className="px-0">
-              <TablePending
-                columns={pendingColumns}
-                label="ingestion workers"
-              />
+              <TablePending columns={pendingColumns} label="workers" />
             </CardContent>
           </Card>
         ) : workers.isError && !workers.data ? (
           <CollectionLoadError
-            label="Ingestion workers"
+            label="Workers"
             retry={() => void workers.refetch()}
           />
         ) : shown.length === 0 ? (
           <Empty className="min-h-state border">
             <EmptyHeader>
               <EmptyTitle>
-                {all.length ? "No live workers" : "No ingestion workers"}
+                {all.length ? "No live workers" : copy.empty}
               </EmptyTitle>
               <EmptyDescription>
-                Workers appear here when they register. Ingestion requests wait
-                in the queue until one is running.
+                Workers appear here when they register. {copy.waiting}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : (
           <Card>
             <CardContent className="@container px-0">
-              <WorkersTable onOpen={setSelectedId} workers={shown} />
+              <WorkersTable
+                kind={kind}
+                onOpen={setSelectedId}
+                workers={shown}
+              />
             </CardContent>
           </Card>
         )}
       </CollectionSection>
       <WorkerSheet
+        kind={kind}
         onClose={() => setSelectedId(undefined)}
         storeName={storeName}
         worker={selected}
@@ -182,14 +233,12 @@ function sortWorkers(workers: readonly WorkspaceWorker[]) {
   )
 }
 
-function ingestorCount(count: number) {
-  return count === 1 ? "1 ingestor" : `${count} ingestors`
-}
-
 function WorkersTable({
+  kind,
   onOpen,
   workers,
 }: {
+  kind: WorkspaceWorkerKind
   onOpen: (workerId: string) => void
   workers: readonly WorkspaceWorker[]
 }) {
@@ -200,7 +249,9 @@ function WorkersTable({
           <TableHead>Worker</TableHead>
           <TableHead>Status</TableHead>
           <TableHead>Last seen</TableHead>
-          <TableHead className="hidden @3xl:table-cell">Ingestors</TableHead>
+          <TableHead className="hidden @3xl:table-cell">
+            {kindCopy[kind].capabilities}
+          </TableHead>
           <TableHead className="hidden @xl:table-cell">Version</TableHead>
           <TableHead kind="action">
             <span className="sr-only">Details</span>
@@ -227,7 +278,7 @@ function WorkersTable({
               <TimeSince value={worker.last_seen_at} />
             </TableCell>
             <TableCell className="hidden @3xl:table-cell">
-              {ingestorCount(worker.capabilities.length)}
+              {kindCopy[kind].capability(worker.capabilities.length)}
             </TableCell>
             <TableCell className="hidden @xl:table-cell">
               {worker.worker_version ?? (
@@ -252,10 +303,12 @@ function WorkersTable({
 }
 
 function WorkerSheet({
+  kind,
   onClose,
   storeName,
   worker,
 }: {
+  kind: WorkspaceWorkerKind
   onClose: () => void
   storeName: StoreName
   worker: WorkspaceWorker | undefined
@@ -271,7 +324,7 @@ function WorkerSheet({
             <SheetHeader className="border-b">
               <SheetTitle className="break-all">{worker.worker_id}</SheetTitle>
               <SheetDescription>
-                {worker.live ? "Live" : "Offline"} ingestion worker
+                {worker.live ? "Live" : "Offline"} {kindCopy[kind].description}
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-6 p-4">
@@ -291,22 +344,34 @@ function WorkerSheet({
                 <Detail label="Registered">
                   {formatZonedLocalDateTime(worker.registered_at)}
                 </Detail>
-                <Detail label="Versions">
-                  Worker {worker.worker_version ?? "unknown"}
-                  <br />
-                  crucible-ingestion {worker.package_version ?? "unknown"}
-                </Detail>
-                <Detail label="Stores">
-                  {worker.store_ids.length
-                    ? worker.store_ids.map(storeName).join(", ")
-                    : "None"}
-                </Detail>
-                <Detail label="Buckets">
-                  {worker.buckets.length ? worker.buckets.join(", ") : "None"}
-                </Detail>
+                {kind === "ingestion" ? (
+                  <Detail label="Versions">
+                    Worker {worker.worker_version ?? "unknown"}
+                    <br />
+                    crucible-ingestion {worker.package_version ?? "unknown"}
+                  </Detail>
+                ) : (
+                  <Detail label="Version">
+                    {worker.worker_version ?? "Unknown"}
+                  </Detail>
+                )}
+                {kind === "ingestion" || worker.store_ids.length ? (
+                  <Detail label="Stores">
+                    {worker.store_ids.length
+                      ? worker.store_ids.map(storeName).join(", ")
+                      : "None"}
+                  </Detail>
+                ) : null}
+                {kind === "ingestion" || worker.buckets.length ? (
+                  <Detail label="Buckets">
+                    {worker.buckets.length ? worker.buckets.join(", ") : "None"}
+                  </Detail>
+                ) : null}
               </dl>
               <section className="flex flex-col gap-3">
-                <h3 className="font-heading text-label">Ingestors</h3>
+                <h3 className="font-heading text-label">
+                  {kindCopy[kind].capabilities}
+                </h3>
                 {worker.capabilities.length ? (
                   <ul className="flex flex-col divide-y rounded-lg border">
                     {worker.capabilities.map((item) => (
@@ -336,7 +401,7 @@ function WorkerSheet({
                   </ul>
                 ) : (
                   <p className="text-body text-muted-foreground">
-                    This worker offers no ingestors.
+                    {kindCopy[kind].none}
                   </p>
                 )}
               </section>

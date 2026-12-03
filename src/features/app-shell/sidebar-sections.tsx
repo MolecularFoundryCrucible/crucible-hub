@@ -329,7 +329,7 @@ export function SidebarAdministrationLinks({
           <SidebarMenuItem>
             <SidebarMenuButton
               isActive={pathname.startsWith("/admin/workers")}
-              tooltip="Ingestion workers"
+              tooltip="Workers"
               render={
                 <Link
                   aria-current={
@@ -341,7 +341,7 @@ export function SidebarAdministrationLinks({
               }
             >
               <IngestionWorkersIcon aria-hidden="true" />
-              <span>Ingestion workers</span>
+              <span>Workers</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ) : null}

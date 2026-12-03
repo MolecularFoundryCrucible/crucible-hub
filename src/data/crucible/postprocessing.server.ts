@@ -30,11 +30,15 @@ const fixturePipelines: WorkspacePipeline[] = [
   {
     description:
       "Postprocessing: segment a sample-carrier photo into one image per sample position.",
+    last_seen_at: "2026-11-30T12:00:00Z",
+    live: true,
     name: "carrier_segmentation",
     parameters_schema: { properties: {}, type: "object" },
   },
   {
     description: "Postprocessing: stitch image tiles into a mosaic.",
+    last_seen_at: "2026-11-30T12:00:00Z",
+    live: true,
     name: "mosaic_stitch",
     parameters_schema: { properties: {}, type: "object" },
   },

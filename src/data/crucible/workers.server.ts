@@ -13,7 +13,7 @@ import { crucibleRequestSignal } from "../../server/crucible/request-signal.serv
 import type { FixtureScenario } from "./fixture-scenarios"
 import { readWorkspaceConfiguration } from "./workspace-config.server"
 import { readWorkspaceFixture } from "./workspace-fixture.server"
-import type { WorkspaceWorker } from "./workspace-source"
+import type { WorkspaceWorker, WorkspaceWorkerKind } from "./workspace-source"
 
 const apiWorkersSchema = z
   .array(
@@ -45,7 +45,10 @@ const apiWorkersSchema = z
 
 const minute = 60 * 1000
 
-function fixtureWorkers(scenario?: FixtureScenario): WorkspaceWorker[] {
+function fixtureWorkers(
+  kind: WorkspaceWorkerKind,
+  scenario?: FixtureScenario
+): WorkspaceWorker[] {
   const source = readWorkspaceFixture(scenario)
   if (source.status === "unavailable") throw new Error(source.reason)
   const reference = Date.now()
@@ -64,6 +67,33 @@ function fixtureWorkers(scenario?: FixtureScenario): WorkspaceWorker[] {
       name: "ImageIngestor",
     },
   ]
+  if (kind === "postprocessing") {
+    return [
+      {
+        buckets: ["foundry-storage"],
+        capabilities: [
+          {
+            description: "Stitch image tiles into a mosaic.",
+            name: "mosaic_stitch",
+          },
+          {
+            description:
+              "Segment a sample-carrier photo into one image per sample position.",
+            name: "carrier_segmentation",
+          },
+        ],
+        expires_at: at(6),
+        kind: "postprocessing",
+        last_seen_at: at(-4),
+        live: true,
+        package_version: null,
+        registered_at: at(-60 * 5),
+        store_ids: ["foundry"],
+        worker_id: "postprocessing-worker-5c8e2-m4tn7",
+        worker_version: "0.2.0",
+      },
+    ]
+  }
   return [
     {
       buckets: ["foundry-storage"],
@@ -95,6 +125,7 @@ function fixtureWorkers(scenario?: FixtureScenario): WorkspaceWorker[] {
 }
 
 export async function readWorkspaceWorkers(
+  kind: WorkspaceWorkerKind,
   scenario?: FixtureScenario,
   requestSignal?: AbortSignal
 ): Promise<WorkspaceWorker[]> {
@@ -102,13 +133,13 @@ export async function readWorkspaceWorkers(
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
   }
-  if (configuration.mode === "fixture") return fixtureWorkers(scenario)
+  if (configuration.mode === "fixture") return fixtureWorkers(kind, scenario)
 
   const client = createCrucibleClient(configuration, {
     privilegeMode: requireAdministratorView(),
   })
   const result = await client.GET("/workers", {
-    params: { query: { kind: "ingestion" } },
+    params: { query: { kind } },
     signal: crucibleRequestSignal(requestSignal),
   })
   if (!result.data) {

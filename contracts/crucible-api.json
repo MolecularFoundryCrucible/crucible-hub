@@ -1584,7 +1584,7 @@
         "type": "object"
       },
       "Capability": {
-        "description": "One thing a worker can do: for kind ingestion, an ingestor.",
+        "description": "One thing a worker can do: for kind ingestion, an ingestor; for kind postprocessing, a pipeline.",
         "properties": {
           "description": {
             "anyOf": [
@@ -1608,6 +1608,18 @@
           "name": {
             "title": "Name",
             "type": "string"
+          },
+          "parameters_schema_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For kind postprocessing, the SHA-256 of the parameters schema this worker registered; null when it was invalid",
+            "title": "Parameters Schema Hash"
           }
         },
         "required": [
@@ -6682,8 +6694,26 @@
       "PipelineRead": {
         "properties": {
           "description": {
-            "title": "Description",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "last_seen_at": {
+            "description": "When a worker last registered the pipeline; it is no longer offered 30 days after",
+            "format": "date-time",
+            "title": "Last Seen At",
             "type": "string"
+          },
+          "live": {
+            "description": "A live worker offers the pipeline now; runs are queued either way",
+            "title": "Live",
+            "type": "boolean"
           },
           "name": {
             "title": "Name",
@@ -6691,14 +6721,16 @@
           },
           "parameters_schema": {
             "additionalProperties": true,
+            "description": "JSON Schema of the parameters, as the pipeline's workers last registered it. A string property with x-crucible-record (dataset or sample) names a record the requester must be able to read",
             "title": "Parameters Schema",
             "type": "object"
           }
         },
         "required": [
           "name",
-          "description",
-          "parameters_schema"
+          "parameters_schema",
+          "live",
+          "last_seen_at"
         ],
         "title": "PipelineRead",
         "type": "object"
@@ -6724,6 +6756,7 @@
           },
           "pipeline": {
             "description": "Name of a pipeline from GET /pipelines.",
+            "pattern": "^[a-z][a-z0-9_]{0,62}$",
             "title": "Pipeline",
             "type": "string"
           }
@@ -6767,6 +6800,18 @@
             "additionalProperties": true,
             "title": "Parameters",
             "type": "object"
+          },
+          "parameters_schema_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "SHA-256 of the parameters schema the request was checked against",
+            "title": "Parameters Schema Hash"
           },
           "pipeline": {
             "title": "Pipeline",
@@ -6826,6 +6871,14 @@
             ],
             "title": "Status",
             "type": "string"
+          },
+          "warnings": {
+            "description": "What stood in the way when the run was requested; it is queued either way: no_live_worker (no live worker offered the pipeline), queue_deferred (the message queue did not take it then; it is sent again automatically)",
+            "items": {
+              "$ref": "#/components/schemas/PostprocessingWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
           }
         },
         "required": [
@@ -6868,6 +6921,28 @@
           "status"
         ],
         "title": "PostprocessingRunUpdate",
+        "type": "object"
+      },
+      "PostprocessingWarning": {
+        "properties": {
+          "code": {
+            "enum": [
+              "no_live_worker",
+              "queue_deferred"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "PostprocessingWarning",
         "type": "object"
       },
       "PreferencesRead": {
@@ -9842,7 +9917,10 @@
             "type": "array"
           },
           "kind": {
-            "const": "ingestion",
+            "enum": [
+              "ingestion",
+              "postprocessing"
+            ],
             "title": "Kind",
             "type": "string"
           },
@@ -9994,7 +10072,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.2.0"
+    "version": "4.3.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -15146,7 +15224,7 @@
             "description": "The dataset has an active deletion request (`pending_deletion`), or the Idempotency-Key was already used for a different pipeline or parameters (`idempotency_key_reused`)"
           },
           "422": {
-            "description": "Unknown pipeline (`unknown_pipeline`) or invalid parameters (`invalid_parameters`)"
+            "description": "Unknown pipeline (`unknown_pipeline`), parameters that do not match its schema (`invalid_parameters`), or a parameter naming a dataset or sample the caller cannot read (`invalid_record_reference`)"
           },
           "501": {
             "description": "Postprocessing is not enabled on this server (`feature_disabled`)"
@@ -23416,7 +23494,7 @@
     },
     "/pipelines": {
       "get": {
-        "description": "List the pipelines that can postprocess a dataset, with the parameters each accepts.",
+        "description": "List the pipelines that can postprocess a dataset: those a postprocessing worker registered in the last 30 days, with the parameters each accepts and whether a worker offers it now.",
         "operationId": "list_pipelines_pipelines_get",
         "parameters": [
           {
@@ -26703,6 +26781,12 @@
               "Crucible-Privilege-Mode": {
                 "$ref": "#/components/headers/CruciblePrivilegeMode"
               },
+              "ETag": {
+                "description": "Version of the stored metadata; send it as `If-Match` on POST or PATCH",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Vary": {
                 "$ref": "#/components/headers/PrivilegeModeVary"
               },
@@ -26733,6 +26817,7 @@
         ]
       },
       "patch": {
+        "description": "Merges the body into the resource's scientific metadata. Requires editor access.\n\nObjects merge key by key at every depth, so a PATCH can add one entry under a nested object\nwithout resending its siblings. Any other value, a list or null included, replaces the stored\nvalue; null does not delete the key. To remove keys, replace the whole document with\nPOST /resources/{mfid}/metadata?overwrite=true. Send If-Match with the ETag from GET to refuse\nthe write when the metadata changed since.",
         "operationId": "update_resource_metadata_resources__mfid__metadata_patch",
         "parameters": [
           {
@@ -26744,6 +26829,22 @@
               "description": "Resource MFID.",
               "title": "Mfid",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
             }
           },
           {
@@ -26794,6 +26895,12 @@
               "Crucible-Privilege-Mode": {
                 "$ref": "#/components/headers/CruciblePrivilegeMode"
               },
+              "ETag": {
+                "description": "Version of the stored metadata; send it as `If-Match` on POST or PATCH",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Vary": {
                 "$ref": "#/components/headers/PrivilegeModeVary"
               },
@@ -26801,6 +26908,9 @@
                 "$ref": "#/components/headers/CrucibleRequestId"
               }
             }
+          },
+          "412": {
+            "description": "If-Match does not match the stored metadata: `{\"detail\": {\"code\": \"etag_mismatch\", \"etag\": ..., \"message\": ...}}`"
           },
           "422": {
             "content": {
@@ -26824,7 +26934,7 @@
         ]
       },
       "post": {
-        "description": "Creates initial metadata with contributor access. Replacing metadata requires editor access.",
+        "description": "Creates initial metadata with contributor access. Replacing metadata (overwrite=true) requires editor access.\nSend If-Match with the ETag from GET to refuse the write when the metadata changed since.",
         "operationId": "create_resource_metadata_resources__mfid__metadata_post",
         "parameters": [
           {
@@ -26846,6 +26956,22 @@
               "default": false,
               "title": "Overwrite",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-match",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "If-Match"
             }
           },
           {
@@ -26896,6 +27022,12 @@
               "Crucible-Privilege-Mode": {
                 "$ref": "#/components/headers/CruciblePrivilegeMode"
               },
+              "ETag": {
+                "description": "Version of the stored metadata; send it as `If-Match` on POST or PATCH",
+                "schema": {
+                  "type": "string"
+                }
+              },
               "Vary": {
                 "$ref": "#/components/headers/PrivilegeModeVary"
               },
@@ -26903,6 +27035,9 @@
                 "$ref": "#/components/headers/CrucibleRequestId"
               }
             }
+          },
+          "412": {
+            "description": "If-Match does not match the stored metadata: `{\"detail\": {\"code\": \"etag_mismatch\", \"etag\": ..., \"message\": ...}}`"
           },
           "422": {
             "content": {
@@ -32899,7 +33034,10 @@
             "schema": {
               "anyOf": [
                 {
-                  "const": "ingestion",
+                  "enum": [
+                    "ingestion",
+                    "postprocessing"
+                  ],
                   "type": "string"
                 },
                 {
@@ -33071,7 +33209,7 @@
         ]
       },
       "put": {
-        "description": "Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. Requires a service account, of any platform role.",
+        "description": "Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. Requires a service account, of any platform role for kind ingestion and with the platform admin role for kind postprocessing, whose pipeline schemas decide which records a request may name.",
         "operationId": "register_worker_workers__worker_id__put",
         "parameters": [
           {

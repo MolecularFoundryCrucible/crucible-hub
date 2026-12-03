@@ -6,7 +6,9 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- Ingestion workers drops the coverage summary and worker count, and shows a worker's stores only in its details.
+- The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
+- Ingestion workers becomes Workers and lists either ingestion or post-processing workers.
+- Workers drops the coverage summary and worker count, and shows a worker's stores only in its details.
 
 ## 1.9.1 - 2026-12-02
 

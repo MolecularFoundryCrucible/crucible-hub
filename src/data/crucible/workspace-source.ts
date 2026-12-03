@@ -816,6 +816,8 @@ export type WorkspaceJoinRequest = Schema<"JoinRequestRead">
 
 export type WorkspaceWorker = Schema<"WorkerRead">
 
+export type WorkspaceWorkerKind = "ingestion" | "postprocessing"
+
 export type WorkspaceIngestor = {
   description: string | null
   fileExtensions: readonly string[]

@@ -66,6 +66,8 @@ describe("PostprocessingCard", () => {
       data: [
         {
           description: "Postprocessing: stitch image tiles into a mosaic.",
+          last_seen_at: "2026-11-30T12:00:00Z",
+          live: true,
           name: "mosaic_stitch",
           parameters_schema: { properties: {}, type: "object" },
         },

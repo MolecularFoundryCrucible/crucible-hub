@@ -2102,7 +2102,7 @@ export interface paths {
         };
         /**
          * List Pipelines
-         * @description List the pipelines that can postprocess a dataset, with the parameters each accepts.
+         * @description List the pipelines that can postprocess a dataset: those a postprocessing worker registered in the last 30 days, with the parameters each accepts and whether a worker offers it now.
          */
         get: operations["list_pipelines_pipelines_get"];
         put?: never;
@@ -2630,13 +2630,23 @@ export interface paths {
         put?: never;
         /**
          * Create Resource Metadata
-         * @description Creates initial metadata with contributor access. Replacing metadata requires editor access.
+         * @description Creates initial metadata with contributor access. Replacing metadata (overwrite=true) requires editor access.
+         *     Send If-Match with the ETag from GET to refuse the write when the metadata changed since.
          */
         post: operations["create_resource_metadata_resources__mfid__metadata_post"];
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Resource Metadata */
+        /**
+         * Update Resource Metadata
+         * @description Merges the body into the resource's scientific metadata. Requires editor access.
+         *
+         *     Objects merge key by key at every depth, so a PATCH can add one entry under a nested object
+         *     without resending its siblings. Any other value, a list or null included, replaces the stored
+         *     value; null does not delete the key. To remove keys, replace the whole document with
+         *     POST /resources/{mfid}/metadata?overwrite=true. Send If-Match with the ETag from GET to refuse
+         *     the write when the metadata changed since.
+         */
         patch: operations["update_resource_metadata_resources__mfid__metadata_patch"];
         trace?: never;
     };
@@ -3502,7 +3512,7 @@ export interface paths {
         get?: never;
         /**
          * Register Worker
-         * @description Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. Requires a service account, of any platform role.
+         * @description Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. Requires a service account, of any platform role for kind ingestion and with the platform admin role for kind postprocessing, whose pipeline schemas decide which records a request may name.
          */
         put: operations["register_worker_workers__worker_id__put"];
         post?: never;
@@ -4084,7 +4094,7 @@ export interface components {
         };
         /**
          * Capability
-         * @description One thing a worker can do: for kind ingestion, an ingestor.
+         * @description One thing a worker can do: for kind ingestion, an ingestor; for kind postprocessing, a pipeline.
          */
         Capability: {
             /** Description */
@@ -4096,6 +4106,11 @@ export interface components {
             file_extensions?: string[];
             /** Name */
             name: string;
+            /**
+             * Parameters Schema Hash
+             * @description For kind postprocessing, the SHA-256 of the parameters schema this worker registered; null when it was invalid
+             */
+            parameters_schema_hash?: string | null;
         };
         /** ChunkHit */
         ChunkHit: {
@@ -5717,10 +5732,24 @@ export interface components {
         /** PipelineRead */
         PipelineRead: {
             /** Description */
-            description: string;
+            description?: string | null;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When a worker last registered the pipeline; it is no longer offered 30 days after
+             */
+            last_seen_at: string;
+            /**
+             * Live
+             * @description A live worker offers the pipeline now; runs are queued either way
+             */
+            live: boolean;
             /** Name */
             name: string;
-            /** Parameters Schema */
+            /**
+             * Parameters Schema
+             * @description JSON Schema of the parameters, as the pipeline's workers last registered it. A string property with x-crucible-record (dataset or sample) names a record the requester must be able to read
+             */
             parameters_schema: {
                 [key: string]: unknown;
             };
@@ -5757,6 +5786,11 @@ export interface components {
             parameters: {
                 [key: string]: unknown;
             };
+            /**
+             * Parameters Schema Hash
+             * @description SHA-256 of the parameters schema the request was checked against
+             */
+            parameters_schema_hash?: string | null;
             /** Pipeline */
             pipeline: string;
             /**
@@ -5780,6 +5814,11 @@ export interface components {
              * @enum {string}
              */
             status: "requested" | "running" | "completed" | "failed";
+            /**
+             * Warnings
+             * @description What stood in the way when the run was requested; it is queued either way: no_live_worker (no live worker offered the pipeline), queue_deferred (the message queue did not take it then; it is sent again automatically)
+             */
+            warnings?: components["schemas"]["PostprocessingWarning"][];
         };
         /** PostprocessingRunUpdate */
         PostprocessingRunUpdate: {
@@ -5790,6 +5829,16 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "completed" | "failed";
+        };
+        /** PostprocessingWarning */
+        PostprocessingWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "no_live_worker" | "queue_deferred";
+            /** Message */
+            message: string;
         };
         /** PreferencesRead */
         PreferencesRead: {
@@ -6939,9 +6988,9 @@ export interface components {
             }[];
             /**
              * Kind
-             * @constant
+             * @enum {string}
              */
-            kind: "ingestion";
+            kind: "ingestion" | "postprocessing";
             /**
              * Package Version
              * @description For kind ingestion, the crucible-ingestion version
@@ -9109,7 +9158,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown pipeline (`unknown_pipeline`) or invalid parameters (`invalid_parameters`) */
+            /** @description Unknown pipeline (`unknown_pipeline`), parameters that do not match its schema (`invalid_parameters`), or a parameter naming a dataset or sample the caller cannot read (`invalid_record_reference`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -14060,6 +14109,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14085,6 +14136,7 @@ export interface operations {
                 overwrite?: boolean;
             };
             header?: {
+                "if-match"?: string | null;
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
                 "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
             };
@@ -14107,6 +14159,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14114,6 +14168,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScientificMetadataBinaryRead"];
                 };
+            };
+            /** @description If-Match does not match the stored metadata: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -14130,6 +14191,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "if-match"?: string | null;
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
                 "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
             };
@@ -14152,6 +14214,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14159,6 +14223,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScientificMetadataBinaryRead"];
                 };
+            };
+            /** @description If-Match does not match the stored metadata: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -16473,7 +16544,7 @@ export interface operations {
     list_workers_workers_get: {
         parameters: {
             query?: {
-                kind?: "ingestion" | null;
+                kind?: ("ingestion" | "postprocessing") | null;
                 /** @description Only live workers (true), or only expired ones still kept (false) */
                 live?: boolean | null;
             };
