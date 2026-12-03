@@ -5063,7 +5063,7 @@
             "type": "string"
           },
           "session_token": {
-            "description": "The access token of the Hub session confirming the link; it must belong to the person who started it.",
+            "description": "The access token of the session confirming the link; it must belong to the person who started it.",
             "maxLength": 256,
             "minLength": 1,
             "title": "Session Token",
@@ -10511,7 +10511,7 @@
         ]
       },
       "post": {
-        "description": "Create another API key. The key is shown only in this response. Needs a Hub session with a recent sign-in.",
+        "description": "Create another API key. The key is shown only in this response. Needs a recent browser sign-in.",
         "operationId": "create_account_apikey_account_apikeys_post",
         "parameters": [
           {
@@ -10569,7 +10569,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "403": {
             "description": "`hub_session_required`: an API key cannot create keys; `browser_sign_in_required`: nor can a session approved with a device code"
@@ -10932,7 +10932,7 @@
     },
     "/account/identities/{identity_id}": {
       "delete": {
-        "description": "Remove one of your ways to sign in. Your other Hub sessions end; this one stays. Your last\nway to sign in cannot be removed. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
+        "description": "Remove one of your ways to sign in. Your other sessions end; this one stays. Your last\nway to sign in cannot be removed. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
         "operationId": "unlink_account_identity_account_identities__identity_id__delete",
         "parameters": [
           {
@@ -10982,7 +10982,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "403": {
             "description": "`hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code"
@@ -11088,7 +11088,7 @@
             "description": "Unknown provider or invalid link request"
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "403": {
             "description": "`hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code"
@@ -12156,7 +12156,7 @@
     },
     "/account/verify": {
       "get": {
-        "description": "Report an API key's validity and expiry. With an API key, describes that key (expired keys\nare rejected with 401 before this runs). With a Hub session, describes the account's newest key,\nwith valid false once it has expired.",
+        "description": "Report an API key's validity and expiry. With an API key, describes that key (expired keys\nare rejected with 401 before this runs). With a session, describes the account's newest key,\nwith valid false once it has expired.",
         "operationId": "verify_account_apikey_account_verify_get",
         "parameters": [
           {
@@ -12204,7 +12204,7 @@
             }
           },
           "404": {
-            "description": "A Hub session's account has no API key"
+            "description": "A session's account has no API key"
           },
           "422": {
             "content": {
@@ -30024,7 +30024,7 @@
             }
           },
           "401": {
-            "description": "Hub sessions need a recent ORCID sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "422": {
             "content": {
@@ -30287,7 +30287,7 @@
             }
           },
           "401": {
-            "description": "Hub sessions need a recent ORCID sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "422": {
             "content": {
@@ -31176,7 +31176,7 @@
         ]
       },
       "patch": {
-        "description": "Partially update a user record. Only fields provided in the request body are modified. Changing another human administrator needs a Hub session with a recent sign-in.",
+        "description": "Partially update a user record. Only fields provided in the request body are modified. Changing another human administrator needs a recent browser sign-in.",
         "operationId": "update_user_users__user_ref__patch",
         "parameters": [
           {
@@ -31356,7 +31356,7 @@
     },
     "/users/{user_ref}/apikey": {
       "delete": {
-        "description": "Revoke every API key held by the user. Platform administrators only; another human administrator's keys need a Hub session with a recent sign-in. 204 on success.",
+        "description": "Revoke every API key held by the user. Platform administrators only; another human administrator's keys need a recent browser sign-in. 204 on success.",
         "operationId": "delete_user_apikey_users__user_ref__apikey_delete",
         "parameters": [
           {
@@ -31552,7 +31552,7 @@
         ]
       },
       "post": {
-        "description": "Create an API key for a person or a service account, which keeps its other keys, so a key can be\nreplaced without downtime. The key is shown only in this response. Platform administrators only,\nwith a Hub session and a recent sign-in; the sign-in history records the administrator.",
+        "description": "Create an API key for a person or a service account, which keeps its other keys, so a key can be\nreplaced without downtime. The key is shown only in this response. Platform administrators only,\nwith a recent browser sign-in; the sign-in history records the administrator.",
         "operationId": "create_user_apikey_users__user_ref__apikeys_post",
         "parameters": [
           {
@@ -31621,7 +31621,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "403": {
             "description": "`hub_session_required`: an API key cannot create keys; `browser_sign_in_required`: nor can a session approved with a device code"
@@ -31646,7 +31646,7 @@
     },
     "/users/{user_ref}/apikeys/{key_id}": {
       "delete": {
-        "description": "Revoke one of a person's API keys. Platform administrators only; another human administrator's keys need a Hub session with a recent sign-in.",
+        "description": "Revoke one of a person's API keys. Platform administrators only; another human administrator's keys need a recent browser sign-in.",
         "operationId": "revoke_user_apikey_users__user_ref__apikeys__key_id__delete",
         "parameters": [
           {
@@ -32030,7 +32030,7 @@
     },
     "/users/{user_ref}/disable": {
       "post": {
-        "description": "Switch an account off: every sign-in, API key and Hub session stops working on the next\nrequest. Platform administrators only.",
+        "description": "Switch an account off: every sign-in, API key and session stops working on the next\nrequest. Platform administrators only.",
         "operationId": "disable_user_users__user_ref__disable_post",
         "parameters": [
           {
@@ -32089,7 +32089,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in to change a human administrator"
+            "description": "A session needs a recent sign-in to change a human administrator"
           },
           "409": {
             "description": "This is the last active human platform administrator"
@@ -32118,7 +32118,7 @@
     },
     "/users/{user_ref}/enable": {
       "post": {
-        "description": "Switch an account back on. Hub sessions ended by disabling stay ended. Platform administrators only.",
+        "description": "Switch an account back on. Sessions ended by disabling stay ended. Platform administrators only.",
         "operationId": "enable_user_users__user_ref__enable_post",
         "parameters": [
           {
@@ -32177,7 +32177,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in to change a human administrator"
+            "description": "A session needs a recent sign-in to change a human administrator"
           },
           "422": {
             "content": {
@@ -32289,7 +32289,7 @@
     },
     "/users/{user_ref}/identities/{identity_id}": {
       "delete": {
-        "description": "Remove one of a person's logins, never their last. Ends all their Hub sessions. Platform\nadministrators, from a Hub session with a recent sign-in.",
+        "description": "Remove one of a person's logins, never their last. Ends all their sessions. Platform\nadministrators, from a recent browser sign-in.",
         "operationId": "remove_user_identity_users__user_ref__identities__identity_id__delete",
         "parameters": [
           {
@@ -32350,7 +32350,7 @@
             }
           },
           "401": {
-            "description": "A Hub session needs a recent sign-in (`insufficient_user_authentication`)"
+            "description": "A session needs a recent sign-in (`insufficient_user_authentication`)"
           },
           "403": {
             "description": "`hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code"
@@ -33521,6 +33521,88 @@
           }
         ],
         "summary": "Remove Worker Deployment",
+        "tags": [
+          "workers"
+        ]
+      },
+      "get": {
+        "description": "One deployment of workers, as listed by `GET /workers/deployments`. Requires a platform administrator or support.",
+        "operationId": "get_worker_deployment_workers_deployments__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerDeploymentRead"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "404": {
+            "description": "No such deployment (`unknown_deployment`)"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Worker Deployment",
         "tags": [
           "workers"
         ]

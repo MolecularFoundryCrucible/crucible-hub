@@ -60,7 +60,7 @@ export interface paths {
         put?: never;
         /**
          * Create Account Apikey
-         * @description Create another API key. The key is shown only in this response. Needs a Hub session with a recent sign-in.
+         * @description Create another API key. The key is shown only in this response. Needs a recent browser sign-in.
          */
         post: operations["create_account_apikey_account_apikeys_post"];
         delete?: never;
@@ -147,7 +147,7 @@ export interface paths {
         post?: never;
         /**
          * Unlink Account Identity
-         * @description Remove one of your ways to sign in. Your other Hub sessions end; this one stays. Your last
+         * @description Remove one of your ways to sign in. Your other sessions end; this one stays. Your last
          *     way to sign in cannot be removed. Signing in again with a removed login from a provider that
          *     lets anyone register creates a new, separate account.
          */
@@ -372,7 +372,7 @@ export interface paths {
         /**
          * Verify Account Apikey
          * @description Report an API key's validity and expiry. With an API key, describes that key (expired keys
-         *     are rejected with 401 before this runs). With a Hub session, describes the account's newest key,
+         *     are rejected with 401 before this runs). With a session, describes the account's newest key,
          *     with valid false once it has expired.
          */
         get: operations["verify_account_apikey_account_verify_get"];
@@ -3095,7 +3095,7 @@ export interface paths {
         head?: never;
         /**
          * Update User
-         * @description Partially update a user record. Only fields provided in the request body are modified. Changing another human administrator needs a Hub session with a recent sign-in.
+         * @description Partially update a user record. Only fields provided in the request body are modified. Changing another human administrator needs a recent browser sign-in.
          */
         patch: operations["update_user_users__user_ref__patch"];
         trace?: never;
@@ -3129,7 +3129,7 @@ export interface paths {
         post?: never;
         /**
          * Delete User Apikey
-         * @description Revoke every API key held by the user. Platform administrators only; another human administrator's keys need a Hub session with a recent sign-in. 204 on success.
+         * @description Revoke every API key held by the user. Platform administrators only; another human administrator's keys need a recent browser sign-in. 204 on success.
          */
         delete: operations["delete_user_apikey_users__user_ref__apikey_delete"];
         options?: never;
@@ -3154,7 +3154,7 @@ export interface paths {
          * Create User Apikey
          * @description Create an API key for a person or a service account, which keeps its other keys, so a key can be
          *     replaced without downtime. The key is shown only in this response. Platform administrators only,
-         *     with a Hub session and a recent sign-in; the sign-in history records the administrator.
+         *     with a recent browser sign-in; the sign-in history records the administrator.
          */
         post: operations["create_user_apikey_users__user_ref__apikeys_post"];
         delete?: never;
@@ -3175,7 +3175,7 @@ export interface paths {
         post?: never;
         /**
          * Revoke User Apikey
-         * @description Revoke one of a person's API keys. Platform administrators only; another human administrator's keys need a Hub session with a recent sign-in.
+         * @description Revoke one of a person's API keys. Platform administrators only; another human administrator's keys need a recent browser sign-in.
          */
         delete: operations["revoke_user_apikey_users__user_ref__apikeys__key_id__delete"];
         options?: never;
@@ -3255,7 +3255,7 @@ export interface paths {
         put?: never;
         /**
          * Disable User
-         * @description Switch an account off: every sign-in, API key and Hub session stops working on the next
+         * @description Switch an account off: every sign-in, API key and session stops working on the next
          *     request. Platform administrators only.
          */
         post: operations["disable_user_users__user_ref__disable_post"];
@@ -3276,7 +3276,7 @@ export interface paths {
         put?: never;
         /**
          * Enable User
-         * @description Switch an account back on. Hub sessions ended by disabling stay ended. Platform administrators only.
+         * @description Switch an account back on. Sessions ended by disabling stay ended. Platform administrators only.
          */
         post: operations["enable_user_users__user_ref__enable_post"];
         delete?: never;
@@ -3317,8 +3317,8 @@ export interface paths {
         post?: never;
         /**
          * Remove User Identity
-         * @description Remove one of a person's logins, never their last. Ends all their Hub sessions. Platform
-         *     administrators, from a Hub session with a recent sign-in.
+         * @description Remove one of a person's logins, never their last. Ends all their sessions. Platform
+         *     administrators, from a recent browser sign-in.
          */
         delete: operations["remove_user_identity_users__user_ref__identities__identity_id__delete"];
         options?: never;
@@ -3531,7 +3531,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get Worker Deployment
+         * @description One deployment of workers, as listed by `GET /workers/deployments`. Requires a platform administrator or support.
+         */
+        get: operations["get_worker_deployment_workers_deployments__name__get"];
         put?: never;
         post?: never;
         /**
@@ -5346,7 +5350,7 @@ export interface components {
             redirect_uri: string;
             /**
              * Session Token
-             * @description The access token of the Hub session confirming the link; it must belong to the person who started it.
+             * @description The access token of the session confirming the link; it must belong to the person who started it.
              */
             session_token: string;
         };
@@ -7351,7 +7355,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyCreated"];
                 };
             };
-            /** @description A Hub session needs a recent sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -7572,7 +7576,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A Hub session needs a recent sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -7649,7 +7653,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A Hub session needs a recent sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -8306,7 +8310,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyVerify"];
                 };
             };
-            /** @description A Hub session's account has no API key */
+            /** @description A session's account has no API key */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -15166,7 +15170,7 @@ export interface operations {
                     "application/json": components["schemas"]["ServiceAccountRead"];
                 };
             };
-            /** @description Hub sessions need a recent ORCID sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -15308,7 +15312,7 @@ export interface operations {
                     "application/json": components["schemas"]["ServiceAccountRead"];
                 };
             };
-            /** @description Hub sessions need a recent ORCID sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -15807,7 +15811,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiKeyCreated"];
                 };
             };
-            /** @description A Hub session needs a recent sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -16066,7 +16070,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserRead"];
                 };
             };
-            /** @description A Hub session needs a recent sign-in to change a human administrator */
+            /** @description A session needs a recent sign-in to change a human administrator */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -16119,7 +16123,7 @@ export interface operations {
                     "application/json": components["schemas"]["UserRead"];
                 };
             };
-            /** @description A Hub session needs a recent sign-in to change a human administrator */
+            /** @description A session needs a recent sign-in to change a human administrator */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -16203,7 +16207,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description A Hub session needs a recent sign-in (`insufficient_user_authentication`) */
+            /** @description A session needs a recent sign-in (`insufficient_user_authentication`) */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -16759,6 +16763,51 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkerDeploymentRead"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_worker_deployment_workers_deployments__name__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerDeploymentRead"];
+                };
+            };
+            /** @description No such deployment (`unknown_deployment`) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
