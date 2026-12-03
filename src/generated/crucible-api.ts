@@ -1351,8 +1351,9 @@ export interface paths {
         };
         /**
          * List Ingestors
-         * @description The ingestors live ingestion workers offer (see PUT /workers/{worker_id}), for an ingestion request.
-         *     Empty when ingestion is not enabled or no worker is live.
+         * @description The ingestors ingestion workers offer (see PUT /workers/{worker_id}), for an ingestion request: those a
+         *     deployment declares, whether or not its workers run now, and those a live worker offers. Empty when
+         *     ingestion is not enabled.
          */
         get: operations["list_ingestors_ingestors_get"];
         put?: never;
@@ -1372,8 +1373,9 @@ export interface paths {
         };
         /**
          * List Ingestor Details
-         * @description The ingestors live ingestion workers offer, with their description and the file extensions they handle, sorted by name.
-         *     Empty when ingestion is not enabled or no worker is live.
+         * @description The ingestors ingestion workers offer, sorted by name, with their description, the file extensions they
+         *     handle, the deployments that declare them and whether a worker offering them runs now. Empty when
+         *     ingestion is not enabled.
          */
         get: operations["list_ingestor_details_ingestors_details_get"];
         put?: never;
@@ -2102,7 +2104,7 @@ export interface paths {
         };
         /**
          * List Pipelines
-         * @description List the pipelines that can postprocess a dataset, with the parameters each accepts.
+         * @description List the pipelines that can postprocess a dataset: those a deployment of postprocessing workers declares, whether or not its workers run now, and those a live worker offers. Each comes with the parameters it accepts, the deployments that declare it and whether a worker offering it runs now.
          */
         get: operations["list_pipelines_pipelines_get"];
         put?: never;
@@ -2630,13 +2632,23 @@ export interface paths {
         put?: never;
         /**
          * Create Resource Metadata
-         * @description Creates initial metadata with contributor access. Replacing metadata requires editor access.
+         * @description Creates initial metadata with contributor access. Replacing metadata (overwrite=true) requires editor access.
+         *     Send If-Match with the ETag from GET to refuse the write when the metadata changed since.
          */
         post: operations["create_resource_metadata_resources__mfid__metadata_post"];
         delete?: never;
         options?: never;
         head?: never;
-        /** Update Resource Metadata */
+        /**
+         * Update Resource Metadata
+         * @description Merges the body into the resource's scientific metadata. Requires editor access.
+         *
+         *     Objects merge key by key at every depth, so a PATCH can add one entry under a nested object
+         *     without resending its siblings. Any other value, a list or null included, replaces the stored
+         *     value; null does not delete the key. To remove keys, replace the whole document with
+         *     POST /resources/{mfid}/metadata?overwrite=true. Send If-Match with the ETag from GET to refuse
+         *     the write when the metadata changed since.
+         */
         patch: operations["update_resource_metadata_resources__mfid__metadata_patch"];
         trace?: never;
     };
@@ -3492,6 +3504,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/workers/deployments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Worker Deployments
+         * @description The deployments of workers, sorted by name: what each declared when one of its workers last started or changed, and how many of its workers are live now; none is normal for a deployment that scales to zero. Requires a platform administrator or support.
+         */
+        get: operations["list_worker_deployments_workers_deployments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/workers/deployments/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Worker Deployment
+         * @description Remove a deployment of workers that is no longer deployed, after stopping its workers. Its ingestors and pipelines that no other deployment declares and no live worker offers are retired: requests and runs still waiting for them fail. Succeeds when there is no such deployment. Requires a platform administrator.
+         */
+        delete: operations["remove_worker_deployment_workers_deployments__name__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/workers/{worker_id}": {
         parameters: {
             query?: never;
@@ -3502,13 +3554,13 @@ export interface paths {
         get?: never;
         /**
          * Register Worker
-         * @description Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. Requires a service account, of any platform role.
+         * @description Register a worker, or renew its registration: send it at startup and every `heartbeat_seconds`. It counts as live until `expires_at`. With `deployment`, a worker that is new or declares something different replaces what the deployment declares, which stays offered while its workers are scaled to zero. Requires a service account, of any platform role for kind ingestion and with the platform admin role for kind postprocessing, whose pipeline schemas decide which records a request may name.
          */
         put: operations["register_worker_workers__worker_id__put"];
         post?: never;
         /**
          * Deregister Worker
-         * @description Remove a worker's registration, as on a clean shutdown; succeeds when there is none. Requires a service account.
+         * @description Remove a worker's registration, as on a clean shutdown; succeeds when there is none. What its deployment declares stays. Requires a service account.
          */
         delete: operations["deregister_worker_workers__worker_id__delete"];
         options?: never;
@@ -4084,7 +4136,7 @@ export interface components {
         };
         /**
          * Capability
-         * @description One thing a worker can do: for kind ingestion, an ingestor.
+         * @description One thing a worker can do: for kind ingestion, an ingestor; for kind postprocessing, a pipeline.
          */
         Capability: {
             /** Description */
@@ -4096,6 +4148,11 @@ export interface components {
             file_extensions?: string[];
             /** Name */
             name: string;
+            /**
+             * Parameters Schema Hash
+             * @description For kind postprocessing, the SHA-256 of the parameters schema this worker registered; null when it was invalid
+             */
+            parameters_schema_hash?: string | null;
         };
         /** ChunkHit */
         ChunkHit: {
@@ -4618,6 +4675,21 @@ export interface components {
          * @enum {string}
          */
         DeletionReviewDecision: "approved" | "rejected";
+        /** DeploymentRemoved */
+        DeploymentRemoved: {
+            /** Deployment */
+            deployment: string;
+            /**
+             * Removed
+             * @description False when there was no such deployment
+             */
+            removed: boolean;
+            /**
+             * Retired
+             * @description What no deployment or live worker offers any more
+             */
+            retired?: components["schemas"]["RetiredCapability"][];
+        };
         /** DetailResponse */
         DetailResponse: {
             /** Detail */
@@ -4854,7 +4926,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "no_live_worker" | "store_not_read" | "queue_deferred";
+            code: "no_live_worker" | "store_not_read" | "queue_deferred" | "retired";
             /** Ingestion Class */
             ingestion_class?: string | null;
             /** Message */
@@ -4890,7 +4962,7 @@ export interface components {
             time_created?: string | null;
             /**
              * Warnings
-             * @description What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)
+             * @description What stood in the way: no_live_worker (no worker offering the ingestor was running, and its deployments do not scale to zero), store_not_read (no worker offering it reads the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was). The request is queued either way. retired: the ingestor was retired before the request was processed, and the request failed
              */
             warnings?: components["schemas"]["IngestWarning"][];
         };
@@ -4921,7 +4993,7 @@ export interface components {
             time_created?: string | null;
             /**
              * Warnings
-             * @description What stood in the way when the request was created; it is queued either way: no_live_worker (no live worker offered the ingestor, or none was live), store_not_read (no live worker read the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was)
+             * @description What stood in the way: no_live_worker (no worker offering the ingestor was running, and its deployments do not scale to zero), store_not_read (no worker offering it reads the file's bucket), queue_deferred (the message queue did not take it then; it is sent again automatically, and published_at says when it was). The request is queued either way. retired: the ingestor was retired before the request was processed, and the request failed
              */
             warnings?: components["schemas"]["IngestWarning"][];
         };
@@ -4948,12 +5020,28 @@ export interface components {
         };
         /** IngestorDetail */
         IngestorDetail: {
+            /**
+             * Deployments
+             * @description The deployments that declare it; empty when only a worker without a deployment offers it
+             */
+            deployments?: string[];
             /** Description */
             description?: string | null;
             /** File Extensions */
             file_extensions?: string[];
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When a worker offering it was last seen
+             */
+            last_seen_at: string;
             /** Name */
             name: string;
+            /**
+             * Running
+             * @description A live worker offers it now; when false, a request waits until a worker starts
+             */
+            running: boolean;
         };
         /**
          * InstrumentAffiliation
@@ -5716,14 +5804,33 @@ export interface components {
         };
         /** PipelineRead */
         PipelineRead: {
+            /**
+             * Deployments
+             * @description The deployments that declare it; empty when only a worker without a deployment offers it
+             */
+            deployments?: string[];
             /** Description */
-            description: string;
+            description?: string | null;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When a worker offering it was last seen
+             */
+            last_seen_at: string;
             /** Name */
             name: string;
-            /** Parameters Schema */
+            /**
+             * Parameters Schema
+             * @description JSON Schema of the parameters, as the pipeline's workers last registered it. A string property with x-crucible-record (dataset or sample) names a record the requester must be able to read
+             */
             parameters_schema: {
                 [key: string]: unknown;
             };
+            /**
+             * Running
+             * @description A live worker offers the pipeline now; runs are queued either way, and wait until a worker starts
+             */
+            running: boolean;
         };
         /**
          * PlatformRole
@@ -5757,6 +5864,11 @@ export interface components {
             parameters: {
                 [key: string]: unknown;
             };
+            /**
+             * Parameters Schema Hash
+             * @description SHA-256 of the parameters schema the request was checked against
+             */
+            parameters_schema_hash?: string | null;
             /** Pipeline */
             pipeline: string;
             /**
@@ -5780,6 +5892,11 @@ export interface components {
              * @enum {string}
              */
             status: "requested" | "running" | "completed" | "failed";
+            /**
+             * Warnings
+             * @description What stood in the way when the run was requested; it is queued either way: no_live_worker (no worker offering the pipeline was running, and its deployments do not scale to zero), queue_deferred (the message queue did not take it then; it is sent again automatically)
+             */
+            warnings?: components["schemas"]["PostprocessingWarning"][];
         };
         /** PostprocessingRunUpdate */
         PostprocessingRunUpdate: {
@@ -5790,6 +5907,16 @@ export interface components {
              * @enum {string}
              */
             status: "running" | "completed" | "failed";
+        };
+        /** PostprocessingWarning */
+        PostprocessingWarning: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "no_live_worker" | "queue_deferred";
+            /** Message */
+            message: string;
         };
         /** PreferencesRead */
         PreferencesRead: {
@@ -6261,6 +6388,18 @@ export interface components {
          * @enum {string}
          */
         ResourceSort: "created" | "updated" | "name";
+        /** RetiredCapability */
+        RetiredCapability: {
+            /**
+             * Failed
+             * @description Requests or runs still waiting for it, now failed
+             */
+            failed: number;
+            /** Kind */
+            kind: string;
+            /** Name */
+            name: string;
+        };
         /** SampleCreate */
         SampleCreate: {
             /** Description */
@@ -6886,12 +7025,53 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WorkerDeploymentRead */
+        WorkerDeploymentRead: {
+            /** Buckets */
+            buckets: string[];
+            /** Capabilities */
+            capabilities: components["schemas"]["Capability"][];
+            /**
+             * Declared At
+             * Format: date-time
+             * @description When a worker of the deployment last started, or changed what it declares
+             */
+            declared_at: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             * @description When a worker of the deployment was last seen
+             */
+            last_seen_at: string;
+            /** Name */
+            name: string;
+            /** Package Version */
+            package_version?: string | null;
+            /**
+             * Running
+             * @description How many of its workers are live now
+             */
+            running: number;
+            /** Scales To Zero */
+            scales_to_zero: boolean;
+            /**
+             * Store Ids
+             * @description The stores whose bucket the deployment's workers read
+             */
+            store_ids: string[];
+            /** Worker Version */
+            worker_version?: string | null;
+        };
         /** WorkerRead */
         WorkerRead: {
             /** Buckets */
             buckets: string[];
             /** Capabilities */
             capabilities: components["schemas"]["Capability"][];
+            /** Deployment */
+            deployment?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -6913,6 +7093,11 @@ export interface components {
              * Format: date-time
              */
             registered_at: string;
+            /**
+             * Scales To Zero
+             * @default false
+             */
+            scales_to_zero: boolean;
             /**
              * Store Ids
              * @description The stores whose bucket the worker reads
@@ -6938,15 +7123,26 @@ export interface components {
                 [key: string]: unknown;
             }[];
             /**
-             * Kind
-             * @constant
+             * Deployment
+             * @description The deployment the worker belongs to, unique per API, such as the Kubernetes Deployment's name. What a deployment declares stays offered while its workers are scaled to zero, until an administrator removes it; without one, the worker's capabilities are offered only while it is live
              */
-            kind: "ingestion";
+            deployment?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "ingestion" | "postprocessing";
             /**
              * Package Version
              * @description For kind ingestion, the crucible-ingestion version
              */
             package_version?: string | null;
+            /**
+             * Scales To Zero
+             * @description The deployment runs no worker while idle, so no live worker is normal and requests get no no_live_worker warning
+             * @default false
+             */
+            scales_to_zero: boolean;
             /** Worker Version */
             worker_version?: string | null;
         };
@@ -6956,6 +7152,8 @@ export interface components {
             buckets: string[];
             /** Capabilities */
             capabilities: components["schemas"]["Capability"][];
+            /** Deployment */
+            deployment?: string | null;
             /**
              * Expires At
              * Format: date-time
@@ -6987,6 +7185,11 @@ export interface components {
              * Format: date-time
              */
             registered_at: string;
+            /**
+             * Scales To Zero
+             * @default false
+             */
+            scales_to_zero: boolean;
             /**
              * Store Ids
              * @description The stores whose bucket the worker reads
@@ -9109,7 +9312,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Unknown pipeline (`unknown_pipeline`) or invalid parameters (`invalid_parameters`) */
+            /** @description Unknown pipeline (`unknown_pipeline`), parameters that do not match its schema (`invalid_parameters`), or a parameter naming a dataset or sample the caller cannot read (`invalid_record_reference`) */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -10391,14 +10594,12 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
+            /** @description No ingestion worker offers the named ingestor: `{"detail": {"code": "unknown_ingestor", "ingestion_class": ..., "message": ..., "ingestors": [...]}}`; without one (Auto-detect) the request is never refused for this */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
+                content?: never;
             };
             /** @description Ingestion is not enabled on this server (`feature_disabled`, only for `status=requested`) or file storage is not configured (`storage_not_configured`) */
             501: {
@@ -14060,6 +14261,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14085,6 +14288,7 @@ export interface operations {
                 overwrite?: boolean;
             };
             header?: {
+                "if-match"?: string | null;
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
                 "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
             };
@@ -14107,6 +14311,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14114,6 +14320,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScientificMetadataBinaryRead"];
                 };
+            };
+            /** @description If-Match does not match the stored metadata: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -14130,6 +14343,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "if-match"?: string | null;
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
                 "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
             };
@@ -14152,6 +14366,8 @@ export interface operations {
                 headers: {
                     "Cache-Control": components["headers"]["PrivateCacheControl"];
                     "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    /** @description Version of the stored metadata; send it as `If-Match` on POST or PATCH */
+                    ETag?: string;
                     Vary: components["headers"]["PrivilegeModeVary"];
                     "X-Request-ID": components["headers"]["CrucibleRequestId"];
                     [name: string]: unknown;
@@ -14159,6 +14375,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ScientificMetadataBinaryRead"];
                 };
+            };
+            /** @description If-Match does not match the stored metadata: `{"detail": {"code": "etag_mismatch", "etag": ..., "message": ...}}` */
+            412: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -16473,7 +16696,7 @@ export interface operations {
     list_workers_workers_get: {
         parameters: {
             query?: {
-                kind?: "ingestion" | null;
+                kind?: ("ingestion" | "postprocessing") | null;
                 /** @description Only live workers (true), or only expired ones still kept (false) */
                 live?: boolean | null;
             };
@@ -16497,6 +16720,82 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkerRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_worker_deployments_workers_deployments_get: {
+        parameters: {
+            query?: {
+                kind?: ("ingestion" | "postprocessing") | null;
+            };
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkerDeploymentRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_worker_deployment_workers_deployments__name__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeploymentRemoved"];
                 };
             };
             /** @description Validation Error */
@@ -16541,7 +16840,7 @@ export interface operations {
                     "application/json": components["schemas"]["WorkerRegistered"];
                 };
             };
-            /** @description A live worker registered by another account has this id: `{"detail": {"code": "worker_id_taken", "worker_id": ..., "message": ...}}` */
+            /** @description A live worker registered by another account has this id (`worker_id_taken`), the deployment belongs to another account that has a live worker in it (`deployment_taken`), or the deployment is of another kind (`deployment_kind_mismatch`): `{"detail": {"code": ..., "message": ...}}` */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -88,6 +88,8 @@ const hubConflictCodes = new Set<string>([
   "account_disabled",
   "account_pending",
   "feature_disabled",
+  "unknown_ingestor",
+  "unknown_pipeline",
 ])
 
 export function isHubConflictCode(code: unknown): code is HubConflictCode {
@@ -140,6 +142,7 @@ export class CrucibleResponseError extends Error {
       this.conflictCode = readConflictCode(body)
     }
     if (source.status === 422) {
+      this.conflictCode = readConflictCode(body)
       const issues = readValueIssues(body)
       if (issues.length > 0) this.valueIssues = issues
       const parameters = readInvalidParameters(body)
