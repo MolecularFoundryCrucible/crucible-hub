@@ -18,6 +18,7 @@ import { fixtureScenarioFromScope } from "./fixture-scenarios"
 import { unwrapHubResult } from "./result"
 import { isActiveIngestionStatus } from "@/lib/status"
 import type {
+  WorkspaceDatasetThumbnail,
   WorkspaceResourceDetail,
   WorkspaceResourceGraphRequest,
 } from "./workspace-source"
@@ -193,6 +194,23 @@ export function ingestorsQueryOptions(scope: IdentityScope) {
   })
 }
 
+const thumbnailNameCollator = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base",
+})
+
+// The API returns thumbnails in creation order, which is arbitrary when ingestion runs in
+// parallel; show them by name, with numbers in natural order (TCD9 before TCD10).
+export function sortThumbnailsByName(
+  thumbnails: readonly WorkspaceDatasetThumbnail[]
+): readonly WorkspaceDatasetThumbnail[] {
+  return [...thumbnails].sort(
+    (a, b) =>
+      thumbnailNameCollator.compare(a.thumbnail_name, b.thumbnail_name) ||
+      a.id - b.id
+  )
+}
+
 export function datasetThumbnailsQueryOptions(
   scope: IdentityScope,
   datasetMfid: string
@@ -206,6 +224,7 @@ export function datasetThumbnailsQueryOptions(
           signal,
         })
       ),
+    select: sortThumbnailsByName,
   })
 }
 
