@@ -816,6 +816,13 @@ export type WorkspaceJoinRequest = Schema<"JoinRequestRead">
 
 export type WorkspaceWorker = Schema<"WorkerRead">
 
+export type WorkspaceWorkerDeployment = Schema<"WorkerDeploymentRead">
+
+export type WorkspaceWorkers = {
+  deployments: WorkspaceWorkerDeployment[]
+  pods: WorkspaceWorker[]
+}
+
 export type WorkspaceWorkerKind = "ingestion" | "postprocessing"
 
 export type WorkspaceIngestor = {

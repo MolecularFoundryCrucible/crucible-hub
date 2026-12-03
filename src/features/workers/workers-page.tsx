@@ -52,7 +52,9 @@ import { storesQueryOptions } from "@/data/crucible/resources.queries"
 import { workersQueryOptions } from "@/data/crucible/workers.queries"
 import type {
   WorkspaceWorker,
+  WorkspaceWorkerDeployment,
   WorkspaceWorkerKind,
+  WorkspaceWorkers,
 } from "@/data/crucible/workspace-source"
 import { formatZonedLocalDateTime } from "@/lib/format"
 
@@ -70,7 +72,7 @@ const kindCopy = {
     capabilities: "Ingestors",
     capability: (count: number) =>
       count === 1 ? "1 ingestor" : `${count} ingestors`,
-    description: "ingestion worker",
+    description: "ingestion",
     empty: "No ingestion workers",
     none: "This worker offers no ingestors.",
     waiting: "Ingestion requests wait in the queue until one is running.",
@@ -79,7 +81,7 @@ const kindCopy = {
     capabilities: "Pipelines",
     capability: (count: number) =>
       count === 1 ? "1 pipeline" : `${count} pipelines`,
-    description: "post-processing worker",
+    description: "post-processing",
     empty: "No post-processing workers",
     none: "This worker offers no pipelines.",
     waiting: "Post-processing runs wait in the queue until one is running.",
@@ -88,8 +90,24 @@ const kindCopy = {
 
 const statusOptions = [
   { label: "All", value: "all" },
-  { label: "Live", value: "live" },
+  { label: "Running", value: "running" },
 ] as const
+
+type WorkerStatus = "idle" | "offline" | "running"
+
+const statusBadges = {
+  idle: { label: "Idle", variant: "secondary" },
+  offline: { label: "Offline", variant: "outline" },
+  running: { label: "Running", variant: "success" },
+} as const
+
+type WorkerRow = {
+  declaration: WorkspaceWorker | WorkspaceWorkerDeployment
+  deployment?: WorkspaceWorkerDeployment
+  id: string
+  pods: readonly WorkspaceWorker[]
+  status: WorkerStatus
+}
 
 const pendingColumns = [
   { label: "Worker" },
@@ -130,11 +148,12 @@ export function WorkersPage() {
 
   const storeName: StoreName = (id) =>
     stores.data?.find((store) => store.id === id)?.display_name ?? id
-  const all = workers.data ?? []
-  const shown = sortWorkers(
-    search.status === "live" ? all.filter((worker) => worker.live) : all
-  )
-  const selected = all.find((worker) => worker.worker_id === selectedId)
+  const all = workerRows(workers.data)
+  const shown =
+    search.status === "running"
+      ? all.filter((row) => row.status === "running")
+      : all
+  const selected = all.find((row) => row.id === selectedId)
 
   return (
     <PageLayout>
@@ -156,7 +175,7 @@ export function WorkersPage() {
                   replace: true,
                   search: (previous) => ({
                     ...previous,
-                    status: value === "live" ? "live" : undefined,
+                    status: value === "running" ? "running" : undefined,
                   }),
                 })
               }
@@ -196,7 +215,7 @@ export function WorkersPage() {
           <Empty className="min-h-state border">
             <EmptyHeader>
               <EmptyTitle>
-                {all.length ? "No live workers" : copy.empty}
+                {all.length ? "No running workers" : copy.empty}
               </EmptyTitle>
               <EmptyDescription>
                 Workers appear here when they register. {copy.waiting}
@@ -206,11 +225,7 @@ export function WorkersPage() {
         ) : (
           <Card>
             <CardContent className="@container px-0">
-              <WorkersTable
-                kind={kind}
-                onOpen={setSelectedId}
-                workers={shown}
-              />
+              <WorkersTable kind={kind} onOpen={setSelectedId} rows={shown} />
             </CardContent>
           </Card>
         )}
@@ -218,29 +233,64 @@ export function WorkersPage() {
       <WorkerSheet
         kind={kind}
         onClose={() => setSelectedId(undefined)}
+        row={selected}
         storeName={storeName}
-        worker={selected}
       />
     </PageLayout>
   )
 }
 
-function sortWorkers(workers: readonly WorkspaceWorker[]) {
-  return [...workers].sort(
+const statusOrder: Record<WorkerStatus, number> = {
+  running: 0,
+  idle: 1,
+  offline: 2,
+}
+
+export function workerRows(workers: WorkspaceWorkers | undefined) {
+  if (!workers) return []
+  const names = new Set(workers.deployments.map((item) => item.name))
+  const rows: WorkerRow[] = [
+    ...workers.deployments.map((deployment) => ({
+      declaration: deployment,
+      deployment,
+      id: `deployment:${deployment.name}`,
+      pods: workers.pods.filter((pod) => pod.deployment === deployment.name),
+      status: workerStatus(deployment.running > 0, deployment.scales_to_zero),
+    })),
+    ...workers.pods
+      .filter((pod) => !pod.deployment || !names.has(pod.deployment))
+      .map((pod) => ({
+        declaration: pod,
+        id: `pod:${pod.worker_id}`,
+        pods: [pod],
+        status: workerStatus(pod.live, pod.scales_to_zero === true),
+      })),
+  ]
+  return rows.sort(
     (left, right) =>
-      Number(right.live) - Number(left.live) ||
-      right.last_seen_at.localeCompare(left.last_seen_at)
+      statusOrder[left.status] - statusOrder[right.status] ||
+      right.declaration.last_seen_at.localeCompare(
+        left.declaration.last_seen_at
+      )
   )
+}
+
+function workerStatus(running: boolean, scalesToZero: boolean): WorkerStatus {
+  return running ? "running" : scalesToZero ? "idle" : "offline"
+}
+
+function rowName(row: WorkerRow) {
+  return row.deployment?.name ?? row.pods[0]?.worker_id ?? row.id
 }
 
 function WorkersTable({
   kind,
   onOpen,
-  workers,
+  rows,
 }: {
   kind: WorkspaceWorkerKind
-  onOpen: (workerId: string) => void
-  workers: readonly WorkspaceWorker[]
+  onOpen: (id: string) => void
+  rows: readonly WorkerRow[]
 }) {
   return (
     <Table aria-label={title}>
@@ -259,36 +309,36 @@ function WorkersTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {workers.map((worker) => (
-          <TableRow className="align-top" key={worker.worker_id}>
+        {rows.map((row) => (
+          <TableRow className="align-top" key={row.id}>
             <TableCell>
               <span
                 className="block max-w-64 truncate font-heading text-label"
-                title={worker.worker_id}
+                title={rowName(row)}
               >
-                {worker.worker_id}
+                {rowName(row)}
               </span>
             </TableCell>
             <TableCell>
-              <Badge variant={worker.live ? "success" : "secondary"}>
-                {worker.live ? "Live" : "Offline"}
+              <Badge variant={statusBadges[row.status].variant}>
+                {statusBadges[row.status].label}
               </Badge>
             </TableCell>
             <TableCell>
-              <TimeSince value={worker.last_seen_at} />
+              <TimeSince value={row.declaration.last_seen_at} />
             </TableCell>
             <TableCell className="hidden @3xl:table-cell">
-              {kindCopy[kind].capability(worker.capabilities.length)}
+              {kindCopy[kind].capability(row.declaration.capabilities.length)}
             </TableCell>
             <TableCell className="hidden @xl:table-cell">
-              {worker.worker_version ?? (
+              {row.declaration.worker_version ?? (
                 <span className="text-muted-foreground">Unknown</span>
               )}
             </TableCell>
             <TableCell kind="action">
               <Button
-                aria-label={`Details for ${worker.worker_id}`}
-                onClick={() => onOpen(worker.worker_id)}
+                aria-label={`Details for ${rowName(row)}`}
+                onClick={() => onOpen(row.id)}
                 size="icon-sm"
                 variant="ghost"
               >
@@ -305,66 +355,74 @@ function WorkersTable({
 function WorkerSheet({
   kind,
   onClose,
+  row,
   storeName,
-  worker,
 }: {
   kind: WorkspaceWorkerKind
   onClose: () => void
+  row: WorkerRow | undefined
   storeName: StoreName
-  worker: WorkspaceWorker | undefined
 }) {
+  const declaration = row?.declaration
+  const pod = row && !row.deployment ? row.pods[0] : undefined
   return (
     <Sheet
       onOpenChange={(open) => (open ? undefined : onClose())}
-      open={Boolean(worker)}
+      open={Boolean(row)}
     >
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-(--spacing-inspector-width)">
-        {worker ? (
+        {row && declaration ? (
           <>
             <SheetHeader className="border-b">
-              <SheetTitle className="break-all">{worker.worker_id}</SheetTitle>
+              <SheetTitle className="break-all">{rowName(row)}</SheetTitle>
               <SheetDescription>
-                {worker.live ? "Live" : "Offline"} {kindCopy[kind].description}
+                {statusBadges[row.status].label} {kindCopy[kind].description}{" "}
+                {row.deployment ? "deployment" : "worker"}
+                {declaration.scales_to_zero ? " that scales to zero" : ""}
               </SheetDescription>
             </SheetHeader>
             <div className="flex flex-col gap-6 p-4">
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-body">
                 <Detail label="Last seen">
-                  <TimeSince value={worker.last_seen_at} />
+                  <TimeSince value={declaration.last_seen_at} />
                 </Detail>
-                <Detail
-                  label={
-                    worker.live
-                      ? "Registration expires"
-                      : "Registration expired"
-                  }
-                >
-                  {formatZonedLocalDateTime(worker.expires_at)}
-                </Detail>
-                <Detail label="Registered">
-                  {formatZonedLocalDateTime(worker.registered_at)}
-                </Detail>
+                {row.deployment ? (
+                  <Detail label="Declared">
+                    {formatZonedLocalDateTime(row.deployment.declared_at)}
+                  </Detail>
+                ) : pod ? (
+                  <Detail
+                    label={
+                      pod.live ? "Registration expires" : "Registration expired"
+                    }
+                  >
+                    {formatZonedLocalDateTime(pod.expires_at)}
+                  </Detail>
+                ) : null}
                 {kind === "ingestion" ? (
                   <Detail label="Versions">
-                    Worker {worker.worker_version ?? "unknown"}
+                    Worker {declaration.worker_version ?? "unknown"}
                     <br />
-                    crucible-ingestion {worker.package_version ?? "unknown"}
+                    crucible-ingestion{" "}
+                    {declaration.package_version ?? "unknown"}
                   </Detail>
                 ) : (
                   <Detail label="Version">
-                    {worker.worker_version ?? "Unknown"}
+                    {declaration.worker_version ?? "Unknown"}
                   </Detail>
                 )}
-                {kind === "ingestion" || worker.store_ids.length ? (
+                {kind === "ingestion" || declaration.store_ids.length ? (
                   <Detail label="Stores">
-                    {worker.store_ids.length
-                      ? worker.store_ids.map(storeName).join(", ")
+                    {declaration.store_ids.length
+                      ? declaration.store_ids.map(storeName).join(", ")
                       : "None"}
                   </Detail>
                 ) : null}
-                {kind === "ingestion" || worker.buckets.length ? (
+                {kind === "ingestion" || declaration.buckets.length ? (
                   <Detail label="Buckets">
-                    {worker.buckets.length ? worker.buckets.join(", ") : "None"}
+                    {declaration.buckets.length
+                      ? declaration.buckets.join(", ")
+                      : "None"}
                   </Detail>
                 ) : null}
               </dl>
@@ -372,9 +430,9 @@ function WorkerSheet({
                 <h3 className="font-heading text-label">
                   {kindCopy[kind].capabilities}
                 </h3>
-                {worker.capabilities.length ? (
+                {declaration.capabilities.length ? (
                   <ul className="flex flex-col divide-y rounded-lg border">
-                    {worker.capabilities.map((item) => (
+                    {declaration.capabilities.map((item) => (
                       <li
                         className="flex flex-col gap-1 px-3 py-2.5"
                         key={item.name}
@@ -405,6 +463,37 @@ function WorkerSheet({
                   </p>
                 )}
               </section>
+              {row.deployment ? (
+                <section className="flex flex-col gap-3">
+                  <h3 className="font-heading text-label">Pods</h3>
+                  {row.pods.length ? (
+                    <ul className="flex flex-col divide-y rounded-lg border">
+                      {row.pods.map((item) => (
+                        <li
+                          className="flex items-center justify-between gap-3 px-3 py-2.5"
+                          key={item.worker_id}
+                        >
+                          <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="truncate text-label">
+                              {item.worker_id}
+                            </span>
+                            <span className="text-supporting text-muted-foreground">
+                              <TimeSince value={item.last_seen_at} />
+                            </span>
+                          </span>
+                          <Badge variant={item.live ? "success" : "outline"}>
+                            {item.live ? "Live" : "Offline"}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-body text-muted-foreground">
+                      No pods registered in the last day.
+                    </p>
+                  )}
+                </section>
+              ) : null}
             </div>
           </>
         ) : null}

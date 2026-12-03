@@ -200,17 +200,28 @@ describe("safe Crucible calls", () => {
     )
   })
 
-  it.each([[403, "hub_session_required"]])(
-    "forwards the code of a %i refusal",
-    async (status, code) => {
-      const result = await safeCrucibleCall("refused", async () => {
-        throw new CrucibleResponseError(new Response(null, { status }), {
-          detail: { code },
-        })
+  it.each([
+    [403, "hub_session_required"],
+    [422, "unknown_ingestor"],
+  ])("forwards the code of a %i refusal", async (status, code) => {
+    const result = await safeCrucibleCall("refused", async () => {
+      throw new CrucibleResponseError(new Response(null, { status }), {
+        detail: { code },
       })
-      expect(result.status === "error" && result.error.conflictCode).toBe(code)
-    }
-  )
+    })
+    expect(result.status === "error" && result.error.conflictCode).toBe(code)
+  })
+
+  it("explains an ingestor that no worker offers", async () => {
+    const result = await safeCrucibleCall("ingest", async () => {
+      throw new CrucibleResponseError(new Response(null, { status: 422 }), {
+        detail: { code: "unknown_ingestor", ingestors: ["H5Ingestor"] },
+      })
+    })
+    expect(result.status === "error" && result.error.message).toMatch(
+      /No worker offers this ingestor/
+    )
+  })
 
   it.each([[404, "no_password"]])(
     "forwards the password code of a %i answer",
