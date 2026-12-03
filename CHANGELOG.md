@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- A dataset's thumbnails are shown sorted by name, with numbers in natural order, instead of in the order they were added.
+
 ## 1.9.1 - 2026-12-02
 
 - Saving scientific metadata no longer asks before removing fields, and warns instead of overwriting entries that ingestion added while you were editing.
