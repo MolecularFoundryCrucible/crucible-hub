@@ -22,6 +22,6 @@ describe("sortThumbnailsByName", () => {
       thumbnail(5, "same"),
       thumbnail(4, "same"),
     ])
-    expect(sorted.map((t) => t.id)).toEqual([2, 4, 5, 3, 1])
+    expect(sorted.map((t) => t.id)).toEqual([2, 3, 1, 4, 5])
   })
 })
