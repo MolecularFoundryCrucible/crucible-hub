@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Ingestion workers drops the coverage summary and worker count, and shows a worker's stores only in its details.
+
 ## 1.9.1 - 2026-12-02
 
 - Saving scientific metadata no longer asks before removing fields, and warns instead of overwriting entries that ingestion added while you were editing.

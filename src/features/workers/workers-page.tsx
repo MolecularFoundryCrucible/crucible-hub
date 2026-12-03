@@ -11,11 +11,7 @@ import {
   CollectionLoadError,
   TablePending,
 } from "@/components/crucible/collection-state"
-import {
-  WorkerCoverageWarningIcon,
-  WorkerDetailsIcon,
-  WorkersRunningIcon,
-} from "@/components/crucible/icons"
+import { WorkerDetailsIcon } from "@/components/crucible/icons"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
 import { RefreshButton } from "@/components/crucible/refresh-button"
@@ -54,10 +50,7 @@ import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { canOpenPlatformAdministration } from "@/data/crucible/administration"
 import { storesQueryOptions } from "@/data/crucible/resources.queries"
 import { workersQueryOptions } from "@/data/crucible/workers.queries"
-import type {
-  WorkspaceStore,
-  WorkspaceWorker,
-} from "@/data/crucible/workspace-source"
+import type { WorkspaceWorker } from "@/data/crucible/workspace-source"
 import { formatZonedLocalDateTime } from "@/lib/format"
 
 const route = getRouteApi("/_app/admin/workers")
@@ -74,7 +67,6 @@ const pendingColumns = [
   { label: "Status" },
   { label: "Last seen" },
   { className: "hidden @3xl:table-cell", label: "Ingestors" },
-  { className: "hidden @4xl:table-cell", label: "Stores" },
   { className: "hidden @xl:table-cell", label: "Version" },
 ]
 
@@ -153,47 +145,24 @@ export function WorkersPage() {
             label="Ingestion workers"
             retry={() => void workers.refetch()}
           />
+        ) : shown.length === 0 ? (
+          <Empty className="min-h-state border">
+            <EmptyHeader>
+              <EmptyTitle>
+                {all.length ? "No live workers" : "No ingestion workers"}
+              </EmptyTitle>
+              <EmptyDescription>
+                Workers appear here when they register. Ingestion requests wait
+                in the queue until one is running.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
-          <>
-            <WorkerCoverage
-              storeName={storeName}
-              stores={stores.data}
-              workers={all}
-            />
-            {shown.length === 0 ? (
-              <Empty className="min-h-state border">
-                <EmptyHeader>
-                  <EmptyTitle>
-                    {all.length ? "No live workers" : "No ingestion workers"}
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    Workers appear here when they register. Ingestion requests
-                    wait in the queue until one is running.
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <>
-                <Card>
-                  <CardContent className="@container px-0">
-                    <WorkersTable
-                      onOpen={setSelectedId}
-                      storeName={storeName}
-                      workers={shown}
-                    />
-                  </CardContent>
-                </Card>
-                <p
-                  className="text-supporting text-muted-foreground"
-                  role="status"
-                >
-                  {shown.length === 1
-                    ? "1 worker seen in the last day"
-                    : `${shown.length} workers seen in the last day`}
-                </p>
-              </>
-            )}
-          </>
+          <Card>
+            <CardContent className="@container px-0">
+              <WorkersTable onOpen={setSelectedId} workers={shown} />
+            </CardContent>
+          </Card>
         )}
       </CollectionSection>
       <WorkerSheet
@@ -213,104 +182,15 @@ function sortWorkers(workers: readonly WorkspaceWorker[]) {
   )
 }
 
-export function storesWithoutLiveWorker(
-  stores: readonly WorkspaceStore[],
-  workers: readonly WorkspaceWorker[]
-) {
-  const read = new Set(
-    workers
-      .filter((worker) => worker.live)
-      .flatMap((worker) => worker.store_ids)
-  )
-  return stores.filter((store) => !read.has(store.id))
-}
-
-function WorkerCoverage({
-  storeName,
-  stores,
-  workers,
-}: {
-  storeName: StoreName
-  stores: readonly WorkspaceStore[] | undefined
-  workers: readonly WorkspaceWorker[]
-}) {
-  const live = workers.filter((worker) => worker.live)
-  if (live.length === 0) {
-    return (
-      <CoverageLine warning>
-        No live worker. Ingestion requests wait in the queue until one
-        registers.
-      </CoverageLine>
-    )
-  }
-  const ingestors = new Set(
-    live.flatMap((worker) => worker.capabilities.map((item) => item.name))
-  )
-  const read = [...new Set(live.flatMap((worker) => worker.store_ids))]
-  const unread = storesWithoutLiveWorker(stores ?? [], workers)
-  return (
-    <div className="flex flex-col gap-1.5 rounded-lg border bg-card px-4 py-3">
-      <CoverageLine>
-        {live.length === 1 ? "1 live worker" : `${live.length} live workers`}
-        {" runs "}
-        {ingestorCount(ingestors.size)}
-        {read.length ? ` and reads ${listNames(read.map(storeName))}` : ""}.
-      </CoverageLine>
-      {unread.length ? (
-        <CoverageLine warning>
-          No live worker reads{" "}
-          {listNames(unread.map((store) => store.display_name))}, so ingestion
-          of files stored there waits until one does.
-        </CoverageLine>
-      ) : null}
-    </div>
-  )
-}
-
-function CoverageLine({
-  children,
-  warning = false,
-}: {
-  children: React.ReactNode
-  warning?: boolean
-}) {
-  const Icon = warning ? WorkerCoverageWarningIcon : WorkersRunningIcon
-  return (
-    <p
-      className={
-        warning
-          ? "flex items-start gap-2 text-body text-warning-text"
-          : "flex items-start gap-2 text-body"
-      }
-    >
-      <Icon
-        aria-hidden="true"
-        className={
-          warning
-            ? "mt-0.5 size-4 shrink-0"
-            : "mt-0.5 size-4 shrink-0 text-success"
-        }
-      />
-      <span>{children}</span>
-    </p>
-  )
-}
-
 function ingestorCount(count: number) {
   return count === 1 ? "1 ingestor" : `${count} ingestors`
 }
 
-function listNames(names: readonly string[]) {
-  return new Intl.ListFormat("en", { type: "conjunction" }).format(names)
-}
-
 function WorkersTable({
   onOpen,
-  storeName,
   workers,
 }: {
   onOpen: (workerId: string) => void
-  storeName: StoreName
   workers: readonly WorkspaceWorker[]
 }) {
   return (
@@ -321,7 +201,6 @@ function WorkersTable({
           <TableHead>Status</TableHead>
           <TableHead>Last seen</TableHead>
           <TableHead className="hidden @3xl:table-cell">Ingestors</TableHead>
-          <TableHead className="hidden @4xl:table-cell">Stores</TableHead>
           <TableHead className="hidden @xl:table-cell">Version</TableHead>
           <TableHead kind="action">
             <span className="sr-only">Details</span>
@@ -349,11 +228,6 @@ function WorkersTable({
             </TableCell>
             <TableCell className="hidden @3xl:table-cell">
               {ingestorCount(worker.capabilities.length)}
-            </TableCell>
-            <TableCell className="hidden whitespace-normal @4xl:table-cell">
-              {worker.store_ids.length
-                ? worker.store_ids.map(storeName).join(", ")
-                : "None"}
             </TableCell>
             <TableCell className="hidden @xl:table-cell">
               {worker.worker_version ?? (
