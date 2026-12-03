@@ -10,10 +10,17 @@ import { readWorkspaceWorkers } from "./workers.server"
 
 export const getWorkspaceWorkers = createServerFn({ method: "GET" })
   .middleware([queryCancellationMiddleware])
-  .validator(z.object({ scenario: fixtureScenarioSchema.optional() }).strict())
+  .validator(
+    z
+      .object({
+        kind: z.enum(["ingestion", "postprocessing"]),
+        scenario: fixtureScenarioSchema.optional(),
+      })
+      .strict()
+  )
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store")
     return safeCrucibleCall(context.correlationId, () =>
-      readWorkspaceWorkers(data.scenario, context.requestSignal)
+      readWorkspaceWorkers(data.kind, data.scenario, context.requestSignal)
     )
   })

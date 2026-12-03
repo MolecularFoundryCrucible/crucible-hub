@@ -6,6 +6,11 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
+- Ingestion workers becomes Workers and lists ingestion or post-processing worker deployments as Running, Idle when scaled to zero, or Offline, with their pods in the details.
+- Requesting ingestion with an ingestor no worker offers any more explains why it was refused.
+- Workers drops the coverage summary and worker count, and shows a worker's stores only in its details.
+
 ## 1.9.1 - 2026-12-02
 
 - Saving scientific metadata no longer asks before removing fields, and warns instead of overwriting entries that ingestion added while you were editing.

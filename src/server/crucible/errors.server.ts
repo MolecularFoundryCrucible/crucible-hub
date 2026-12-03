@@ -48,6 +48,12 @@ const messages: Record<HubApiErrorKind, string> = {
   unexpected: "An unexpected error occurred.",
 }
 
+const conflictMessages: Partial<Record<HubConflictCode, string>> = {
+  unknown_ingestor:
+    "No worker offers this ingestor any more. Choose another ingestor or Auto-detect.",
+  unknown_pipeline: "No worker offers this pipeline any more.",
+}
+
 export function toHubApiError(input: ErrorInput): HubApiError {
   const kind = input.cancelled
     ? "cancelled"
@@ -65,6 +71,7 @@ export function toHubApiError(input: ErrorInput): HubApiError {
     kind,
     message:
       input.message ??
+      (input.conflictCode && conflictMessages[input.conflictCode]) ??
       (kind === "unavailable" && input.status === 501
         ? "This isn't turned on for this Crucible server."
         : messages[kind]),

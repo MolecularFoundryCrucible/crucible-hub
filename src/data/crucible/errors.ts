@@ -60,6 +60,8 @@ export type HubConflictCode =
   | "lineage_cycle"
   | "filename_immutable"
   | "pending_deletion"
+  | "unknown_ingestor"
+  | "unknown_pipeline"
 
 export type HubApiError = {
   kind: HubApiErrorKind

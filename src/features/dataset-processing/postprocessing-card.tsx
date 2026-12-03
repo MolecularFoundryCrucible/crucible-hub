@@ -336,7 +336,7 @@ function RunPipelineDialog({
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                {pipeline ? (
+                {pipeline?.description ? (
                   <FieldDescription>
                     {pipelineDescription(pipeline.description)}
                   </FieldDescription>
