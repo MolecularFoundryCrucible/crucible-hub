@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import { sortThumbnailsByName } from "./resources.queries"
+import type { WorkspaceDatasetThumbnail } from "./workspace-source"
 
-const thumbnail = (id: number, thumbnail_name: string) => ({
+const thumbnail = (
+  id: number,
+  thumbnail_name: string
+): WorkspaceDatasetThumbnail => ({
   id,
   mime_type: "image/jpeg",
   thumbnail_b64str: "",
