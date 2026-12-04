@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.9.2 - 2026-12-04
+
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
 - Ingestion workers becomes Workers and lists ingestion or post-processing worker deployments as Running, Idle when scaled to zero, or Offline.
 - Each worker deployment has a page at `/admin/workers/:deployment` with its ingestors or pipelines and workers, where administrators can remove it.
