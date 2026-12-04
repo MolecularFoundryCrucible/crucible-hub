@@ -30,6 +30,7 @@ const fixturePipelines: WorkspacePipeline[] = [
   {
     description:
       "Postprocessing: segment a sample-carrier photo into one image per sample position.",
+    deployments: ["crucible.postprocessing-mosaic"],
     last_seen_at: "2026-11-30T12:00:00Z",
     running: true,
     name: "carrier_segmentation",
@@ -37,6 +38,7 @@ const fixturePipelines: WorkspacePipeline[] = [
   },
   {
     description: "Postprocessing: stitch image tiles into a mosaic.",
+    deployments: ["crucible.postprocessing-mosaic"],
     last_seen_at: "2026-11-30T12:00:00Z",
     running: true,
     name: "mosaic_stitch",

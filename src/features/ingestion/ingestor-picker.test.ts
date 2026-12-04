@@ -6,12 +6,23 @@ describe("suggestedIngestors", () => {
   it("suggests ingestors whose extensions end a file name, without case", () => {
     const ingestors = [
       {
+        deployments: [],
         description: null,
         fileExtensions: [".tar.gz"],
         name: "ArchiveIngestor",
       },
-      { description: null, fileExtensions: [".mrc"], name: "MrcIngestor" },
-      { description: null, fileExtensions: [], name: "H5Ingestor" },
+      {
+        deployments: [],
+        description: null,
+        fileExtensions: [".mrc"],
+        name: "MrcIngestor",
+      },
+      {
+        deployments: [],
+        description: null,
+        fileExtensions: [],
+        name: "H5Ingestor",
+      },
     ]
 
     expect([

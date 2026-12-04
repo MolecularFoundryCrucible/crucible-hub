@@ -104,6 +104,43 @@ function declaration(value: z.infer<z.ZodObject<typeof declarationSchema>>) {
 
 const minute = 60 * 1000
 
+export const fixtureMicroscopyIngestors = [
+  {
+    description: "Cryo-EM maps and image stacks",
+    file_extensions: [".mrc"],
+    name: "MrcIngestor",
+  },
+  {
+    description: "Gatan DigitalMicrograph images",
+    file_extensions: [".dm3", ".dm4"],
+    name: "DmIngestor",
+  },
+  { description: null, file_extensions: [".emd"], name: "EmdIngestor" },
+  { description: null, file_extensions: [".ser"], name: "SerIngestor" },
+  {
+    description: "Bruker EDX spectrum images",
+    file_extensions: [".bcf"],
+    name: "BcfIngestor",
+  },
+  {
+    description: "Zeiss CZI microscopy images",
+    file_extensions: [".czi"],
+    name: "CziIngestor",
+  },
+  { description: null, file_extensions: [".sur"], name: "SurIngestor" },
+  {
+    description: "Rigaku SmartLab diffraction scans",
+    file_extensions: [".ras"],
+    name: "RigakuSmartlabIngestor",
+  },
+  {
+    description: "FEI SEM images with their instrument metadata",
+    file_extensions: [".tif"],
+    name: "FeiSemIngestor",
+  },
+  { description: null, file_extensions: [".vms"], name: "KratosXpsIngestor" },
+]
+
 function fixtureWorkers(
   kind: WorkspaceWorkerKind,
   scenario?: FixtureScenario
@@ -158,6 +195,22 @@ function fixtureWorkers(
   ]
   return {
     deployments: [
+      {
+        buckets: ["foundry-storage"],
+        capabilities: [
+          ...capabilities.filter((item) => item.name !== "ImageIngestor"),
+          ...fixtureMicroscopyIngestors,
+        ],
+        declared_at: at(-60 * 24 * 2),
+        kind: "ingestion",
+        last_seen_at: at(-60 * 6),
+        name: "crucible.ingestion-large",
+        package_version: "0.3.5",
+        running: 0,
+        scales_to_zero: true,
+        store_ids: ["foundry"],
+        worker_version: "0.5.0",
+      },
       {
         buckets: ["foundry-storage"],
         capabilities,

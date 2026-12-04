@@ -12,11 +12,13 @@ import { searchDebounceMs, searchMinQueryLength } from "@/lib/search"
 
 export function DirectorySearchField({
   label,
+  minLength = searchMinQueryLength,
   onSearch,
   placeholder,
   query,
 }: {
   label: string
+  minLength?: number
   onSearch: (query: string | undefined) => void
   placeholder: string
   query?: string
@@ -38,7 +40,7 @@ export function DirectorySearchField({
 
   function commit(next: string) {
     const trimmed = next.trim()
-    const search = trimmed.length >= searchMinQueryLength ? trimmed : undefined
+    const search = trimmed.length >= minLength ? trimmed : undefined
     if ((search ?? null) === (lastCommittedRef.current ?? null)) return
     lastCommittedRef.current = search
     onSearch(search)

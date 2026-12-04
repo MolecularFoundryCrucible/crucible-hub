@@ -10,6 +10,7 @@ import { Link, getRouteApi, useNavigate } from "@tanstack/react-router"
 import { AdministrationUnavailable } from "@/components/crucible/administrator-view-required"
 import { PanelState } from "@/components/crucible/collection-state"
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
+import { DirectorySearchField } from "@/components/crucible/directory-search-field"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
 import { ManagementAction } from "@/components/crucible/management-action"
 import { notifySuccess } from "@/components/crucible/notifications"
@@ -38,6 +39,7 @@ import {
 import { Button } from "@/components/ui/button"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -55,6 +57,7 @@ import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { canOpenPlatformAdministration } from "@/data/crucible/administration"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { pipelinesQueryOptions } from "@/data/crucible/postprocessing.queries"
+import { ingestorsQueryOptions } from "@/data/crucible/resources.queries"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
@@ -231,6 +234,20 @@ function DeploymentSummary({
   )
 }
 
+const capabilityFilterThreshold = 10
+
+type WorkspaceCapability = WorkspaceWorkerDeployment["capabilities"][number]
+
+function capabilityMatches(item: WorkspaceCapability, query?: string) {
+  const needle = query?.toLowerCase()
+  return (
+    !needle ||
+    [item.name, item.description ?? "", ...(item.file_extensions ?? [])].some(
+      (value) => value.toLowerCase().includes(needle)
+    )
+  )
+}
+
 function DeploymentCapabilities({
   deployment,
   kind,
@@ -239,43 +256,84 @@ function DeploymentCapabilities({
   kind: WorkspaceWorkerKind
 }) {
   const scope = useWorkspaceScope()
+  const [query, setQuery] = useState<string>()
   const pipelines = useQuery({
     ...pipelinesQueryOptions(scope),
     enabled: kind === "postprocessing",
   })
+  const ingestors = useQuery({
+    ...ingestorsQueryOptions(scope),
+    enabled: kind === "ingestion",
+  })
+  const offeredBy = new Map<string, readonly string[]>(
+    kind === "ingestion"
+      ? (ingestors.data ?? []).map((item) => [item.name, item.deployments])
+      : (pipelines.data ?? []).map((item) => [
+          item.name,
+          item.deployments ?? [],
+        ])
+  )
+  const onlyHere = (name: string) => {
+    const deployments = offeredBy.get(name)
+    return deployments?.length === 1 && deployments[0] === deployment.name
+  }
   const parameters = (name: string) => {
     const schema = pipelines.data?.find((item) => item.name === name)
       ?.parameters_schema.properties
     return schema && typeof schema === "object" ? Object.keys(schema) : []
   }
-  const capabilities = deployment.capabilities
+  const copy = kindCopy[kind]
+  const shown = deployment.capabilities
+    .filter((item) => capabilityMatches(item, query))
+    .sort((left, right) => left.name.localeCompare(right.name))
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{kindCopy[kind].capabilities}</CardTitle>
+        <CardTitle>{copy.capabilities}</CardTitle>
+        {deployment.capabilities.length > capabilityFilterThreshold ? (
+          <CardAction>
+            <DirectorySearchField
+              label={`Filter ${copy.capabilities.toLowerCase()}`}
+              minLength={1}
+              onSearch={setQuery}
+              placeholder={`Filter ${copy.capabilities.toLowerCase()}`}
+              query={query}
+            />
+          </CardAction>
+        ) : null}
       </CardHeader>
-      <CardContent className={capabilities.length ? "px-0" : undefined}>
-        {capabilities.length ? (
-          <Table aria-label={kindCopy[kind].capabilities}>
+      <CardContent className={shown.length ? "px-0" : undefined}>
+        {shown.length ? (
+          <Table aria-label={copy.capabilities} className="table-fixed">
+            <colgroup>
+              <col />
+              <col className="w-column-id-wide" />
+            </colgroup>
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-(--card-spacing)">Name</TableHead>
-                <TableHead>Description</TableHead>
                 <TableHead className="pr-(--card-spacing)">
                   {kind === "ingestion" ? "File types" : "Parameters"}
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {capabilities.map((item) => (
+              {shown.map((item) => (
                 <TableRow className="align-top" key={item.name}>
-                  <TableCell className="pl-(--card-spacing) font-heading text-label">
-                    {item.name}
-                  </TableCell>
-                  <TableCell className="whitespace-normal">
-                    {item.description ?? (
-                      <span className="text-muted-foreground">None</span>
-                    )}
+                  <TableCell className="pl-(--card-spacing) whitespace-normal">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-heading text-label break-all">
+                        {item.name}
+                      </span>
+                      {onlyHere(item.name) ? (
+                        <Badge variant="secondary">Only here</Badge>
+                      ) : null}
+                    </span>
+                    {item.description ? (
+                      <span className="mt-0.5 block text-supporting text-muted-foreground">
+                        {item.description}
+                      </span>
+                    ) : null}
                   </TableCell>
                   <TableCell className="pr-(--card-spacing) whitespace-normal">
                     {kind === "ingestion" ? (
@@ -297,7 +355,13 @@ function DeploymentCapabilities({
             </TableBody>
           </Table>
         ) : (
-          <PanelState title={kindCopy[kind].none} />
+          <PanelState
+            title={
+              deployment.capabilities.length
+                ? `No ${copy.capabilities.toLowerCase()} match`
+                : copy.none
+            }
+          />
         )}
       </CardContent>
     </Card>
@@ -438,7 +502,7 @@ function RemoveDeployment({
         description={
           running
             ? "Stop its workers before removing it."
-            : `Its ${kindCopy[kind].capabilities.toLowerCase()} stop being offered unless another deployment declares them.`
+            : `${kindCopy[kind].capabilities} marked Only here stop being offered.`
         }
         title="Remove deployment"
       />
