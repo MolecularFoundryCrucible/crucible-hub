@@ -8,7 +8,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
 - Ingestion workers becomes Workers and lists ingestion or post-processing worker deployments as Running, Idle when scaled to zero, or Offline.
-- Each worker deployment has a page at `/admin/workers/:deployment` with its ingestors or pipelines and pods, where administrators can remove it.
+- Each worker deployment has a page at `/admin/workers/:deployment` with its ingestors or pipelines and workers, where administrators can remove it.
 - Requesting ingestion with an ingestor no worker offers any more explains why it was refused.
 - Workers drops the coverage summary and worker count, and shows a worker's stores only in its details.
 - A dataset's thumbnails are shown sorted by name, with numbers in natural order, instead of in the order they were added.

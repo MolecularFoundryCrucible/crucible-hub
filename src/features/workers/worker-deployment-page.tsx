@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-query"
 import { Link, getRouteApi, useNavigate } from "@tanstack/react-router"
 
-import { ActivityTime } from "@/components/crucible/activity-time"
 import { AdministrationUnavailable } from "@/components/crucible/administrator-view-required"
 import { PanelState } from "@/components/crucible/collection-state"
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
@@ -58,7 +57,6 @@ import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { pipelinesQueryOptions } from "@/data/crucible/postprocessing.queries"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { crucibleKeys } from "@/data/crucible/query-keys"
-import { storesQueryOptions } from "@/data/crucible/resources.queries"
 import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
 import { removeWorkspaceWorkerDeploymentFn } from "@/data/crucible/workers.functions"
 import { workerDeploymentQueryOptions } from "@/data/crucible/workers.queries"
@@ -69,6 +67,7 @@ import type {
 } from "@/data/crucible/workspace-source"
 
 import {
+  deploymentLabel,
   kindCopy,
   workerKind,
   workerStatus,
@@ -110,7 +109,7 @@ export function WorkerDeploymentPage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbPage>{name}</BreadcrumbPage>
+            <BreadcrumbPage>{deploymentLabel(name)}</BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -170,7 +169,7 @@ function DeploymentDetail({
           />
         }
         eyebrow={`${kindCopy[kind].label} deployment`}
-        title={deployment.name}
+        title={deploymentLabel(deployment.name)}
       />
       <DeploymentSummary deployment={deployment} kind={kind} status={status} />
       <DeploymentCapabilities deployment={deployment} kind={kind} />
@@ -189,10 +188,6 @@ function DeploymentSummary({
   kind: WorkspaceWorkerKind
   status: ReturnType<typeof workerStatus>
 }) {
-  const scope = useWorkspaceScope()
-  const stores = useQuery(storesQueryOptions(scope))
-  const storeName = (id: string) =>
-    stores.data?.find((store) => store.id === id)?.display_name ?? id
   return (
     <Card>
       <CardHeader>
@@ -200,6 +195,7 @@ function DeploymentSummary({
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-2 gap-4 @3xl:grid-cols-3">
+          <SummaryFieldItem label="Name">{deployment.name}</SummaryFieldItem>
           <SummaryFieldItem label="Status">
             <Badge variant={workerStatusBadges[status].variant}>
               {deployment.running > 1
@@ -211,9 +207,9 @@ function DeploymentSummary({
             {deployment.scales_to_zero ? "Yes" : "No"}
           </SummaryFieldItem>
           <SummaryFieldItem label="Last seen">
-            <ActivityTime fallback="Never" value={deployment.last_seen_at} />
+            <TimeSince value={deployment.last_seen_at} />
           </SummaryFieldItem>
-          <SummaryFieldItem label="Declared">
+          <SummaryFieldItem label="Last declared">
             <LocalDateTime fallback="Unknown" value={deployment.declared_at} />
           </SummaryFieldItem>
           <SummaryFieldItem label="Worker version">
@@ -226,11 +222,8 @@ function DeploymentSummary({
           ) : null}
           <SummaryFieldItem label="Stores">
             {deployment.store_ids.length
-              ? deployment.store_ids.map(storeName).join(", ")
+              ? deployment.store_ids.join(", ")
               : "None"}
-          </SummaryFieldItem>
-          <SummaryFieldItem label="Buckets">
-            {deployment.buckets.length ? deployment.buckets.join(", ") : "None"}
           </SummaryFieldItem>
         </dl>
       </CardContent>
@@ -315,14 +308,14 @@ function DeploymentPods({ pods }: { pods: readonly WorkspaceWorker[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Pods</CardTitle>
+        <CardTitle>Workers</CardTitle>
       </CardHeader>
       <CardContent className={pods.length ? "px-0" : undefined}>
         {pods.length ? (
-          <Table aria-label="Pods">
+          <Table aria-label="Workers">
             <TableHeader>
               <TableRow>
-                <TableHead className="pl-(--card-spacing)">Pod</TableHead>
+                <TableHead className="pl-(--card-spacing)">Worker</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Registered</TableHead>
                 <TableHead className="pr-(--card-spacing)">Last seen</TableHead>
@@ -340,8 +333,16 @@ function DeploymentPods({ pods }: { pods: readonly WorkspaceWorker[] }) {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={pod.live ? "success" : "outline"}>
-                      {pod.live ? "Live" : "Offline"}
+                    <Badge
+                      variant={
+                        workerStatusBadges[pod.live ? "running" : "offline"]
+                          .variant
+                      }
+                    >
+                      {
+                        workerStatusBadges[pod.live ? "running" : "offline"]
+                          .label
+                      }
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -355,7 +356,7 @@ function DeploymentPods({ pods }: { pods: readonly WorkspaceWorker[] }) {
             </TableBody>
           </Table>
         ) : (
-          <PanelState title="No pods in the last day" />
+          <PanelState title="No workers in the last day" />
         )}
       </CardContent>
     </Card>
@@ -403,7 +404,7 @@ function RemoveDeployment({
         queryKey: crucibleKeys.workersAll(scope),
       })
       notifySuccess(
-        `Removed ${deployment.name}`,
+        `Removed ${deploymentLabel(deployment.name)}`,
         failed ? kindCopy[kind].retired(failed) : undefined
       )
       setOpen(false)
@@ -443,7 +444,7 @@ function RemoveDeployment({
       />
       <ConfirmationDialog
         confirmLabel="Remove deployment"
-        description={`${kindCopy[kind].capabilities} that only ${deployment.name} declares are retired, and work still waiting for them fails.`}
+        description={`${kindCopy[kind].capabilities} that only ${deploymentLabel(deployment.name)} declares are retired, and work still waiting for them fails.`}
         error={error}
         kind="alert"
         onConfirm={() => void remove()}
@@ -451,7 +452,7 @@ function RemoveDeployment({
         open={open}
         pending={mutation.isPending}
         pendingLabel="Removing deployment"
-        title={`Remove ${deployment.name}?`}
+        title={`Remove ${deploymentLabel(deployment.name)}?`}
         variant="destructive"
       />
     </>

@@ -49,7 +49,6 @@ import {
 } from "@/components/ui/table"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { canOpenPlatformAdministration } from "@/data/crucible/administration"
-import { storesQueryOptions } from "@/data/crucible/resources.queries"
 import { workersQueryOptions } from "@/data/crucible/workers.queries"
 import type {
   WorkspaceWorker,
@@ -60,7 +59,12 @@ import type {
 import { formatZonedLocalDateTime } from "@/lib/format"
 
 import type { WorkerStatus } from "./worker-kind"
-import { kindCopy, workerStatus, workerStatusBadges } from "./worker-kind"
+import {
+  deploymentLabel,
+  kindCopy,
+  workerStatus,
+  workerStatusBadges,
+} from "./worker-kind"
 
 const route = getRouteApi("/_app/admin/workers/")
 
@@ -71,11 +75,6 @@ const kindOptions = [
   { label: "Post-processing", value: "postprocessing" },
 ] as const
 
-const statusOptions = [
-  { label: "All", value: "all" },
-  { label: "Running", value: "running" },
-] as const
-
 const pendingColumns = [
   { label: "Deployment" },
   { label: "Status" },
@@ -84,12 +83,11 @@ const pendingColumns = [
   { className: "hidden @xl:table-cell", label: "Version" },
 ]
 
-type StoreName = (id: string) => string
-
 type WorkerRow = {
   declaration: WorkspaceWorker | WorkspaceWorkerDeployment
   deployment?: WorkspaceWorkerDeployment
   id: string
+  label: string
   name: string
   pods: readonly WorkspaceWorker[]
   status: WorkerStatus
@@ -109,7 +107,6 @@ export function WorkersPage() {
     ...workersQueryOptions(administrationScope, kind),
     enabled: allowed,
   })
-  const stores = useQuery({ ...storesQueryOptions(scope), enabled: allowed })
   const [selectedId, setSelectedId] = useState<string>()
 
   if (!allowed) {
@@ -122,15 +119,9 @@ export function WorkersPage() {
     )
   }
 
-  const storeName: StoreName = (id) =>
-    stores.data?.find((store) => store.id === id)?.display_name ?? id
-  const all = workerRows(workers.data)
-  const shown =
-    search.status === "running"
-      ? all.filter((row) => row.status === "running")
-      : all
-  const deployments = shown.filter((row) => row.deployment)
-  const unmanaged = shown.filter((row) => !row.deployment)
+  const rows = workerRows(workers.data)
+  const deployments = rows.filter((row) => row.deployment)
+  const unmanaged = rows.filter((row) => !row.deployment)
   const selected = unmanaged.find((row) => row.id === selectedId)
 
   return (
@@ -145,32 +136,15 @@ export function WorkersPage() {
               refreshing={workers.isFetching}
             />
           }
-          filters={
-            <SegmentedControl
-              ariaLabel="Workers to show"
-              onValueChange={(value) =>
-                void navigate({
-                  replace: true,
-                  search: (previous) => ({
-                    ...previous,
-                    status: value === "running" ? "running" : undefined,
-                  }),
-                })
-              }
-              options={statusOptions}
-              value={search.status ?? "all"}
-            />
-          }
           primary={
             <SegmentedControl
               ariaLabel="Kind of worker"
               onValueChange={(value) =>
                 void navigate({
                   replace: true,
-                  search: (previous) => ({
-                    ...previous,
+                  search: {
                     kind: value === "postprocessing" ? value : undefined,
-                  }),
+                  },
                 })
               }
               options={kindOptions}
@@ -189,12 +163,10 @@ export function WorkersPage() {
             label="Workers"
             retry={() => void workers.refetch()}
           />
-        ) : shown.length === 0 ? (
+        ) : rows.length === 0 ? (
           <Empty className="min-h-state border">
             <EmptyHeader>
-              <EmptyTitle>
-                {all.length ? "No running workers" : copy.empty}
-              </EmptyTitle>
+              <EmptyTitle>{copy.empty}</EmptyTitle>
               <EmptyDescription>
                 Workers appear here when they register. {copy.waiting}
               </EmptyDescription>
@@ -236,7 +208,6 @@ export function WorkersPage() {
         kind={kind}
         onClose={() => setSelectedId(undefined)}
         row={selected}
-        storeName={storeName}
       />
     </PageLayout>
   )
@@ -251,11 +222,17 @@ const statusOrder: Record<WorkerStatus, number> = {
 export function workerRows(workers: WorkspaceWorkers | undefined) {
   if (!workers) return []
   const names = new Set(workers.deployments.map((item) => item.name))
+  const labels = workers.deployments.map((item) => deploymentLabel(item.name))
+  const label = (name: string) =>
+    labels.filter((item) => item === deploymentLabel(name)).length > 1
+      ? name
+      : deploymentLabel(name)
   const rows: WorkerRow[] = [
     ...workers.deployments.map((deployment) => ({
       declaration: deployment,
       deployment,
       id: `deployment:${deployment.name}`,
+      label: label(deployment.name),
       name: deployment.name,
       pods: workers.pods.filter((pod) => pod.deployment === deployment.name),
       status: workerStatus(deployment.running > 0, deployment.scales_to_zero),
@@ -265,6 +242,7 @@ export function workerRows(workers: WorkspaceWorkers | undefined) {
       .map((pod) => ({
         declaration: pod,
         id: `pod:${pod.worker_id}`,
+        label: pod.worker_id,
         name: pod.worker_id,
         pods: [pod],
         status: workerStatus(pod.live, pod.scales_to_zero === true),
@@ -295,7 +273,16 @@ function WorkersTable({
       aria-label={
         label === "Deployment" ? title : "Workers without a deployment"
       }
+      className="table-fixed"
     >
+      <colgroup>
+        <col />
+        <col className="w-column-badge" />
+        <col className="w-column-label" />
+        <col className="hidden w-column-label @3xl:table-column" />
+        <col className="hidden w-column-compact @xl:table-column" />
+        <col className="w-column-action" />
+      </colgroup>
       <TableHeader>
         <TableRow>
           <TableHead>{label}</TableHead>
@@ -316,22 +303,23 @@ function WorkersTable({
             <TableCell>
               {row.deployment ? (
                 <SelectableTextLink
-                  className="block max-w-64 truncate font-heading text-label"
+                  className="block truncate font-heading text-label"
                   render={
                     <Link
                       params={{ deployment: row.name }}
                       to="/admin/workers/$deployment"
                     />
                   }
+                  title={row.name}
                 >
-                  {row.name}
+                  {row.label}
                 </SelectableTextLink>
               ) : (
                 <span
-                  className="block max-w-64 truncate font-heading text-label"
+                  className="block truncate font-heading text-label"
                   title={row.name}
                 >
-                  {row.name}
+                  {row.label}
                 </span>
               )}
             </TableCell>
@@ -354,7 +342,7 @@ function WorkersTable({
             <TableCell kind="action">
               {row.deployment ? (
                 <Button
-                  aria-label={`Open ${row.name}`}
+                  aria-label={`Open ${row.label}`}
                   render={
                     <Link
                       params={{ deployment: row.name }}
@@ -368,7 +356,7 @@ function WorkersTable({
                 </Button>
               ) : (
                 <Button
-                  aria-label={`Details for ${row.name}`}
+                  aria-label={`Details for ${row.label}`}
                   onClick={() => onOpen(row.id)}
                   size="icon-sm"
                   variant="ghost"
@@ -388,12 +376,10 @@ function WorkerSheet({
   kind,
   onClose,
   row,
-  storeName,
 }: {
   kind: WorkspaceWorkerKind
   onClose: () => void
   row: WorkerRow | undefined
-  storeName: StoreName
 }) {
   const pod = row?.pods[0]
   return (
@@ -434,12 +420,7 @@ function WorkerSheet({
                   </Detail>
                 ) : null}
                 <Detail label="Stores">
-                  {pod.store_ids.length
-                    ? pod.store_ids.map(storeName).join(", ")
-                    : "None"}
-                </Detail>
-                <Detail label="Buckets">
-                  {pod.buckets.length ? pod.buckets.join(", ") : "None"}
+                  {pod.store_ids.length ? pod.store_ids.join(", ") : "None"}
                 </Detail>
               </dl>
               <section className="flex flex-col gap-3">

@@ -30,6 +30,10 @@ export const kindCopy = {
   },
 } satisfies Record<WorkspaceWorkerKind, unknown>
 
+export function deploymentLabel(name: string) {
+  return name.slice(name.indexOf(".") + 1)
+}
+
 export function workerKind(kind: string): WorkspaceWorkerKind {
   return kind === "postprocessing" ? "postprocessing" : "ingestion"
 }
