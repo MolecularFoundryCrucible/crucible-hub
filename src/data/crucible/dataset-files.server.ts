@@ -29,6 +29,7 @@ import type {
 import { isStoredFile } from "./workspace-source"
 
 import { fixtureWorkspace, readWorkspaceResource } from "./resources.server"
+import { fixtureMicroscopyIngestors } from "./workers.server"
 
 const apiFileDownloadSchema = z
   .object({
@@ -185,6 +186,7 @@ const apiIngestorsSchema = z
   .array(
     z
       .object({
+        deployments: z.array(z.string()).optional(),
         description: z.string().nullable().optional(),
         file_extensions: z.array(z.string()).optional(),
         name: z.string(),
@@ -193,22 +195,34 @@ const apiIngestorsSchema = z
   )
   .max(1_000)
 
+const small = "crucible.ingestion-small"
+const large = "crucible.ingestion-large"
+
 const fixtureIngestors: readonly WorkspaceIngestor[] = [
   {
+    deployments: [large, small],
     description: "HDF5 files of any layout, as plain arrays and attributes.",
     fileExtensions: [".h5", ".hdf5"],
     name: "H5Ingestor",
   },
   {
+    deployments: [small],
     description: "Images in common formats.",
     fileExtensions: [".png", ".jpg", ".jpeg", ".tif", ".tiff"],
     name: "ImageIngestor",
   },
   {
+    deployments: [large, small],
     description: "HDF5 files written by ScopeFoundry.",
     fileExtensions: [".h5"],
     name: "ScopeFoundryH5Ingestor",
   },
+  ...fixtureMicroscopyIngestors.map((ingestor) => ({
+    deployments: [large],
+    description: ingestor.description,
+    fileExtensions: ingestor.file_extensions,
+    name: ingestor.name,
+  })),
 ]
 
 export async function readWorkspaceIngestors(
@@ -236,6 +250,7 @@ export async function readWorkspaceIngestors(
     throw new CrucibleContractError("ingestors", ingestors.error.issues)
   }
   return ingestors.data.map((ingestor) => ({
+    deployments: ingestor.deployments ?? [],
     description: ingestor.description?.trim() || null,
     fileExtensions: (ingestor.file_extensions ?? []).map((extension) =>
       extension.toLowerCase()

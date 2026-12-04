@@ -13,7 +13,12 @@ import { crucibleRequestSignal } from "../../server/crucible/request-signal.serv
 import type { FixtureScenario } from "./fixture-scenarios"
 import { readWorkspaceConfiguration } from "./workspace-config.server"
 import { readWorkspaceFixture } from "./workspace-fixture.server"
-import type { WorkspaceWorkerKind, WorkspaceWorkers } from "./workspace-source"
+import type {
+  WorkspaceDeploymentRemoval,
+  WorkspaceWorkerDeploymentDetail,
+  WorkspaceWorkerKind,
+  WorkspaceWorkers,
+} from "./workspace-source"
 
 const capabilitiesSchema = z.array(
   z
@@ -51,18 +56,34 @@ const apiPodsSchema = z
   )
   .max(1_000)
 
-const apiDeploymentsSchema = z
-  .array(
-    z
-      .object({
-        ...declarationSchema,
-        declared_at: z.string(),
-        name: z.string(),
-        running: z.number().int().nonnegative(),
-      })
-      .passthrough()
-  )
-  .max(1_000)
+const apiDeploymentSchema = z
+  .object({
+    ...declarationSchema,
+    declared_at: z.string(),
+    name: z.string(),
+    running: z.number().int().nonnegative(),
+  })
+  .passthrough()
+
+const apiDeploymentsSchema = z.array(apiDeploymentSchema).max(1_000)
+
+const apiRemovalSchema = z
+  .object({
+    deployment: z.string(),
+    removed: z.boolean(),
+    retired: z
+      .array(
+        z
+          .object({
+            failed: z.number().int().nonnegative(),
+            kind: z.string(),
+            name: z.string(),
+          })
+          .passthrough()
+      )
+      .optional(),
+  })
+  .passthrough()
 
 function declaration(value: z.infer<z.ZodObject<typeof declarationSchema>>) {
   return {
@@ -82,6 +103,43 @@ function declaration(value: z.infer<z.ZodObject<typeof declarationSchema>>) {
 }
 
 const minute = 60 * 1000
+
+export const fixtureMicroscopyIngestors = [
+  {
+    description: "Cryo-EM maps and image stacks",
+    file_extensions: [".mrc"],
+    name: "MrcIngestor",
+  },
+  {
+    description: "Gatan DigitalMicrograph images",
+    file_extensions: [".dm3", ".dm4"],
+    name: "DmIngestor",
+  },
+  { description: null, file_extensions: [".emd"], name: "EmdIngestor" },
+  { description: null, file_extensions: [".ser"], name: "SerIngestor" },
+  {
+    description: "Bruker EDX spectrum images",
+    file_extensions: [".bcf"],
+    name: "BcfIngestor",
+  },
+  {
+    description: "Zeiss CZI microscopy images",
+    file_extensions: [".czi"],
+    name: "CziIngestor",
+  },
+  { description: null, file_extensions: [".sur"], name: "SurIngestor" },
+  {
+    description: "Rigaku SmartLab diffraction scans",
+    file_extensions: [".ras"],
+    name: "RigakuSmartlabIngestor",
+  },
+  {
+    description: "FEI SEM images with their instrument metadata",
+    file_extensions: [".tif"],
+    name: "FeiSemIngestor",
+  },
+  { description: null, file_extensions: [".vms"], name: "KratosXpsIngestor" },
+]
 
 function fixtureWorkers(
   kind: WorkspaceWorkerKind,
@@ -111,7 +169,7 @@ function fixtureWorkers(
           declared_at: at(-60 * 24 * 3),
           kind: "postprocessing",
           last_seen_at: at(-60 * 5),
-          name: "postprocessing",
+          name: "crucible.postprocessing-mosaic",
           package_version: null,
           running: 0,
           scales_to_zero: true,
@@ -139,11 +197,27 @@ function fixtureWorkers(
     deployments: [
       {
         buckets: ["foundry-storage"],
+        capabilities: [
+          ...capabilities.filter((item) => item.name !== "ImageIngestor"),
+          ...fixtureMicroscopyIngestors,
+        ],
+        declared_at: at(-60 * 24 * 2),
+        kind: "ingestion",
+        last_seen_at: at(-60 * 6),
+        name: "crucible.ingestion-large",
+        package_version: "0.3.5",
+        running: 0,
+        scales_to_zero: true,
+        store_ids: ["foundry"],
+        worker_version: "0.5.0",
+      },
+      {
+        buckets: ["foundry-storage"],
         capabilities,
         declared_at: at(-60 * 26),
         kind: "ingestion",
         last_seen_at: at(-2),
-        name: "ingestion",
+        name: "crucible.ingestion-small",
         package_version: "0.3.5",
         running: 1,
         scales_to_zero: true,
@@ -155,7 +229,7 @@ function fixtureWorkers(
       {
         buckets: ["foundry-storage"],
         capabilities,
-        deployment: "ingestion",
+        deployment: "crucible.ingestion-small",
         expires_at: at(8),
         kind: "ingestion",
         last_seen_at: at(-2),
@@ -164,7 +238,7 @@ function fixtureWorkers(
         registered_at: at(-60 * 26),
         scales_to_zero: true,
         store_ids: ["foundry"],
-        worker_id: "ingestion-7d9f4-x2kq8",
+        worker_id: "ingestion-small-7d9f4-x2kq8",
         worker_version: "0.5.0",
       },
       {
@@ -229,19 +303,130 @@ export async function readWorkspaceWorkers(
     throw new CrucibleContractError("workers", pods.error.issues)
   }
   return {
-    deployments: deployments.data.map((deployment) => ({
-      ...declaration(deployment),
-      declared_at: deployment.declared_at,
-      name: deployment.name,
-      running: deployment.running,
-    })),
-    pods: pods.data.map((pod) => ({
-      ...declaration(pod),
-      deployment: pod.deployment ?? null,
-      expires_at: pod.expires_at,
-      live: pod.live,
-      registered_at: pod.registered_at,
-      worker_id: pod.worker_id,
-    })),
+    deployments: deployments.data.map(toDeployment),
+    pods: pods.data.map(toPod),
+  }
+}
+
+function toDeployment(deployment: z.infer<typeof apiDeploymentSchema>) {
+  return {
+    ...declaration(deployment),
+    declared_at: deployment.declared_at,
+    name: deployment.name,
+    running: deployment.running,
+  }
+}
+
+function toPod(pod: z.infer<typeof apiPodsSchema>[number]) {
+  return {
+    ...declaration(pod),
+    deployment: pod.deployment ?? null,
+    expires_at: pod.expires_at,
+    live: pod.live,
+    registered_at: pod.registered_at,
+    worker_id: pod.worker_id,
+  }
+}
+
+export async function readWorkspaceWorkerDeployment(
+  name: string,
+  scenario?: FixtureScenario,
+  requestSignal?: AbortSignal
+): Promise<WorkspaceWorkerDeploymentDetail | null> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    for (const kind of ["ingestion", "postprocessing"] as const) {
+      const workers = fixtureWorkers(kind, scenario)
+      const deployment = workers.deployments.find((item) => item.name === name)
+      if (deployment) {
+        return {
+          deployment,
+          pods: workers.pods.filter((pod) => pod.deployment === name),
+        }
+      }
+    }
+    return null
+  }
+
+  const client = createCrucibleClient(configuration, {
+    privilegeMode: requireAdministratorView(),
+  })
+  const signal = crucibleRequestSignal(requestSignal)
+  const result = await client.GET("/workers/deployments/{name}", {
+    params: { path: { name } },
+    signal,
+  })
+  if (result.response.status === 404) return null
+  if (!result.data) {
+    throw new CrucibleResponseError(result.response, result.error)
+  }
+  const deployment = apiDeploymentSchema.safeParse(result.data)
+  if (!deployment.success) {
+    throw new CrucibleContractError(
+      "worker deployment",
+      deployment.error.issues
+    )
+  }
+  const kind = deployment.data.kind
+  const podsResult = await client.GET("/workers", {
+    params: {
+      query: {
+        kind:
+          kind === "ingestion" || kind === "postprocessing" ? kind : undefined,
+      },
+    },
+    signal,
+  })
+  if (!podsResult.data) {
+    throw new CrucibleResponseError(podsResult.response, podsResult.error)
+  }
+  const pods = apiPodsSchema.safeParse(podsResult.data)
+  if (!pods.success) {
+    throw new CrucibleContractError("workers", pods.error.issues)
+  }
+  return {
+    deployment: toDeployment(deployment.data),
+    pods: pods.data.filter((pod) => pod.deployment === name).map(toPod),
+  }
+}
+
+export async function removeWorkspaceWorkerDeployment(
+  name: string,
+  scenario?: FixtureScenario,
+  requestSignal?: AbortSignal
+): Promise<WorkspaceDeploymentRemoval> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    readWorkspaceFixture(scenario)
+    return { deployment: name, removed: true, retired: [] }
+  }
+
+  const client = createCrucibleClient(configuration, {
+    privilegeMode: requireAdministratorView(),
+  })
+  const result = await client.DELETE("/workers/deployments/{name}", {
+    params: { path: { name } },
+    signal: crucibleRequestSignal(requestSignal),
+  })
+  if (!result.data) {
+    throw new CrucibleResponseError(result.response, result.error)
+  }
+  const removal = apiRemovalSchema.safeParse(result.data)
+  if (!removal.success) {
+    throw new CrucibleContractError(
+      "worker deployment removal",
+      removal.error.issues
+    )
+  }
+  return {
+    deployment: removal.data.deployment,
+    removed: removal.data.removed,
+    retired: removal.data.retired ?? [],
   }
 }

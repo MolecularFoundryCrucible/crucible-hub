@@ -225,11 +225,17 @@ describe("dataset file sources", () => {
 
     await expect(readWorkspaceIngestors()).resolves.toEqual([
       {
+        deployments: [],
         description: "MRC maps",
         fileExtensions: [".mrc"],
         name: "MrcIngestor",
       },
-      { description: null, fileExtensions: [], name: "H5Ingestor" },
+      {
+        deployments: [],
+        description: null,
+        fileExtensions: [],
+        name: "H5Ingestor",
+      },
     ])
   })
 })

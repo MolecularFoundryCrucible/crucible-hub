@@ -41,20 +41,24 @@ const pod = (
 })
 
 describe("workerRows", () => {
-  it("groups pods under their deployment and tells idle from offline", () => {
+  it("groups pods under their deployment, tells idle from offline and shortens names", () => {
     const rows = workerRows({
       deployments: [
-        deployment("postprocessing", 0, true),
-        deployment("ingestion", 1, true),
-        deployment("legacy", 0, false),
+        deployment("lab.postprocessing", 0, true),
+        deployment("lab.ingestion", 1, true),
+        deployment("lab.legacy", 0, false),
+        deployment("other.legacy", 0, false),
       ],
-      pods: [pod("ingestion-a", "ingestion"), pod("lab-worker", null)],
+      pods: [pod("ingestion-a", "lab.ingestion"), pod("lab-worker", null)],
     })
-    expect(rows.map((row) => [row.id, row.status, row.pods.length])).toEqual([
-      ["deployment:ingestion", "running", 1],
-      ["deployment:postprocessing", "idle", 0],
-      ["deployment:legacy", "offline", 0],
-      ["pod:lab-worker", "offline", 1],
-    ])
+    expect(rows.map((row) => [row.label, row.status, row.pods.length])).toEqual(
+      [
+        ["ingestion", "running", 1],
+        ["postprocessing", "idle", 0],
+        ["lab.legacy", "offline", 0],
+        ["other.legacy", "offline", 0],
+        ["lab-worker", "offline", 1],
+      ]
+    )
   })
 })

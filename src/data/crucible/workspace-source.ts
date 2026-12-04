@@ -823,9 +823,17 @@ export type WorkspaceWorkers = {
   pods: WorkspaceWorker[]
 }
 
+export type WorkspaceWorkerDeploymentDetail = {
+  deployment: WorkspaceWorkerDeployment
+  pods: WorkspaceWorker[]
+}
+
+export type WorkspaceDeploymentRemoval = Schema<"DeploymentRemoved">
+
 export type WorkspaceWorkerKind = "ingestion" | "postprocessing"
 
 export type WorkspaceIngestor = {
+  deployments: readonly string[]
   description: string | null
   fileExtensions: readonly string[]
   name: string
