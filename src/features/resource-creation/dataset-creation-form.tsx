@@ -229,6 +229,7 @@ export function DatasetCreationForm({
 
   async function openCreatedDataset(datasetMfid: string) {
     await navigate({
+      ignoreBlocker: true,
       params: { datasetMfid },
       to: "/datasets/$datasetMfid",
     })

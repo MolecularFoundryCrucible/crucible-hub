@@ -171,6 +171,21 @@ test("replaces an existing file only after explicit confirmation", async ({
   )
 })
 
+test("opens the created dataset without a leave prompt", async ({ page }) => {
+  await page.goto("/hub/datasets/new")
+  await page.waitForLoadState("networkidle")
+  await page
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill(`Created without files ${runId}`)
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Create", exact: true })
+    .click()
+
+  await expect(page).toHaveURL(/\/hub\/datasets\/(?!new)[^/?]+/)
+  await expect(page.getByRole("alertdialog")).toHaveCount(0)
+})
+
 test("opens the created dataset after uploading its files without a leave prompt", async ({
   page,
 }) => {

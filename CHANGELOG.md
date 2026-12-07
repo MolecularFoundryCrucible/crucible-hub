@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Creating a dataset or sample opens it without asking to discard unsaved changes.
+
 ## 1.9.2 - 2026-12-04
 
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
