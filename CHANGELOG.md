@@ -6,11 +6,10 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- Creating a dataset or sample opens it without asking to discard unsaved changes.
-
-## 1.9.2 - 2026-12-04
+## 1.9.2 - 2026-12-07
 
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.
+- Creating a dataset or sample opens it without asking to discard unsaved changes.
 - Ingestion workers becomes Workers and lists ingestion or post-processing worker deployments as Running, Idle when scaled to zero, or Offline.
 - Each worker deployment has a page at `/admin/workers/:deployment` with its ingestors or pipelines and workers, where administrators can remove it.
 - Requesting ingestion with an ingestor no worker offers any more explains why it was refused.
