@@ -168,6 +168,7 @@ export function SampleCreationForm({
   const form = useSampleForm(initialProject, async (value) => {
     await submit(value, async (resource) => {
       await navigate({
+        ignoreBlocker: true,
         params: { sampleMfid: resource.unique_id },
         to: "/samples/$sampleMfid",
       })
