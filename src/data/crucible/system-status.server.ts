@@ -62,10 +62,17 @@ function readStatusConfiguration() {
   if (process.env.HUB_DATA_SOURCE === "hub-auth") {
     const baseUrl = process.env.CRUCIBLE_API_BASE_URL
     return baseUrl && serverApiUrlAllowed(baseUrl)
-      ? { mode: "api" as const, baseUrl }
+      ? {
+          mode: "api" as const,
+          baseUrl,
+          publicUrl: process.env.HUB_AUTH_PUBLIC_API_URL ?? baseUrl,
+        }
       : { mode: "unavailable" as const }
   }
-  return readWorkspaceConfiguration()
+  const configuration = readWorkspaceConfiguration()
+  return configuration.mode === "api"
+    ? { ...configuration, publicUrl: configuration.baseUrl }
+    : configuration
 }
 
 export async function readSystemStatus(
@@ -113,7 +120,7 @@ export async function readSystemStatus(
         hub: hubStatus(),
         api: {
           status: result.data.status,
-          url: configuration.baseUrl,
+          url: configuration.publicUrl,
           version: result.data.build.api_version,
           commit: result.data.build.git_commit ?? undefined,
           branch: result.data.build.branch ?? undefined,
@@ -154,7 +161,7 @@ export async function readSystemStatus(
         hub: hubStatus(),
         api: {
           status: "degraded",
-          url: configuration.baseUrl,
+          url: configuration.publicUrl,
           version: errorData.build?.api_version,
           commit: errorData.build?.git_commit ?? undefined,
           branch: errorData.build?.branch ?? undefined,
@@ -177,7 +184,7 @@ export async function readSystemStatus(
   } catch {
     const status = unreachableStatus(
       Math.round(Date.now() - startTime),
-      configuration.baseUrl
+      configuration.publicUrl
     )
     cachedStatus = { status, expiresAt: Date.now() + CACHE_TTL_MS }
     return status
