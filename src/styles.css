@@ -1364,6 +1364,17 @@ body {
   backdrop-filter: none;
 }
 
+/* A confirmation rendered beside its dialog, not inside it, has its own
+   backdrop; it too leaves the dimming to the dialog or sheet below. */
+:root:has(
+    [data-slot="sheet-overlay"],
+    [data-slot="dialog-content"]:not([data-nested])
+  )
+  [data-slot="alert-dialog-overlay"] {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
 .motion-sheet-backdrop {
   transition: opacity var(--motion-deliberate) var(--motion-ease-enter);
 }
