@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react"
+import { createContext, useContext, useMemo } from "react"
 
 import {
   identityScopeWithPrivilegeMode,
@@ -46,18 +46,29 @@ export function WorkspaceProvider({
   uploadIngestionEnabled?: boolean
   uploadsEnabled?: boolean
 }) {
+  const value = useMemo(
+    () => ({
+      accountPreferencesEnabled,
+      features,
+      mode,
+      privilegeMode,
+      scope,
+      uploadIngestionEnabled,
+      uploadsEnabled,
+    }),
+    [
+      accountPreferencesEnabled,
+      features,
+      mode,
+      privilegeMode,
+      scope,
+      uploadIngestionEnabled,
+      uploadsEnabled,
+    ]
+  )
+
   return (
-    <WorkspaceContext.Provider
-      value={{
-        accountPreferencesEnabled,
-        features,
-        mode,
-        privilegeMode,
-        scope,
-        uploadIngestionEnabled,
-        uploadsEnabled,
-      }}
-    >
+    <WorkspaceContext.Provider value={value}>
       {children}
     </WorkspaceContext.Provider>
   )
