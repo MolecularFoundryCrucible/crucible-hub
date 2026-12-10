@@ -231,6 +231,7 @@ Behavior is in [decision 0026](../decisions/0026-explore-bounded-resource-graphs
 - Errors stay in their panel, row, file, dialog, or field, formatted by the shared safe formatter so correlation references remain. Route error boundaries keep the nearest stable shell and reload the document on Vite preload errors.
 - A button that repeats a failed request reads `Retry` or `Retry <thing>`; sentences around it say "Try again". Lint rejects `Try again` as a label.
 - Toasts acknowledge short completed mutations whose result is already visible. Validation, errors, warnings, progress, destructive outcomes, partial completion, one-time credentials, and copy feedback stay inline.
+- An error toasts only when nothing on screen owns the failed action: a preference saved in the background, or Administrator view, which several controls switch. Lint flags other `notifyError` calls.
 
 ## Accessibility and validation
 

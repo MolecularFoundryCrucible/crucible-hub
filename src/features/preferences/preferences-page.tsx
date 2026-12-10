@@ -4,6 +4,7 @@ import { Link, Outlet } from "@tanstack/react-router"
 import { ContentBoundary } from "@/components/crucible/content-layout"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
+import { hubErrorMessage } from "@/data/crucible/result"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import {
   ResourceSectionNavigation,
@@ -591,8 +592,19 @@ export function HistoryPreferences() {
         confirmLabel="Clear history"
         description="Your list will be empty on every device. The resources are not affected."
         kind="alert"
+        error={
+          clearHistory.isError
+            ? hubErrorMessage(
+                clearHistory.error,
+                "Crucible could not clear your history."
+              )
+            : undefined
+        }
         onConfirm={() => clearHistory.mutate()}
-        onOpenChange={setClearOpen}
+        onOpenChange={(open) => {
+          setClearOpen(open)
+          if (!open) clearHistory.reset()
+        }}
         open={clearOpen}
         pending={clearHistory.isPending}
         pendingLabel="Clearing history"

@@ -64,6 +64,7 @@ function useAdministratorView({
         })
       ),
     onError: (error) => {
+      // eslint-disable-next-line no-restricted-syntax -- several controls switch this mode
       notifyError(
         "Access mode was not changed",
         hubErrorMessage(

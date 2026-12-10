@@ -61,6 +61,7 @@ export function useAccountPreferences() {
           preferences: previous.preferences,
         }))
       }
+      // eslint-disable-next-line no-restricted-syntax -- preferences save in the background from many controls
       notifyError(
         "Preference not saved",
         hubErrorMessage(error, "Crucible could not save your preference.")

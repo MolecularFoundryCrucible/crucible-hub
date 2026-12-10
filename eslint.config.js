@@ -18,7 +18,7 @@ export default [
     },
   },
   {
-    files: ["src/**/*.tsx"],
+    files: ["src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-syntax": [
         "error",
@@ -48,7 +48,7 @@ export default [
         },
         {
           selector:
-            ":matches(JSXAttribute[name.name=/^(id|htmlFor|triggerId)$/] > JSXExpressionContainer, Property[key.name='id'], LogicalExpression, TemplateLiteral[quasis.0.value.raw='']) > MemberExpression[object.name='field'][property.name='name']",
+            ":matches(JSXAttribute[name.name=/^(id|htmlFor|triggerId)$/] > JSXExpressionContainer, Property[key.name='id'], LogicalExpression) > MemberExpression[object.name='field'][property.name='name'], TemplateLiteral[quasis.0.value.raw=''][expressions.0.object.name='field'][expressions.0.property.name='name']",
           message:
             "Field ids repeat across forms on one page; use fieldControlId(field).",
         },
@@ -57,6 +57,11 @@ export default [
             "Literal[value='Try again'], JSXText[value=/^\\s*Try again\\s*$/]",
           message:
             "A button that repeats a failed request reads Retry; Try again is for sentences.",
+        },
+        {
+          selector: "CallExpression[callee.name='notifyError']",
+          message:
+            "Errors stay inline next to the action; notifyError is only for a failure nothing on screen owns.",
         },
       ],
     },

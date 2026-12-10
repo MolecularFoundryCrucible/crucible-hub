@@ -17,8 +17,8 @@ import {
   clearRecentResourceHistory,
   recordRecentResourceView,
 } from "@/data/crucible/recent-resources.functions"
-import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
-import { notifyError, notifySuccess } from "@/components/crucible/notifications"
+import { unwrapHubResult } from "@/data/crucible/result"
+import { notifySuccess } from "@/components/crucible/notifications"
 import { recentResourcesQueryOptions } from "@/data/crucible/recent-resources.queries"
 import { useAccountPreferences } from "@/hooks/use-account-preferences"
 import { recentViewRecordIntervalMs } from "@/lib/timing"
@@ -215,11 +215,6 @@ export function useClearRecentHistory(onCleared: () => void) {
         await clearRecentResourceHistory({
           data: { scenario: fixtureScenarioFromScope(history.scope) },
         })
-      ),
-    onError: (error) =>
-      notifyError(
-        "History not cleared",
-        hubErrorMessage(error, "Crucible could not clear your history.")
       ),
     onSuccess: () => {
       lastRecorded.clear()
