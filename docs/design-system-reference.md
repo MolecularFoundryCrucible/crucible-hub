@@ -124,7 +124,7 @@ Button variants are summarized in [design-system.md](design-system.md#actions). 
 
 ## Shell and page composition
 
-- The sidebar uses the square Hub logo, a light-blue surface in light mode and dark blue in dark mode, and the orange `selection` marker for the current destination. Collapsed, it shows Recent as one menu and Administrator view as a shield icon. Expanded, its edge is a `WindowSplitter` that resizes it between `--sidebar-width-min` and `--sidebar-width-max` and collapses it to the icon rail when dragged closed or on Enter; from the rail, dragging it out, Enter, or a double-click expands it.
+- The sidebar uses the square Hub logo, a light-blue surface in light mode and dark blue in dark mode, and the orange `selection` marker for the current destination. Collapsed, it shows Recent as one menu and Administrator view as a shield icon. Its edge is a `WindowSplitter` that resizes it between `--sidebar-width-min` and `--sidebar-width-max`. Dragged below the minimum it gives way by up to 2 rem without fading, then snaps to the icon rail past half the minimum, and snaps open again if dragged back; releasing short of the snap springs it back to the minimum. Enter collapses or expands it, and a double-click on the rail expands it.
 - Sign-in and sign-in error pages use a centered card without the sidebar.
 - Page headers have one title, an optional resource icon well (`.entity-icon-well`), and actions that stay beside the title at every width. Detail pages draw a rule under the header; directories set `divider={false}`.
 - Breadcrumbs stay on one line: ancestors shrink first, the current page last, and every truncated segment has a tooltip and full accessible name.

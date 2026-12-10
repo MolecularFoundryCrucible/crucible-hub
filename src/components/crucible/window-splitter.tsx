@@ -1,10 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 
+import { motionDuration } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type SplitterMeasure = {
   /** Whether the pointer has moved far enough to count as a drag. */
   moved: boolean
+  /** With `onSnap`, whether the pane is snapped closed. */
+  snapped: boolean
   startX: number
   /** The pane's fixed edge, read before any pull moves it. */
   edge: number
@@ -46,6 +49,7 @@ export function WindowSplitter({
   onHide,
   onResize,
   onShow,
+  onSnap,
   pane,
   side,
   target,
@@ -71,6 +75,12 @@ export function WindowSplitter({
    * go on to size it. Enter and double-click expand it too.
    */
   onShow?: (() => void) | undefined
+  /**
+   * Snaps the pane closed (true) or open during a drag, past half the minimum,
+   * instead of pulling it and hiding it on release. `target` carries
+   * `data-splitter-snap={name}` while it moves.
+   */
+  onSnap?: ((closed: boolean) => void) | undefined
   pane: () => HTMLElement | null
   /** Which side of the splitter the pane is on. */
   side: "end" | "start"
@@ -78,6 +88,8 @@ export function WindowSplitter({
   variable: string
 }) {
   const drag = useRef<SplitterMeasure>(undefined)
+  const snapTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(snapTimer.current), [])
   const [dragging, setDragging] = useState(false)
   const [position, setPosition] = useState<{
     max: number
@@ -94,6 +106,7 @@ export function WindowSplitter({
     const box = element.getBoundingClientRect()
     return {
       moved: false,
+      snapped: Boolean(onShow),
       startX: 0,
       edge: side === "start" ? box.left : box.right,
       maxPx: maxPx(holder),
@@ -181,6 +194,20 @@ export function WindowSplitter({
           endDrag(current)
           return
         }
+        if (onSnap) {
+          endDrag(current)
+          if (current.snapped) {
+            current.target.style.setProperty(variable, current.startSize)
+            return
+          }
+          const size = Math.max(
+            current.pane.getBoundingClientRect().width,
+            current.minPx
+          )
+          if (Math.abs(size - current.sizePx) >= 1)
+            onResize(toRem(size, current.rem))
+          return
+        }
         if (current.target.hasAttribute("data-splitter-collapsing") && onHide) {
           onHide({
             end: () => endDrag(current),
@@ -210,18 +237,29 @@ export function WindowSplitter({
         if (!current.moved && Math.abs(event.clientX - current.startX) < 3)
           return
         current.moved = true
-        onShow?.()
+        if (!onSnap) onShow?.()
         const size =
           side === "start"
             ? event.clientX - current.edge
             : current.edge - event.clientX
-        const pull = onHide
-          ? Math.min(
-              Math.max((current.minPx - size) / (current.minPx / 2), 0),
-              1
-            )
-          : 0
+        const pull =
+          onHide || onSnap
+            ? Math.min(
+                Math.max((current.minPx - size) / (current.minPx / 2), 0),
+                1
+              )
+            : 0
         current.target.style.setProperty("--splitter-pull", String(pull))
+        if (onSnap && current.snapped !== (pull === 1)) {
+          current.snapped = pull === 1
+          current.target.setAttribute("data-splitter-snap", name)
+          clearTimeout(snapTimer.current)
+          snapTimer.current = setTimeout(
+            () => current.target.removeAttribute("data-splitter-snap"),
+            motionDuration("--motion-standard")
+          )
+          onSnap(current.snapped)
+        }
         if (pull === 1)
           current.target.setAttribute("data-splitter-collapsing", name)
         else current.target.removeAttribute("data-splitter-collapsing")

@@ -42,6 +42,7 @@ export function SidebarSplitter() {
         if (focused)
           document.querySelector<HTMLElement>("[data-sidebar-toggle]")?.focus()
       }}
+      onSnap={(closed) => flushSync(() => setOpen(!closed))}
       onShow={
         state === "collapsed" ? () => flushSync(() => setOpen(true)) : undefined
       }
