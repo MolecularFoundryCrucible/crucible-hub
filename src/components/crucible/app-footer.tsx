@@ -6,7 +6,7 @@ import {
   discordInviteUrl,
 } from "@/components/crucible/brand-icons"
 import { SystemStatusPopover } from "@/components/crucible/system-status-popover"
-import { hubBuild } from "@/lib/build-info"
+import { hubBuild, isReleaseVersion } from "@/lib/build-info"
 import type { HubBuild } from "@/lib/build-info"
 import { cn } from "@/lib/utils"
 
@@ -19,7 +19,7 @@ interface AppFooterProps {
 }
 
 function buildReference(build: HubBuild) {
-  if (!build.development) {
+  if (!build.development && isReleaseVersion(build.version)) {
     return {
       href: `${REPOSITORY_URL}/tree/v${build.version}`,
       label: `Version v${build.version}`,
@@ -30,7 +30,7 @@ function buildReference(build: HubBuild) {
     ? {
         href: `${REPOSITORY_URL}/commit/${build.commit}`,
         label: `Revision ${build.commit}`,
-        value: build.commit,
+        value: build.commit.slice(0, 7),
       }
     : undefined
 }

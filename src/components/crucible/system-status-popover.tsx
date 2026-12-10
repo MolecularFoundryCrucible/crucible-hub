@@ -23,7 +23,7 @@ import {
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import { getSystemStatus } from "@/data/crucible/system-status.functions"
 import { systemStatusQueryOptions } from "@/data/crucible/system-status.queries"
-import { hubBuild } from "@/lib/build-info"
+import { hubBuild, isReleaseVersion } from "@/lib/build-info"
 import {
   Tooltip,
   TooltipContent,
@@ -259,7 +259,9 @@ export function SystemStatusPopover({
                 title="Hub"
               >
                 <span className="text-supporting text-muted-foreground">
-                  v{build.version}
+                  {isReleaseVersion(build.version)
+                    ? `v${build.version}`
+                    : build.version}
                   {build.commit ? ` • ${build.commit}` : null}
                 </span>
               </StatusRow>
