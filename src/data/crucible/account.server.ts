@@ -38,7 +38,10 @@ export async function readWorkspaceAccount(
     }
   }
 
-  const client = createCrucibleClient(configuration, { privilegeMode })
+  const client = createCrucibleClient(configuration, {
+    privilegeMode,
+    elevationProbe: privilegeMode === "elevated",
+  })
   const result = await client.GET("/account/profile", {
     signal: crucibleRequestSignal(requestSignal),
   })

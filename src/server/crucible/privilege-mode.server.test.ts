@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { clearLegacyPrivilegeModeCookie } from "./privilege-mode-cookie.server"
+import { createCrucibleClient } from "./client.server"
 import { writeGlobalPrivilegeMode } from "./privilege-mode.server"
 import { startRequestScope } from "@/test/start-request"
 
@@ -57,5 +58,19 @@ describe("privilege-mode server", () => {
     expect(cookies).toHaveLength(1)
     expect(cookies[0]).toContain("crucible_hub_administrator_view=;")
     expect(cookies[0]).toContain("Max-Age=0")
+  })
+
+  it("refuses elevated client authority while the Administrator view is off", async () => {
+    vi.stubEnv("HUB_DATA_SOURCE", "hub-auth")
+    const scope = startRequestScope("https://hub.example.test/hub/data")
+
+    await expect(
+      scope.run(() =>
+        createCrucibleClient(
+          { baseUrl: "https://api.example.test" },
+          { privilegeMode: "elevated" }
+        )
+      )
+    ).rejects.toMatchObject({ status: 403 })
   })
 })
