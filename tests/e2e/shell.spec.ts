@@ -321,5 +321,16 @@ test("resizes the navigation from its edge and collapses it to the icon rail", a
   await expect(
     page.getByRole("button", { name: "Expand navigation" })
   ).toBeFocused()
-  await expect(divider).toHaveCount(0)
+
+  await expect
+    .poll(async () => (await divider.boundingBox())?.x ?? Infinity)
+    .toBeLessThan(100)
+  const rail = await divider.boundingBox()
+  await page.mouse.move(rail!.x + rail!.width / 2, 400)
+  await page.mouse.down()
+  await page.mouse.move(300, 400, { steps: 5 })
+  await page.mouse.up()
+  await expect(
+    page.getByRole("button", { name: "Collapse navigation" })
+  ).toBeVisible()
 })

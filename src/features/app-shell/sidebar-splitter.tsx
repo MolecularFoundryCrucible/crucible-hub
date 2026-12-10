@@ -1,7 +1,7 @@
 import { flushSync } from "react-dom"
 
 import { WindowSplitter } from "@/components/crucible/window-splitter"
-import { SidebarRail, useSidebar } from "@/components/ui/sidebar"
+import { useSidebar } from "@/components/ui/sidebar"
 import { motionDuration } from "@/lib/motion"
 import {
   sidebarWidthCookie,
@@ -19,13 +19,13 @@ function remToken(name: string) {
 }
 
 /**
- * The expanded sidebar's edge: a window splitter that resizes it and, dragged
- * closed or on Enter, collapses it to the icon rail, whose own rail expands it.
+ * The sidebar's edge: a window splitter that resizes it and, dragged closed or
+ * on Enter, collapses it to the icon rail; from the rail, dragging or Enter
+ * expands it again.
  */
 export function SidebarSplitter() {
   const { isMobile, setOpen, state } = useSidebar()
   if (isMobile) return null
-  if (state === "collapsed") return <SidebarRail />
   return (
     <WindowSplitter
       className="sidebar-splitter"
@@ -42,6 +42,9 @@ export function SidebarSplitter() {
         if (focused)
           document.querySelector<HTMLElement>("[data-sidebar-toggle]")?.focus()
       }}
+      onShow={
+        state === "collapsed" ? () => flushSync(() => setOpen(true)) : undefined
+      }
       onResize={(rem) => {
         const root = document.documentElement.style
         if (rem === undefined) root.removeProperty("--sidebar-saved")

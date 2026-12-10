@@ -45,6 +45,7 @@ export function WindowSplitter({
   name,
   onHide,
   onResize,
+  onShow,
   pane,
   side,
   target,
@@ -65,6 +66,11 @@ export function WindowSplitter({
   onHide?: ((drag?: HideDrag) => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
+  /**
+   * Set while the pane is collapsed: expands it, synchronously, so a drag can
+   * go on to size it. Enter and double-click expand it too.
+   */
+  onShow?: (() => void) | undefined
   pane: () => HTMLElement | null
   /** Which side of the splitter the pane is on. */
   side: "end" | "start"
@@ -142,10 +148,19 @@ export function WindowSplitter({
       aria-valuenow={position?.now ?? 0}
       className={cn("window-splitter", className)}
       data-dragging={dragging || undefined}
-      onDoubleClick={() => onResize(undefined)}
+      onDoubleClick={() => {
+        onShow?.()
+        onResize(undefined)
+      }}
       onKeyDown={(event) => {
         const current = measure()
         if (!current) return
+        if (event.key === "Enter" && onShow) {
+          event.preventDefault()
+          onShow()
+          return
+        }
+        if (onShow) return
         if (event.key === "Enter" && onHide) {
           event.preventDefault()
           onHide()
@@ -195,6 +210,7 @@ export function WindowSplitter({
         if (!current.moved && Math.abs(event.clientX - current.startX) < 3)
           return
         current.moved = true
+        onShow?.()
         const size =
           side === "start"
             ? event.clientX - current.edge
