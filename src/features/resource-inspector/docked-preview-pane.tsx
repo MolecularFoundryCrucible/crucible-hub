@@ -3,6 +3,9 @@ import {
   useRememberedPreviewNavigation,
 } from "@/components/crucible/inspector-pane"
 import { ResourcePreviewContext } from "@/components/crucible/resource-preview-navigation"
+import { WindowSplitter } from "@/components/crucible/window-splitter"
+import { useId, useRef } from "react"
+
 import { useWindowClass } from "@/hooks/use-window-class"
 
 import { ResourceInspector } from "./resource-inspector"
@@ -16,12 +19,16 @@ export function DockedPreviewPane() {
   const pane = useInspectorPane()
   const docked = useWindowClass() === "wide"
   const navigation = useRememberedPreviewNavigation()
+  const element = useRef<HTMLDivElement>(null)
+  const id = useId()
   if (!pane) return null
   return (
     <>
       <div
         className="docked-preview-pane"
         data-open={pane.open ? "" : undefined}
+        id={id}
+        ref={element}
       >
         {docked &&
         (pane.open || pane.motion === "hiding") &&
@@ -32,6 +39,26 @@ export function DockedPreviewPane() {
           </p>
         ) : null}
       </div>
+      {docked && pane.open ? (
+        <WindowSplitter
+          className="preview-pane-splitter"
+          controls={id}
+          label="Resize preview panel"
+          maxPx={() => window.innerWidth * 0.4}
+          minToken="--spacing-inspector-width-min"
+          onHide={(reset) => {
+            const focused = document.activeElement?.role === "separator"
+            reset?.()
+            pane.setOpen(false)
+            if (focused) pane.toggle.current?.focus()
+          }}
+          onResize={pane.resize}
+          pane={element}
+          side="end"
+          target={() => document.documentElement}
+          variable="--preview-pane-saved"
+        />
+      ) : null}
       {docked &&
       (pane.open || pane.motion === "hiding") &&
       !pane.hostShowsPreview &&

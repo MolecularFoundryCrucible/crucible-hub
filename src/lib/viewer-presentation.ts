@@ -5,11 +5,12 @@ import type { WindowClass } from "./window-class"
 export const themeCookie = "crucible_hub_theme"
 export const sidebarCookie = "crucible_hub_sidebar"
 export const inspectorCookie = "crucible_hub_inspector"
+export const inspectorWidthCookie = "crucible_hub_inspector_width"
 export const groupsCookie = "crucible_hub_groups"
 export const groupsWidthCookie = "crucible_hub_groups_width"
 
-/** The group list's saved width in rem, or undefined for the default. */
-export function parseGroupListWidth(value: string | undefined) {
+/** A pane's saved width in rem, or undefined for the default. */
+export function parseRemWidth(value: string | undefined) {
   const rem = Number(value)
   return Number.isFinite(rem) && rem > 0 && rem <= 200 ? rem : undefined
 }
@@ -20,6 +21,7 @@ export type ViewerPresentation = {
   groupsHidden: boolean
   groupsWidth: number | undefined
   inspectorOpen: boolean
+  inspectorWidth: number | undefined
   sidebarOpen: boolean
   theme: ThemeChoice
   timeZone: string | undefined
@@ -35,8 +37,9 @@ export function parseViewerPresentation(
   const groupsWidth = cookies[groupsWidthCookie]
   return {
     groupsHidden: cookies[groupsCookie] === "hidden",
-    groupsWidth: parseGroupListWidth(groupsWidth),
+    groupsWidth: parseRemWidth(groupsWidth),
     inspectorOpen: cookies[inspectorCookie] !== "collapsed",
+    inspectorWidth: parseRemWidth(cookies[inspectorWidthCookie]),
     sidebarOpen: cookies[sidebarCookie] !== "collapsed",
     theme: theme === "dark" || theme === "light" ? theme : "system",
     timeZone: isValidTimeZone(timeZone) ? timeZone : undefined,

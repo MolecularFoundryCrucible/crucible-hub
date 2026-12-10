@@ -70,7 +70,19 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const { presentation } = Route.useRouteContext()
   const theme = presentation.theme === "system" ? undefined : presentation.theme
   return (
-    <html className={theme} lang="en" suppressHydrationWarning>
+    <html
+      className={theme}
+      lang="en"
+      style={
+        {
+          "--preview-pane-saved":
+            presentation.inspectorWidth === undefined
+              ? undefined
+              : `${presentation.inspectorWidth}rem`,
+        } as React.CSSProperties
+      }
+      suppressHydrationWarning
+    >
       <head>
         <HeadContent />
       </head>

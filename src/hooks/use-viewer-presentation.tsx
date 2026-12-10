@@ -6,6 +6,7 @@ const defaultPresentation: ViewerPresentation = {
   groupsHidden: false,
   groupsWidth: undefined,
   inspectorOpen: true,
+  inspectorWidth: undefined,
   sidebarOpen: true,
   theme: "system",
   timeZone: undefined,

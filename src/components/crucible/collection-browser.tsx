@@ -53,7 +53,7 @@ import { prefersReducedMotion } from "@/lib/motion"
 import {
   groupsCookie,
   groupsWidthCookie,
-  parseGroupListWidth,
+  parseRemWidth,
   readDocumentCookies,
   writePresentationCookie,
 } from "@/lib/viewer-presentation"
@@ -320,7 +320,7 @@ function CollectionBrowser({
   const [groupsWidth, setGroupsWidth] = useState(() =>
     typeof document === "undefined"
       ? presentation.groupsWidth
-      : parseGroupListWidth(readDocumentCookies()[groupsWidthCookie])
+      : parseRemWidth(readDocumentCookies()[groupsWidthCookie])
   )
   const selectionKey = facetSelectionKey(selection)
   const [shownSelection, setShownSelection] = useState(selectionKey)

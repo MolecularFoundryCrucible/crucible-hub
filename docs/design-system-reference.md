@@ -201,7 +201,7 @@ Inside the shell, `main` is the named `content` container, and cards, sheets, di
 The inspector is one adaptive shadcn Sheet whose mode follows the window class above ([decision 0037](../decisions/0037-adapt-resource-inspector-to-viewport.md)); URL and history behavior are in [decision 0008](../decisions/0008-inspect-linked-resources-in-place.md).
 
 - Non-modal modes have no backdrop. An outside press on nothing interactive or Escape closes it; scrolling and focus movement do not, and its scrolling stays inside it.
-- The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar.
+- The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar. Its left edge is the same window splitter as the group list (`WindowSplitter`): drag or arrow keys resize it between `--spacing-inspector-width-min` and 40% of the window, double-click resets it, and dragging it closed or pressing Enter hides the pane and returns focus to the top-bar toggle.
 - A top bar holds Back (through in-panel history, or close) and Close. The header shows the resource icon well, name (two lines at most), MFID, any deletion-request status, and Open.
 - Sections: Context, Thumbnails (datasets), Files (datasets, 10 at most before expanding), Relationships (no editing), and Scientific metadata. Sample and dataset footers add Graph and, when allowed or pending, Delete.
 - Opening focuses the heading; closing restores focus to the trigger or a stable heading without moving the page.

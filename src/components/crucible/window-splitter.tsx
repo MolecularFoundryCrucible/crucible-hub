@@ -4,6 +4,8 @@ import type { RefObject } from "react"
 import { cn } from "@/lib/utils"
 
 type SplitterMeasure = {
+  /** The pane's fixed edge, read before any pull moves it. */
+  edge: number
   maxPx: number
   minPx: number
   pane: HTMLElement
@@ -73,12 +75,14 @@ export function WindowSplitter({
     if (!element || !holder) return undefined
     const root = getComputedStyle(document.documentElement)
     const rem = parseFloat(root.fontSize)
+    const box = element.getBoundingClientRect()
     return {
+      edge: side === "start" ? box.left : box.right,
       maxPx: maxPx(holder),
       minPx: parseFloat(root.getPropertyValue(minToken)) * rem,
       pane: element,
       rem,
-      sizePx: element.getBoundingClientRect().width,
+      sizePx: box.width,
       startSize: holder.style.getPropertyValue(variable),
       target: holder,
     }
@@ -170,11 +174,10 @@ export function WindowSplitter({
       onPointerMove={(event) => {
         const current = drag.current
         if (!current) return
-        const box = current.pane.getBoundingClientRect()
         const size =
           side === "start"
-            ? event.clientX - box.left
-            : box.right - event.clientX
+            ? event.clientX - current.edge
+            : current.edge - event.clientX
         const pull = onHide
           ? Math.min(
               Math.max((current.minPx - size) / (current.minPx / 2), 0),

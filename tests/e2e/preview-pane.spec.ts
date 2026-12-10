@@ -75,3 +75,25 @@ test("keeps the preview pane, its Back trail, and the layout steady while naviga
     pane(page).getByRole("heading", { name: "NiFe oxide catalyst A" })
   ).toBeVisible()
 })
+
+test("resizes and closes the preview pane from its divider", async ({
+  page,
+}) => {
+  await page.goto("/hub/data?scenario=populated")
+  await page.waitForLoadState("networkidle")
+  const divider = page.getByRole("separator", { name: "Resize preview panel" })
+
+  await divider.focus()
+  await page.keyboard.press("End")
+  await expect(divider).toHaveAttribute("aria-valuenow", "40")
+  await page.reload()
+  await page.waitForLoadState("networkidle")
+  await expect(divider).toHaveAttribute("aria-valuenow", "40")
+
+  await divider.focus()
+  await page.keyboard.press("Enter")
+  await expect(
+    page.getByRole("button", { name: "Show preview panel" })
+  ).toBeFocused()
+  await expect(divider).toHaveCount(0)
+})
