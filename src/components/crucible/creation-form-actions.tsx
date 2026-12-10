@@ -28,10 +28,9 @@ export function CreationFormActions({
         Cancel
       </Button>
       <Button
-        aria-busy={pending || undefined}
-        disabled={submitDisabled}
+        disabled={pending || submitDisabled}
+        focusableWhenDisabled
         form={formId}
-        onClick={pending ? (event) => event.preventDefault() : undefined}
         type="submit"
       >
         {pending ? <PendingIcon data-icon="inline-start" /> : null}

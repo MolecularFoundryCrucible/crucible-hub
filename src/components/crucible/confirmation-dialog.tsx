@@ -1,3 +1,5 @@
+import { useId } from "react"
+
 import { InlineError } from "./form-error"
 import {
   AlertDialog,
@@ -64,6 +66,10 @@ export function ConfirmationDialog({
   title,
   variant = "default",
 }: ConfirmationProps) {
+  const confirmLabelId = useId()
+  const activeConfirmLabel = pending
+    ? (pendingLabel ?? confirmLabel)
+    : confirmLabel
   const confirmVariant =
     variant === "destructive" ? "destructive-solid" : variant
   const secondary = secondaryAction ? (
@@ -108,11 +114,12 @@ export function ConfirmationDialog({
             </AlertDialogCancel>
             {secondary}
             <AlertDialogAction
-              aria-busy={pending || undefined}
-              disabled={confirmDisabled}
+              aria-labelledby={confirmLabelId}
+              disabled={pending || confirmDisabled}
+              focusableWhenDisabled
               onClick={(event) => {
                 event.preventDefault()
-                if (!pending) onConfirm()
+                onConfirm()
               }}
               variant={confirmVariant}
             >
@@ -120,7 +127,7 @@ export function ConfirmationDialog({
                 data-icon="inline-start"
                 pending={Boolean(pending)}
               />
-              {pending ? (pendingLabel ?? confirmLabel) : confirmLabel}
+              <span id={confirmLabelId}>{activeConfirmLabel}</span>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -156,9 +163,10 @@ export function ConfirmationDialog({
           </Button>
           {secondary}
           <Button
-            aria-busy={pending || undefined}
-            disabled={confirmDisabled}
-            onClick={pending ? undefined : onConfirm}
+            aria-labelledby={confirmLabelId}
+            disabled={pending || confirmDisabled}
+            focusableWhenDisabled
+            onClick={onConfirm}
             type="button"
             variant={confirmVariant}
           >
@@ -166,7 +174,7 @@ export function ConfirmationDialog({
               data-icon="inline-start"
               pending={Boolean(pending)}
             />
-            {pending ? (pendingLabel ?? confirmLabel) : confirmLabel}
+            <span id={confirmLabelId}>{activeConfirmLabel}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

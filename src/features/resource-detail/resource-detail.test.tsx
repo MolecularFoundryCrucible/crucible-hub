@@ -420,7 +420,7 @@ describe("DatasetFiles", () => {
         .getByRole("button", {
           name: `Preparing download for ${file.filename}`,
         })
-        .getAttribute("aria-busy")
+        .getAttribute("aria-disabled")
     ).toBe("true")
     const signal = vi.mocked(requestWorkspaceFileDownload).mock.calls[0]![0]
       .signal

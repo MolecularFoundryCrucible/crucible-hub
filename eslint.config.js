@@ -18,6 +18,20 @@ export default [
     },
   },
   {
+    files: ["src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^button$|Button$|Action$/] > JSXAttribute[name.name='aria-busy']",
+          message:
+            "A pending button uses disabled with focusableWhenDisabled; aria-busy marks regions.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/{components,hooks,lib,data,server}/**"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [noFeatureImports] }],

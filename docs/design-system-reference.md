@@ -83,7 +83,7 @@ Shared pieces, each with one home:
 - `PendingRegion` marks a reloading region with `aria-busy` and dims it only after the indicator delay; `useDelayedFlag` delays other indicators such as `DelayedPendingIcon`.
 - Dialog content keeps its state until the close animation ends, through `onOpenChangeComplete` or `useExitSafeMount`.
 - Script-timed motion reads tokens through `motionDuration`, which returns 0 under reduced motion.
-- Controls in flight show pending with `aria-busy`, not `disabled`; copy controls confirm for 2 seconds through `useCopyFeedback`.
+- A button in flight is `disabled` with Base UI's `focusableWhenDisabled`, so it keeps focus and ignores presses, and a label that changes while pending names the button through `aria-labelledby`. `aria-busy` marks regions, never buttons. Copy controls confirm for 2 seconds through `useCopyFeedback`.
 - Search-only navigation (filters, the inspector) never starts a view transition.
 - View transitions go through the browser API in one place, `src/lib/view-transitions.ts`: the router's `defaultViewTransition` tags route changes with the `page` type, where CSS names `.app-main` so the chrome stays still, and `withViewTransition` runs in-page changes such as hiding the group list. Browsers without view transition types get no route transition. React's `<ViewTransition>` is not used, because it does not fire for TanStack Router navigations.
 

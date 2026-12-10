@@ -25,10 +25,11 @@ export function RefreshButton({
 }) {
   const button = (
     <Button
-      aria-busy={refreshing || undefined}
       aria-label={label ?? "Refresh"}
       data-refreshing={refreshing || undefined}
-      onClick={refreshing ? undefined : onClick}
+      disabled={refreshing}
+      focusableWhenDisabled
+      onClick={onClick}
       size={size}
       type="button"
       variant={failed ? "destructive" : "ghost"}

@@ -406,13 +406,10 @@ export function FileDownloadAction({
         <TooltipTrigger
           render={
             <Button
-              aria-busy={pending || undefined}
-              aria-disabled={unavailable || undefined}
               aria-label={actionLabel}
-              className="aria-disabled:opacity-50"
-              onClick={
-                pending || unavailable ? undefined : () => void download()
-              }
+              disabled={pending || unavailable}
+              focusableWhenDisabled
+              onClick={() => void download()}
               size="table-action"
               variant="ghost"
             />

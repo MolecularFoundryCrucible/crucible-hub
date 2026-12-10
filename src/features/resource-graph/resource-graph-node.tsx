@@ -217,8 +217,6 @@ function GraphNodeExpansionAction({
       <TooltipTrigger
         render={
           <Button
-            aria-busy={pending || undefined}
-            aria-disabled={pending || undefined}
             aria-label={label}
             className={cn(
               "nodrag nopan resource-graph-expansion-action",
@@ -226,9 +224,11 @@ function GraphNodeExpansionAction({
             )}
             data-error={status === "error" ? "" : undefined}
             data-pending={pending ? "" : undefined}
+            disabled={pending}
+            focusableWhenDisabled
             onClick={(event) => {
               event.stopPropagation()
-              if (!pending) onExpand(node.unique_id, mode)
+              onExpand(node.unique_id, mode)
             }}
             size="icon-circle"
             type="button"

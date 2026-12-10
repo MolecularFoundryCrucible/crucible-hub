@@ -224,7 +224,7 @@ export function SidebarAdministratorViewControl() {
     return (
       <SidebarMenuButton
         aria-label="Administrator view"
-        aria-busy={pending || undefined}
+        aria-disabled={pending || undefined}
         aria-pressed={active}
         onClick={() => setActive(!active)}
         tooltip={active ? "Administrator view on" : "Administrator view off"}
@@ -242,9 +242,9 @@ export function SidebarAdministratorViewControl() {
       <span className="min-w-0 flex-1 truncate">Administrator view</span>
       <Switch
         aria-label="Administrator view"
-        aria-busy={pending || undefined}
         checked={active}
         onCheckedChange={setActive}
+        readOnly={pending}
         size="sm"
         variant="warning"
       />
