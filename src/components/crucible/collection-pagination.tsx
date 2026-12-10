@@ -53,17 +53,14 @@ export function CollectionPagination({
     )
     observer.observe(target)
     return () => observer.disconnect()
-  }, [disabled, hasNextPage, isError, isLoading])
+  }, [disabled, hasNextPage, isError, isLoading, loaded > 0])
 
   if (!loaded) return null
-  const progress =
-    total !== null && total >= loaded
-      ? hasNextPage
-        ? `Showing ${loaded} of ${total} ${label}`
-        : `All ${total} ${label} shown`
-      : hasNextPage
-        ? `${loaded} ${label} loaded`
-        : `All ${loaded} ${label} shown`
+  const progress = hasNextPage
+    ? total !== null && total >= loaded
+      ? `Showing ${loaded} of ${total} ${label}`
+      : `${loaded} ${label} loaded`
+    : `All ${loaded} ${label} shown`
   return (
     <>
       <div
