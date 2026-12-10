@@ -24,7 +24,6 @@ const patterns = [
     label: "raw color",
     expression: /(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl|oklch)\()/i,
   },
-  { label: "inline style", expression: /style=\{\{/ },
   {
     label: "arbitrary utility value",
     expression: /(?:^|\s)[a-z-]+-\[[^\]]+\]/,
@@ -312,6 +311,48 @@ function hasTextContent(node) {
   )
 }
 
+/** Inline styles may only hand runtime values to CSS through custom properties. */
+function scanInlineStyles(path, localPath, content) {
+  const source = ts.createSourceFile(
+    path,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  )
+  function customPropertiesOnly(expression) {
+    while (
+      ts.isAsExpression(expression) ||
+      ts.isSatisfiesExpression(expression) ||
+      ts.isParenthesizedExpression(expression)
+    )
+      expression = expression.expression
+    return (
+      ts.isObjectLiteralExpression(expression) &&
+      expression.properties.every(
+        (property) =>
+          ts.isPropertyAssignment(property) &&
+          ts.isStringLiteral(property.name) &&
+          property.name.text.startsWith("--")
+      )
+    )
+  }
+  function visit(node) {
+    if (ts.isJsxAttribute(node) && node.name.getText(source) === "style") {
+      const expression =
+        node.initializer && ts.isJsxExpression(node.initializer)
+          ? node.initializer.expression
+          : undefined
+      if (!expression || !customPropertiesOnly(expression))
+        violations.push(
+          `${localPath}: inline style (set only CSS custom properties and style with them in CSS)`
+        )
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
 function scanButtonUsage(path, localPath, content) {
   if (localPath.endsWith(".test.tsx")) return
   const source = ts.createSourceFile(
@@ -567,7 +608,10 @@ function scan(directory) {
         violations.push(`${localPath}: ${rule.message}`)
       }
     }
-    if (extname(path) === ".tsx") scanButtonUsage(path, localPath, content)
+    if (extname(path) === ".tsx") {
+      scanButtonUsage(path, localPath, content)
+      scanInlineStyles(path, localPath, content)
+    }
     for (const pattern of patterns) {
       if (pattern.exempt?.(localPath)) continue
       if (pattern.expression.test(content))
