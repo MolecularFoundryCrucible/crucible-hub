@@ -101,7 +101,7 @@ Cross-cutting rules for these workflows:
 
 ## Errors, privacy, and deployment
 
-Browser errors distinguish validation, authentication, forbidden, not found, conflict, rate limiting, cancellation, timeout, upstream failure, unexpected contract failure, and partial success. The server returns a stable safe envelope with a correlation ID, safe message, category, retry guidance, and safe field details, never credentials, internal URLs, raw upstream bodies, or stack traces. Mapping details are in [`api-integration.md`](api-integration.md).
+Browser errors distinguish validation, authentication, forbidden, not found, conflict, rate limiting, cancellation, timeout, upstream failure, unexpected contract failure, and partial success. The server returns a stable safe envelope with a correlation ID, safe message, category, retry guidance, and safe field details, never credentials, internal URLs, raw upstream bodies, or stack traces. Mapping details are in [`api-integration.md`](api-integration.md). A failed lazy chunk reloads the page once; `sessionStorage` holds only the time of that reload, so a persistent failure reaches the route error boundary instead of looping.
 
 QR scanning is a browser-only camera workflow. Hub requests camera permission only after the person chooses Scan QR code, decodes frames locally with a lazily loaded scanner, accepts only an MFID or the MFID from a trusted Crucible resource link, and forces a fresh API read through the generic resource resolver before navigating. Camera frames and decoded values are never uploaded, stored, put in URLs, sent to telemetry, or placed in Query, and every exit path stops the media stream.
 
