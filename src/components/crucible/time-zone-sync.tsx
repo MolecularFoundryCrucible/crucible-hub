@@ -6,6 +6,7 @@ import {
   serverFallbackTimeZone,
   timeZoneCookie,
 } from "@/lib/time-zone"
+import { decodeCookieValue } from "@/lib/viewer-presentation"
 
 const dateFilterKeys = ['"createdFrom"', '"createdTo"', '"activeSince"']
 
@@ -14,7 +15,7 @@ function storedTimeZone() {
     .split("; ")
     .find((value) => value.startsWith(`${timeZoneCookie}=`))
   return entry
-    ? decodeURIComponent(entry.slice(timeZoneCookie.length + 1))
+    ? decodeCookieValue(entry.slice(timeZoneCookie.length + 1))
     : null
 }
 

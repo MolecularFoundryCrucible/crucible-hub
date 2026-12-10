@@ -163,13 +163,14 @@ export function useRememberRecentlyViewed(
   const { remember } = context
   const history = useAccountHistory()
   const queryClient = useQueryClient()
-  const recording =
-    useAccountPreferences().preferences.record_recent_resources !== false
+  const account = useAccountPreferences()
+  const recording = account.preferences.record_recent_resources !== false
+  const ready = !account.enabled || account.loaded || Boolean(account.error)
 
   useEffect(() => {
     if (!item) return
     remember(identityKey, item)
-    if (!history.enabled || !recording) return
+    if (!history.enabled || !recording || !ready) return
     const viewedAt = new Date().toISOString()
     queryClient.setQueryData(history.options.queryKey, (current) =>
       current
@@ -202,6 +203,7 @@ export function useRememberRecentlyViewed(
     item?.name,
     item?.projectId,
     item?.uniqueId,
+    ready,
     recording,
     remember,
   ])

@@ -55,6 +55,14 @@ export function writePresentationCookie(name: string, value: string) {
   document.cookie = `${name}=${encodeURIComponent(value)}; Path=/hub; Max-Age=31536000; SameSite=Lax${secure}`
 }
 
+export function decodeCookieValue(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export function readDocumentCookies() {
   return Object.fromEntries(
     document.cookie
@@ -62,10 +70,9 @@ export function readDocumentCookies() {
       .filter(Boolean)
       .map((entry) => {
         const index = entry.indexOf("=")
-        return [
-          entry.slice(0, index),
-          decodeURIComponent(entry.slice(index + 1)),
-        ]
+        return index < 0
+          ? [entry, ""]
+          : [entry.slice(0, index), decodeCookieValue(entry.slice(index + 1))]
       })
   )
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  decodeCookieValue,
   groupsCookie,
   groupsWidthCookie,
   inspectorCookie,
@@ -11,6 +12,13 @@ import {
 } from "./viewer-presentation"
 import { timeZoneCookie } from "./time-zone"
 import { windowClassCookie } from "./window-class"
+
+describe("decodeCookieValue", () => {
+  it("returns a malformed percent sequence unchanged", () => {
+    expect(decodeCookieValue("a%20b")).toBe("a b")
+    expect(decodeCookieValue("100%")).toBe("100%")
+  })
+})
 
 describe("parseViewerPresentation", () => {
   it("reads valid presentation cookies and falls back to defaults", () => {
