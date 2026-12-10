@@ -1,6 +1,6 @@
 import { InlineError } from "@/components/crucible/form-error"
 import { Suspense, useCallback, useMemo, useState } from "react"
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query"
+import { useQueries, useQuery } from "@tanstack/react-query"
 
 import { ResourceGraphIcon } from "@/components/crucible/icons"
 import { useResourcePreviewContext } from "@/components/crucible/resource-preview-navigation"
@@ -117,7 +117,6 @@ export function ResourceGraphPage({
       direction: "upstream",
       relationshipKinds: ["lineage"],
     }),
-    placeholderData: keepPreviousData,
   })
   const descendantQuery = useQuery({
     ...resourceGraphQueryOptions(scope, resourceMfid, {
@@ -125,7 +124,6 @@ export function ResourceGraphPage({
       direction: "downstream",
       relationshipKinds: ["lineage"],
     }),
-    placeholderData: keepPreviousData,
   })
   const associationQuery = useQuery({
     ...resourceGraphQueryOptions(scope, resourceMfid, {
@@ -146,9 +144,7 @@ export function ResourceGraphPage({
   const rootGraph = useMemo(() => {
     if (
       query.isPending ||
-      query.isPlaceholderData ||
       descendantQuery.isPending ||
-      descendantQuery.isPlaceholderData ||
       associationQuery.isPending
     )
       return undefined
@@ -166,10 +162,8 @@ export function ResourceGraphPage({
   }, [
     associationQuery.data,
     descendantQuery.data,
-    descendantQuery.isPlaceholderData,
     descendantQuery.isPending,
     query.data,
-    query.isPlaceholderData,
     query.isPending,
     associationQuery.isPending,
   ])
