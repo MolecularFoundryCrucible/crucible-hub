@@ -125,7 +125,7 @@ Home reads equally bounded sample and dataset pages ordered by creation time and
 - Multi-item actions (membership adds, access grants and revocations, deletion reviews) run as sequential single operations, keep confirmed successes, and keep failures selected for retry.
 - Multi-stage workflows keep completed non-secret stages and retry only what is incomplete; a confirmed resource is never recreated.
 - Every mutation server function authenticates, validates, and checks same-origin independently.
-- A `403` asking for a recent sign-in opens the shared re-authentication prompt and resumes the action.
+- A `401` step-up challenge asking for a recent sign-in opens the shared re-authentication prompt and resumes the action.
 
 ### Account
 
@@ -176,4 +176,4 @@ Uploads follow [decision 0005](../decisions/0005-direct-object-storage-uploads.m
 
 ## Validation
 
-`npm run validate` runs formatting, lint, types, unused-code, tests, contract drift (`api:check`), the server boundary, design tokens, documentation links, and secrets checks, then the production build. Adapter and contract tests cover input validation, error mapping, cancellation and timeout, cursor behavior, detail-preserving caches, approved hydration, and client replacement between accounts. Browser tests run on fixtures; live services are never a routine test dependency. The API-key development mode is refused in production and described in [authentication](authentication.md#api-key-mode).
+`npm run validate` runs formatting, lint, types, unused-code, tests, contract drift (`api:check`), the server boundary, design tokens, and documentation links, then the production build. CI also runs `npm run secrets:check`, which needs Docker and is not part of `validate`. Adapter and contract tests cover input validation, error mapping, cancellation and timeout, cursor behavior, detail-preserving caches, approved hydration, and client replacement between accounts. Browser tests run on fixtures; live services are never a routine test dependency. The API-key development mode is refused in production and described in [authentication](authentication.md#api-key-mode).

@@ -205,7 +205,7 @@ The inspector is one adaptive shadcn Sheet whose mode follows the window class a
 - Non-modal modes have no backdrop. An outside press on nothing interactive or Escape closes it; scrolling and focus movement do not, and its scrolling stays inside it.
 - The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar. Its left edge is the same window splitter as the group list (`WindowSplitter`): drag or arrow keys resize it between `--spacing-inspector-width-min` and 40% of the window, double-click resets it, and dragging it closed or pressing Enter hides the pane and returns focus to the top-bar toggle.
 - A top bar holds Back (through in-panel history, or close) and Close. The header shows the resource icon well, name (two lines at most), MFID, any deletion-request status, and Open.
-- Sections: Context, Thumbnails (datasets), Files (datasets, 10 at most before expanding), Relationships (no editing), and Scientific metadata. Sample and dataset footers add Graph and, when allowed or pending, Delete.
+- Sections: Context, Thumbnails (datasets), Files (datasets, 10 at most before expanding), Relationships (no editing), and Scientific metadata. The footer holds Open and Print label; sample and dataset footers add Delete or its deletion-request status.
 - Opening focuses the heading; closing restores focus to the trigger or a stable heading without moving the page.
 
 ## Resource graphs
