@@ -158,6 +158,12 @@ export function AppShell({
 
   const shell = (
     <RecentlyViewedScope identityKey={recentlyViewedIdentity}>
+      <a
+        className="sr-only rounded-lg bg-background px-4 py-2 text-label text-foreground shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-toast) focus:ring-3 focus:ring-ring/50 focus:outline-none"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
       <TimeZoneSync />
       {sessionAuth && account ? (
         <SessionTabSync
@@ -525,8 +531,10 @@ function AppMain({ children }: { children: React.ReactNode }) {
   return (
     <PendingRegion
       className="app-main @container/content mx-auto w-full max-w-content flex-1 px-page-margin py-page-block"
+      id="main-content"
       pending={pending}
       render={<main />}
+      tabIndex={-1}
     >
       {children}
     </PendingRegion>
