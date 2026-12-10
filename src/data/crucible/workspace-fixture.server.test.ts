@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { readWorkspaceConfiguration } from "@/data/crucible/workspace-config.server"
 import { readWorkspaceFixture } from "@/data/crucible/workspace-fixture.server"
 
 describe("workspace fixture adapter", () => {
@@ -14,6 +15,16 @@ describe("workspace fixture adapter", () => {
     const source = readWorkspaceFixture()
 
     expect(source.status).toBe("unavailable")
+  })
+
+  it("reports fixture mode unavailable in production without the opt-in", () => {
+    vi.stubEnv("NODE_ENV", "production")
+    vi.stubEnv("HUB_DATA_SOURCE", "fixture")
+    vi.stubEnv("HUB_ENABLE_FIXTURES", "")
+    expect(readWorkspaceConfiguration().mode).toBe("unavailable")
+
+    vi.stubEnv("HUB_ENABLE_FIXTURES", "true")
+    expect(readWorkspaceConfiguration().mode).toBe("fixture")
   })
 
   it("allows an explicit production preview", () => {

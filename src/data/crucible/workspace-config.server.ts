@@ -9,6 +9,7 @@ import {
   readSecretSetting,
   serverApiUrlAllowed,
 } from "@/server/crucible/deployment-settings.server"
+import { signInRequiredMessage } from "@/server/crucible/request-error.server"
 import {
   sharedSessionsRequested,
   sharedSessionsConfigured,
@@ -47,11 +48,22 @@ export function readWorkspaceConfiguration(): WorkspaceConfiguration {
     if (!hasHubSession())
       return {
         mode: "unavailable",
-        reason: "Sign in to Crucible Hub to continue.",
+        reason: signInRequiredMessage,
       }
     return { mode: "api", baseUrl, fetch: sessionApiFetch() }
   }
-  if (process.env.HUB_DATA_SOURCE === "fixture") return { mode: "fixture" }
+  if (process.env.HUB_DATA_SOURCE === "fixture") {
+    if (
+      process.env.NODE_ENV === "production" &&
+      process.env.HUB_ENABLE_FIXTURES !== "true"
+    ) {
+      return {
+        mode: "unavailable",
+        reason: "Fixture data requires HUB_ENABLE_FIXTURES in production.",
+      }
+    }
+    return { mode: "fixture" }
+  }
   if (process.env.HUB_DATA_SOURCE !== "api") {
     return {
       mode: "unavailable",
