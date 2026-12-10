@@ -12,6 +12,7 @@ The public surface that versions protect is shareable URLs and their search para
 - While the group list is hidden, a group switcher above the table steps to the previous or next group or opens a searchable list of groups.
 - The docked preview pane on wide screens can be resized from its left edge, keeps its width, and hides by dragging it closed or pressing Enter.
 - The navigation sidebar can be resized from its edge, keeps its width, snaps to icons when dragged past its minimum or on Enter, and snaps open again when dragged out.
+- Moving to another page fades the page content while the sidebar, top bar and preview pane stay still.
 - Double-clicking the edge of the group list, preview pane or sidebar resets its width.
 
 ## 1.9.2 - 2026-12-07

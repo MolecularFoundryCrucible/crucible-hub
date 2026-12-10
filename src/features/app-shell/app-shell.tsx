@@ -524,7 +524,7 @@ function AppMain({ children }: { children: React.ReactNode }) {
   const pending = useOptionalAdministratorViewControl()?.pending ?? false
   return (
     <PendingRegion
-      className="@container/content mx-auto w-full max-w-content flex-1 px-page-margin py-page-block"
+      className="app-main @container/content mx-auto w-full max-w-content flex-1 px-page-margin py-page-block"
       pending={pending}
       render={<main />}
     >

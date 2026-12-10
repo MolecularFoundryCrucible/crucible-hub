@@ -71,6 +71,7 @@ Motion explains change and never decorates. Durations are `--motion-fast`, `--mo
 | `reveal`           | conditional sections opening in place               | standard, height plus fade                             | standard                          |
 | `content-enter`    | new rows, appended pages, swapped panels            | standard, fade                                         | none                              |
 | `section-change`   | route-backed section tabs                           | standard crossfade through a view transition           | same                              |
+| `page-change`      | route changes outside section tabs                  | page region fades out fast and in standard, rising     | same                              |
 | `layout`           | sidebar collapse, inspector docking, graph relayout | standard; graph relayout and viewport moves deliberate | same                              |
 | `pending`          | dimming a reloading region                          | fast fade after the indicator delay (200 ms)           | fast                              |
 | `progress`         | route progress bar and inline spinners              | bar after 500 ms, spinners after the indicator delay   | bar finishes to full width, fades |
@@ -84,6 +85,7 @@ Shared pieces, each with one home:
 - Script-timed motion reads tokens through `motionDuration`, which returns 0 under reduced motion.
 - Controls in flight show pending with `aria-busy`, not `disabled`; copy controls confirm for 2 seconds through `useCopyFeedback`.
 - Search-only navigation (filters, the inspector) never starts a view transition.
+- View transitions go through the browser API in one place, `src/lib/view-transitions.ts`: the router's `defaultViewTransition` tags route changes with the `page` type, where CSS names `.app-main` so the chrome stays still, and `withViewTransition` runs in-page changes such as hiding the group list. Browsers without view transition types get no route transition. React's `<ViewTransition>` is not used, because it does not fire for TanStack Router navigations.
 
 One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
 

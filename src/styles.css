@@ -375,11 +375,11 @@ html {
   opacity: 0.3;
 }
 
-.collection-browser[data-groups-transition] > .group-directory-card {
+.collection-browser[data-view-transition] > .group-directory-card {
   view-transition-name: group-list;
 }
 
-.collection-browser[data-groups-transition] > .group-directory-results {
+.collection-browser[data-view-transition] > .group-directory-results {
   view-transition-name: group-results;
 }
 
@@ -1171,6 +1171,37 @@ body {
 
 .resource-section-panel {
   view-transition-name: resource-section;
+}
+
+/* Route changes (the router's `page` type) fade the page region over the
+   still chrome; its size changes at once. */
+:root:active-view-transition-type(page) .app-main {
+  view-transition-name: page;
+}
+
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-out var(--motion-fast) var(--motion-ease-exit) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in var(--motion-standard) var(--motion-ease-enter) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 ::view-transition-old(root),

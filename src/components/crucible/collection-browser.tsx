@@ -1,6 +1,5 @@
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useEffect, useId, useRef, useState } from "react"
-import { flushSync } from "react-dom"
 
 import {
   PersonIdentity,
@@ -9,6 +8,7 @@ import {
 import { CollectionUpdateStatus } from "@/components/crucible/collection-state"
 import { DelayedPendingIcon } from "@/components/crucible/pending-icon"
 import { WindowSplitter } from "@/components/crucible/window-splitter"
+import { withViewTransition } from "@/lib/view-transitions"
 import { PendingRegion } from "@/components/crucible/pending-region"
 import { PrincipalTypeIcon } from "@/components/crucible/resource-type-icon"
 import { SummaryFieldIcon } from "@/components/crucible/summary-field-icon"
@@ -49,7 +49,6 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useViewerPresentation } from "@/hooks/use-viewer-presentation"
-import { prefersReducedMotion } from "@/lib/motion"
 import {
   groupsCookie,
   groupsWidthCookie,
@@ -351,7 +350,7 @@ function CollectionBrowser({
   function showList(show: boolean, reset?: () => void) {
     pendingFocus.current = show ? "list" : "show"
     writePresentationCookie(groupsCookie, show ? "shown" : "hidden")
-    withGroupListTransition(browser.current, () => {
+    withViewTransition(browser.current, () => {
       reset?.()
       setHidden(!show)
       setReopened(show)
@@ -797,17 +796,6 @@ const capitalize = (text: string) =>
   text.charAt(0).toUpperCase() + text.slice(1)
 
 /** Hides or shows the group list as a view transition, so it slides away. */
-function withGroupListTransition(grid: HTMLElement | null, update: () => void) {
-  if (!grid || !("startViewTransition" in document) || prefersReducedMotion()) {
-    update()
-    return
-  }
-  grid.setAttribute("data-groups-transition", "")
-  const transition = document.startViewTransition(() => flushSync(update))
-  void transition.finished.finally(() =>
-    grid.removeAttribute("data-groups-transition")
-  )
-}
 
 /** Sessions are identifiers, so they break without hyphens when a part does not fit. */
 function groupNameWrap(field: DatasetFacetField | SampleFacetField) {
