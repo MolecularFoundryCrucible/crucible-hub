@@ -434,7 +434,9 @@ function CollectionBrowser({
                     variant="ghost"
                   >
                     <span className="flex min-w-0 items-center gap-2 overflow-hidden">
-                      <FacetFieldIcon field={field} />
+                      {field === "owner" ? (
+                        <FacetFieldIcon field={field} />
+                      ) : null}
                       <span className={groupNameWrap(field)}>
                         {facetBucketLabel(
                           {
@@ -475,7 +477,9 @@ function CollectionBrowser({
                           !active && "text-body"
                         )}
                       >
-                        <FacetFieldIcon bucket={bucket} field={field} />
+                        {field === "owner" ? (
+                          <FacetFieldIcon bucket={bucket} field={field} />
+                        ) : null}
                         <FacetBucketName bucket={bucket} field={field} />
                       </span>
                       <span className="justify-self-end text-supporting text-muted-foreground tabular-nums">
@@ -541,11 +545,6 @@ function CollectionBrowser({
                     field
                   )}
                 </span>
-                {selectedBucket ? (
-                  <span className="text-supporting text-muted-foreground tabular-nums">
-                    {selectedBucket.count}
-                  </span>
-                ) : null}
               </p>
             </div>
           ) : null}
@@ -571,7 +570,7 @@ function CollectionBrowser({
 
 /** Sessions are identifiers, so they break anywhere to show their distinguishing end. */
 function groupNameWrap(field: DatasetFacetField | SampleFacetField) {
-  return field === "session" ? "break-all" : "wrap-anywhere"
+  return field === "session" ? "break-all" : "wrap-break-word hyphens-auto"
 }
 
 function facetSelectionKey(selection: FacetSelection) {
