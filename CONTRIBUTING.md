@@ -4,7 +4,7 @@ Read [`AGENTS.md`](AGENTS.md) for the architecture invariants and the documents 
 
 ## Setup
 
-Use Node.js 26.13 and npm 11.20; `package-lock.json` is authoritative, so do not add another package manager's lockfile.
+Use Node.js 26.13 and npm 11.20 (the `Dockerfile` base image, pinned by digest, sets the exact Node version and CI reads it from there); `package-lock.json` is authoritative, so do not add another package manager's lockfile.
 
 ```bash
 npm ci

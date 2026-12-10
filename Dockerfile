@@ -1,4 +1,4 @@
-FROM node:26.13.1-bookworm-slim AS deps
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,7 +9,7 @@ ARG VITE_APP_VERSION
 ARG VITE_GIT_COMMIT
 RUN npm run build
 
-FROM node:26.13.1-bookworm-slim AS runtime
+FROM node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9 AS runtime
 ENV HOST=0.0.0.0
 ENV NODE_ENV=production
 ENV PORT=3000
