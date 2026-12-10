@@ -12,6 +12,7 @@ import { useFieldContext } from "@/components/forms/form-context"
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 
 type FieldFrameProps = {
@@ -28,7 +29,7 @@ type ControlProps<T> = Omit<
 function useTextField() {
   const field = useFieldContext<string>()
   const invalid = shouldShowFieldError(field)
-  const controlId = `${field.form.formId}-${field.name}`
+  const controlId = fieldControlId(field)
   const descriptionId = `${controlId}-description`
   const errorId = `${controlId}-error`
   return { controlId, descriptionId, errorId, field, invalid }

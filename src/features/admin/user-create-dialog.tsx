@@ -23,6 +23,7 @@ import {
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import type { IdentityScope } from "@/data/crucible/query-keys"
@@ -194,12 +195,12 @@ export function UserCreateDialog({
                   const invalid = shouldShowFieldError(field)
                   return (
                     <Field data-invalid={invalid}>
-                      <FieldLabel htmlFor={field.name} optional>
+                      <FieldLabel htmlFor={fieldControlId(field)} optional>
                         ORCID
                       </FieldLabel>
                       <IdentifierInput
                         aria-invalid={invalid || undefined}
-                        id={field.name}
+                        id={fieldControlId(field)}
                         maxLength={255}
                         onBlur={field.handleBlur}
                         onChange={(event) =>

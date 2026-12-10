@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { fieldControlId } from "@/components/forms/field-state"
 import type { ChangeEvent, ReactNode } from "react"
 
 import {
@@ -130,6 +131,7 @@ export function ProfileField({
   description?: string
   endAdornment?: ReactNode
   field: {
+    form: { formId: string }
     handleBlur: () => void
     handleChange: (value: string) => void
     name: string
@@ -161,7 +163,7 @@ export function ProfileField({
           : field.name === "username"
             ? "nickname"
             : field.name,
-    id: field.name,
+    id: fieldControlId(field),
     maxLength,
     name: field.name,
     onBlur: field.handleBlur,
@@ -173,7 +175,11 @@ export function ProfileField({
   }
   return (
     <Field data-invalid={fieldInvalid || !field.state.meta.isValid}>
-      <FieldLabel htmlFor={field.name} optional={!required} required={required}>
+      <FieldLabel
+        htmlFor={fieldControlId(field)}
+        optional={!required}
+        required={required}
+      >
         {label}
       </FieldLabel>
       {endAdornment ? (

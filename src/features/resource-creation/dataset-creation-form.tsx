@@ -23,6 +23,7 @@ import {
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 import { useAppForm } from "@/components/forms/app-form"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -302,11 +303,14 @@ export function DatasetCreationForm({
                       {(field) => {
                         return (
                           <Field data-disabled={Boolean(createdDataset)}>
-                            <FieldLabel htmlFor={field.name} required>
+                            <FieldLabel
+                              htmlFor={fieldControlId(field)}
+                              required
+                            >
                               Visibility
                             </FieldLabel>
                             <NativeSelect
-                              id={field.name}
+                              id={fieldControlId(field)}
                               name={field.name}
                               onChange={(event) =>
                                 field.handleChange(
@@ -522,10 +526,10 @@ function DatasetTextField({
     <form.Field name={fieldName}>
       {(field) => {
         const invalid = shouldShowFieldError(field)
-        const errorId = `${field.name}-error`
+        const errorId = `${fieldControlId(field)}-error`
         return (
           <Field data-invalid={invalid}>
-            <FieldLabel htmlFor={field.name} optional>
+            <FieldLabel htmlFor={fieldControlId(field)} optional>
               {label}
             </FieldLabel>
             <FacetCombobox
@@ -533,7 +537,7 @@ function DatasetTextField({
               disabled={disabled}
               errorId={invalid ? errorId : undefined}
               field={facetField}
-              id={field.name}
+              id={fieldControlId(field)}
               invalid={invalid}
               kind="dataset"
               label={label}

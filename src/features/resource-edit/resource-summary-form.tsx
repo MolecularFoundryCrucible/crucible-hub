@@ -26,6 +26,7 @@ import {
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import type { IdentityScope } from "@/data/crucible/query-keys"
@@ -427,13 +428,13 @@ export function SampleSummaryForm({
                   const invalid = shouldShowFieldError(field)
                   return (
                     <Field data-invalid={invalid}>
-                      <FieldLabel htmlFor={field.name} optional>
+                      <FieldLabel htmlFor={fieldControlId(field)} optional>
                         Sample type
                       </FieldLabel>
                       <FacetCombobox
                         disabled={isSubmitting}
                         field="sample_type"
-                        id={field.name}
+                        id={fieldControlId(field)}
                         invalid={invalid}
                         kind="sample"
                         label="Sample type"
@@ -608,7 +609,7 @@ export function DatasetSummaryForm({
                       return (
                         <Field data-invalid={invalid}>
                           <FieldLabel
-                            htmlFor={field.name}
+                            htmlFor={fieldControlId(field)}
                             optional={!definition.required}
                             required={definition.required}
                           >
@@ -617,7 +618,7 @@ export function DatasetSummaryForm({
                           <FacetCombobox
                             disabled={isSubmitting}
                             field={definition.facetField}
-                            id={field.name}
+                            id={fieldControlId(field)}
                             invalid={invalid}
                             kind="dataset"
                             label={definition.label}

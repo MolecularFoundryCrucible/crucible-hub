@@ -46,6 +46,12 @@ export default [
           message:
             "An icon-only button is an IconButton, which gives it a label and a tooltip.",
         },
+        {
+          selector:
+            ":matches(JSXAttribute[name.name=/^(id|htmlFor|triggerId)$/] > JSXExpressionContainer, Property[key.name='id'], LogicalExpression, TemplateLiteral[quasis.0.value.raw='']) > MemberExpression[object.name='field'][property.name='name']",
+          message:
+            "Field ids repeat across forms on one page; use fieldControlId(field).",
+        },
       ],
     },
   },

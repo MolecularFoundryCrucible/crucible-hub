@@ -17,6 +17,14 @@ export interface FormFieldLike {
   }
 }
 
+/** A field control's id, unique per form so two forms on one page never share one. */
+export function fieldControlId(field: {
+  form: { formId: string }
+  name: string
+}) {
+  return `${field.form.formId}-${field.name}`
+}
+
 export function shouldShowFieldError(
   field: FormFieldLike,
   submissionAttemptsOverride?: number

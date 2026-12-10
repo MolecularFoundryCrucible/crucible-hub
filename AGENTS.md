@@ -87,7 +87,7 @@ A proposal or unmerged API contract is not accepted behavior.
 - Parse API timestamps with `parseTimestamp` and format them in the viewer time zone through `src/lib/format.ts`, never `new Date(string)` or a bare `Intl.DateTimeFormat` in components.
 - Expected failures such as a missing session throw typed errors (`HubSessionError`, `CrucibleResponseError`) that `safeCrucibleCall` maps to a status, not a bare `Error`.
 - Decide keyboard handling from the event target, not from a `role="dialog"` existing anywhere: the docked preview pane is a non-modal dialog.
-- New fields take their ids from the shared form kit or `useId`, not from `field.name` alone, so two forms on a page cannot collide.
+- Field controls take their ids from `fieldControlId(field)` or `useId`, not from `field.name` alone, so two forms on a page cannot collide; lint rejects `field.name` as an id.
 - Check the primitive's own docs (`node_modules/@base-ui/react/docs`) before inventing a state pattern: a button waiting on a request takes `Button`'s `pending` prop (Base UI's `focusableWhenDisabled`), not `aria-busy` with a hand-rolled click guard.
 - A rule stated in the docs gets a check, lint rule or test in the same change, and a doc that names a check states only what it enforces.
 

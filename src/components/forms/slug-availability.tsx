@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { Dispatch, ReactNode, SetStateAction } from "react"
 import type { z } from "zod"
 
+import { fieldControlId } from "@/components/forms/field-state"
+
 import {
   AvailabilityAvailableIcon,
   AvailabilityCheckingIcon,
@@ -245,6 +247,7 @@ export function SlugAvailabilityField({
   entityLabel?: string
   errorId?: string
   field: FormFieldLike & {
+    form: { formId: string }
     handleBlur: () => void
     handleChange: (value: string) => void
     name: string
@@ -282,7 +285,7 @@ export function SlugAvailabilityField({
     validate: (candidate) => schema.safeParse(candidate).success,
   })
 
-  const fieldId = explicitId ?? field.name
+  const fieldId = explicitId ?? fieldControlId(field)
   const descriptionId = explicitDescriptionId ?? `${fieldId}-description`
   const errorId = explicitErrorId ?? `${fieldId}-error`
   const hasDescription = Boolean(description)

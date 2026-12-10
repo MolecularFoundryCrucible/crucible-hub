@@ -21,6 +21,7 @@ import {
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 import { useAppForm } from "@/components/forms/app-form"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -230,10 +231,13 @@ export function SampleCreationForm({
                     <form.Field name="project">
                       {(field) => {
                         const invalid = shouldShowFieldError(field)
-                        const errorId = `${field.name}-error`
+                        const errorId = `${fieldControlId(field)}-error`
                         return (
                           <Field data-invalid={invalid}>
-                            <FieldLabel htmlFor={field.name} optional>
+                            <FieldLabel
+                              htmlFor={fieldControlId(field)}
+                              optional
+                            >
                               Project
                             </FieldLabel>
                             <ResourceChooser
@@ -244,7 +248,7 @@ export function SampleCreationForm({
                               onChange={(value) =>
                                 field.handleChange(value ?? null)
                               }
-                              triggerId={field.name}
+                              triggerId={fieldControlId(field)}
                               value={field.state.value ?? undefined}
                             />
                             <FieldError
@@ -258,17 +262,20 @@ export function SampleCreationForm({
                     <form.Field name="visibility">
                       {(field) => {
                         const invalid = shouldShowFieldError(field)
-                        const errorId = `${field.name}-error`
+                        const errorId = `${fieldControlId(field)}-error`
                         return (
                           <Field data-invalid={invalid}>
-                            <FieldLabel htmlFor={field.name} required>
+                            <FieldLabel
+                              htmlFor={fieldControlId(field)}
+                              required
+                            >
                               Visibility
                             </FieldLabel>
                             <NativeSelect
                               aria-describedby={invalid ? errorId : undefined}
                               aria-errormessage={invalid ? errorId : undefined}
                               aria-invalid={invalid || undefined}
-                              id={field.name}
+                              id={fieldControlId(field)}
                               name={field.name}
                               onBlur={field.handleBlur}
                               onChange={(event) =>
@@ -298,10 +305,13 @@ export function SampleCreationForm({
                       <form.Field name="sample_type">
                         {(field) => {
                           const invalid = shouldShowFieldError(field)
-                          const errorId = `${field.name}-error`
+                          const errorId = `${fieldControlId(field)}-error`
                           return (
                             <Field data-invalid={invalid}>
-                              <FieldLabel htmlFor={field.name} optional>
+                              <FieldLabel
+                                htmlFor={fieldControlId(field)}
+                                optional
+                              >
                                 Sample type
                               </FieldLabel>
                               <FacetCombobox
@@ -309,7 +319,7 @@ export function SampleCreationForm({
                                 disabled={formDisabled}
                                 errorId={invalid ? errorId : undefined}
                                 field="sample_type"
-                                id={field.name}
+                                id={fieldControlId(field)}
                                 invalid={invalid}
                                 kind="sample"
                                 label="Sample type"
