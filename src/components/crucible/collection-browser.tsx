@@ -8,6 +8,7 @@ import {
 } from "@/components/crucible/person-identity"
 import { CollectionUpdateStatus } from "@/components/crucible/collection-state"
 import { DelayedPendingIcon } from "@/components/crucible/pending-icon"
+import { WindowSplitter } from "@/components/crucible/window-splitter"
 import { PendingRegion } from "@/components/crucible/pending-region"
 import { PrincipalTypeIcon } from "@/components/crucible/resource-type-icon"
 import { SummaryFieldIcon } from "@/components/crucible/summary-field-icon"
@@ -561,13 +562,19 @@ function CollectionBrowser({
             ) : null}
           </CardContent>
         </Card>
-        <GroupListDivider
+        <WindowSplitter
+          className="group-directory-divider"
           controls={listId}
           label={`Resize ${listLabel} list`}
-          list={list}
+          maxPx={(grid) => grid.clientWidth / 2}
+          minToken="--container-group-directory-min"
           onHide={(reset) => showList(false, reset)}
           onResize={resizeList}
-        />
+          pane={list}
+          side="start"
+          target={() => browser.current}
+          variable="--group-list-width"
+        />{" "}
         <div className="group-directory-results flex min-w-0 flex-col gap-3">
           <div className="group-directory-bar flex-wrap items-center gap-x-3 gap-y-2">
             <Button
@@ -793,169 +800,6 @@ function withGroupListTransition(grid: HTMLElement | null, update: () => void) {
   const transition = document.startViewTransition(() => flushSync(update))
   void transition.finished.finally(() =>
     grid.removeAttribute("data-groups-transition")
-  )
-}
-
-type DividerMeasure = {
-  card: HTMLElement
-  grid: HTMLElement
-  maxPx: number
-  minPx: number
-  rem: number
-  startWidth: string
-  widthPx: number
-}
-
-function measureGroupList(
-  card: HTMLElement | null
-): DividerMeasure | undefined {
-  const grid = card?.parentElement
-  if (!card || !grid) return undefined
-  const root = getComputedStyle(document.documentElement)
-  const rem = parseFloat(root.fontSize)
-  return {
-    card,
-    grid,
-    maxPx: grid.clientWidth / 2,
-    minPx:
-      parseFloat(root.getPropertyValue("--container-group-directory-min")) *
-      rem,
-    rem,
-    startWidth: grid.style.getPropertyValue("--group-list-width"),
-    widthPx: card.getBoundingClientRect().width,
-  }
-}
-
-const toRem = (px: number, rem: number) => Math.round((px / rem) * 100) / 100
-
-function endDrag(measure: DividerMeasure) {
-  measure.grid.removeAttribute("data-groups-dragging")
-  measure.grid.removeAttribute("data-groups-collapsing")
-  measure.grid.style.removeProperty("--group-list-pull")
-}
-
-/**
- * The WAI-ARIA window splitter for the group list. Drags write the width
- * straight to the grid and commit it on release; dragging below the minimum
- * pulls the list away, and past half the minimum releases it to hide.
- */
-function GroupListDivider({
-  controls,
-  label,
-  list,
-  onHide,
-  onResize,
-}: {
-  controls: string
-  label: string
-  list: React.RefObject<HTMLDivElement | null>
-  onHide: ((reset?: () => void) => void) | undefined
-  onResize: (rem: number | undefined) => void
-}) {
-  const drag = useRef<DividerMeasure>(undefined)
-  const [dragging, setDragging] = useState(false)
-  const [position, setPosition] = useState<{ min: number; now: number }>()
-
-  useEffect(() => {
-    const card = list.current
-    const grid = card?.parentElement
-    if (!card || !grid) return
-    const observer = new ResizeObserver(() => {
-      const measure = measureGroupList(card)
-      if (!measure || measure.widthPx === 0) return
-      const total = measure.grid.clientWidth
-      setPosition({
-        min: Math.round((measure.minPx / total) * 100),
-        now: Math.round((measure.widthPx / total) * 100),
-      })
-    })
-    observer.observe(card)
-    observer.observe(grid)
-    return () => observer.disconnect()
-  }, [list])
-
-  function keyWidth(key: string, measure: DividerMeasure) {
-    if (key === "ArrowLeft") return measure.widthPx - measure.rem
-    if (key === "ArrowRight") return measure.widthPx + measure.rem
-    if (key === "Home") return measure.minPx
-    if (key === "End") return measure.maxPx
-    return undefined
-  }
-
-  return (
-    <div
-      aria-controls={controls}
-      aria-label={label}
-      aria-orientation="vertical"
-      aria-valuemax={50}
-      aria-valuemin={position?.min ?? 0}
-      aria-valuenow={position?.now ?? 0}
-      className="group-directory-divider"
-      data-dragging={dragging || undefined}
-      onDoubleClick={() => onResize(undefined)}
-      onKeyDown={(event) => {
-        const measure = measureGroupList(list.current)
-        if (!measure) return
-        if (event.key === "Enter" && onHide) {
-          event.preventDefault()
-          onHide()
-          return
-        }
-        const width = keyWidth(event.key, measure)
-        if (width === undefined) return
-        event.preventDefault()
-        const clamped = Math.min(Math.max(width, measure.minPx), measure.maxPx)
-        onResize(toRem(clamped, measure.rem))
-      }}
-      onLostPointerCapture={() => {
-        const measure = drag.current
-        if (!measure) return
-        drag.current = undefined
-        setDragging(false)
-        if (measure.grid.hasAttribute("data-groups-collapsing") && onHide) {
-          onHide(() => {
-            endDrag(measure)
-            measure.grid.style.setProperty(
-              "--group-list-width",
-              measure.startWidth
-            )
-          })
-          return
-        }
-        endDrag(measure)
-        const width = measure.card.getBoundingClientRect().width
-        if (Math.abs(width - measure.widthPx) >= 1)
-          onResize(toRem(width, measure.rem))
-      }}
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        event.preventDefault()
-        drag.current = measureGroupList(list.current)
-        if (!drag.current) return
-        event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current.grid.setAttribute("data-groups-dragging", "")
-        setDragging(true)
-      }}
-      onPointerMove={(event) => {
-        const measure = drag.current
-        if (!measure) return
-        const width = event.clientX - measure.card.getBoundingClientRect().left
-        const pull = onHide
-          ? Math.min(
-              Math.max((measure.minPx - width) / (measure.minPx / 2), 0),
-              1
-            )
-          : 0
-        measure.grid.style.setProperty("--group-list-pull", String(pull))
-        measure.grid.toggleAttribute("data-groups-collapsing", pull === 1)
-        measure.grid.style.setProperty(
-          "--group-list-width",
-          `${toRem(width, measure.rem)}rem`
-        )
-      }}
-      role="separator"
-      tabIndex={0}
-    />
   )
 }
 

@@ -289,11 +289,10 @@
   }
 }
 
-/* CollectionBrowser sets the saved width inline, over this default; the
-   divider sets the pull, 0 to 1, while it drags the list below its minimum. */
+/* CollectionBrowser sets the saved width inline, over this default. */
 .collection-browser {
   --group-list-width: var(--container-group-directory);
-  --group-list-pull: 0;
+  --splitter-pull: 0;
 }
 
 .collection-browser > .group-directory-card {
@@ -302,14 +301,14 @@
     opacity var(--motion-standard) var(--motion-ease-standard);
 }
 
-.collection-browser[data-groups-dragging]:not([data-groups-collapsing])
+.collection-browser[data-splitter-dragging]:not([data-splitter-collapsing])
   > .group-directory-card {
-  transform: translateX(calc(var(--group-list-pull) * -2rem));
-  opacity: calc(1 - var(--group-list-pull) * 0.5);
+  transform: translateX(calc(var(--splitter-pull) * -2rem));
+  opacity: calc(1 - var(--splitter-pull) * 0.5);
   transition: none;
 }
 
-.collection-browser[data-groups-collapsing] > .group-directory-card {
+.collection-browser[data-splitter-collapsing] > .group-directory-card {
   transform: translateX(-3rem);
   opacity: 0.3;
 }
@@ -362,6 +361,39 @@
   object-position: left top;
 }
 
+/* WindowSplitter: the hit area is 24px wide; its line shows on hover, while
+   dragging, and on keyboard focus. --splitter-pull is set while it drags a
+   pane below its minimum, on the element holding the pane's width. */
+.window-splitter {
+  display: flex;
+  justify-content: center;
+  width: var(--spacing-group-divider-target);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.window-splitter::before {
+  width: 1px;
+  background-color: transparent;
+  content: "";
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-standard),
+    width var(--motion-fast) var(--motion-ease-standard);
+}
+
+.window-splitter:hover::before,
+.window-splitter[data-dragging]::before {
+  width: 2px;
+  background-color: var(--color-border-strong);
+}
+
+.window-splitter:focus-visible::before {
+  width: 3px;
+  background-color: var(--color-ring);
+}
+
 .group-directory-divider {
   display: none;
 }
@@ -374,39 +406,13 @@
       var(--spacing-group-divider) minmax(0, 1fr);
   }
 
-  /* The hit area overhangs its gap column to reach a 24px target. */
+  /* The hit area overhangs its gap column. */
   .group-directory-divider {
     position: relative;
     z-index: var(--layer-raised);
     display: flex;
     align-self: stretch;
-    justify-content: center;
     justify-self: center;
-    width: var(--spacing-group-divider-target);
-    cursor: col-resize;
-    touch-action: none;
-    user-select: none;
-    outline: none;
-  }
-
-  .group-directory-divider::before {
-    width: 1px;
-    background-color: transparent;
-    content: "";
-    transition:
-      background-color 150ms,
-      width 150ms;
-  }
-
-  .group-directory-divider:hover::before,
-  .group-directory-divider[data-dragging]::before {
-    width: 2px;
-    background-color: var(--color-border-strong);
-  }
-
-  .group-directory-divider:focus-visible::before {
-    width: 3px;
-    background-color: var(--color-ring);
   }
 
   .collection-browser[data-groups-hidden] {

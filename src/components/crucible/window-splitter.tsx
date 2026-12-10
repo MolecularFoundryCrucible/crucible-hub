@@ -1,0 +1,195 @@
+import { useEffect, useEffectEvent, useRef, useState } from "react"
+import type { RefObject } from "react"
+
+import { cn } from "@/lib/utils"
+
+type SplitterMeasure = {
+  maxPx: number
+  minPx: number
+  pane: HTMLElement
+  rem: number
+  sizePx: number
+  startSize: string
+  target: HTMLElement
+}
+
+const toRem = (px: number, rem: number) => Math.round((px / rem) * 100) / 100
+
+function endDrag(measure: SplitterMeasure) {
+  measure.target.removeAttribute("data-splitter-dragging")
+  measure.target.removeAttribute("data-splitter-collapsing")
+  measure.target.style.removeProperty("--splitter-pull")
+}
+
+/**
+ * A WAI-ARIA window splitter for a pane whose width is the CSS custom property
+ * `variable` on `target`. Drags write the width straight to `target` and
+ * commit it on release. With `onHide`, dragging below the minimum pulls the
+ * pane away (`--splitter-pull`, 0 to 1, and `data-splitter-collapsing` past
+ * half the minimum, both on `target`), and releasing there or pressing Enter
+ * hides it.
+ */
+export function WindowSplitter({
+  className,
+  controls,
+  label,
+  maxPx,
+  minToken,
+  onHide,
+  onResize,
+  pane,
+  side,
+  target,
+  variable,
+}: {
+  className?: string
+  controls: string
+  label: string
+  /** The largest width in pixels, given the element holding the variable. */
+  maxPx: (target: HTMLElement) => number
+  /** The CSS custom property holding the smallest width. */
+  minToken: string
+  /** Hides the pane; `reset` restores the width the drag started from. */
+  onHide?: ((reset?: () => void) => void) | undefined
+  /** Commits a width in rem, or undefined for the default. */
+  onResize: (rem: number | undefined) => void
+  pane: RefObject<HTMLElement | null>
+  /** Which side of the splitter the pane is on. */
+  side: "end" | "start"
+  target: () => HTMLElement | null
+  variable: string
+}) {
+  const drag = useRef<SplitterMeasure>(undefined)
+  const [dragging, setDragging] = useState(false)
+  const [position, setPosition] = useState<{
+    max: number
+    min: number
+    now: number
+  }>()
+
+  function measure(): SplitterMeasure | undefined {
+    const element = pane.current
+    const holder = target()
+    if (!element || !holder) return undefined
+    const root = getComputedStyle(document.documentElement)
+    const rem = parseFloat(root.fontSize)
+    return {
+      maxPx: maxPx(holder),
+      minPx: parseFloat(root.getPropertyValue(minToken)) * rem,
+      pane: element,
+      rem,
+      sizePx: element.getBoundingClientRect().width,
+      startSize: holder.style.getPropertyValue(variable),
+      target: holder,
+    }
+  }
+
+  const observe = useEffectEvent(() => {
+    const element = pane.current
+    const holder = target()
+    if (!element || !holder) return undefined
+    const observer = new ResizeObserver(() => {
+      const current = measure()
+      if (!current || current.sizePx === 0) return
+      const total = current.target.clientWidth
+      setPosition({
+        max: Math.round((current.maxPx / total) * 100),
+        min: Math.round((current.minPx / total) * 100),
+        now: Math.round((current.sizePx / total) * 100),
+      })
+    })
+    observer.observe(element)
+    observer.observe(holder)
+    return () => observer.disconnect()
+  })
+
+  useEffect(() => observe(), [pane])
+
+  const grow = side === "start" ? "ArrowRight" : "ArrowLeft"
+  const shrink = side === "start" ? "ArrowLeft" : "ArrowRight"
+
+  function keySize(key: string, current: SplitterMeasure) {
+    if (key === grow) return current.sizePx + current.rem
+    if (key === shrink) return current.sizePx - current.rem
+    if (key === "Home") return current.minPx
+    if (key === "End") return current.maxPx
+    return undefined
+  }
+
+  return (
+    <div
+      aria-controls={controls}
+      aria-label={label}
+      aria-orientation="vertical"
+      aria-valuemax={position?.max ?? 100}
+      aria-valuemin={position?.min ?? 0}
+      aria-valuenow={position?.now ?? 0}
+      className={cn("window-splitter", className)}
+      data-dragging={dragging || undefined}
+      onDoubleClick={() => onResize(undefined)}
+      onKeyDown={(event) => {
+        const current = measure()
+        if (!current) return
+        if (event.key === "Enter" && onHide) {
+          event.preventDefault()
+          onHide()
+          return
+        }
+        const size = keySize(event.key, current)
+        if (size === undefined) return
+        event.preventDefault()
+        const clamped = Math.min(Math.max(size, current.minPx), current.maxPx)
+        onResize(toRem(clamped, current.rem))
+      }}
+      onLostPointerCapture={() => {
+        const current = drag.current
+        if (!current) return
+        drag.current = undefined
+        setDragging(false)
+        if (current.target.hasAttribute("data-splitter-collapsing") && onHide) {
+          onHide(() => {
+            endDrag(current)
+            current.target.style.setProperty(variable, current.startSize)
+          })
+          return
+        }
+        endDrag(current)
+        const size = current.pane.getBoundingClientRect().width
+        if (Math.abs(size - current.sizePx) >= 1)
+          onResize(toRem(size, current.rem))
+      }}
+      onPointerDown={(event) => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        drag.current = measure()
+        if (!drag.current) return
+        event.currentTarget.setPointerCapture(event.pointerId)
+        drag.current.target.setAttribute("data-splitter-dragging", "")
+        setDragging(true)
+      }}
+      onPointerMove={(event) => {
+        const current = drag.current
+        if (!current) return
+        const box = current.pane.getBoundingClientRect()
+        const size =
+          side === "start"
+            ? event.clientX - box.left
+            : box.right - event.clientX
+        const pull = onHide
+          ? Math.min(
+              Math.max((current.minPx - size) / (current.minPx / 2), 0),
+              1
+            )
+          : 0
+        current.target.style.setProperty("--splitter-pull", String(pull))
+        current.target.toggleAttribute("data-splitter-collapsing", pull === 1)
+        current.target.style.setProperty(
+          variable,
+          `${toRem(Math.min(size, current.maxPx), current.rem)}rem`
+        )
+      }}
+      role="separator"
+      tabIndex={0}
+    />
+  )
+}
