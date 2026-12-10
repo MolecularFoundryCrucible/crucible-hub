@@ -59,6 +59,10 @@ class UploadFilenameError extends Error {
 
 function wait(milliseconds: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason)
+      return
+    }
     const onAbort = () => {
       clearTimeout(timer)
       reject(signal.reason)
@@ -254,6 +258,7 @@ export async function uploadDatasetFile(options: {
   const preparation = new AbortController()
   const stopPreparation = () => preparation.abort(signal.reason)
   signal.addEventListener("abort", stopPreparation, { once: true })
+  if (signal.aborted) stopPreparation()
   const digests = computeUploadDigests(
     file,
     parts,

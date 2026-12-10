@@ -296,7 +296,7 @@ export function useUploadBatch({
     datasetMfid: string,
     storeId?: string
   ): Promise<boolean> {
-    if (uploading) return false
+    if (controller.current !== null) return false
     const current = new AbortController()
     controller.current = current
     setUploading(true)
