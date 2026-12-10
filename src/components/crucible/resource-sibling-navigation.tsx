@@ -28,6 +28,7 @@ import type {
 } from "@/data/crucible/collection-query"
 import type { ResourceSequenceConfiguration } from "@/data/crucible/resource-sequence"
 import { PendingIcon } from "@/components/crucible/pending-icon"
+import { isDialogKeyboardTarget } from "@/lib/keyboard"
 
 export type ResourceSibling = {
   kind: "dataset" | "sample"
@@ -412,7 +413,7 @@ export function ResourceSiblingNavigationControls({
     },
     [fromProject, navigate, navigation]
   )
-  const movePrevious = useEffectEvent(() => {
+  const movePrevious = () => {
     if (!navigation) return
     if (navigation.previous) {
       void navigateTo(navigation.previous)
@@ -421,8 +422,8 @@ export function ResourceSiblingNavigationControls({
     void navigation.loadPrevious().then((target) => {
       if (target) void navigateTo(target)
     })
-  })
-  const moveNext = useEffectEvent(async () => {
+  }
+  const moveNext = async () => {
     if (!navigation) return
     if (navigation.next) {
       await navigateTo(navigation.next)
@@ -430,47 +431,42 @@ export function ResourceSiblingNavigationControls({
     }
     const target = await navigation.loadNext()
     if (target) await navigateTo(target)
+  }
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      !navigation ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      isEditingOrOverlayTarget(event.target)
+    ) {
+      return
+    }
+    if (
+      event.key === "ArrowLeft" &&
+      (navigation.previous || navigation.hasPreviousPage) &&
+      !navigation.loadingDirection
+    ) {
+      event.preventDefault()
+      movePrevious()
+    }
+    if (
+      event.key === "ArrowRight" &&
+      (navigation.next || navigation.hasNextPage) &&
+      !navigation.loadingDirection
+    ) {
+      event.preventDefault()
+      void moveNext()
+    }
   })
 
   useEffect(() => {
-    if (!navigation) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        isEditingOrOverlayTarget(event.target)
-      ) {
-        return
-      }
-      if (
-        event.key === "ArrowLeft" &&
-        (navigation.previous || navigation.hasPreviousPage) &&
-        !navigation.loadingDirection
-      ) {
-        event.preventDefault()
-        movePrevious()
-      }
-      if (
-        event.key === "ArrowRight" &&
-        (navigation.next || navigation.hasNextPage) &&
-        !navigation.loadingDirection
-      ) {
-        event.preventDefault()
-        void moveNext()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [
-    navigation?.hasNextPage,
-    navigation?.hasPreviousPage,
-    navigation?.loadingDirection,
-    navigation?.next,
-    navigation?.previous,
-  ])
+    const listener = (event: KeyboardEvent) => handleKeyDown(event)
+    window.addEventListener("keydown", listener)
+    return () => window.removeEventListener("keydown", listener)
+  }, [])
 
   const canMovePrevious = Boolean(
     navigation?.previous || navigation?.hasPreviousPage
@@ -738,13 +734,14 @@ function isEditingOrOverlayTarget(target: EventTarget | null) {
   return (
     Boolean(
       document.querySelector(
-        "[role='dialog'], [role='alertdialog'], [role='listbox'], [role='menu']"
+        "[role='alertdialog'], [role='listbox'], [role='menu']"
       )
     ) ||
+    isDialogKeyboardTarget(target) ||
     (target instanceof Element &&
       Boolean(
         target.closest(
-          "input, textarea, select, [contenteditable='true'], [role='textbox']"
+          "input, textarea, select, [contenteditable='true'], [role='textbox'], [role='separator']"
         )
       ))
   )
