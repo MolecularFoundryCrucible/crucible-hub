@@ -13,7 +13,10 @@ import {
 } from "./hub-auth.server"
 import { readLink, saveLink, takeLink } from "./hub-session-store.server"
 import type { SharedLink } from "./hub-session-store.server"
-import { CrucibleResponseError } from "./request-error.server"
+import {
+  CrucibleResponseError,
+  isStepUpChallenge,
+} from "./request-error.server"
 
 const linkLifetime = 10 * 60 * 1000
 
@@ -157,7 +160,7 @@ async function linkRequest(path: string, signal?: AbortSignal) {
   )
   if (response.ok) return { response, sessionId }
   const body: unknown = await response.json().catch(() => undefined)
-  if (response.status === 401) {
+  if (response.status === 401 && !isStepUpChallenge(response)) {
     await endLink(sessionId)
     throw linkExpired()
   }

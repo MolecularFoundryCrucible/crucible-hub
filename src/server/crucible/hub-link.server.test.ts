@@ -324,4 +324,43 @@ describe("linking another way to sign in", () => {
     const next = await startLink(session)
     expect(next.state).toBeTruthy()
   })
+
+  it("keeps the pending link when the API asks for a fresh sign-in", async () => {
+    const session = await signIn()
+    const { state } = await startLink(session)
+    await inSession(session, () =>
+      finishHubLinkCallback({
+        code: "link-code",
+        error: null,
+        iss: "https://api.example.test",
+        state,
+      })
+    )
+    stubApi(
+      () =>
+        new Response(null, {
+          status: 401,
+          headers: {
+            "WWW-Authenticate":
+              'Bearer error="insufficient_user_authentication"',
+          },
+        })
+    )
+    const failure: unknown = await inSession(session, () =>
+      confirmHubLink()
+    ).catch((error: unknown) => error)
+    expect(failure).toMatchObject({ reauthenticationRequired: true })
+    stubApi(() =>
+      Response.json({
+        label: null,
+        orcid: "0000-0002-1825-0097",
+        provider_key: "orcid",
+        provider_name: "ORCID",
+        status: "available",
+      })
+    )
+    await expect(
+      inSession(session, () => previewHubLink())
+    ).resolves.not.toBeNull()
+  })
 })
