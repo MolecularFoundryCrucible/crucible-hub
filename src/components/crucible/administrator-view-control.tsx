@@ -3,6 +3,10 @@ import type { Query, QueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { createContext, useContext } from "react"
 
+import {
+  CompactLabelTooltip,
+  compactLabelProps,
+} from "@/components/crucible/compact-label-tooltip"
 import { AdministratorViewEnabledIcon } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { notifyError, notifySuccess } from "@/components/crucible/notifications"
@@ -153,17 +157,21 @@ export function AdministratorViewStatus() {
   if (!active) return null
 
   return (
-    <Button
-      aria-label="Turn off administrator view"
-      aria-busy={pending || undefined}
-      onClick={() => setActive(false)}
-      variant="warning"
-    >
-      <AdministratorViewEnabledIcon
-        aria-hidden="true"
-        data-icon="inline-start"
-      />
-      <span className="hidden md:inline">Admin on</span>
-    </Button>
+    <CompactLabelTooltip label="Admin on">
+      <Button
+        aria-label="Admin on, turn off administrator view"
+        aria-busy={pending || undefined}
+        onClick={() => setActive(false)}
+        variant="warning"
+      >
+        <AdministratorViewEnabledIcon
+          aria-hidden="true"
+          data-icon="inline-start"
+        />
+        <span className="hidden md:inline" {...compactLabelProps}>
+          Admin on
+        </span>
+      </Button>
+    </CompactLabelTooltip>
   )
 }

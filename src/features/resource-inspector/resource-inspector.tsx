@@ -367,14 +367,7 @@ export function ResourceInspector({
           ) : null}
         </div>
         {preview ? (
-          <SheetFooter
-            className={cn(
-              "grid gap-2 border-t bg-card",
-              previewKind === "sample" || previewKind === "dataset"
-                ? "grid-cols-3"
-                : "grid-cols-2"
-            )}
-          >
+          <SheetFooter className="grid auto-cols-fr grid-flow-col gap-2 border-t bg-card">
             <InspectorActions
               mfid={resource?.unique_id ?? preview}
               mode={mode}

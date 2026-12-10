@@ -1,5 +1,9 @@
 import { Link } from "@tanstack/react-router"
 
+import {
+  CompactLabelTooltip,
+  compactLabelProps,
+} from "@/components/crucible/compact-label-tooltip"
 import { CreateResourceIcon } from "@/components/crucible/icons"
 import {
   PrincipalTypeIcon,
@@ -24,12 +28,16 @@ export function CreateMenu({ account }: { account: WorkspaceAccount }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button aria-label="Create" variant="outline" />}
-      >
-        <CreateResourceIcon aria-hidden="true" data-icon="inline-start" />
-        <span className="hidden md:inline">Create</span>
-      </DropdownMenuTrigger>
+      <CompactLabelTooltip label="Create">
+        <DropdownMenuTrigger
+          render={<Button aria-label="Create" variant="outline" />}
+        >
+          <CreateResourceIcon aria-hidden="true" data-icon="inline-start" />
+          <span className="hidden md:inline" {...compactLabelProps}>
+            Create
+          </span>
+        </DropdownMenuTrigger>
+      </CompactLabelTooltip>
       <DropdownMenuContent align="end" className="min-w-48">
         <DropdownMenuGroup>
           <DropdownMenuLabel>Create new</DropdownMenuLabel>
