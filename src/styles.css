@@ -420,7 +420,7 @@ html {
   display: flex;
   justify-content: center;
   width: var(--spacing-group-divider-target);
-  cursor: col-resize;
+  cursor: var(--cursor-splitter);
   touch-action: none;
   user-select: none;
   outline: none;
@@ -928,6 +928,8 @@ html[data-splitter-collapsing="sidebar"] [data-slot="sidebar-inner"] {
   --graph-grid: color-mix(in srgb, var(--foreground) 16%, transparent);
   --graph-grid-dot: 1.25px;
   --graph-grid-size: 20px;
+  /* Two separate arrowheads in common Linux cursor themes, unlike col-resize. */
+  --cursor-splitter: e-resize;
   --sidebar-width-min: 14rem;
   --sidebar-width-max: 24rem;
   /* The sidebar's splitter saves its width inline on html, over this default. */
