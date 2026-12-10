@@ -101,6 +101,15 @@ if (dryRun) {
   process.exit(0)
 }
 
+const branch = git(["rev-parse", "--abbrev-ref", "HEAD"])
+if (branch !== "main") {
+  fail(`Cut releases from main; the current branch is ${branch}.`)
+}
+git(["fetch", "--quiet", "origin", "main"])
+if (git(["rev-parse", "HEAD"]) !== git(["rev-parse", "origin/main"])) {
+  fail("Update main to match origin/main before cutting a release.")
+}
+
 const dirtyLines = git(["status", "--porcelain"])
   .split("\n")
   .map((line) => line.trim())
@@ -125,7 +134,6 @@ git(["commit", "-m", `chore(release): ${nextVersion}`])
 git(["tag", "-a", tag, "-m", `Crucible Hub ${nextVersion}`])
 
 if (push) {
-  const branch = git(["rev-parse", "--abbrev-ref", "HEAD"])
   execFileSync("git", ["push", "origin", branch, tag], { stdio: "inherit" })
 } else {
   console.log(`Prepared ${tag}. Push with: git push origin HEAD ${tag}`)

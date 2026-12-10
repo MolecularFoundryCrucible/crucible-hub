@@ -50,6 +50,27 @@ jobs:
       - run: npm run audit
       - run: npm run skills:stale
 
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t crucible-hub:check .
+      - name: Run the container as the non-root user
+        run: |
+          set -euo pipefail
+          docker run -d --name crucible-hub-check -e HUB_ENABLE_FIXTURES=true -p 127.0.0.1:4175:3000 crucible-hub:check
+          for _ in $(seq 1 24); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' crucible-hub-check)" = healthy ] && break
+            sleep 5
+          done
+          docker inspect --format '{{.Config.User}} {{.State.Health.Status}}' crucible-hub-check | grep -qx 'node healthy'
+          curl -fsS http://127.0.0.1:4175/hub/health
+          curl -fsS http://127.0.0.1:4175/hub/data > /dev/null
+      - name: Show container logs
+        if: failure()
+        run: docker logs crucible-hub-check
+
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
