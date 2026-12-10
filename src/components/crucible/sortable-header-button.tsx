@@ -34,11 +34,6 @@ export function SortableHeaderButton({
 
   return (
     <Button
-      aria-label={
-        active
-          ? `${label}, sorted ${sortAria(direction)}. Sort ${sortAria(nextDirection)}.`
-          : `Sort by ${label.toLowerCase()} ${sortAria(preferredDirection)}.`
-      }
       className={className}
       onClick={() => onChange(nextDirection)}
       size="table-header"

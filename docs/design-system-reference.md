@@ -156,7 +156,7 @@ Tables use semantic markup without a headless table package. Column alignment co
 | `action`  | Trailing row actions               | End                     |
 | `select`  | Row selection checkboxes           | Center                  |
 
-- Sortable headers expose `aria-sort` and name the next direction; `TableSortControl` replaces them when rows stack.
+- Sortable headers are named by their column and expose the order through `aria-sort`; `TableSortControl` replaces them when rows stack.
 - A resource or person name is the row's only navigation target. Stored file names open in a new tab and say so.
 - Compact layouts reflow rows into labelled stacked records or bounded table scroll, never page-wide horizontal scroll.
 - Selecting rows in a review table replaces the column headings with bulk actions.

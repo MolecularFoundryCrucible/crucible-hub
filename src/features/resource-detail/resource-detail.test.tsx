@@ -375,16 +375,13 @@ describe("DatasetFiles", () => {
 
     expect(order()).toEqual(["Notes.txt", "run-2.h5", "run-10.h5"])
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sort by size descending." })
-    )
+    const sizeHeader = screen.getByRole("columnheader", { name: "Size" })
+    fireEvent.click(screen.getByRole("button", { name: "Size" }))
     expect(order()).toEqual(["run-10.h5", "Notes.txt", "run-2.h5"])
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Size, sorted descending. Sort ascending.",
-      })
-    )
+    expect(sizeHeader.getAttribute("aria-sort")).toBe("descending")
+    fireEvent.click(screen.getByRole("button", { name: "Size" }))
     expect(order()).toEqual(["run-2.h5", "Notes.txt", "run-10.h5"])
+    expect(sizeHeader.getAttribute("aria-sort")).toBe("ascending")
   })
 
   it("aborts and discards a pending capability when identity changes", async () => {
