@@ -77,6 +77,21 @@ A proposal or unmerged API contract is not accepted behavior.
 - Never rely on color alone for resource type, lifecycle, permission, or state.
 - Keep heavy optional code (graph canvas, ELK, forms, QR rendering) and its styles in on-demand chunks loaded with `React.lazy` or dynamic imports. Route search schemas and loader helpers live in modules without UI imports, because they load on every page, and page components read route state with `getRouteApi`. `npm run test:e2e` fails when sign-in or Home first-load size exceeds its budget.
 
+## Recurring mistakes
+
+Each of these produced more than one review finding.
+
+- Server functions never forward browser-sent authority: `createCrucibleClient` refuses elevated authority unless the server-side Administrator view is on, so do not bypass it.
+- Normalize external input before validating it: resolve a return-to path with `new URL` and check the resolved path, and decode cookie values with `decodeCookieValue`, never a bare `decodeURIComponent`.
+- A read that must reach the API, such as after a `412` or a QR scan, passes `staleTime: 0` or invalidates first; otherwise `fetchQuery` returns cached data within the global 30-second stale time.
+- Loading means pending and not errored; never treat missing data as loading, and wait for account preferences to settle before acting on an opt-out.
+- Branch over a closed union with an exhaustive `switch` ending in `satisfies never`, not a trailing default branch.
+- Parse API timestamps with `parseTimestamp` and format them in the viewer time zone through `src/lib/format.ts`, never `new Date(string)` or a bare `Intl.DateTimeFormat` in components.
+- Expected failures such as a missing session throw typed errors (`HubSessionError`, `CrucibleResponseError`) that `safeCrucibleCall` maps to a status, not a bare `Error`.
+- Decide keyboard handling from the event target, not from a `role="dialog"` existing anywhere: the docked preview pane is a non-modal dialog.
+- New fields take their ids from the shared form kit or `useId`, not from `field.name` alone, so two forms on a page cannot collide.
+- A rule stated in the docs gets a check, lint rule or test in the same change, and a doc that names a check states only what it enforces.
+
 ## Security and live systems
 
 - Never read, print, log, commit, or report credentials, cookies, authorization codes, API keys, signed URLs, upload secrets, or secret paths.

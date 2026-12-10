@@ -14,6 +14,27 @@ The public surface that versions protect is shareable URLs and their search para
 - The navigation sidebar can be resized from its edge, keeps its width, snaps to icons when dragged past its minimum or on Enter, and snaps open again when dragged out.
 - Moving to another page fades the page content while the sidebar, top bar and preview pane stay still.
 - Double-clicking the edge of the group list, preview pane or sidebar resets its width.
+- Account setup no longer redirects to addresses outside the Hub.
+- Elevated requests are refused unless Administrator view is on.
+- Fixture data in production requires `HUB_ENABLE_FIXTURES=true`, as documented.
+- An ended Hub session asks you to sign in again instead of showing a retryable error, and Search reports it instead of showing empty groups.
+- A pending account link survives a request for a fresh sign-in.
+- A malformed cookie set by another site on the same domain no longer breaks the page.
+- Quick Search shows an error when the search fails instead of spinning.
+- Project groups and facet counts keep the active sample type and session filters.
+- Saving scientific metadata after an edit conflict loads the latest version.
+- Recently viewed waits for your recording preference before recording a visit.
+- The lineage graph no longer shows Graph unavailable while a resource loads.
+- Left and right arrow navigation between records works while a preview is docked, and creation pages no longer offer record shortcuts.
+- Dialogs open above the docked preview pane, and Back to top sits beside it.
+- Date filters handle days whose midnight is skipped by daylight saving time, and relative times use the selected time zone.
+- A theme you choose no longer flips back while your saved preferences load.
+- Warning text and icons meet contrast in light mode.
+- A Skip to main content link, card titles as headings, Overview cards in reading order on narrow screens, and labelled sort selects in Preferences improve keyboard and screen reader use.
+- Buttons stay focusable and announce that they are busy while a request runs, and a failed download shows its reason in the button tooltip.
+- Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
+- Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
+- Main-branch images link the footer to their commit instead of a nonexistent `vmain` tag, and the container health check follows `PORT`.
 
 ## 1.9.2 - 2026-12-07
 
