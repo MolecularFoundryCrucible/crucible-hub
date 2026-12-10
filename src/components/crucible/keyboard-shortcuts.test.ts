@@ -38,6 +38,11 @@ describe("keyboardShortcutGroups", () => {
     expect(descriptions("/samples/a")).not.toContain("Processing")
   })
 
+  it("lists no record shortcuts on creation pages", () => {
+    expect(descriptions("/samples/new")).not.toContain("Overview")
+    expect(descriptions("/datasets/new")).toContain("Projects")
+  })
+
   it("offers project search only inside a project", () => {
     expect(descriptions("/", false)).not.toContain("Search this project")
     expect(descriptions("/projects/a", true)).toContain("Search this project")

@@ -253,7 +253,7 @@ function getResourceContext(pathname: string): ResourceContext | null {
   const match = pathname.match(
     /^\/(datasets|instruments|projects|samples)\/([^/]+)/
   )
-  if (!match) return null
+  if (!match || match[2] === "new") return null
 
   const kind = match[1]?.slice(0, -1)
   const mfid = match[2]
