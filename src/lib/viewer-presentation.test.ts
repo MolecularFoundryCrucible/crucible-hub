@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   groupsCookie,
+  groupsWidthCookie,
   inspectorCookie,
   parseViewerPresentation,
   sidebarCookie,
@@ -15,6 +16,7 @@ describe("parseViewerPresentation", () => {
     expect(
       parseViewerPresentation({
         [groupsCookie]: "hidden",
+        [groupsWidthCookie]: "22.5",
         [inspectorCookie]: "collapsed",
         [sidebarCookie]: "collapsed",
         [themeCookie]: "dark",
@@ -23,6 +25,7 @@ describe("parseViewerPresentation", () => {
       })
     ).toEqual({
       groupsHidden: true,
+      groupsWidth: 22.5,
       inspectorOpen: false,
       sidebarOpen: false,
       theme: "dark",
@@ -32,6 +35,7 @@ describe("parseViewerPresentation", () => {
     expect(
       parseViewerPresentation({
         [groupsCookie]: "sideways",
+        [groupsWidthCookie]: "huge",
         [inspectorCookie]: "sideways",
         [sidebarCookie]: "sideways",
         [themeCookie]: "purple",
@@ -40,6 +44,7 @@ describe("parseViewerPresentation", () => {
       })
     ).toEqual({
       groupsHidden: false,
+      groupsWidth: undefined,
       inspectorOpen: true,
       sidebarOpen: true,
       theme: "system",
@@ -48,6 +53,7 @@ describe("parseViewerPresentation", () => {
     })
     expect(parseViewerPresentation({})).toEqual({
       groupsHidden: false,
+      groupsWidth: undefined,
       inspectorOpen: true,
       sidebarOpen: true,
       theme: "system",

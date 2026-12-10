@@ -267,16 +267,68 @@
   }
 }
 
+/* CollectionBrowser sets the saved width inline, over this default. */
+.collection-browser {
+  --group-list-width: var(--container-group-directory);
+}
+
+.group-directory-divider {
+  display: none;
+}
+
 @container content (width >= --theme(--container-directory-split)) {
   .collection-browser {
-    grid-template-columns: var(--container-group-directory) minmax(0, 1fr);
+    column-gap: 0;
+    grid-template-columns:
+      clamp(var(--container-group-directory-min), var(--group-list-width), 50%)
+      var(--spacing-group-divider) minmax(0, 1fr);
+  }
+
+  .collection-browser[data-groups-collapsing] > .group-directory-card {
+    opacity: 0.5;
+  }
+
+  /* The hit area overhangs its gap column to reach a 24px target. */
+  .group-directory-divider {
+    position: relative;
+    z-index: var(--layer-raised);
+    display: flex;
+    align-self: stretch;
+    justify-content: center;
+    justify-self: center;
+    width: var(--spacing-group-divider-target);
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+
+  .group-directory-divider::before {
+    width: 1px;
+    background-color: transparent;
+    content: "";
+    transition:
+      background-color 150ms,
+      width 150ms;
+  }
+
+  .group-directory-divider:hover::before,
+  .group-directory-divider[data-dragging]::before {
+    width: 2px;
+    background-color: var(--color-border-strong);
+  }
+
+  .group-directory-divider:focus-visible::before {
+    width: 3px;
+    background-color: var(--color-ring);
   }
 
   .collection-browser[data-groups-hidden] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .collection-browser[data-groups-hidden] > .group-directory-card {
+  .collection-browser[data-groups-hidden] > .group-directory-card,
+  .collection-browser[data-groups-hidden] > .group-directory-divider {
     display: none;
   }
 
@@ -329,6 +381,7 @@
   --container-reading: 48rem;
   --container-action: 32rem;
   --container-action-min: 22rem;
+  --container-group-directory-min: 14rem;
   --container-group-directory: 18rem;
   --container-state: 36rem;
   --spacing-page-gutter: 1rem;
@@ -355,6 +408,8 @@
   --spacing-column-secondary: 25%;
   --spacing-column-secondary-max: 16rem;
   --spacing-group-count-column: 5rem;
+  --spacing-group-divider: 1rem;
+  --spacing-group-divider-target: 1.5rem;
   --spacing-inspector-width: 26rem;
   --spacing-dialog-viewport: calc(100dvh - 1rem);
   --spacing-dialog-media: calc(100dvh - 12rem);

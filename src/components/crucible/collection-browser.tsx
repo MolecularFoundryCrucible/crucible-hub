@@ -13,16 +13,10 @@ import { SummaryFieldIcon } from "@/components/crucible/summary-field-icon"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { SortableHeaderButton } from "@/components/crucible/sortable-header-button"
 import { CollectionGroupContext } from "@/components/crucible/collection-group-context"
-import { HideGroupsIcon, ShowGroupsIcon } from "@/components/crucible/icons"
+import { ShowGroupsIcon } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Empty,
   EmptyDescription,
@@ -40,6 +34,8 @@ import {
 import { useViewerPresentation } from "@/hooks/use-viewer-presentation"
 import {
   groupsCookie,
+  groupsWidthCookie,
+  parseGroupListWidth,
   readDocumentCookies,
   writePresentationCookie,
 } from "@/lib/viewer-presentation"
@@ -298,6 +294,11 @@ function CollectionBrowser({
       : readDocumentCookies()[groupsCookie] === "hidden"
   )
   const [reopened, setReopened] = useState(false)
+  const [groupsWidth, setGroupsWidth] = useState(() =>
+    typeof document === "undefined"
+      ? presentation.groupsWidth
+      : parseGroupListWidth(readDocumentCookies()[groupsWidthCookie])
+  )
   const selectionKey = facetSelectionKey(selection)
   const [shownSelection, setShownSelection] = useState(selectionKey)
   if (shownSelection !== selectionKey) {
@@ -331,6 +332,14 @@ function CollectionBrowser({
     writePresentationCookie(groupsCookie, show ? "shown" : "hidden")
   }
 
+  function resizeList(rem: number | undefined) {
+    setGroupsWidth(rem)
+    writePresentationCookie(
+      groupsWidthCookie,
+      rem === undefined ? "" : String(rem)
+    )
+  }
+
   const listLabel = title.toLowerCase()
   return (
     <CollectionGroupContext.Provider value={selected ? field : undefined}>
@@ -339,6 +348,12 @@ function CollectionBrowser({
         data-groups-hidden={(selected && hidden) || undefined}
         data-groups-reopened={reopened || undefined}
         data-selected={selected || undefined}
+        style={
+          {
+            "--group-list-width":
+              groupsWidth === undefined ? undefined : `${groupsWidth}rem`,
+          } as React.CSSProperties
+        }
       >
         <Card
           className="group-directory-card"
@@ -354,28 +369,6 @@ function CollectionBrowser({
               </span>
               <span>{title}</span>
             </CardTitle>
-            {selected ? (
-              <CardAction>
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        aria-controls={listId}
-                        aria-expanded
-                        aria-label={`Hide ${listLabel}`}
-                        onClick={() => showList(false)}
-                        size="icon"
-                        type="button"
-                        variant="ghost"
-                      />
-                    }
-                  >
-                    <HideGroupsIcon aria-hidden="true" />
-                  </TooltipTrigger>
-                  <TooltipContent>Hide {listLabel}</TooltipContent>
-                </Tooltip>
-              </CardAction>
-            ) : null}
           </CardHeader>
           <CardContent className="px-2">
             <CollectionUpdateStatus
@@ -520,6 +513,13 @@ function CollectionBrowser({
             ) : null}
           </CardContent>
         </Card>
+        <GroupListDivider
+          controls={listId}
+          label={`Resize ${listLabel} list`}
+          list={list}
+          onHide={selected ? () => showList(false) : undefined}
+          onResize={resizeList}
+        />
         <div className="flex min-w-0 flex-col gap-3">
           {selected ? (
             <div className="group-directory-bar flex-wrap items-center gap-x-3 gap-y-2">
@@ -568,9 +568,172 @@ function CollectionBrowser({
   )
 }
 
-/** Sessions are identifiers, so they break anywhere to show their distinguishing end. */
+type DividerMeasure = {
+  card: HTMLElement
+  grid: HTMLElement
+  maxPx: number
+  minPx: number
+  rem: number
+  startWidth: string
+  widthPx: number
+}
+
+function measureGroupList(
+  card: HTMLElement | null
+): DividerMeasure | undefined {
+  const grid = card?.parentElement
+  if (!card || !grid) return undefined
+  const root = getComputedStyle(document.documentElement)
+  const rem = parseFloat(root.fontSize)
+  return {
+    card,
+    grid,
+    maxPx: grid.clientWidth / 2,
+    minPx:
+      parseFloat(root.getPropertyValue("--container-group-directory-min")) *
+      rem,
+    rem,
+    startWidth: grid.style.getPropertyValue("--group-list-width"),
+    widthPx: card.getBoundingClientRect().width,
+  }
+}
+
+const toRem = (px: number, rem: number) => Math.round((px / rem) * 100) / 100
+
+/**
+ * The WAI-ARIA window splitter for the group list. Drags write the width
+ * straight to the grid and commit it on release.
+ */
+function GroupListDivider({
+  controls,
+  label,
+  list,
+  onHide,
+  onResize,
+}: {
+  controls: string
+  label: string
+  list: React.RefObject<HTMLDivElement | null>
+  onHide: (() => void) | undefined
+  onResize: (rem: number | undefined) => void
+}) {
+  const drag = useRef<DividerMeasure>(undefined)
+  const [dragging, setDragging] = useState(false)
+  const [position, setPosition] = useState<{ min: number; now: number }>()
+
+  useEffect(() => {
+    const card = list.current
+    const grid = card?.parentElement
+    if (!card || !grid) return
+    const observer = new ResizeObserver(() => {
+      const measure = measureGroupList(card)
+      if (!measure || measure.widthPx === 0) return
+      const total = measure.grid.clientWidth
+      setPosition({
+        min: Math.round((measure.minPx / total) * 100),
+        now: Math.round((measure.widthPx / total) * 100),
+      })
+    })
+    observer.observe(card)
+    observer.observe(grid)
+    return () => observer.disconnect()
+  }, [list])
+
+  function keyWidth(key: string, measure: DividerMeasure) {
+    if (key === "ArrowLeft") return measure.widthPx - measure.rem
+    if (key === "ArrowRight") return measure.widthPx + measure.rem
+    if (key === "Home") return measure.minPx
+    if (key === "End") return measure.maxPx
+    return undefined
+  }
+
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div
+            aria-controls={controls}
+            aria-label={label}
+            aria-orientation="vertical"
+            aria-valuemax={50}
+            aria-valuemin={position?.min ?? 0}
+            aria-valuenow={position?.now ?? 0}
+            className="group-directory-divider"
+            data-dragging={dragging || undefined}
+            onDoubleClick={() => onResize(undefined)}
+            onKeyDown={(event) => {
+              const measure = measureGroupList(list.current)
+              if (!measure) return
+              if (event.key === "Enter" && onHide) {
+                event.preventDefault()
+                onHide()
+                return
+              }
+              const width = keyWidth(event.key, measure)
+              if (width === undefined) return
+              event.preventDefault()
+              const clamped = Math.min(
+                Math.max(width, measure.minPx),
+                measure.maxPx
+              )
+              onResize(toRem(clamped, measure.rem))
+            }}
+            onLostPointerCapture={() => {
+              const measure = drag.current
+              if (!measure) return
+              drag.current = undefined
+              setDragging(false)
+              if (measure.grid.hasAttribute("data-groups-collapsing")) {
+                measure.grid.removeAttribute("data-groups-collapsing")
+                measure.grid.style.setProperty(
+                  "--group-list-width",
+                  measure.startWidth
+                )
+                onHide?.()
+                return
+              }
+              const width = measure.card.getBoundingClientRect().width
+              if (Math.abs(width - measure.widthPx) >= 1)
+                onResize(toRem(width, measure.rem))
+            }}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return
+              event.preventDefault()
+              drag.current = measureGroupList(list.current)
+              if (!drag.current) return
+              event.currentTarget.setPointerCapture(event.pointerId)
+              setDragging(true)
+            }}
+            onPointerMove={(event) => {
+              const measure = drag.current
+              if (!measure) return
+              const width =
+                event.clientX - measure.card.getBoundingClientRect().left
+              const collapsing = Boolean(onHide) && width < measure.minPx / 2
+              measure.grid.toggleAttribute("data-groups-collapsing", collapsing)
+              if (!collapsing)
+                measure.grid.style.setProperty(
+                  "--group-list-width",
+                  `${toRem(width, measure.rem)}rem`
+                )
+            }}
+            role="separator"
+            tabIndex={0}
+          />
+        }
+      />
+      {dragging ? null : (
+        <TooltipContent>
+          {onHide ? "Drag to resize, or drag left to hide" : "Drag to resize"}
+        </TooltipContent>
+      )}
+    </Tooltip>
+  )
+}
+
+/** Sessions are identifiers, so they break without hyphens when a part does not fit. */
 function groupNameWrap(field: DatasetFacetField | SampleFacetField) {
-  return field === "session" ? "break-all" : "wrap-break-word hyphens-auto"
+  return field === "session" ? "wrap-anywhere" : "wrap-break-word hyphens-auto"
 }
 
 function facetSelectionKey(selection: FacetSelection) {

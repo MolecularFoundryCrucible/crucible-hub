@@ -4,6 +4,7 @@ import type { ViewerPresentation } from "@/lib/viewer-presentation"
 
 const defaultPresentation: ViewerPresentation = {
   groupsHidden: false,
+  groupsWidth: undefined,
   inspectorOpen: true,
   sidebarOpen: true,
   theme: "system",

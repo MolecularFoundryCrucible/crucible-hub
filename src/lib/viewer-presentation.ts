@@ -6,11 +6,19 @@ export const themeCookie = "crucible_hub_theme"
 export const sidebarCookie = "crucible_hub_sidebar"
 export const inspectorCookie = "crucible_hub_inspector"
 export const groupsCookie = "crucible_hub_groups"
+export const groupsWidthCookie = "crucible_hub_groups_width"
+
+/** The group list's saved width in rem, or undefined for the default. */
+export function parseGroupListWidth(value: string | undefined) {
+  const rem = Number(value)
+  return Number.isFinite(rem) && rem > 0 && rem <= 200 ? rem : undefined
+}
 
 export type ThemeChoice = "dark" | "light" | "system"
 
 export type ViewerPresentation = {
   groupsHidden: boolean
+  groupsWidth: number | undefined
   inspectorOpen: boolean
   sidebarOpen: boolean
   theme: ThemeChoice
@@ -24,8 +32,10 @@ export function parseViewerPresentation(
   const theme = cookies[themeCookie]
   const timeZone = cookies[timeZoneCookie]
   const windowClass = cookies[windowClassCookie]
+  const groupsWidth = cookies[groupsWidthCookie]
   return {
     groupsHidden: cookies[groupsCookie] === "hidden",
+    groupsWidth: parseGroupListWidth(groupsWidth),
     inspectorOpen: cookies[inspectorCookie] !== "collapsed",
     sidebarOpen: cookies[sidebarCookie] !== "collapsed",
     theme: theme === "dark" || theme === "light" ? theme : "system",
