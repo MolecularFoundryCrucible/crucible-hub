@@ -315,7 +315,7 @@ export function FilterValuePicker({
                 ? `No loaded ${noun} values match.`
                 : `More ${noun} values may match.`}{" "}
               <Button
-                onClick={() => loadMore?.()}
+                onClick={() => loadMore()}
                 size="xs"
                 type="button"
                 variant="ghost"

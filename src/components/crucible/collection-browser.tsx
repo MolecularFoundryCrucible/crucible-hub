@@ -505,7 +505,7 @@ function CollectionBrowser({
                       aria-current={active ? "page" : undefined}
                       className="group-directory-columns grid w-full text-left"
                       size="list-item"
-                      key={bucket.value === null ? "null" : bucket.value}
+                      key={facetSelectionKey(bucketSelection)}
                       onClick={() => {
                         if (!active) choose(bucketSelection)
                       }}
@@ -720,7 +720,10 @@ function GroupSwitcher({
           <ComboboxEmpty>No matching groups.</ComboboxEmpty>
           <ComboboxList>
             {(bucket: WorkspaceFacetBucket) => (
-              <ComboboxItem key={bucket.value ?? "null"} value={bucket}>
+              <ComboboxItem
+                key={bucket.value === null ? "null" : `value:${bucket.value}`}
+                value={bucket}
+              >
                 <span className={cn("min-w-0 flex-1", groupNameWrap(field))}>
                   {facetBucketLabel(bucket, field)}
                 </span>
