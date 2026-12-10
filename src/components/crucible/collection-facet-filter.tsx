@@ -33,8 +33,9 @@ import type {
 export type { FacetSelection } from "@/data/crucible/facets"
 
 const facetFilterOrdering = { direction: "desc", sort: "count" } as const
-/** Typing keeps loading values until this many match or none remain. */
+/** Typing loads more values until this many match, up to the page cap. */
 const searchMatchTarget = 20
+const searchAutoPageLimit = 3
 
 export function SampleFacetFilter({
   enabled,
@@ -203,12 +204,25 @@ export function FilterValuePicker({
     ? all.filter((item) => item.label.toLowerCase().includes(search))
     : all
   const canLoadMore = hasMore && !loadingMore && !failed && loadMore
+  const [autoLoad, setAutoLoad] = useState({ count: 0, search })
+  const autoLoaded = autoLoad.search === search ? autoLoad.count : 0
+  const searchCapped =
+    Boolean(search) &&
+    items.length < searchMatchTarget &&
+    autoLoaded >= searchAutoPageLimit
 
   useEffect(() => {
-    if (open && search && items.length < searchMatchTarget && canLoadMore) {
+    if (
+      open &&
+      search &&
+      items.length < searchMatchTarget &&
+      autoLoaded < searchAutoPageLimit &&
+      canLoadMore
+    ) {
+      setAutoLoad({ count: autoLoaded + 1, search })
       loadMore()
     }
-  }, [canLoadMore, items.length, loadMore, open, search])
+  }, [autoLoaded, canLoadMore, items.length, loadMore, open, search])
 
   function loadMoreNearEnd(element: HTMLElement) {
     const nearEnd =
@@ -294,6 +308,20 @@ export function FilterValuePicker({
                   Retry
                 </Button>
               ) : null}
+            </ComboboxStatus>
+          ) : searchCapped && canLoadMore ? (
+            <ComboboxStatus>
+              {items.length === 0
+                ? `No loaded ${noun} values match.`
+                : `More ${noun} values may match.`}{" "}
+              <Button
+                onClick={() => loadMore?.()}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                Load more
+              </Button>
             </ComboboxStatus>
           ) : items.length === 0 ? (
             <ComboboxStatus>
