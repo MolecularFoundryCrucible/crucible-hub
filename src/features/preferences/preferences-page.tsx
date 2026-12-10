@@ -185,11 +185,13 @@ function DefaultSortSelect<TSort extends string>({
   label,
   onChange,
   options,
+  sortLabel,
   value,
 }: {
   defaultOrdering: { direction: SortDirection; sort: TSort }
   idPrefix: string
   label: string
+  sortLabel?: string
   onChange: (value: { direction: SortDirection; sort: TSort } | null) => void
   options: readonly {
     defaultDirection: SortDirection
@@ -214,6 +216,7 @@ function DefaultSortSelect<TSort extends string>({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <NativeSelect
+        aria-label={sortLabel}
         id={`${idPrefix}-sort`}
         onChange={(event) => {
           const matched = options.find(
@@ -295,6 +298,7 @@ function ResourceSequenceSelect({
           }}
           idPrefix={id}
           label={label}
+          sortLabel={`${label} sort field`}
           onChange={(order) =>
             apply({
               ...active,
