@@ -14,7 +14,12 @@ import { SummaryFieldIcon } from "@/components/crucible/summary-field-icon"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { SortableHeaderButton } from "@/components/crucible/sortable-header-button"
 import { CollectionGroupContext } from "@/components/crucible/collection-group-context"
-import { HideGroupsIcon, ShowGroupsIcon } from "@/components/crucible/icons"
+import {
+  HideGroupsIcon,
+  NextSiblingIcon,
+  PreviousSiblingIcon,
+  ShowGroupsIcon,
+} from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,6 +32,16 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ButtonGroup } from "@/components/ui/button-group"
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+} from "@/components/ui/combobox"
 import {
   Tooltip,
   TooltipContent,
@@ -240,9 +255,13 @@ type CollectionBrowserProps<
   selection: FacetSelection
 }
 
+type FacetPages = {
+  pages: readonly { items: readonly WorkspaceFacetBucket[] }[]
+}
+
 type FacetQuery = {
-  data?: { pages: readonly { items: readonly WorkspaceFacetBucket[] }[] }
-  fetchNextPage: () => Promise<unknown>
+  data?: FacetPages
+  fetchNextPage: () => Promise<{ data?: FacetPages | undefined }>
   hasNextPage: boolean
   isError: boolean
   isFetchNextPageError: boolean
@@ -569,18 +588,14 @@ function CollectionBrowser({
                 <ShowGroupsIcon aria-hidden="true" data-icon="inline-start" />
                 Show {listLabel}
               </Button>
-              <p className="flex min-w-0 items-center gap-2 text-label">
-                <FacetFieldIcon bucket={selectedBucket} field={field} />
-                <span className={cn("min-w-0", groupNameWrap(field))}>
-                  {facetBucketLabel(
-                    selectedBucket ?? {
-                      count: 0,
-                      value: selection.kind === "null" ? null : selection.value,
-                    },
-                    field
-                  )}
-                </span>
-              </p>
+              <GroupSwitcher
+                field={field}
+                items={items}
+                onSelect={onSelect}
+                query={query}
+                selection={selection}
+                selectionLabel={selectionLabel}
+              />
             </div>
           ) : null}
           {selected ? (
@@ -602,6 +617,168 @@ function CollectionBrowser({
     </CollectionGroupContext.Provider>
   )
 }
+
+const bucketSelection = (bucket: WorkspaceFacetBucket): FacetSelection =>
+  bucket.value === null
+    ? { kind: "null" }
+    : { kind: "value", value: bucket.value }
+
+/**
+ * Names the chosen group while the list is hidden, steps to the groups beside
+ * it, and opens a searchable list of every loaded group.
+ */
+function GroupSwitcher({
+  field,
+  items,
+  onSelect,
+  query,
+  selection,
+  selectionLabel,
+}: {
+  field: DatasetFacetField | SampleFacetField
+  items: readonly WorkspaceFacetBucket[]
+  onSelect: (selection: FacetSelection) => void
+  query: FacetQuery
+  selection: FacetSelection
+  selectionLabel: string
+}) {
+  const index = items.findIndex((bucket) =>
+    sameSelection(selection, bucketSelection(bucket))
+  )
+  const current: WorkspaceFacetBucket = items[index] ?? {
+    count: 0,
+    value: selection.kind === "value" ? selection.value : null,
+  }
+  const label = facetBucketLabel(current, field)
+  const previous = index > 0 ? items[index - 1] : undefined
+  const next = index >= 0 ? items[index + 1] : undefined
+  const canLoadNext = index === items.length - 1 && query.hasNextPage
+
+  async function goNext() {
+    if (next) return onSelect(bucketSelection(next))
+    const result = await query.fetchNextPage()
+    const loaded = result.data?.pages.flatMap((page) => page.items)
+    const following = loaded?.[index + 1]
+    if (following) onSelect(bucketSelection(following))
+  }
+
+  return (
+    <ButtonGroup
+      aria-label={`Browse ${selectionLabel} groups`}
+      className="min-w-0"
+    >
+      <StepButton
+        disabled={!previous}
+        direction="previous"
+        label={`Previous ${selectionLabel}`}
+        onClick={() => {
+          if (previous) onSelect(bucketSelection(previous))
+        }}
+      />
+      <Combobox<WorkspaceFacetBucket>
+        autoHighlight
+        isItemEqualToValue={(item, value) => item.value === value.value}
+        itemToStringLabel={(bucket) => facetBucketLabel(bucket, field)}
+        items={items}
+        onValueChange={(bucket) => {
+          if (bucket && !sameSelection(selection, bucketSelection(bucket)))
+            onSelect(bucketSelection(bucket))
+        }}
+        value={current}
+      >
+        <ComboboxTrigger
+          aria-label={`${capitalize(selectionLabel)}: ${label}`}
+          className="min-w-0 justify-between text-left"
+          render={<Button size="list-item" type="button" variant="outline" />}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <FacetFieldIcon bucket={current} field={field} />
+            <span className={groupNameWrap(field)}>{label}</span>
+          </span>
+        </ComboboxTrigger>
+        <ComboboxContent className="min-w-80">
+          <ComboboxInput
+            aria-label={`Search ${selectionLabel} groups`}
+            placeholder={`Search ${selectionLabel} groups`}
+            showTrigger={false}
+          />
+          <ComboboxEmpty>No matching groups.</ComboboxEmpty>
+          <ComboboxList>
+            {(bucket: WorkspaceFacetBucket) => (
+              <ComboboxItem key={bucket.value ?? "null"} value={bucket}>
+                <span className={cn("min-w-0 flex-1", groupNameWrap(field))}>
+                  {facetBucketLabel(bucket, field)}
+                </span>
+                <span className="text-supporting text-muted-foreground tabular-nums">
+                  {bucket.count}
+                </span>
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+          {query.hasNextPage ? (
+            <div className="border-t p-1">
+              <Button
+                disabled={query.isFetchingNextPage}
+                onClick={() => void query.fetchNextPage()}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                <DelayedPendingIcon
+                  data-icon="inline-start"
+                  pending={query.isFetchingNextPage}
+                />
+                Load more groups
+              </Button>
+            </div>
+          ) : null}
+        </ComboboxContent>
+      </Combobox>
+      <StepButton
+        disabled={!next && !canLoadNext}
+        direction="next"
+        label={`Next ${selectionLabel}`}
+        onClick={() => void goNext()}
+      />
+    </ButtonGroup>
+  )
+}
+
+function StepButton({
+  direction,
+  disabled,
+  label,
+  onClick,
+}: {
+  direction: "next" | "previous"
+  disabled: boolean
+  label: string
+  onClick: () => void
+}) {
+  const Icon = direction === "next" ? NextSiblingIcon : PreviousSiblingIcon
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            aria-label={label}
+            disabled={disabled}
+            onClick={onClick}
+            size="icon"
+            type="button"
+            variant="outline"
+          />
+        }
+      >
+        <Icon aria-hidden="true" />
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+const capitalize = (text: string) =>
+  text.charAt(0).toUpperCase() + text.slice(1)
 
 /** Hides or shows the group list as a view transition, so it slides away. */
 function withGroupListTransition(grid: HTMLElement | null, update: () => void) {

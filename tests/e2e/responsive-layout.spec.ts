@@ -54,9 +54,14 @@ test("hides stacked groups once a group is chosen and shows them again", async (
   await expect(show).toBeFocused()
   await expect(groups).toBeHidden()
 
+  await page.getByRole("button", { name: "Previous session" }).click()
+  await expect(
+    page.getByRole("combobox", { name: "Session: operando-cycle-04" })
+  ).toBeVisible()
+
   await show.click()
   await expect(
-    groups.getByRole("button", { name: /post-cycle-mapping/ })
+    groups.getByRole("button", { name: /operando-cycle-04/ })
   ).toBeFocused()
 })
 
