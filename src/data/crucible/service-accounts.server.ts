@@ -25,6 +25,7 @@ import type {
 
 type ServiceAccountListInput = {
   activity?: UserActivityFilter
+  activityAt?: number
   cursor?: string
   direction?: "asc" | "desc"
   includeTotal?: boolean
@@ -144,7 +145,7 @@ export async function readWorkspaceServiceAccounts(
         ].some((value) => value.toLowerCase().includes(q))
       )
     }
-    const activity = userActivityQuery(input.activity)
+    const activity = userActivityQuery(input.activity, input.activityAt)
     items = items.filter((account) => {
       if (activity.never_active) return !account.last_active_at
       if (activity.active_since) {
@@ -182,7 +183,7 @@ export async function readWorkspaceServiceAccounts(
         limit: input.limit,
         q: input.query,
         sort: input.sort,
-        ...userActivityQuery(input.activity),
+        ...userActivityQuery(input.activity, input.activityAt),
       },
     },
     signal: crucibleRequestSignal(requestSignal),

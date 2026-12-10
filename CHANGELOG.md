@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Users and Service accounts load more results when filtered by activity.
+
 ## 1.9.2 - 2026-12-07
 
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.

@@ -34,6 +34,7 @@ const userListInputSchema = z
     query: z.string().trim().min(1).max(200).optional(),
     scenario: fixtureScenarioSchema.optional(),
     activity: z.enum(userActivityFilters).optional(),
+    activityAt: z.number().int().nonnegative().optional(),
     sort: z
       .enum(["name", "unique_id", "email", "username", "last_active"])
       .optional(),

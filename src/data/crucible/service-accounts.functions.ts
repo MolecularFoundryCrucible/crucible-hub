@@ -29,6 +29,7 @@ const profileNameSchema = z.string().trim().min(1).max(255)
 const serviceAccountListInputSchema = z
   .object({
     activity: z.enum(userActivityFilters).optional(),
+    activityAt: z.number().int().nonnegative().optional(),
     cursor: z.string().trim().min(1).max(2048).optional(),
     direction: z.enum(["asc", "desc"]).optional(),
     includeTotal: z.boolean().optional(),

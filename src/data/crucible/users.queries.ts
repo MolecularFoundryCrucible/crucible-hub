@@ -5,7 +5,7 @@ import { identityScopedPreviousData } from "./pagination"
 import type { IdentityScope } from "./query-keys"
 import { crucibleKeys } from "./query-keys"
 import { unwrapHubResult } from "./result"
-import type { UserActivityFilter } from "./user-activity"
+import type { ActivityPageParam, UserActivityFilter } from "./user-activity"
 import { getWorkspaceUserDetail, getWorkspaceUsers } from "./users.functions"
 
 export const userAdminPageLimit = 50
@@ -24,14 +24,17 @@ export function usersCursorQueryOptions(
   }
 ) {
   const scenario = fixtureScenarioFromScope(scope)
+  const initialPageParam: ActivityPageParam = { cursor: filters.cursor }
   return infiniteQueryOptions({
-    initialPageParam: filters.cursor,
-    queryFn: async ({ pageParam, signal }) =>
-      unwrapHubResult(
+    initialPageParam,
+    queryFn: async ({ pageParam, signal }) => {
+      const activityAt = pageParam.activityAt ?? Date.now()
+      const page = unwrapHubResult(
         await getWorkspaceUsers({
           data: {
             activity: filters.activity,
-            cursor: pageParam,
+            activityAt,
+            cursor: pageParam.cursor,
             direction: filters.direction,
             includeTotal: filters.includeTotal,
             is_service_account: filters.is_service_account,
@@ -42,7 +45,9 @@ export function usersCursorQueryOptions(
           },
           signal,
         })
-      ),
+      )
+      return { ...page, activityAt }
+    },
     placeholderData: (previousData, previousQuery) =>
       identityScopedPreviousData(scope, previousData, previousQuery),
     queryKey: crucibleKeys.userAdminCursorChain(scope, {
@@ -55,7 +60,10 @@ export function usersCursorQueryOptions(
       query: filters.query,
       sort: filters.sort,
     }),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    getNextPageParam: (page): ActivityPageParam | undefined =>
+      page.nextCursor
+        ? { activityAt: page.activityAt, cursor: page.nextCursor }
+        : undefined,
     ...(scenario ? { retry: false } : {}),
   })
 }
