@@ -31,7 +31,9 @@ import {
 import type { SharedSession } from "./hub-session-store.server"
 import {
   CrucibleResponseError,
+  HubSessionError,
   isStepUpChallenge,
+  signInRequiredMessage,
 } from "./request-error.server"
 import { readRetryAfterSeconds } from "@/lib/retry-after"
 import { backgroundRequestHeader } from "@/data/crucible/background-request"
@@ -285,10 +287,10 @@ export function sharedRequestPrivilegeMode() {
 export async function updateSharedPrivilegeMode(mode: "normal" | "elevated") {
   if (!sharedMode()) return false
   const id = getCookie(sessionCookie)
-  if (!id) throw new Error("Sign in to Crucible Hub to continue.")
+  if (!id) throw new HubSessionError(signInRequiredMessage)
   for (let attempt = 0; attempt < 4; attempt++) {
     const current = await readSession(id)
-    if (!current) throw new Error("The Hub session has ended.")
+    if (!current) throw new HubSessionError()
     if (refreshClaimed(current.session))
       throw new Error("The Hub session is refreshing. Try again.")
     const updated = {
@@ -615,7 +617,7 @@ function session() {
       ? !requestSession.getStore()?.session
       : !localSession(sessionId))
   ) {
-    throw new Error("Sign in to Crucible Hub to continue.")
+    throw new HubSessionError(signInRequiredMessage)
   }
   return sessionId
 }
@@ -699,7 +701,7 @@ function sharedSessionApiFetch(sessionId: string): typeof fetch {
     let current = await readSession(sessionId)
     if (!current) {
       clearSharedRequestSession()
-      throw new Error("The Hub session has ended.")
+      throw new HubSessionError()
     }
     const accessExpiresAt = Date.parse(current.session.tokens.access_expires_at)
     const retryAt = current.session.refreshRetryAt ?? 0
@@ -716,7 +718,7 @@ function sharedSessionApiFetch(sessionId: string): typeof fetch {
             sessionId,
             current.session.tokens.refresh_token
           )
-          if (!tokens) throw new Error("The Hub session has ended.")
+          if (!tokens) throw new HubSessionError()
         } catch (error) {
           if (!(
             accessExpiresAt > Date.now() &&
@@ -727,7 +729,7 @@ function sharedSessionApiFetch(sessionId: string): typeof fetch {
         current = await readSession(sessionId)
         if (!current) {
           clearSharedRequestSession()
-          throw new Error("The Hub session has ended.")
+          throw new HubSessionError()
         }
       }
     }
@@ -737,7 +739,7 @@ function sharedSessionApiFetch(sessionId: string): typeof fetch {
       const latest = await readSession(sessionId)
       if (!latest) {
         clearSharedRequestSession()
-        throw new Error("The Hub session has ended.")
+        throw new HubSessionError()
       }
       const tokens =
         latest.session.tokens.access_token !== usedToken
@@ -746,7 +748,7 @@ function sharedSessionApiFetch(sessionId: string): typeof fetch {
               sessionId,
               latest.session.tokens.refresh_token
             )
-      if (!tokens) throw new Error("The Hub session has ended.")
+      if (!tokens) throw new HubSessionError()
       response = await execute(tokens.access_token)
       if (response.status === 401 && !isStepUpChallenge(response)) {
         await closeSession(sessionId)
@@ -801,7 +803,7 @@ export function sessionApiFetch(): typeof fetch {
       return fetch(new Request(original.clone(), { headers }))
     }
     let current = localSession(sessionId)
-    if (!current) throw new Error("The Hub session has ended.")
+    if (!current) throw new HubSessionError()
     if (Date.parse(current.tokens.refresh_expires_at) <= Date.now()) {
       store.sessions.delete(sessionId)
       throw new Error("The Hub session has expired.")
@@ -821,7 +823,7 @@ export function sessionApiFetch(): typeof fetch {
             throw error
         }
         current = localSession(sessionId)
-        if (!current) throw new Error("The Hub session has ended.")
+        if (!current) throw new HubSessionError()
       }
     }
     const usedToken = current.tokens.access_token
@@ -854,7 +856,7 @@ export async function hubSessionAccessToken() {
     const current = await readSession(sessionId)
     if (!current) {
       clearSharedRequestSession()
-      throw new Error("The Hub session has ended.")
+      throw new HubSessionError()
     }
     const { tokens } = current.session
     const accessExpiresAt = Date.parse(tokens.access_expires_at)
@@ -868,11 +870,11 @@ export async function hubSessionAccessToken() {
       sessionId,
       tokens.refresh_token
     )
-    if (!refreshed) throw new Error("The Hub session has ended.")
+    if (!refreshed) throw new HubSessionError()
     return refreshed.access_token
   }
   const current = localSession(sessionId)
-  if (!current) throw new Error("The Hub session has ended.")
+  if (!current) throw new HubSessionError()
   if (Date.parse(current.tokens.refresh_expires_at) <= Date.now())
     throw new Error("The Hub session has expired.")
   const accessExpiresAt = Date.parse(current.tokens.access_expires_at)
