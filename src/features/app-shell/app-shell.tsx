@@ -159,7 +159,7 @@ export function AppShell({
   const shell = (
     <RecentlyViewedScope identityKey={recentlyViewedIdentity}>
       <a
-        className="sr-only rounded-lg bg-background px-4 py-2 text-label text-foreground shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-toast) focus:ring-3 focus:ring-ring/50 focus:outline-none"
+        className="sr-only rounded-lg bg-background text-label text-foreground shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-toast) focus:px-4 focus:py-2 focus:ring-3 focus:ring-ring/50 focus:outline-none"
         href="#main-content"
       >
         Skip to main content
