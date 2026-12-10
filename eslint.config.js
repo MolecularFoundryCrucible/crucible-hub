@@ -32,8 +32,29 @@ export default [
           patterns: [
             noFeatureImports,
             {
-              group: ["@/components/**", "@/hooks/**"],
+              group: [
+                "@/components/**",
+                "@/hooks/**",
+                "**/components/**",
+                "**/hooks/**",
+              ],
               message: "Data, server, and lib code must not import UI.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/routes/**", "**/routes/**"],
+              message: "Features must not import routes.",
             },
           ],
         },
