@@ -55,7 +55,7 @@ function StatusMark({
           className={cn(
             "size-4",
             tone === "success" && "text-success",
-            tone === "warning" && "text-warning",
+            tone === "warning" && "text-warning-text",
             tone === "destructive" && "text-destructive"
           )}
         />

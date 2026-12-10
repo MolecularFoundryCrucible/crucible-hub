@@ -138,7 +138,7 @@ function ToastIcon({ type }: { type?: string }) {
     ) : type === "info" ? (
       <InfoIcon aria-hidden="true" className="text-info" />
     ) : type === "warning" ? (
-      <TriangleAlertIcon aria-hidden="true" className="text-warning" />
+      <TriangleAlertIcon aria-hidden="true" className="text-warning-text" />
     ) : type === "error" ? (
       <OctagonXIcon aria-hidden="true" className="text-destructive" />
     ) : type === "loading" ? (

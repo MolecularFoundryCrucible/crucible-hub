@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { converter, parse, wcagContrast } from "culori"
 
 const source = readFileSync("src/styles.css", "utf8")
@@ -173,6 +174,42 @@ for (const [, name] of source.matchAll(/var\(\s*(--[\w-]+)/g)) {
   ) {
     failures.push(`src/styles.css references undefined ${name}`)
   }
+}
+
+const brandOrangeText = [
+  {
+    label: "text-warning or text-selection",
+    expression: /(?<![\w-])(?:[\w-]+:)*text-(?:warning|selection)(?![\w-])/,
+  },
+  {
+    label: "color: var(--warning|selection|graph-current)",
+    expression:
+      /(?<![\w-])color:\s*var\(--(?:warning|selection|graph-current)\)/,
+  },
+]
+
+function sourceFiles(directory) {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name)
+    if (entry.isDirectory())
+      return entry.name === "generated" ? [] : sourceFiles(path)
+    return /\.(tsx?|css)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)
+      ? [path]
+      : []
+  })
+}
+
+for (const path of sourceFiles("src")) {
+  const lines = readFileSync(path, "utf8").split("\n")
+  lines.forEach((line, index) => {
+    for (const { label, expression } of brandOrangeText) {
+      if (expression.test(line)) {
+        failures.push(
+          `${path}:${index + 1} uses ${label} for text or an icon; use warning-text, which is 4.5:1 on light surfaces`
+        )
+      }
+    }
+  })
 }
 
 if (failures.length > 0) {

@@ -769,7 +769,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   place-items: center;
   border-radius: var(--radius-lg);
   background: color-mix(in oklch, var(--warning) 12%, transparent);
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 .auth-page-status svg {
