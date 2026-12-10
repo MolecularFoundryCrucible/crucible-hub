@@ -291,18 +291,15 @@ export function ResourceOverview({
 
   return (
     <ContentGrid variant="detailAside">
-      <ContentGridItem
-        className="order-1 @split/content:order-none"
-        span="wide"
-      >
+      <ContentGridItem span="wide">
         <ResourceSummaryCard mode={mode} resource={resource} scope={scope} />
       </ContentGridItem>
       <ContentGridItem className={detailAsideColumnClassName} span="aside">
-        <div className="order-2 min-w-0 empty:hidden">
+        <div className="min-w-0 empty:hidden">
           <IdentityCard resource={resource} />
         </div>
         {resource.kind === "dataset" ? (
-          <div className="order-3 min-w-0 empty:hidden">
+          <div className="min-w-0 empty:hidden">
             <DatasetThumbnailsCard
               canEdit={resource.capabilities?.can_edit === true}
               datasetMfid={resource.unique_id}
@@ -311,13 +308,13 @@ export function ResourceOverview({
             />
           </div>
         ) : null}
-        <div className="order-5 min-w-0 empty:hidden">
+        <div className="min-w-0 empty:hidden">
           <ResourceRelationshipManager resource={resource} scope={scope} />
         </div>
       </ContentGridItem>
       <ContentGridItem className={detailAsideColumnClassName} span="wide">
         {resource.kind === "dataset" ? (
-          <div className="order-4 min-w-0 empty:hidden">
+          <div className="min-w-0 empty:hidden">
             <DatasetFiles
               canDelete={resource.capabilities?.can_delete_files === true}
               canEdit={resource.capabilities?.can_edit === true}
@@ -325,7 +322,7 @@ export function ResourceOverview({
             />
           </div>
         ) : null}
-        <div className="order-6 min-w-0 empty:hidden">
+        <div className="min-w-0 empty:hidden">
           <ScientificMetadataEditor
             mode={mode}
             resource={resource}

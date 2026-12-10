@@ -198,27 +198,17 @@ export function ResourceOverviewPending({
         <EntityOverviewPending />
       ) : (
         <ContentGrid variant="detailAside">
-          <ContentGridItem
-            className="order-1 @split/content:order-none"
-            span="wide"
-          >
+          <ContentGridItem span="wide">
             <ResourceCardPending title="Summary" />
           </ContentGridItem>
           <ContentGridItem className={detailAsideColumnClassName} span="aside">
-            <ResourceCardPending className="order-2" title="Identity" />
-            {dataset ? (
-              <ResourceCardPending className="order-3" title="Thumbnails" />
-            ) : null}
-            <ResourceCardPending className="order-5" title="Relationships" />
+            <ResourceCardPending title="Identity" />
+            {dataset ? <ResourceCardPending title="Thumbnails" /> : null}
+            <ResourceCardPending title="Relationships" />
           </ContentGridItem>
           <ContentGridItem className={detailAsideColumnClassName} span="wide">
-            {dataset ? (
-              <ResourceCardPending className="order-4" title="Files" />
-            ) : null}
-            <ResourceCardPending
-              className="order-6"
-              title="Scientific metadata"
-            />
+            {dataset ? <ResourceCardPending title="Files" /> : null}
+            <ResourceCardPending title="Scientific metadata" />
           </ContentGridItem>
         </ContentGrid>
       )}
