@@ -69,8 +69,7 @@ export async function preloadResourceShell(
   const options = resourceSummaryQueryOptions(scope, resourceMfid)
   if (forceApiResolution) {
     await queryClient.invalidateQueries({
-      exact: true,
-      queryKey: options.queryKey,
+      queryKey: crucibleKeys.resourceDetails(scope, resourceMfid),
       refetchType: "none",
     })
     return queryClient.fetchQuery(options)
