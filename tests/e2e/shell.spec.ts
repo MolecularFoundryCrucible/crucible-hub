@@ -64,7 +64,7 @@ test("renders the desktop workspace accessibly in light and dark themes", async 
   await page.getByRole("menuitemradio", { name: "Dark" }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.keyboard.press("Escape")
-  await page.waitForTimeout(300)
+  await expect(page.getByRole("menu")).toBeHidden()
   const darkResults = await analyzeAccessibility(page)
   expect(darkResults.violations).toEqual([])
 })

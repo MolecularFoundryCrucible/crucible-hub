@@ -11,6 +11,7 @@ for (const theme of ["light", "dark"] as const) {
     }, theme)
     await page.goto("/hub/fixtures/design-system")
     await page.waitForLoadState("networkidle")
+    await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${theme}\\b`))
 
     const results = await analyzeAccessibility(page)
     expect(results.violations).toEqual([])
