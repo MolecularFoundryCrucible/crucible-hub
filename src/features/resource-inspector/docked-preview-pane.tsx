@@ -46,6 +46,7 @@ export function DockedPreviewPane() {
           label="Resize preview panel"
           maxPx={() => window.innerWidth * 0.4}
           minToken="--spacing-inspector-width-min"
+          name="preview-pane"
           onHide={(reset) => {
             const focused = document.activeElement?.role === "separator"
             reset?.()
@@ -53,7 +54,7 @@ export function DockedPreviewPane() {
             if (focused) pane.toggle.current?.focus()
           }}
           onResize={pane.resize}
-          pane={element}
+          pane={() => element.current}
           side="end"
           target={() => document.documentElement}
           variable="--preview-pane-saved"

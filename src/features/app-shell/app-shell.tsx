@@ -53,7 +53,6 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
-  SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
@@ -64,6 +63,10 @@ import { pendingDeletionRequestsCountQueryOptions } from "@/data/crucible/deleti
 import { pendingJoinRequestsCountQueryOptions } from "@/data/crucible/join-requests.queries"
 import { identityScope } from "@/data/crucible/query-keys"
 import type { IdentityScope } from "@/data/crucible/query-keys"
+import {
+  SidebarSplitter,
+  sidebarId,
+} from "@/features/app-shell/sidebar-splitter"
 import { DockedPreviewPane } from "@/features/resource-inspector/docked-preview-pane"
 import { switchDataKind } from "@/features/data/data-filter-state"
 import { RecentlyViewedScope } from "@/features/recently-viewed/recently-viewed"
@@ -172,8 +175,9 @@ export function AppShell({
         >
           <Sidebar
             aria-label="Primary navigation"
-            role="navigation"
             collapsible="icon"
+            id={sidebarId}
+            role="navigation"
           >
             <SidebarBrand />
             <SidebarContent>
@@ -453,7 +457,7 @@ export function AppShell({
               <SidebarRecentResources />
             </SidebarContent>
             <SidebarUtilities shortcuts={shortcuts} />
-            <SidebarRail />
+            <SidebarSplitter />
           </Sidebar>
           <PreviewPaneInset>
             <header className="sticky top-0 z-(--layer-navigation) flex h-app-header items-center gap-3 border-b bg-background/95 px-page-margin backdrop-blur">

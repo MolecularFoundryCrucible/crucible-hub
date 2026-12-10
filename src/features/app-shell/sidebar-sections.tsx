@@ -192,6 +192,7 @@ export function SidebarUtilities({ shortcuts }: { shortcuts: DialogHandle }) {
         {isMobile ? null : (
           <SidebarMenuItem>
             <SidebarMenuButton
+              data-sidebar-toggle=""
               onClick={toggleSidebar}
               tooltip={expanded ? "Collapse navigation" : "Expand navigation"}
             >

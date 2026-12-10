@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
-import type { RefObject } from "react"
 
 import { cn } from "@/lib/utils"
 
@@ -26,10 +25,11 @@ function endDrag(measure: SplitterMeasure) {
 /**
  * A WAI-ARIA window splitter for a pane whose width is the CSS custom property
  * `variable` on `target`. Drags write the width straight to `target` and
- * commit it on release. With `onHide`, dragging below the minimum pulls the
- * pane away (`--splitter-pull`, 0 to 1, and `data-splitter-collapsing` past
- * half the minimum, both on `target`), and releasing there or pressing Enter
- * hides it.
+ * commit it on release; `target` carries `data-splitter-dragging={name}`
+ * meanwhile. With `onHide`, dragging below the minimum pulls the pane away
+ * (`--splitter-pull`, 0 to 1, and `data-splitter-collapsing={name}` past half
+ * the minimum, both on `target`), and releasing there or pressing Enter hides
+ * it.
  */
 export function WindowSplitter({
   className,
@@ -37,6 +37,7 @@ export function WindowSplitter({
   label,
   maxPx,
   minToken,
+  name,
   onHide,
   onResize,
   pane,
@@ -51,11 +52,12 @@ export function WindowSplitter({
   maxPx: (target: HTMLElement) => number
   /** The CSS custom property holding the smallest width. */
   minToken: string
+  name: string
   /** Hides the pane; `reset` restores the width the drag started from. */
   onHide?: ((reset?: () => void) => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
-  pane: RefObject<HTMLElement | null>
+  pane: () => HTMLElement | null
   /** Which side of the splitter the pane is on. */
   side: "end" | "start"
   target: () => HTMLElement | null
@@ -70,7 +72,7 @@ export function WindowSplitter({
   }>()
 
   function measure(): SplitterMeasure | undefined {
-    const element = pane.current
+    const element = pane()
     const holder = target()
     if (!element || !holder) return undefined
     const root = getComputedStyle(document.documentElement)
@@ -89,7 +91,7 @@ export function WindowSplitter({
   }
 
   const observe = useEffectEvent(() => {
-    const element = pane.current
+    const element = pane()
     const holder = target()
     if (!element || !holder) return undefined
     const observer = new ResizeObserver(() => {
@@ -107,7 +109,7 @@ export function WindowSplitter({
     return () => observer.disconnect()
   })
 
-  useEffect(() => observe(), [pane])
+  useEffect(() => observe(), [])
 
   const grow = side === "start" ? "ArrowRight" : "ArrowLeft"
   const shrink = side === "start" ? "ArrowLeft" : "ArrowRight"
@@ -168,7 +170,7 @@ export function WindowSplitter({
         drag.current = measure()
         if (!drag.current) return
         event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current.target.setAttribute("data-splitter-dragging", "")
+        drag.current.target.setAttribute("data-splitter-dragging", name)
         setDragging(true)
       }}
       onPointerMove={(event) => {
@@ -185,7 +187,9 @@ export function WindowSplitter({
             )
           : 0
         current.target.style.setProperty("--splitter-pull", String(pull))
-        current.target.toggleAttribute("data-splitter-collapsing", pull === 1)
+        if (pull === 1)
+          current.target.setAttribute("data-splitter-collapsing", name)
+        else current.target.removeAttribute("data-splitter-collapsing")
         current.target.style.setProperty(
           variable,
           `${toRem(Math.min(size, current.maxPx), current.rem)}rem`

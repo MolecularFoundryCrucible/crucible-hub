@@ -79,6 +79,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             presentation.inspectorWidth === undefined
               ? undefined
               : `${presentation.inspectorWidth}rem`,
+          "--sidebar-saved":
+            presentation.sidebarWidth === undefined
+              ? undefined
+              : `${presentation.sidebarWidth}rem`,
         } as React.CSSProperties
       }
       suppressHydrationWarning

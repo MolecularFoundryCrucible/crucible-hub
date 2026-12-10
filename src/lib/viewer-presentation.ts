@@ -4,6 +4,7 @@ import type { WindowClass } from "./window-class"
 
 export const themeCookie = "crucible_hub_theme"
 export const sidebarCookie = "crucible_hub_sidebar"
+export const sidebarWidthCookie = "crucible_hub_sidebar_width"
 export const inspectorCookie = "crucible_hub_inspector"
 export const inspectorWidthCookie = "crucible_hub_inspector_width"
 export const groupsCookie = "crucible_hub_groups"
@@ -23,6 +24,7 @@ export type ViewerPresentation = {
   inspectorOpen: boolean
   inspectorWidth: number | undefined
   sidebarOpen: boolean
+  sidebarWidth: number | undefined
   theme: ThemeChoice
   timeZone: string | undefined
   windowClass: WindowClass
@@ -41,6 +43,7 @@ export function parseViewerPresentation(
     inspectorOpen: cookies[inspectorCookie] !== "collapsed",
     inspectorWidth: parseRemWidth(cookies[inspectorWidthCookie]),
     sidebarOpen: cookies[sidebarCookie] !== "collapsed",
+    sidebarWidth: parseRemWidth(cookies[sidebarWidthCookie]),
     theme: theme === "dark" || theme === "light" ? theme : "system",
     timeZone: isValidTimeZone(timeZone) ? timeZone : undefined,
     windowClass: isWindowClass(windowClass) ? windowClass : "expanded",

@@ -63,19 +63,19 @@ html {
     transform: translateX(50%);
   }
 
-  html[data-splitter-dragging] [data-slot="sidebar-inset"],
-  html[data-splitter-dragging] .docked-preview-pane,
-  html[data-splitter-dragging] .resource-inspector[data-docked] {
+  html[data-splitter-dragging="preview-pane"] [data-slot="sidebar-inset"],
+  html[data-splitter-dragging="preview-pane"] .docked-preview-pane,
+  html[data-splitter-dragging="preview-pane"] .resource-inspector[data-docked] {
     transition: none;
   }
 
-  html[data-splitter-dragging]:not([data-splitter-collapsing])
+  html[data-splitter-dragging="preview-pane"]:not([data-splitter-collapsing])
     :is(.docked-preview-pane[data-open], .resource-inspector[data-docked]) {
     transform: translateX(calc(var(--splitter-pull) * 2rem));
     opacity: calc(1 - var(--splitter-pull) * 0.5);
   }
 
-  html[data-splitter-collapsing]
+  html[data-splitter-collapsing="preview-pane"]
     :is(.docked-preview-pane[data-open], .resource-inspector[data-docked]) {
     transform: translateX(3rem);
     opacity: 0.3;
@@ -438,6 +438,37 @@ html {
 .window-splitter:focus-visible::before {
   width: 3px;
   background-color: var(--color-ring);
+}
+
+.window-splitter.sidebar-splitter {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  z-index: var(--layer-raised);
+  transform: translateX(50%);
+}
+
+html[data-splitter-dragging="sidebar"]
+  :is(
+    [data-slot="sidebar-gap"],
+    [data-slot="sidebar-container"],
+    [data-slot="sidebar-inner"]
+  ) {
+  transition: none;
+}
+
+html[data-splitter-dragging="sidebar"]:not([data-splitter-collapsing])
+  [data-slot="sidebar-inner"] {
+  transform: translateX(calc(var(--splitter-pull) * -1rem));
+  opacity: calc(1 - var(--splitter-pull) * 0.5);
+}
+
+html[data-splitter-collapsing="sidebar"] [data-slot="sidebar-inner"] {
+  opacity: 0.3;
+}
+
+[data-slot="sidebar-inner"] {
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
 }
 
 .group-directory-divider {
@@ -891,7 +922,15 @@ html {
   --graph-grid: color-mix(in srgb, var(--foreground) 16%, transparent);
   --graph-grid-dot: 1.25px;
   --graph-grid-size: 20px;
-  --sidebar-width: 16rem;
+  --sidebar-width-min: 14rem;
+  --sidebar-width-max: 24rem;
+  /* The sidebar's splitter saves its width inline on html, over this default. */
+  --sidebar-saved: 16rem;
+  --sidebar-width: clamp(
+    var(--sidebar-width-min),
+    var(--sidebar-saved),
+    var(--sidebar-width-max)
+  );
   /* The collapsed rail's 1px border would leave 31px for 32px icon buttons. */
   --sidebar-width-icon: calc(3rem + 1px);
   --sidebar-width-mobile: 18rem;

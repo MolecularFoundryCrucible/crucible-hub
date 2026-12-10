@@ -8,6 +8,7 @@ const defaultPresentation: ViewerPresentation = {
   inspectorOpen: true,
   inspectorWidth: undefined,
   sidebarOpen: true,
+  sidebarWidth: undefined,
   theme: "system",
   timeZone: undefined,
   windowClass: "expanded",

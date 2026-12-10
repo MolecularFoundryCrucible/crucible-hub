@@ -568,9 +568,10 @@ function CollectionBrowser({
           label={`Resize ${listLabel} list`}
           maxPx={(grid) => grid.clientWidth / 2}
           minToken="--container-group-directory-min"
+          name="group-list"
           onHide={(reset) => showList(false, reset)}
           onResize={resizeList}
-          pane={list}
+          pane={() => list.current}
           side="start"
           target={() => browser.current}
           variable="--group-list-width"

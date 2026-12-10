@@ -298,3 +298,26 @@ test("keeps the app shell when a page fails to load", async ({ page }) => {
     page.getByRole("navigation").getByRole("link", { name: "Projects" })
   ).toBeVisible()
 })
+
+test("resizes the navigation from its edge and collapses it to the icon rail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1600 })
+  await page.goto("/hub/")
+  await page.waitForLoadState("networkidle")
+  const divider = page.getByRole("separator", { name: "Resize navigation" })
+
+  await divider.focus()
+  await page.keyboard.press("End")
+  await expect(divider).toHaveAttribute("aria-valuenow", "24")
+  await page.reload()
+  await page.waitForLoadState("networkidle")
+  await expect(divider).toHaveAttribute("aria-valuenow", "24")
+
+  await divider.focus()
+  await page.keyboard.press("Enter")
+  await expect(
+    page.getByRole("button", { name: "Expand navigation" })
+  ).toBeFocused()
+  await expect(divider).toHaveCount(0)
+})
