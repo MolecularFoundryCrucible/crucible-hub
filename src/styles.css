@@ -267,9 +267,77 @@
   }
 }
 
-/* CollectionBrowser sets the saved width inline, over this default. */
+/* CollectionBrowser sets the saved width inline, over this default; the
+   divider sets the pull, 0 to 1, while it drags the list below its minimum. */
 .collection-browser {
   --group-list-width: var(--container-group-directory);
+  --group-list-pull: 0;
+}
+
+.collection-browser > .group-directory-card {
+  transition:
+    transform var(--motion-standard) var(--motion-ease-standard),
+    opacity var(--motion-standard) var(--motion-ease-standard);
+}
+
+.collection-browser[data-groups-dragging]:not([data-groups-collapsing])
+  > .group-directory-card {
+  transform: translateX(calc(var(--group-list-pull) * -2rem));
+  opacity: calc(1 - var(--group-list-pull) * 0.5);
+  transition: none;
+}
+
+.collection-browser[data-groups-collapsing] > .group-directory-card {
+  transform: translateX(-3rem);
+  opacity: 0.3;
+}
+
+.collection-browser[data-groups-transition] > .group-directory-card {
+  view-transition-name: group-list;
+}
+
+.collection-browser[data-groups-transition] > .group-directory-results {
+  view-transition-name: group-results;
+}
+
+@keyframes group-list-out {
+  to {
+    transform: translateX(-3rem);
+    opacity: 0;
+  }
+}
+
+::view-transition-group(group-list),
+::view-transition-group(group-results) {
+  animation-duration: var(--motion-standard);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
+::view-transition-group(group-results) {
+  overflow: clip;
+}
+
+::view-transition-old(group-list) {
+  animation: group-list-out var(--motion-standard) var(--motion-ease-exit) both;
+}
+
+::view-transition-new(group-list) {
+  animation: group-list-out var(--motion-standard) var(--motion-ease-enter)
+    reverse both;
+}
+
+/* The results keep their final layout and are revealed by the moving box,
+   rather than stretched from the old size. */
+::view-transition-old(group-results) {
+  display: none;
+}
+
+::view-transition-new(group-results) {
+  width: auto;
+  height: auto;
+  animation: none;
+  object-fit: none;
+  object-position: left top;
 }
 
 .group-directory-divider {
@@ -282,10 +350,6 @@
     grid-template-columns:
       clamp(var(--container-group-directory-min), var(--group-list-width), 50%)
       var(--spacing-group-divider) minmax(0, 1fr);
-  }
-
-  .collection-browser[data-groups-collapsing] > .group-directory-card {
-    opacity: 0.5;
   }
 
   /* The hit area overhangs its gap column to reach a 24px target. */
