@@ -6,7 +6,7 @@ import { anchoredOverlayMotionClassName } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 function TooltipProvider({
-  delay = 0,
+  delay = 500,
   ...props
 }: TooltipPrimitive.Provider.Props) {
   return (

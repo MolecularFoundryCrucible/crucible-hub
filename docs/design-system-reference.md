@@ -95,6 +95,7 @@ One reduced-motion block in `src/styles.css` removes movement: overlay scale and
 - `ResourceIdentity` shows the type icon, name, optional context, and optional MFID. Unnamed samples and datasets read `Untitled sample` or `Untitled dataset`; projects and instruments fall back to their ID, then MFID.
 - `PersonLink` and `ResourceIdentityLink` link every reference to a person, project, or instrument through `IdentityHoverCard`. A record's own name in its row, breadcrumbs, search results, and group headers is a plain link. Cards never hold information needed to navigate or understand the row.
 - `TruncatedText` shows cut-off text in the Hub tooltip. Native `title` tooltips are used only on `<time>`.
+- Tooltips open after 500 ms of hover and at once on keyboard focus; once one is open, the next opens at once within Base UI's 400 ms warm-up.
 - `MfidText` owns identifier typography; `MfidValue` adds copy. `MfidQrCode` renders the MFID with a quiet zone and a Print action, and the Identity card sizes it from its own width.
 - The QR scanner shows a square viewfinder framed in the `scan-frame` role, keeps scanning after an unrecognized code, and offers `IdentifierInput` as a manual fallback.
 - Timestamps display in the viewer's time zone (`Sep 6, 2026, 14:32`), formatted on the server from the `crucible_hub_time_zone` cookie, or in UTC until hydration without it. Editing uses native local date-time controls.
