@@ -89,7 +89,12 @@ export function WindowSplitter({
 }) {
   const drag = useRef<SplitterMeasure>(undefined)
   const snapTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(snapTimer.current), [])
+  useEffect(
+    () => () => {
+      if (drag.current) endDrag(drag.current)
+    },
+    []
+  )
   const [dragging, setDragging] = useState(false)
   const [position, setPosition] = useState<{
     max: number
