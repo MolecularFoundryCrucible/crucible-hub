@@ -806,7 +806,7 @@ export function sessionApiFetch(): typeof fetch {
     if (!current) throw new HubSessionError()
     if (Date.parse(current.tokens.refresh_expires_at) <= Date.now()) {
       store.sessions.delete(sessionId)
-      throw new Error("The Hub session has expired.")
+      throw new HubSessionError("The Hub session has expired.")
     }
     if (Date.parse(current.tokens.access_expires_at) <= Date.now() + 30000) {
       const accessValid =
@@ -817,7 +817,7 @@ export function sessionApiFetch(): typeof fetch {
       } else {
         try {
           const tokens = await refresh(sessionId)
-          if (!tokens) throw new Error("The Hub session has expired.")
+          if (!tokens) throw new HubSessionError("The Hub session has expired.")
         } catch (error) {
           if (!(accessValid && error instanceof CrucibleResponseError))
             throw error
@@ -832,7 +832,7 @@ export function sessionApiFetch(): typeof fetch {
       const latest = localSession(sessionId)?.tokens
       const tokens =
         latest?.access_token !== usedToken ? latest : await refresh(sessionId)
-      if (!tokens) throw new Error("The Hub session has expired.")
+      if (!tokens) throw new HubSessionError("The Hub session has expired.")
       response = await execute(tokens.access_token)
       if (response.status === 401 && !isStepUpChallenge(response)) {
         store.sessions.delete(sessionId)
@@ -876,7 +876,7 @@ export async function hubSessionAccessToken() {
   const current = localSession(sessionId)
   if (!current) throw new HubSessionError()
   if (Date.parse(current.tokens.refresh_expires_at) <= Date.now())
-    throw new Error("The Hub session has expired.")
+    throw new HubSessionError("The Hub session has expired.")
   const accessExpiresAt = Date.parse(current.tokens.access_expires_at)
   if (accessExpiresAt > Date.now() + 30000) return current.tokens.access_token
   const retryAt = current.refreshRetryAt ?? 0
@@ -885,7 +885,7 @@ export async function hubSessionAccessToken() {
     throw refreshUnavailable(retryAt - Date.now())
   }
   const refreshed = await refresh(sessionId)
-  if (!refreshed) throw new Error("The Hub session has expired.")
+  if (!refreshed) throw new HubSessionError("The Hub session has expired.")
   return refreshed.access_token
 }
 
