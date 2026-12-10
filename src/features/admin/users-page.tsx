@@ -13,6 +13,7 @@ import {
   CollectionToolbar,
 } from "@/components/crucible/collection-browser"
 import { MfidText } from "@/components/crucible/mfid-text"
+import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
 import {
@@ -454,20 +455,21 @@ function UserCollection({
                         className="identity-directory-mfid identity-directory-optional"
                         data-label="Crucible ID"
                       >
-                        <MfidText
-                          className="block truncate"
-                          title={user.unique_id}
-                          value={user.unique_id}
-                        />
+                        <TruncatedText className="block">
+                          <MfidText
+                            className="block truncate"
+                            value={user.unique_id}
+                          />
+                        </TruncatedText>
                       </TableCell>
                       <TableCell
                         className="identity-directory-email"
                         data-label="Email"
                       >
                         {user.email ? (
-                          <span className="block truncate text-body">
+                          <TruncatedText className="block truncate text-body">
                             {user.email}
-                          </span>
+                          </TruncatedText>
                         ) : (
                           <span className="text-body text-muted-foreground">
                             None

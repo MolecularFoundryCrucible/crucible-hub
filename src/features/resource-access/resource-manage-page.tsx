@@ -353,7 +353,7 @@ export function ResourceAccessCard({
   }
   if (isError) {
     return (
-      <Empty className="border">
+      <Empty className="border" role="alert">
         <EmptyHeader>
           <EmptyTitle>Access details could not be loaded</EmptyTitle>
           <EmptyDescription>
@@ -441,7 +441,7 @@ export function ResourceAccessCard({
                 const revokeBlockedReason = primaryProject
                   ? "Managed through project assignment"
                   : grant.permission === "owner"
-                    ? "The manager cannot be revoked here"
+                    ? "The owner cannot be revoked here"
                     : kind === undefined
                       ? "This grant is read-only"
                       : "Your role cannot revoke this grant"

@@ -544,7 +544,7 @@ export function CollectionLoadError({
   retry: () => void
 }) {
   return (
-    <Empty className="min-h-state border">
+    <Empty className="min-h-state border" role="alert">
       <EmptyHeader>
         <EmptyTitle>{label} could not be loaded</EmptyTitle>
         <Button onClick={retry} variant="outline">
