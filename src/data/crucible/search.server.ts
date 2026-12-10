@@ -8,6 +8,7 @@ import {
 import { formatUsername } from "@/lib/username"
 import { resourceDisplayName } from "@/lib/resource-name"
 
+import { CrucibleResponseError } from "../../server/crucible/request-error.server"
 import { createCrucibleClient } from "../../server/crucible/client.server"
 import { crucibleRequestSignal } from "../../server/crucible/request-signal.server"
 import type { FixtureScenario } from "./fixture-scenarios"
@@ -447,19 +448,18 @@ type SearchKindRequest = (
 ) => Promise<SearchOutcome>
 
 function searchOutcome<T>(
-  data:
-    | {
-        items: T[]
-        total?: number | null | undefined
-      }
-    | undefined,
-  message: string,
+  result: {
+    data?: { items: T[]; total?: number | null | undefined }
+    error?: unknown
+    response: Response
+  },
   map: (item: T) => WorkspaceSearchResult
 ): SearchOutcome {
-  if (!data) throw new Error(message)
+  if (!result.data)
+    throw new CrucibleResponseError(result.response, result.error)
   return {
-    items: data.items.map(map),
-    total: data.total ?? null,
+    items: result.data.items.map(map),
+    total: result.data.total ?? null,
   }
 }
 
@@ -478,7 +478,8 @@ const kindSearches: Record<
         },
         signal,
       })
-      if (!result.data) throw new Error("people browse failed")
+      if (!result.data)
+        throw new CrucibleResponseError(result.response, result.error)
       return {
         items: result.data.items.map(personResult),
         total: result.data.total ?? null,
@@ -495,7 +496,8 @@ const kindSearches: Record<
         },
         signal,
       })
-      if (!result.data) throw new Error("people search failed")
+      if (!result.data)
+        throw new CrucibleResponseError(result.response, result.error)
       const items = result.data.items.map(personResult)
       return { items, total: items.length }
     },
@@ -503,143 +505,115 @@ const kindSearches: Record<
   project: {
     browse: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/projects", {
-            params: { query: { limit: input.limit } },
-            signal,
-          })
-        ).data,
-        "project browse failed",
+        await client.GET("/projects", {
+          params: { query: { limit: input.limit } },
+          signal,
+        }),
         projectResult
       ),
     search: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/projects/search", {
-            params: {
-              query: {
-                affiliation:
-                  input.affiliation === "owner" ? ["owner"] : undefined,
-                limit: input.limit,
-                q: input.query,
-              },
+        await client.GET("/projects/search", {
+          params: {
+            query: {
+              affiliation:
+                input.affiliation === "owner" ? ["owner"] : undefined,
+              limit: input.limit,
+              q: input.query,
             },
-            signal,
-          })
-        ).data,
-        "project search failed",
+          },
+          signal,
+        }),
         projectResult
       ),
   },
   instrument: {
     browse: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/instruments", {
-            params: { query: { limit: input.limit } },
-            signal,
-          })
-        ).data,
-        "instrument browse failed",
+        await client.GET("/instruments", {
+          params: { query: { limit: input.limit } },
+          signal,
+        }),
         instrumentResult
       ),
     search: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/instruments/search", {
-            params: {
-              query: {
-                affiliation:
-                  input.affiliation === "owner" ? ["owner"] : undefined,
-                include_owner: false,
-                limit: input.limit,
-                q: input.query,
-              },
+        await client.GET("/instruments/search", {
+          params: {
+            query: {
+              affiliation:
+                input.affiliation === "owner" ? ["owner"] : undefined,
+              include_owner: false,
+              limit: input.limit,
+              q: input.query,
             },
-            signal,
-          })
-        ).data,
-        "instrument search failed",
+          },
+          signal,
+        }),
         instrumentResult
       ),
   },
   sample: {
     browse: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/samples", {
-            params: {
-              query: {
-                limit: input.limit,
-                project_mfid: input.projectMfid,
-                project_scope: input.projectMfid ? "all" : undefined,
-              },
+        await client.GET("/samples", {
+          params: {
+            query: {
+              limit: input.limit,
+              project_mfid: input.projectMfid,
+              project_scope: input.projectMfid ? "all" : undefined,
             },
-            signal,
-          })
-        ).data,
-        "sample browse failed",
+          },
+          signal,
+        }),
         sampleResult
       ),
     search: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/samples/search", {
-            params: {
-              query: {
-                affiliation: input.affiliation
-                  ? [input.affiliation]
-                  : undefined,
-                limit: input.limit,
-                project_mfid: input.projectMfid,
-                project_scope: input.projectMfid ? "all" : undefined,
-                q: input.query,
-              },
+        await client.GET("/samples/search", {
+          params: {
+            query: {
+              affiliation: input.affiliation ? [input.affiliation] : undefined,
+              limit: input.limit,
+              project_mfid: input.projectMfid,
+              project_scope: input.projectMfid ? "all" : undefined,
+              q: input.query,
             },
-            signal,
-          })
-        ).data,
-        "sample search failed",
+          },
+          signal,
+        }),
         sampleResult
       ),
   },
   dataset: {
     browse: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/datasets", {
-            params: {
-              query: {
-                limit: input.limit,
-                project_mfid: input.projectMfid,
-                project_scope: input.projectMfid ? "all" : undefined,
-              },
+        await client.GET("/datasets", {
+          params: {
+            query: {
+              limit: input.limit,
+              project_mfid: input.projectMfid,
+              project_scope: input.projectMfid ? "all" : undefined,
             },
-            signal,
-          })
-        ).data,
-        "dataset browse failed",
+          },
+          signal,
+        }),
         datasetResult
       ),
     search: async (client, input, signal) =>
       searchOutcome(
-        (
-          await client.GET("/datasets/search", {
-            params: {
-              query: {
-                affiliation: input.affiliation
-                  ? [input.affiliation]
-                  : undefined,
-                limit: input.limit,
-                project_mfid: input.projectMfid,
-                project_scope: input.projectMfid ? "all" : undefined,
-                q: input.query,
-              },
+        await client.GET("/datasets/search", {
+          params: {
+            query: {
+              affiliation: input.affiliation ? [input.affiliation] : undefined,
+              limit: input.limit,
+              project_mfid: input.projectMfid,
+              project_scope: input.projectMfid ? "all" : undefined,
+              q: input.query,
             },
-            signal,
-          })
-        ).data,
-        "dataset search failed",
+          },
+          signal,
+        }),
         datasetResult
       ),
   },
@@ -687,6 +661,16 @@ export async function searchWorkspace(
     return group(kind, outcome.items, outcome.total)
   })
   const settled = await Promise.allSettled(requests)
+  for (const result of settled) {
+    if (
+      result.status === "rejected" &&
+      (signal.aborted ||
+        (result.reason instanceof CrucibleResponseError &&
+          result.reason.status === 401))
+    ) {
+      throw result.reason
+    }
+  }
   return {
     query: input.query,
     groups: input.kinds.map((kind, index) => {
@@ -720,7 +704,7 @@ export async function searchWorkspaceMetadata(
     signal: crucibleRequestSignal(requestSignal),
   })
   if (!result.data) {
-    throw new Error("scientific metadata search failed")
+    throw new CrucibleResponseError(result.response, result.error)
   }
 
   const items = result.data.items
