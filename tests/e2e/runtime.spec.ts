@@ -125,7 +125,7 @@ test("explains each sign-in error reason", async ({ page }) => {
   await expect(
     page.getByText("You are still signed in as before.")
   ).toBeVisible()
-  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0)
   await expect(
     page.getByRole("button", { name: "Return to Crucible Hub" })
   ).toBeVisible()
@@ -137,13 +137,13 @@ test("explains each sign-in error reason", async ({ page }) => {
   await expect(
     page.getByText("You are still signed in as before.")
   ).toBeVisible()
-  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Retry" })).toHaveCount(0)
 
   await page.goto("/hub/auth/error?reason=unavailable")
   await expect(
     page.getByRole("heading", { name: "Sign-in is unavailable" })
   ).toBeVisible()
-  await expect(page.getByRole("button", { name: "Try again" })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: "Retry" })).toHaveAttribute(
     "href",
     "/hub/auth/sign-in"
   )

@@ -54,7 +54,7 @@ function SignInError() {
             render={<a href="/hub/auth/sign-in" />}
             size="lg"
           >
-            Try again
+            Retry
           </Button>
         ) : null}
         <Button

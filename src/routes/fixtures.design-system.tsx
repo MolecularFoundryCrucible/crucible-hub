@@ -595,7 +595,7 @@ function ErrorFixture() {
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button>Try again</Button>
+            <Button>Retry</Button>
           </EmptyContent>
         </Empty>
       </CardContent>

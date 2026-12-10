@@ -52,6 +52,12 @@ export default [
           message:
             "Field ids repeat across forms on one page; use fieldControlId(field).",
         },
+        {
+          selector:
+            "Literal[value='Try again'], JSXText[value=/^\\s*Try again\\s*$/]",
+          message:
+            "A button that repeats a failed request reads Retry; Try again is for sentences.",
+        },
       ],
     },
   },

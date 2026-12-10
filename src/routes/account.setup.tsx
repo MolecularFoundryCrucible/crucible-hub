@@ -56,7 +56,7 @@ function AccountSetupPage() {
           size="lg"
           variant="outline"
         >
-          Try again
+          Retry
         </Button>
       </AuthPage>
     )

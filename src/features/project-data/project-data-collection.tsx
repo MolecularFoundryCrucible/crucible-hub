@@ -829,7 +829,7 @@ function ProjectDataLoadError({
           <EmptyTitle>{message}</EmptyTitle>
           {forbidden ? null : (
             <Button onClick={retry} variant="outline">
-              Try again
+              Retry
             </Button>
           )}
         </EmptyHeader>

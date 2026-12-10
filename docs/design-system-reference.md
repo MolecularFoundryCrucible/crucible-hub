@@ -229,6 +229,7 @@ Behavior is in [decision 0026](../decisions/0026-explore-bounded-resource-graphs
 - Paginated collections show loaded and total counts, auto-load near the end with a `Load more` fallback, stop on error while keeping loaded rows, and offer Back to top.
 - Placeholder data never bridges incompatible ownership, filter, scope, type, status, or search contexts.
 - Errors stay in their panel, row, file, dialog, or field, formatted by the shared safe formatter so correlation references remain. Route error boundaries keep the nearest stable shell and reload the document on Vite preload errors.
+- A button that repeats a failed request reads `Retry` or `Retry <thing>`; sentences around it say "Try again". Lint rejects `Try again` as a label.
 - Toasts acknowledge short completed mutations whose result is already visible. Validation, errors, warnings, progress, destructive outcomes, partial completion, one-time credentials, and copy feedback stay inline.
 
 ## Accessibility and validation

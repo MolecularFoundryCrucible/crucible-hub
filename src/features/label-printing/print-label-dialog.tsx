@@ -186,7 +186,7 @@ function PrintLabelDialogContent({
                   type="button"
                   variant="outline"
                 >
-                  Try again
+                  Retry
                 </Button>
               </div>
             ) : (

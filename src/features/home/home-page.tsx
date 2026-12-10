@@ -253,7 +253,7 @@ export function HomePage() {
                       size="sm"
                       variant="outline"
                     >
-                      Try again
+                      Retry
                     </Button>
                   </div>
                 )}

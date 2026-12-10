@@ -29,7 +29,7 @@ function PageLoadError({ error, info }: ErrorComponentProps) {
           }
           void router.invalidate()
         }}
-        retryLabel={report.reloadRequired ? "Reload page" : "Try again"}
+        retryLabel={report.reloadRequired ? "Reload page" : "Retry"}
         role="alert"
         title="This page could not be loaded"
       />
@@ -73,7 +73,7 @@ function ReportedRootError({ error, info }: ErrorComponentProps) {
           }}
           variant="outline"
         >
-          {report.reloadRequired ? "Reload page" : "Try again"}
+          {report.reloadRequired ? "Reload page" : "Retry"}
         </Button>
       </div>
     </main>

@@ -29,6 +29,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Searching a filter's values stops loading pages after a few and offers Load more.
 - Saving scientific metadata after an edit conflict loads the latest version.
 - The default data view preference applies to every way into Data and project data, not only the sidebar's Data link.
+- Buttons that repeat a failed request read Retry everywhere.
 - Recently viewed waits for your recording preference before recording a visit.
 - The lineage graph no longer shows Graph unavailable while a resource loads.
 - Left and right arrow navigation between records works while a preview is docked, and creation pages no longer offer record shortcuts.

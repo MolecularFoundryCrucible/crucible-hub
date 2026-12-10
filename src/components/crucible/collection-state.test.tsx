@@ -23,7 +23,7 @@ describe("CollectionUpdateError", () => {
     expect(screen.getByRole("alert").textContent).toContain(
       "Projects could not be refreshed"
     )
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     expect(retry).toHaveBeenCalledOnce()
   })
 })

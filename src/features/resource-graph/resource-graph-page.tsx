@@ -324,7 +324,7 @@ export function ResourceGraphPage({
           type="button"
           variant="outline"
         >
-          Try again
+          Retry
         </Button>
       </Empty>
     )
@@ -361,7 +361,7 @@ export function ResourceGraphPage({
             type="button"
             variant="outline"
           >
-            Try again
+            Retry
           </Button>
         </div>
       ) : null}
@@ -380,7 +380,7 @@ export function ResourceGraphPage({
             type="button"
             variant="outline"
           >
-            Try again
+            Retry
           </Button>
         </div>
       ) : null}
