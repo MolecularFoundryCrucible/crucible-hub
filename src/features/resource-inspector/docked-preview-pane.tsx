@@ -50,7 +50,8 @@ export function DockedPreviewPane() {
           minToken="--spacing-inspector-width-min"
           name="preview-pane"
           onHide={(drag) => {
-            const focused = document.activeElement?.role === "separator"
+            const focused =
+              document.activeElement?.getAttribute("role") === "separator"
             flushSync(() => pane.setOpen(false))
             drag?.end()
             if (drag)

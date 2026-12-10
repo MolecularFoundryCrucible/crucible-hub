@@ -35,7 +35,8 @@ export function SidebarSplitter() {
       minToken="--sidebar-width-min"
       name="sidebar"
       onHide={(drag) => {
-        const focused = document.activeElement?.role === "separator"
+        const focused =
+          document.activeElement?.getAttribute("role") === "separator"
         flushSync(() => setOpen(false))
         drag?.end()
         if (drag) setTimeout(drag.restore, motionDuration("--motion-standard"))
