@@ -40,7 +40,10 @@ export function AuthPage({
                 <SignInFailureIcon />
               </span>
             ) : null}
-            <CardTitle className={error ? undefined : "auth-page-title"}>
+            <CardTitle
+              className={error ? undefined : "auth-page-title"}
+              render={<div />}
+            >
               {!error ? <BrandMark className="auth-page-mark" /> : null}
               <h1 className="text-title-page">{title}</h1>
             </CardTitle>

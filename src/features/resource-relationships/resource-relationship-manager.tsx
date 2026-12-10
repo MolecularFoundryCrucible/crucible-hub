@@ -144,9 +144,7 @@ export function ResourceRelationshipManager({
   return (
     <Card>
       <CardHeader>
-        <CardTitle aria-level={2} role="heading">
-          Relationships
-        </CardTitle>
+        <CardTitle>Relationships</CardTitle>
         <CardAction>
           <div className="flex items-center gap-1">
             {canManage ? (
