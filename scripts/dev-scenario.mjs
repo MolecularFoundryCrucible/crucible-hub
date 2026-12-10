@@ -43,6 +43,7 @@ for (const key of [
   "NODE_ENV",
 ]) {
   delete environment[key]
+  delete environment[`${key}_FILE`]
 }
 
 function scenarioCredentials() {
