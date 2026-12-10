@@ -9,6 +9,7 @@ import type { SystemStatus } from "./system-status"
 import { readWorkspaceConfiguration } from "./workspace-config.server"
 
 const CACHE_TTL_MS = 15_000
+const MIN_REFRESH_MS = 5_000
 let cachedStatus: { status: SystemStatus; expiresAt: number } | null = null
 
 function hubStatus(): SystemStatus["hub"] {
@@ -72,8 +73,9 @@ export async function readSystemStatus(
   bypassCache = false
 ): Promise<SystemStatus> {
   const now = Date.now()
-  if (!bypassCache && cachedStatus && now < cachedStatus.expiresAt) {
-    return cachedStatus.status
+  if (cachedStatus && now < cachedStatus.expiresAt) {
+    const age = now - (cachedStatus.expiresAt - CACHE_TTL_MS)
+    if (!bypassCache || age < MIN_REFRESH_MS) return cachedStatus.status
   }
 
   const configuration = readStatusConfiguration()

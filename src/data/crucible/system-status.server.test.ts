@@ -13,6 +13,7 @@ describe("system-status server source", () => {
 
   afterEach(() => {
     clearSystemStatusCache()
+    vi.useRealTimers()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
@@ -75,6 +76,7 @@ describe("system-status server source", () => {
       )
     )
 
+    clearSystemStatusCache()
     const degraded = await readSystemStatus(undefined, true)
 
     expect(degraded.status).toBe("degraded")
@@ -176,6 +178,11 @@ describe("system-status server source", () => {
     expect(second.api.version).toBe("1.0.1")
     expect(callCount).toBe(1)
 
+    const throttled = await readSystemStatus(undefined, true)
+    expect(throttled.api.version).toBe("1.0.1")
+    expect(callCount).toBe(1)
+
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 6_000 })
     const third = await readSystemStatus(undefined, true)
     expect(third.api.version).toBe("1.0.2")
     expect(callCount).toBe(2)
