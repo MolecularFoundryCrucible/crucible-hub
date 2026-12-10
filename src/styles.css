@@ -253,6 +253,14 @@
   display: none;
 }
 
+.collection-browser[data-groups-hidden] > .group-directory-card {
+  display: none;
+}
+
+.collection-browser[data-groups-hidden] .group-directory-bar {
+  display: flex;
+}
+
 /* The list's field icon turns into the hide icon it acts as. */
 .group-list-toggle-field {
   display: contents;
@@ -405,13 +413,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .collection-browser[data-groups-hidden] > .group-directory-card,
   .collection-browser[data-groups-hidden] > .group-directory-divider {
     display: none;
-  }
-
-  .collection-browser[data-groups-hidden] .group-directory-bar {
-    display: flex;
   }
 }
 

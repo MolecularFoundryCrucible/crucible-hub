@@ -82,7 +82,6 @@ test("resizes and hides the side-by-side group list from its divider", async ({
   await page.reload()
   await page.waitForLoadState("networkidle")
   await expect(divider).toHaveAttribute("aria-valuenow", "50")
-  await groups.getByRole("button", { name: /post-cycle-mapping/ }).click()
   await divider.focus()
   await page.keyboard.press("Enter")
   await expect(

@@ -370,7 +370,7 @@ function CollectionBrowser({
     <CollectionGroupContext.Provider value={selected ? field : undefined}>
       <div
         className="collection-browser grid min-w-0 items-start gap-4"
-        data-groups-hidden={(selected && hidden) || undefined}
+        data-groups-hidden={hidden || undefined}
         data-groups-reopened={reopened || undefined}
         data-selected={selected || undefined}
         ref={browser}
@@ -390,37 +390,31 @@ function CollectionBrowser({
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {selected ? (
-                <Tooltip>
-                  <TooltipTrigger
-                    render={
-                      <Button
-                        aria-controls={listId}
-                        aria-expanded
-                        aria-label={`Hide ${listLabel}`}
-                        className="group-list-toggle"
-                        onClick={() => showList(false)}
-                        size="icon-xs"
-                        type="button"
-                        variant="outline"
-                      />
-                    }
-                  >
-                    <span className="group-list-toggle-field">
-                      <FacetFieldIcon field={field} />
-                    </span>
-                    <HideGroupsIcon
-                      aria-hidden="true"
-                      className="group-list-toggle-hide size-4"
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-controls={listId}
+                      aria-expanded
+                      aria-label={`Hide ${listLabel}`}
+                      className="group-list-toggle"
+                      onClick={() => showList(false)}
+                      size="icon-xs"
+                      type="button"
+                      variant="outline"
                     />
-                  </TooltipTrigger>
-                  <TooltipContent>Hide {listLabel}</TooltipContent>
-                </Tooltip>
-              ) : (
-                <span className="entity-icon-well entity-icon-well-sm">
-                  <FacetFieldIcon field={field} />
-                </span>
-              )}
+                  }
+                >
+                  <span className="group-list-toggle-field">
+                    <FacetFieldIcon field={field} />
+                  </span>
+                  <HideGroupsIcon
+                    aria-hidden="true"
+                    className="group-list-toggle-hide size-4"
+                  />
+                </TooltipTrigger>
+                <TooltipContent>Hide {listLabel}</TooltipContent>
+              </Tooltip>
               <span>{title}</span>
             </CardTitle>
           </CardHeader>
@@ -571,33 +565,31 @@ function CollectionBrowser({
           controls={listId}
           label={`Resize ${listLabel} list`}
           list={list}
-          onHide={selected ? (reset) => showList(false, reset) : undefined}
+          onHide={(reset) => showList(false, reset)}
           onResize={resizeList}
         />
         <div className="group-directory-results flex min-w-0 flex-col gap-3">
-          {selected ? (
-            <div className="group-directory-bar flex-wrap items-center gap-x-3 gap-y-2">
-              <Button
-                aria-controls={listId}
-                aria-expanded={false}
-                onClick={() => showList(true)}
-                ref={showButton}
-                type="button"
-                variant="outline"
-              >
-                <ShowGroupsIcon aria-hidden="true" data-icon="inline-start" />
-                Show {listLabel}
-              </Button>
-              <GroupSwitcher
-                field={field}
-                items={items}
-                onSelect={onSelect}
-                query={query}
-                selection={selection}
-                selectionLabel={selectionLabel}
-              />
-            </div>
-          ) : null}
+          <div className="group-directory-bar flex-wrap items-center gap-x-3 gap-y-2">
+            <Button
+              aria-controls={listId}
+              aria-expanded={false}
+              onClick={() => showList(true)}
+              ref={showButton}
+              type="button"
+              variant="outline"
+            >
+              <ShowGroupsIcon aria-hidden="true" data-icon="inline-start" />
+              Show {listLabel}
+            </Button>
+            <GroupSwitcher
+              field={field}
+              items={items}
+              onSelect={onSelect}
+              query={query}
+              selection={selection}
+              selectionLabel={selectionLabel}
+            />
+          </div>
           {selected ? (
             children
           ) : (
@@ -645,13 +637,18 @@ function GroupSwitcher({
   const index = items.findIndex((bucket) =>
     sameSelection(selection, bucketSelection(bucket))
   )
-  const current: WorkspaceFacetBucket = items[index] ?? {
-    count: 0,
-    value: selection.kind === "value" ? selection.value : null,
-  }
-  const label = facetBucketLabel(current, field)
+  const chosen = selection.kind !== "all"
+  const current: WorkspaceFacetBucket | null = chosen
+    ? (items[index] ?? {
+        count: 0,
+        value: selection.kind === "value" ? selection.value : null,
+      })
+    : null
+  const label = current
+    ? facetBucketLabel(current, field)
+    : `Choose ${indefiniteArticle(selectionLabel)} ${selectionLabel}`
   const previous = index > 0 ? items[index - 1] : undefined
-  const next = index >= 0 ? items[index + 1] : undefined
+  const next = index >= 0 || !chosen ? items[index + 1] : undefined
   const canLoadNext = index === items.length - 1 && query.hasNextPage
 
   async function goNext() {
@@ -687,13 +684,19 @@ function GroupSwitcher({
         value={current}
       >
         <ComboboxTrigger
-          aria-label={`${capitalize(selectionLabel)}: ${label}`}
+          aria-label={
+            current ? `${capitalize(selectionLabel)}: ${label}` : label
+          }
           className="min-w-0 justify-between text-left"
-          render={<Button size="list-item" type="button" variant="outline" />}
+          render={<Button type="button" variant="outline" />}
         >
           <span className="flex min-w-0 items-center gap-2">
-            <FacetFieldIcon bucket={current} field={field} />
-            <span className={groupNameWrap(field)}>{label}</span>
+            <FacetFieldIcon bucket={current ?? undefined} field={field} />
+            <span
+              className={cn("truncate", !current && "text-muted-foreground")}
+            >
+              {label}
+            </span>
           </span>
         </ComboboxTrigger>
         <ComboboxContent className="min-w-80">
