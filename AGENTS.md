@@ -79,8 +79,6 @@ A proposal or unmerged API contract is not accepted behavior.
 
 ## Recurring mistakes
 
-Each of these produced more than one review finding.
-
 - Server functions never forward browser-sent authority: `createCrucibleClient` refuses elevated authority unless the server-side Administrator view is on, so do not bypass it.
 - Normalize external input before validating it: resolve a return-to path with `new URL` and check the resolved path, and decode cookie values with `decodeCookieValue`, never a bare `decodeURIComponent`.
 - A read that must reach the API, such as after a `412` or a QR scan, passes `staleTime: 0` or invalidates first; otherwise `fetchQuery` returns cached data within the global 30-second stale time.

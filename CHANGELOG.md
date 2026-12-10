@@ -22,6 +22,7 @@ The public surface that versions protect is shareable URLs and their search para
 - A malformed cookie set by another site on the same domain no longer breaks the page.
 - Quick Search shows an error when the search fails instead of spinning.
 - Project groups and facet counts keep the active sample type and session filters.
+- Searching a filter's values stops loading pages after a few and offers Load more.
 - Saving scientific metadata after an edit conflict loads the latest version.
 - Recently viewed waits for your recording preference before recording a visit.
 - The lineage graph no longer shows Graph unavailable while a resource loads.
