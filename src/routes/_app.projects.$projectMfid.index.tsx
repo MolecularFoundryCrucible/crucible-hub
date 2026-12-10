@@ -1,5 +1,5 @@
 import { privilegeModeFromScope } from "@/data/crucible/query-keys"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import {
   datasetFiltersForGroup,
   projectDatasetBrowseOptions,
@@ -7,6 +7,8 @@ import {
   resolveCollectionBrowse,
   sampleFiltersForGroup,
 } from "@/data/crucible/collection-browse"
+import { defaultDataKind } from "@/features/data/data-filter-state"
+import { loadDefaultRecordKind } from "@/features/preferences/data-group-by"
 import { resolveProjectDataFilters } from "@/features/project-data/project-data-filter-state"
 import {
   dataPageLimit,
@@ -37,7 +39,7 @@ export const Route = createFileRoute("/_app/projects/$projectMfid/")({
     groupValueSet: search.groupValueSet,
     instrumentMfid: search.instrumentMfid,
     instrumentMfidIsNull: search.instrumentMfidIsNull,
-    kind: search.kind ?? "samples",
+    kind: search.kind,
     measurement: search.measurement,
     measurementIsNull: search.measurementIsNull,
     measurementSet: search.measurementSet,
@@ -57,13 +59,28 @@ export const Route = createFileRoute("/_app/projects/$projectMfid/")({
     visibility: search.visibility,
     view: search.view,
   }),
-  loader: async ({ cause, context, deps, parentMatchPromise }) => {
-    if (cause === "stay") return
+  loader: async ({ cause, context, deps, params, parentMatchPromise }) => {
     const project = (await parentMatchPromise).loaderData
     if (!project?.isProject || !project.projectMfid) return
+    if (
+      !deps.kind &&
+      defaultDataKind(
+        deps,
+        await loadDefaultRecordKind(context.queryClient, project.scope)
+      ) === "datasets"
+    ) {
+      throw redirect({
+        params,
+        replace: true,
+        search: (previous) => ({ ...previous, kind: "datasets" }),
+        to: "/projects/$projectMfid",
+      })
+    }
+    if (cause === "stay") return
+    const kind = deps.kind ?? "samples"
     const resolution = resolveProjectDataFilters(
       deps,
-      deps.kind,
+      kind,
       project.defaultSort?.data,
       {
         elevated: privilegeModeFromScope(project.scope) === "elevated",
@@ -71,7 +88,7 @@ export const Route = createFileRoute("/_app/projects/$projectMfid/")({
       }
     )
     if (!resolution.valid) return
-    if (deps.kind === "samples") {
+    if (kind === "samples") {
       const browse = resolveCollectionBrowse(
         deps,
         projectSampleBrowseOptions,

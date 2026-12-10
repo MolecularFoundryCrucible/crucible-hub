@@ -77,7 +77,7 @@ function NewDatasetPage() {
   const loaderData = Route.useLoaderData()
 
   if (!account.capabilities.can_create_dataset) {
-    return <Navigate replace search={{}} to="/data" />
+    return <Navigate replace search={{ kind: "datasets" }} to="/data" />
   }
 
   return (

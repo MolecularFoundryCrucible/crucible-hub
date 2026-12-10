@@ -173,7 +173,7 @@ export function ResourceWorkspace({
                             kind:
                               resourceKind === "dataset"
                                 ? "datasets"
-                                : undefined,
+                                : "samples",
                             sampleCursor: undefined,
                           }
                     }

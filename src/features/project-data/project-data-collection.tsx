@@ -764,7 +764,7 @@ function ProjectDataTypeFilters({
             groupValue: undefined,
             groupValueIsNull: undefined,
             groupValueSet: undefined,
-            kind: nextKind === "samples" ? undefined : nextKind,
+            kind: nextKind,
             measurement:
               nextKind === "samples" ? undefined : previous.measurement,
             measurementIsNull:

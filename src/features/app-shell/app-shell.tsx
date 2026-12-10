@@ -243,7 +243,7 @@ export function AppShell({
                                   pathname === "/data"
                                     ? (prev: Record<string, unknown>) =>
                                         switchDataKind(prev, "samples")
-                                    : {}
+                                    : { kind: "samples" }
                                 }
                                 to="/data"
                               />

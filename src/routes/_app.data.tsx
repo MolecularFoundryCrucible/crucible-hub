@@ -1,10 +1,11 @@
 import { privilegeModeFromScope } from "@/data/crucible/query-keys"
 import { loadIncludePublicByDefault } from "@/hooks/public-data"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { resourcePreviewSearchSchema } from "@/data/crucible/resource-preview-search"
 import {
   collectionQueryFilters,
   dataSearchSchema,
+  defaultDataKind,
   resolveDataFilters,
 } from "@/features/data/data-filter-state"
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/data/crucible/collection-browse"
 import {
   loadDataGroupBy,
+  loadDefaultRecordKind,
   loadDefaultSort,
 } from "@/features/preferences/data-group-by"
 import { DataRoutePending, DataPage } from "@/features/data/data-page"
@@ -68,11 +70,20 @@ export const Route = createFileRoute("/_app/data")({
   loader: async ({ cause, context, deps, parentMatchPromise }) => {
     const source = (await parentMatchPromise).loaderData
     if (!source || source.status === "unavailable") return
-    const [groupBy, defaultSort, includePublicByDefault] = await Promise.all([
-      loadDataGroupBy(context.queryClient, source.scope),
-      loadDefaultSort(context.queryClient, source.scope),
-      loadIncludePublicByDefault(context.queryClient, source.scope),
-    ])
+    const [groupBy, defaultSort, includePublicByDefault, defaultKind] =
+      await Promise.all([
+        loadDataGroupBy(context.queryClient, source.scope),
+        loadDefaultSort(context.queryClient, source.scope),
+        loadIncludePublicByDefault(context.queryClient, source.scope),
+        loadDefaultRecordKind(context.queryClient, source.scope),
+      ])
+    if (!deps.kind && defaultDataKind(deps, defaultKind) === "datasets") {
+      throw redirect({
+        replace: true,
+        search: (previous) => ({ ...previous, kind: "datasets" }),
+        to: "/data",
+      })
+    }
     const resolution = resolveDataFilters(deps, defaultSort?.data)
     if (!resolution.valid) {
       return { dataGroupBy: groupBy, defaultSort, includePublicByDefault }

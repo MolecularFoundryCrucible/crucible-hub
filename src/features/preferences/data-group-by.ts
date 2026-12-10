@@ -29,6 +29,16 @@ export function useDataGroupBy(loaded: DataGroupBy | undefined) {
   return preferencesLoaded ? preferences.hub?.data_group_by : loaded
 }
 
+export async function loadDefaultRecordKind(
+  queryClient: QueryClient,
+  scope: IdentityScope
+): Promise<AccountPreferences["default_record_kind"]> {
+  const document = await queryClient
+    .ensureQueryData(accountPreferencesQueryOptions(scope))
+    .catch(() => undefined)
+  return document?.preferences.default_record_kind
+}
+
 export async function loadDefaultSort(
   queryClient: QueryClient,
   scope: IdentityScope

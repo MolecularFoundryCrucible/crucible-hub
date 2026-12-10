@@ -185,7 +185,7 @@ export function SampleCreationForm({
   const discard = useDiscardProtection(
     () => form.state.isDirty && !createdSample,
     () => {
-      void navigate({ to: "/data" })
+      void navigate({ search: { kind: "samples" }, to: "/data" })
     },
     true
   )

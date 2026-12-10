@@ -54,7 +54,20 @@ export function EntityWorkspacePending({
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
-            <BreadcrumbLink render={<Link to={root.to} />}>
+            <BreadcrumbLink
+              render={
+                root.to === "/data" ? (
+                  <Link
+                    search={{
+                      kind: kind === "dataset" ? "datasets" : "samples",
+                    }}
+                    to="/data"
+                  />
+                ) : (
+                  <Link to={root.to} />
+                )
+              }
+            >
               {root.label}
             </BreadcrumbLink>
           </BreadcrumbItem>

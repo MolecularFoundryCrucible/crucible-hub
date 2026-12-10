@@ -51,7 +51,7 @@ function NewSamplePage() {
   const { data: account } = useSuspenseQuery(accountQueryOptions(scope))
   const { initialProject } = Route.useLoaderData()
   if (!account.capabilities.can_create_sample) {
-    return <Navigate replace search={{}} to="/data" />
+    return <Navigate replace search={{ kind: "samples" }} to="/data" />
   }
   return <SampleCreationForm initialProject={initialProject} scope={scope} />
 }
