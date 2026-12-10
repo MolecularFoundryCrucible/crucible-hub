@@ -39,6 +39,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Buttons keep keyboard focus while their request runs, and a failed download shows its reason in the button tooltip.
 - Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
 - Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
+- Release and main-branch images publish only after CI passes on the same commit.
 - Main-branch images link the footer to their commit instead of a nonexistent `vmain` tag, and the container health check follows `PORT`.
 
 ## 1.9.2 - 2026-12-07
