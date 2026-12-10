@@ -179,7 +179,7 @@ function QuickSearchControl({
     normalizedQuery !== debouncedQuery
   const searching =
     normalizedQuery.length >= searchMinQueryLength &&
-    (waitingForDebounce || result.isPending || !response)
+    (waitingForDebounce || result.isPending || (!result.isError && !response))
   const partialFailure = response?.groups.some((group) => group.error) ?? false
 
   useEffect(() => {
