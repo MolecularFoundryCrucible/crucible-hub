@@ -1,6 +1,7 @@
 import { InlineError } from "@/components/crucible/form-error"
 import { entryActions } from "@/data/crucible/entry-capabilities"
 import { useState } from "react"
+import { useExitSafeValue } from "@/hooks/use-exit-safe"
 import { resourceDetailDisplayName } from "@/lib/resource-name"
 import {
   useQuery,
@@ -193,7 +194,9 @@ export function ResourceAccessCard({
     refetch,
   } = useQuery(resourceAccessQueryOptions(scope, resource.unique_id))
   const [addOpen, setAddOpen] = useState(false)
-  const [pendingPublic, setPendingPublic] = useState<boolean>()
+  const [requestedPublic, setPendingPublic] = useState<boolean>()
+  const publicExit = useExitSafeValue(requestedPublic)
+  const pendingPublic = publicExit.value
   const [changingPublic, setChangingPublic] = useState(false)
   const [removeDialogOpen, setRemoveDialogOpen] = useState(false)
   const [error, setError] = useState<{
@@ -637,7 +640,8 @@ export function ResourceAccessCard({
           if (pendingPublic !== undefined)
             void changePublicAccess(pendingPublic)
         }}
-        open={pendingPublic !== undefined}
+        onOpenChangeComplete={publicExit.onOpenChangeComplete}
+        open={requestedPublic !== undefined}
         pending={mutationPending}
         pendingLabel={
           pendingPublic ? "Publishing resource" : "Making resource private"
