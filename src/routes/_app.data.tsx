@@ -69,19 +69,9 @@ export const Route = createFileRoute("/_app/data")({
     const source = (await parentMatchPromise).loaderData
     if (!source || source.status === "unavailable") return
     const [groupBy, defaultSort, includePublicByDefault] = await Promise.all([
-      loadDataGroupBy(
-        context.queryClient,
-        source.scope,
-        source.accountPreferencesEnabled
-      ),
-      loadDefaultSort(
-        context.queryClient,
-        source.scope,
-        source.accountPreferencesEnabled
-      ),
-      source.accountPreferencesEnabled
-        ? loadIncludePublicByDefault(context.queryClient, source.scope)
-        : false,
+      loadDataGroupBy(context.queryClient, source.scope),
+      loadDefaultSort(context.queryClient, source.scope),
+      loadIncludePublicByDefault(context.queryClient, source.scope),
     ])
     const resolution = resolveDataFilters(deps, defaultSort?.data)
     if (!resolution.valid) {

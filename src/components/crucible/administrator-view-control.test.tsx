@@ -7,9 +7,6 @@ import { crucibleKeys, identityScope } from "@/data/crucible/query-keys"
 vi.mock("@tanstack/react-router", () => ({
   useRouter: () => ({ invalidate: vi.fn() }),
 }))
-vi.mock("@/components/crucible/workspace-provider", () => ({
-  useAccountPreferencesEnabled: () => false,
-}))
 vi.mock("@/data/crucible/privilege-mode.functions", () => ({
   updateGlobalPrivilegeMode: () => new Promise(() => {}),
 }))

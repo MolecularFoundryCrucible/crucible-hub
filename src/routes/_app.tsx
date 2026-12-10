@@ -88,7 +88,6 @@ export const Route = createFileRoute("/_app")({
     return {
       status: "ready" as const,
       mode: source.mode,
-      accountPreferencesEnabled: source.accountPreferencesEnabled,
       features: source.features,
       privilegeMode: source.privilegeMode,
       sessionAuth: source.sessionAuth ?? false,
@@ -122,7 +121,6 @@ function WorkspaceLayout() {
 
   return (
     <ReadyWorkspace
-      accountPreferencesEnabled={source.accountPreferencesEnabled}
       features={source.features}
       mode={source.mode}
       privilegeMode={source.privilegeMode}
@@ -135,7 +133,6 @@ function WorkspaceLayout() {
 }
 
 function ReadyWorkspace({
-  accountPreferencesEnabled,
   features,
   mode,
   privilegeMode,
@@ -144,7 +141,6 @@ function ReadyWorkspace({
   uploadIngestionEnabled,
   uploadsEnabled,
 }: {
-  accountPreferencesEnabled: boolean
   features: WorkspaceFeatures
   mode: "api" | "fixture"
   privilegeMode: "elevated" | "normal"
@@ -158,7 +154,6 @@ function ReadyWorkspace({
 
   return (
     <WorkspaceProvider
-      accountPreferencesEnabled={accountPreferencesEnabled}
       features={features}
       mode={mode}
       privilegeMode={privilegeMode}

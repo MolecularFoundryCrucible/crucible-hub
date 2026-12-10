@@ -5,10 +5,9 @@ import {
   readAccountPreferences,
 } from "./preferences.server"
 
-function stubApiMode(enabled = true) {
+function stubApiMode() {
   vi.stubEnv("NODE_ENV", "development")
   vi.stubEnv("HUB_DATA_SOURCE", "api")
-  vi.stubEnv("HUB_ACCOUNT_PREFERENCES_ENABLED", enabled ? "true" : "false")
   vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
   vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
 }
@@ -31,13 +30,6 @@ describe("account preferences transport", () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
-  })
-
-  it("refuses API calls until preferences are enabled", async () => {
-    stubApiMode(false)
-    await expect(readAccountPreferences()).rejects.toThrow(
-      "Account preferences are not enabled"
-    )
   })
 
   it("sends the changed keys as a merge patch with the strong If-Match form of a weak ETag", async () => {

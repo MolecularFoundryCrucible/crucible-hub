@@ -16,10 +16,8 @@ export type DefaultSort = NonNullable<
 
 export async function loadDataGroupBy(
   queryClient: QueryClient,
-  scope: IdentityScope,
-  enabled: boolean
+  scope: IdentityScope
 ): Promise<DataGroupBy | undefined> {
-  if (!enabled) return undefined
   const document = await queryClient
     .ensureQueryData(accountPreferencesQueryOptions(scope))
     .catch(() => undefined)
@@ -33,10 +31,8 @@ export function useDataGroupBy(loaded: DataGroupBy | undefined) {
 
 export async function loadDefaultSort(
   queryClient: QueryClient,
-  scope: IdentityScope,
-  enabled: boolean
+  scope: IdentityScope
 ): Promise<DefaultSort | undefined> {
-  if (!enabled) return undefined
   const document = await queryClient
     .ensureQueryData(accountPreferencesQueryOptions(scope))
     .catch(() => undefined)

@@ -12,7 +12,6 @@ import type {
 } from "@/data/crucible/workspace-source"
 import {
   readUploadIngestionEnabled,
-  readAccountPreferencesEnabled,
   readUploadsEnabled,
 } from "./workspace-config.server"
 import { allFeaturesEnabled } from "./features"
@@ -264,7 +263,6 @@ export function readWorkspaceFixture(
   return {
     status: "ready",
     mode: "fixture",
-    accountPreferencesEnabled: readAccountPreferencesEnabled("fixture"),
     features,
     privilegeMode,
     uploadIngestionEnabled:

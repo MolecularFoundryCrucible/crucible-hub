@@ -23,7 +23,6 @@ import {
   ThemeIcon,
 } from "@/components/crucible/icons"
 import { PrincipalTypeIcon } from "@/components/crucible/resource-type-icon"
-import { useAccountPreferencesEnabled } from "@/components/crucible/workspace-provider"
 import { PendingUsersBadge } from "@/components/crucible/pending-users-badge"
 import type { DialogHandle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -63,7 +62,6 @@ export function AccountControls({
   account: Workspace["account"]
   sessionAuth: boolean
 }) {
-  const preferencesEnabled = useAccountPreferencesEnabled()
   return (
     <div className="ml-auto flex items-center gap-2">
       <AdministratorViewStatus />
@@ -92,12 +90,10 @@ export function AccountControls({
                 <AccountIcon />
                 My profile
               </DropdownMenuItem>
-              {preferencesEnabled ? (
-                <DropdownMenuItem render={<Link to="/preferences" />}>
-                  <PreferencesIcon />
-                  Preferences
-                </DropdownMenuItem>
-              ) : null}
+              <DropdownMenuItem render={<Link to="/preferences" />}>
+                <PreferencesIcon />
+                Preferences
+              </DropdownMenuItem>
               {sessionAuth ? (
                 <>
                   <DropdownMenuSeparator />

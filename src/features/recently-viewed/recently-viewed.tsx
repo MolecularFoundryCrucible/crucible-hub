@@ -8,10 +8,7 @@ import {
   useState,
 } from "react"
 
-import {
-  useAccountPreferencesEnabled,
-  useOptionalWorkspaceScope,
-} from "@/components/crucible/workspace-provider"
+import { useOptionalWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { identityScope, sameAccountKey } from "@/data/crucible/query-keys"
 import type { RecentResource } from "@/data/crucible/recent-resources"
@@ -130,7 +127,7 @@ function useRecentlyViewedContext() {
 
 function useAccountHistory() {
   const workspaceScope = useOptionalWorkspaceScope()
-  const enabled = useAccountPreferencesEnabled() && Boolean(workspaceScope)
+  const enabled = Boolean(workspaceScope)
   const scope =
     workspaceScope ?? identityScope("anonymous", "anonymous", "normal")
   return { enabled, options: recentResourcesQueryOptions(scope), scope }

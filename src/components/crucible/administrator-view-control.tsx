@@ -15,7 +15,6 @@ import { updateGlobalPrivilegeMode } from "@/data/crucible/privilege-mode.functi
 import type { WorkspacePrivilegeMode } from "@/data/crucible/privilege-mode"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
-import { useAccountPreferencesEnabled } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { pendingDeletionRequestsCountQueryOptions } from "@/data/crucible/deletion-requests.queries"
 import { identityScopeWithPrivilegeMode } from "@/data/crucible/query-keys"
@@ -54,7 +53,6 @@ function useAdministratorView({
 }) {
   const queryClient = useQueryClient()
   const router = useRouter()
-  const preferencesEnabled = useAccountPreferencesEnabled()
   const mutation = useMutation({
     mutationFn: async (mode: WorkspacePrivilegeMode) =>
       unwrapHubResult(
@@ -83,9 +81,7 @@ function useAdministratorView({
         queryClient.prefetchQuery(
           pendingDeletionRequestsCountQueryOptions(nextScope)
         ),
-        preferencesEnabled
-          ? queryClient.prefetchQuery(recentResourcesQueryOptions(nextScope))
-          : undefined,
+        queryClient.prefetchQuery(recentResourcesQueryOptions(nextScope)),
         router.invalidate({ sync: true }),
       ])
       // Drop elevated data only once the shell has switched to ordinary

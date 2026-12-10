@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { notifyError } from "@/components/crucible/notifications"
-import {
-  useAccountPreferencesEnabled,
-  useOptionalWorkspaceScope,
-} from "@/components/crucible/workspace-provider"
+import { useOptionalWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { applyMergePatch } from "@/data/crucible/preferences"
 import type {
@@ -21,7 +18,7 @@ const noPreferences: AccountPreferences = {}
 
 export function useAccountPreferences() {
   const workspaceScope = useOptionalWorkspaceScope()
-  const enabled = useAccountPreferencesEnabled() && Boolean(workspaceScope)
+  const enabled = Boolean(workspaceScope)
   const scope =
     workspaceScope ?? identityScope("anonymous", "anonymous", "normal")
   const queryClient = useQueryClient()
