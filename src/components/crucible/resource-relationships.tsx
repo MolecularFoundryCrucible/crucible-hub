@@ -15,18 +15,13 @@ import {
   ResourceListItem,
   ResourceListItemContent,
 } from "@/components/crucible/resource-list"
-import { Button } from "@/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import {
   compareWorkspaceRelationshipResources,
   workspaceRelationshipTypeLabel,
 } from "@/data/crucible/resource-relationships"
 import type { WorkspaceLinkedResource } from "@/data/crucible/workspace-source"
 import { resourceDisplayName } from "@/lib/resource-name"
+import { IconButton } from "@/components/ui/icon-button"
 
 export function UnlinkRelationshipAction({
   disabled = false,
@@ -40,23 +35,17 @@ export function UnlinkRelationshipAction({
   tooltip: ReactNode
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            disabled={disabled}
-            onClick={onClick}
-            size="icon-sm"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        <UnlinkRelationshipIcon aria-hidden="true" />
-      </TooltipTrigger>
-      <TooltipContent>{tooltip}</TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={label}
+      disabled={disabled}
+      onClick={onClick}
+      size="icon-sm"
+      type="button"
+      variant="outline"
+      tooltip={tooltip}
+    >
+      <UnlinkRelationshipIcon aria-hidden="true" />
+    </IconButton>
   )
 }
 

@@ -12,7 +12,6 @@ import {
 import { LocalDateTime } from "@/components/crucible/local-date-time"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +41,7 @@ import {
 } from "@/data/crucible/result"
 import type { WorkspaceDeletedFile } from "@/data/crucible/workspace-source"
 import { formatBytes } from "@/lib/format"
+import { IconButton } from "@/components/ui/icon-button"
 
 const restoreErrors: Partial<Record<string, string>> = {
   not_in_trash: "This file is no longer kept, so it can't be restored.",
@@ -189,8 +189,8 @@ function DeletedFileActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for deleted ${file.filename}`}
+            <IconButton
+              label={`Actions for deleted ${file.filename}`}
               size="icon-sm"
               variant="ghost"
             />

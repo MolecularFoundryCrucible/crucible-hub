@@ -12,12 +12,8 @@ import { InlineError } from "@/components/crucible/form-error"
 import { JsonEditor } from "@/components/crucible/json-editor"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { scientificMetadataValidationError } from "@/data/crucible/resources.functions"
 import type { WorkspaceScientificMetadata } from "@/data/crucible/workspace-source"
 import { parseScientificMetadata } from "./scientific-metadata-parse"
@@ -280,30 +276,24 @@ export function MetadataInput({
                     placeholder="Value"
                     value={row.value}
                   />
-                  <Tooltip>
-                    <TooltipTrigger
-                      render={
-                        <Button
-                          aria-label={`Remove field ${index + 1}`}
-                          disabled={disabled}
-                          onClick={() =>
-                            onChange({
-                              ...value,
-                              rows: value.rows.filter(
-                                (candidate) => candidate.id !== row.id
-                              ),
-                            })
-                          }
-                          size="icon-sm"
-                          type="button"
-                          variant="outline"
-                        />
-                      }
-                    >
-                      <RemoveMetadataFieldIcon aria-hidden="true" />
-                    </TooltipTrigger>
-                    <TooltipContent>Remove field</TooltipContent>
-                  </Tooltip>
+                  <IconButton
+                    label={`Remove field ${index + 1}`}
+                    disabled={disabled}
+                    onClick={() =>
+                      onChange({
+                        ...value,
+                        rows: value.rows.filter(
+                          (candidate) => candidate.id !== row.id
+                        ),
+                      })
+                    }
+                    size="icon-sm"
+                    type="button"
+                    variant="outline"
+                    tooltip="Remove field"
+                  >
+                    <RemoveMetadataFieldIcon aria-hidden="true" />
+                  </IconButton>
                 </li>
               ))}
             </ul>

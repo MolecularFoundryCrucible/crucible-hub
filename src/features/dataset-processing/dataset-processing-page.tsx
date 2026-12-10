@@ -97,6 +97,7 @@ import { useExitSafeMount } from "@/hooks/use-exit-safe"
 import { formatBytes } from "@/lib/format"
 
 import { PostprocessingCard } from "./postprocessing-card"
+import { IconButton } from "@/components/ui/icon-button"
 
 const UploadFilesDialog = lazyNamed(
   () => import("@/features/dataset-files/upload-dialog"),
@@ -360,8 +361,8 @@ function IngestionTable({
                   <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
-                        <Button
-                          aria-label={`Actions for ${file.filename}`}
+                        <IconButton
+                          label={`Actions for ${file.filename}`}
                           size="icon-sm"
                           variant="ghost"
                         />

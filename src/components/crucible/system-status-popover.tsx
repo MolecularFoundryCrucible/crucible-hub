@@ -35,6 +35,7 @@ import type { HubBuild } from "@/lib/build-info"
 import { cn } from "@/lib/utils"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { RefreshButton } from "@/components/crucible/refresh-button"
+import { IconButton } from "@/components/ui/icon-button"
 
 function StatusMark({
   domain,
@@ -158,9 +159,7 @@ export function SystemStatusPopover({
             System status
           </PopoverTitle>
           <PopoverClose
-            render={
-              <Button aria-label="Close" size="icon-xs" variant="ghost" />
-            }
+            render={<IconButton label="Close" size="icon-xs" variant="ghost" />}
           >
             <CloseIcon aria-hidden="true" />
           </PopoverClose>

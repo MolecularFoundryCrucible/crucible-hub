@@ -27,6 +27,7 @@ import {
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -293,9 +294,7 @@ export function ResourceInspector({
           )}
           <SheetClose
             className="ml-auto"
-            render={
-              <Button aria-label="Close" size="icon-sm" variant="ghost" />
-            }
+            render={<IconButton label="Close" size="icon-sm" variant="ghost" />}
           >
             <CloseInspectorIcon aria-hidden="true" />
           </SheetClose>

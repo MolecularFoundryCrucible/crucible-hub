@@ -41,11 +41,6 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
   useUploadsEnabled,
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
@@ -63,6 +58,7 @@ import { PendingIcon } from "@/components/crucible/pending-icon"
 import { DeletedFilesSection } from "./deleted-files-section"
 import { FileRowActions } from "./file-row-actions"
 import type { FileRowPermissions } from "./file-row-actions"
+import { IconButton } from "@/components/ui/icon-button"
 
 const UploadFilesDialog = lazyNamed(
   () => import("./upload-dialog"),
@@ -436,24 +432,17 @@ export function FileDownloadAction({
 
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              aria-label={actionLabel}
-              disabled={unavailable}
-              focusableWhenDisabled
-              onClick={() => void start()}
-              pending={pending}
-              size="table-action"
-              variant="ghost"
-            />
-          }
-        >
-          {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
-        </TooltipTrigger>
-        <TooltipContent>{actionLabel}</TooltipContent>
-      </Tooltip>
+      <IconButton
+        label={actionLabel}
+        disabled={unavailable}
+        focusableWhenDisabled
+        onClick={() => void start()}
+        pending={pending}
+        size="table-action"
+        variant="ghost"
+      >
+        {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
+      </IconButton>
       {pending || unavailable ? (
         <span className="sr-only" role="status">
           {actionLabel}

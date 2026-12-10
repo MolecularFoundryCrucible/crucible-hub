@@ -957,9 +957,9 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --motion-pending-opacity: 0.6;
   --focus-width: 0.1875rem;
   --focus-offset: 0.125rem;
+  --layer-tooltip: 80;
   --layer-toast: 70;
   --layer-toast-stack: 1000;
-  --layer-tooltip: 60;
   --layer-popover: 50;
   --layer-modal: 40;
   --layer-route-progress: 30;

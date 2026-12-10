@@ -57,6 +57,7 @@ import {
   sessionsQueryKey,
 } from "@/data/crucible/sessions.queries"
 import type { WorkspaceSignedInSession } from "@/data/crucible/workspace-source"
+import { IconButton } from "@/components/ui/icon-button"
 
 export type SessionOwner =
   { kind: "self" } | { kind: "person"; name: string; userId: string }
@@ -216,8 +217,8 @@ function SessionActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${session.client_name}${session.current ? " (this browser)" : ""}`}
+            <IconButton
+              label={`Actions for ${session.client_name}${session.current ? " (this browser)" : ""}`}
               size="icon-sm"
               variant="ghost"
             />

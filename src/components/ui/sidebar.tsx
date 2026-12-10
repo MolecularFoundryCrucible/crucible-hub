@@ -17,7 +17,7 @@ import {
   isEditableKeyboardTarget,
 } from "@/lib/keyboard"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -278,38 +278,31 @@ function SidebarTrigger({
   className,
   onClick,
   ...props
-}: React.ComponentProps<typeof Button>) {
+}: Omit<React.ComponentProps<typeof IconButton>, "label">) {
   const { isMobile, openMobile, state, toggleSidebar } = useSidebar()
   const expanded = isMobile ? openMobile : state === "expanded"
   const label = expanded ? "Collapse navigation" : "Expand navigation"
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            data-sidebar="trigger"
-            data-slot="sidebar-trigger"
-            variant="ghost"
-            size="icon"
-            className={className}
-            onClick={(event) => {
-              onClick?.(event)
-              toggleSidebar()
-            }}
-            {...props}
-          />
-        }
-      >
-        {expanded ? (
-          <PanelLeftCloseIcon aria-hidden="true" />
-        ) : (
-          <PanelLeftOpenIcon aria-hidden="true" />
-        )}
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={label}
+      data-sidebar="trigger"
+      data-slot="sidebar-trigger"
+      variant="ghost"
+      size="icon"
+      className={className}
+      onClick={(event) => {
+        onClick?.(event)
+        toggleSidebar()
+      }}
+      {...props}
+    >
+      {expanded ? (
+        <PanelLeftCloseIcon aria-hidden="true" />
+      ) : (
+        <PanelLeftOpenIcon aria-hidden="true" />
+      )}
+    </IconButton>
   )
 }
 

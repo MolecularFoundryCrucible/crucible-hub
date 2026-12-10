@@ -5,14 +5,13 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react"
 import { anchoredOverlayMotionClassName } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
-import { Button } from "@/components/ui/button"
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { ChevronDownIcon, XIcon, CheckIcon } from "lucide-react"
+import { IconButton } from "@/components/ui/icon-button"
 
 const Combobox = ComboboxPrimitive.Root
 
@@ -37,11 +36,17 @@ function ComboboxTrigger({
   )
 }
 
-function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
+function ComboboxClear({
+  className,
+  label = "Clear",
+  ...props
+}: ComboboxPrimitive.Clear.Props & { label?: string }) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
-      render={<InputGroupButton variant="ghost" size="icon-xs" />}
+      render={
+        <IconButton inputGroup label={label} size="icon-xs" variant="ghost" />
+      }
       className={cn(className)}
       {...props}
     >
@@ -87,22 +92,18 @@ function ComboboxInput({
       <InputGroupAddon align="inline-end">
         {endAdornment}
         {showTrigger && (
-          <InputGroupButton
-            aria-label="Show options"
+          <IconButton
+            className="data-pressed:bg-transparent"
+            data-slot="input-group-button"
+            disabled={disabled}
+            inputGroup
+            label="Show options"
+            render={<ComboboxTrigger />}
             size="icon-xs"
             variant="ghost"
-            render={<ComboboxTrigger />}
-            data-slot="input-group-button"
-            className="data-pressed:bg-transparent"
-            disabled={disabled}
           />
         )}
-        {showClear && (
-          <ComboboxClear
-            aria-label={clearLabel ?? "Clear"}
-            disabled={disabled}
-          />
-        )}
+        {showClear && <ComboboxClear disabled={disabled} label={clearLabel} />}
       </InputGroupAddon>
       {children}
     </InputGroup>
@@ -290,7 +291,7 @@ function ComboboxChip({
       {children}
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
-          render={<Button variant="ghost" size="icon-xs" />}
+          render={<IconButton label="Remove" size="icon-xs" variant="ghost" />}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >

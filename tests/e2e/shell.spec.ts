@@ -334,3 +334,20 @@ test("resizes the navigation from its edge and collapses it to the icon rail", a
     page.getByRole("button", { name: "Collapse navigation" })
   ).toBeVisible()
 })
+
+test("opens a dialog without its Close tooltip and names Close on focus", async ({
+  page,
+}) => {
+  await page.goto("/hub/data")
+  await page.waitForLoadState("networkidle")
+  await page.locator("body").press("Shift+?")
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toBeVisible()
+  const tooltip = page.locator('[data-slot="tooltip-content"]')
+  await page.waitForTimeout(700)
+  await expect(tooltip).toHaveCount(0)
+
+  await page.keyboard.press("Tab")
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
+  await expect(tooltip).toHaveText("Close")
+})

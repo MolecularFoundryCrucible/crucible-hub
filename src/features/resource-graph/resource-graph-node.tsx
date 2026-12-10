@@ -13,12 +13,12 @@ import { BreakableText } from "@/components/crucible/breakable-text"
 import { DatasetThumbnailImage } from "@/components/crucible/dataset-thumbnail"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { ResourceTypeIcon } from "@/components/crucible/resource-type-icon"
-import { Button } from "@/components/ui/button"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import type { WorkspaceResourceGraphNode } from "@/data/crucible/workspace-source"
 import { cn } from "@/lib/utils"
@@ -213,32 +213,26 @@ function GraphNodeExpansionAction({
       ? `Retry loading ${modeLabel} from ${node.name}`
       : `Load ${modeLabel} from ${node.name}`
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            className={cn(
-              "nodrag nopan resource-graph-expansion-action",
-              `resource-graph-expansion-${mode}`
-            )}
-            data-error={status === "error" ? "" : undefined}
-            data-pending={pending ? "" : undefined}
-            pending={pending}
-            onClick={(event) => {
-              event.stopPropagation()
-              onExpand(node.unique_id, mode)
-            }}
-            size="icon-circle"
-            type="button"
-            variant={status === "error" ? "destructive" : "outline"}
-          />
-        }
-      >
-        {pending ? <PendingIcon /> : <Icon aria-hidden="true" />}
-      </TooltipTrigger>
-      <TooltipContent portalContainer={portalContainer}>{label}</TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={label}
+      className={cn(
+        "nodrag nopan resource-graph-expansion-action",
+        `resource-graph-expansion-${mode}`
+      )}
+      data-error={status === "error" ? "" : undefined}
+      data-pending={pending ? "" : undefined}
+      pending={pending}
+      onClick={(event) => {
+        event.stopPropagation()
+        onExpand(node.unique_id, mode)
+      }}
+      size="icon-circle"
+      type="button"
+      variant={status === "error" ? "destructive" : "outline"}
+      tooltipProps={{ portalContainer }}
+    >
+      {pending ? <PendingIcon /> : <Icon aria-hidden="true" />}
+    </IconButton>
   )
 }
 

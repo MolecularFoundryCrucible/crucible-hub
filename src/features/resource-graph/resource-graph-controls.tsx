@@ -33,11 +33,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 import {
   activeGraphFilterCount,
@@ -49,6 +44,7 @@ import type {
   GraphResourceKind,
   ResourceGraphDisplay,
 } from "./resource-graph-display"
+import { IconButton } from "@/components/ui/icon-button"
 
 type PortalContainer = RefObject<HTMLDivElement | null> | undefined
 
@@ -81,23 +77,17 @@ function GraphControl({
   pressed?: boolean
 }) {
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            aria-pressed={pressed}
-            onClick={onClick}
-            size="icon-sm"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        {children}
-      </TooltipTrigger>
-      <TooltipContent portalContainer={portalContainer}>{label}</TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      size="icon-sm"
+      type="button"
+      variant="outline"
+      tooltipProps={{ portalContainer }}
+    >
+      {children}
+    </IconButton>
   )
 }
 
@@ -255,27 +245,19 @@ export function GraphViewToolbar({
       </ButtonGroup>
       <ButtonGroup aria-label="Graph view">
         <DropdownMenu>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <DropdownMenuTrigger
-                  render={
-                    <Button
-                      aria-label="Display options"
-                      size="icon-sm"
-                      type="button"
-                      variant="outline"
-                    />
-                  }
-                />
-              }
-            >
-              <GraphDisplayOptionsIcon aria-hidden="true" />
-            </TooltipTrigger>
-            <TooltipContent portalContainer={portalContainer}>
-              Display options
-            </TooltipContent>
-          </Tooltip>
+          <DropdownMenuTrigger
+            render={
+              <IconButton
+                label="Display options"
+                size="icon-sm"
+                tooltipProps={{ portalContainer }}
+                type="button"
+                variant="outline"
+              />
+            }
+          >
+            <GraphDisplayOptionsIcon aria-hidden="true" />
+          </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
             className="min-w-48"

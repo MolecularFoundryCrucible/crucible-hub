@@ -31,6 +31,7 @@ import { crucibleKeys } from "@/data/crucible/query-keys"
 import { HubApiClientError, unwrapHubResult } from "@/data/crucible/result"
 import { setWorkspaceUserDisabledFn } from "@/data/crucible/users.functions"
 import type { WorkspaceAdminUser } from "@/data/crucible/workspace-source"
+import { IconButton } from "@/components/ui/icon-button"
 
 function canSwitchAccount(user: WorkspaceAdminUser) {
   return (
@@ -167,8 +168,8 @@ export function UserAccountActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`More actions for ${name}`}
+            <IconButton
+              label={`More actions for ${name}`}
               size="icon-sm"
               variant="ghost"
             />

@@ -27,12 +27,8 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type { HubConflictCode } from "@/data/crucible/errors"
 import {
   issueWorkspaceUserPasswordLinkFn,
@@ -365,26 +361,19 @@ export function PasswordLinkDialog({
                 readOnly
                 value={shown.url}
               />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      aria-label={copyLabel}
-                      onClick={() => void copy(shown.url)}
-                      size="icon"
-                      type="button"
-                      variant="ghost"
-                    />
-                  }
-                >
-                  {copyState === "success" ? (
-                    <CopySuccessIcon aria-hidden="true" />
-                  ) : (
-                    <CopyIcon aria-hidden="true" />
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>{copyLabel}</TooltipContent>
-              </Tooltip>
+              <IconButton
+                label={copyLabel}
+                onClick={() => void copy(shown.url)}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                {copyState === "success" ? (
+                  <CopySuccessIcon aria-hidden="true" />
+                ) : (
+                  <CopyIcon aria-hidden="true" />
+                )}
+              </IconButton>
             </div>
             <p className="text-supporting text-muted-foreground">
               Expires <LocalDateTime value={shown.expires_at} />. Creating

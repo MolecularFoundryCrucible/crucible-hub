@@ -30,15 +30,21 @@ export default [
         },
         {
           selector:
-            "JSXOpeningElement[name.name=/^(Button|AlertDialogAction)$/] > JSXAttribute[name.name='disabled'] :matches(Identifier[name=/^(pending|busy|committing|submitting|isSubmitting|refreshing|loading|isLoading|opening|mutationPending|isFetching)$/], MemberExpression > Identifier.property[name=/^(isPending|pending|isFetching|isFetchingNextPage)$/])",
+            "JSXOpeningElement[name.name=/^(Button|IconButton|AlertDialogAction)$/] > JSXAttribute[name.name='disabled'] :matches(Identifier[name=/^(pending|busy|committing|submitting|isSubmitting|refreshing|loading|isLoading|opening|mutationPending|isFetching)$/], MemberExpression > Identifier.property[name=/^(isPending|pending|isFetching|isFetchingNextPage)$/])",
           message:
             "Pass request state to the button's pending prop, not disabled, so the button keeps focus.",
         },
         {
           selector:
-            "JSXElement[openingElement.name.name=/^(Button|AlertDialogAction)$/]:has(JSXOpeningElement[name.name=/PendingIcon$/]) > JSXOpeningElement:not(:has(JSXAttribute[name.name='pending']))",
+            "JSXElement[openingElement.name.name=/^(Button|IconButton|AlertDialogAction)$/]:has(JSXOpeningElement[name.name=/PendingIcon$/]) > JSXOpeningElement:not(:has(JSXAttribute[name.name='pending']))",
           message:
             "A button that shows a pending icon takes the pending prop, so the button keeps focus.",
+        },
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^(Button|InputGroupButton)$/] > JSXAttribute[name.name='size'][value.value=/^(icon|icon-xs|icon-sm|icon-circle|table-action)$/]",
+          message:
+            "An icon-only button is an IconButton, which gives it a label and a tooltip.",
         },
       ],
     },

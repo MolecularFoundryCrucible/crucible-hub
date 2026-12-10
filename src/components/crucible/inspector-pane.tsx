@@ -16,18 +16,13 @@ import type {
   ResourcePreviewIdentity,
   ResourcePreviewNavigation,
 } from "@/components/crucible/resource-preview-navigation"
-import { Button } from "@/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { motionDuration } from "@/lib/motion"
 import {
   inspectorCookie,
   inspectorWidthCookie,
   writePresentationCookie,
 } from "@/lib/viewer-presentation"
+import { IconButton } from "@/components/ui/icon-button"
 
 type RememberedPreview = {
   identity?: ResourcePreviewIdentity
@@ -218,22 +213,15 @@ export function InspectorPaneToggle() {
   const Icon = pane.open ? HidePreviewPaneIcon : ShowPreviewPaneIcon
   return (
     <div className="hidden border-l pl-3 wide:flex">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              aria-label={label}
-              onClick={() => pane.setOpen(!pane.open)}
-              ref={pane.toggle}
-              size="icon"
-              variant="ghost"
-            />
-          }
-        >
-          <Icon aria-hidden="true" />
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      <IconButton
+        label={label}
+        onClick={() => pane.setOpen(!pane.open)}
+        ref={pane.toggle}
+        size="icon"
+        variant="ghost"
+      >
+        <Icon aria-hidden="true" />
+      </IconButton>
     </div>
   )
 }

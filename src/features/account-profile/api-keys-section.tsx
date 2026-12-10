@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import {
@@ -304,8 +305,8 @@ function ApiKeyActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${name}`}
+            <IconButton
+              label={`Actions for ${name}`}
               size="icon-sm"
               variant="ghost"
             />

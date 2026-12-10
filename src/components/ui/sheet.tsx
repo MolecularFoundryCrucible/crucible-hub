@@ -1,9 +1,11 @@
+import { useRef } from "react"
 import type * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { IconButton } from "@/components/ui/icon-button"
+import { initialFocusPastClose } from "@/components/ui/popup-initial-focus"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -46,11 +48,14 @@ function SheetContent({
   showCloseButton?: boolean
   showOverlay?: boolean
 }) {
+  const popup = useRef<HTMLDivElement>(null)
   return (
     <SheetPortal>
       {showOverlay ? <SheetOverlay /> : null}
       <SheetPrimitive.Popup
         data-slot="sheet-content"
+        initialFocus={initialFocusPastClose(popup)}
+        ref={popup}
         data-side={side}
         className={cn(
           "motion-sheet @container/sheet fixed z-(--layer-modal) flex w-3/4 flex-col gap-4 bg-popover bg-clip-padding text-body text-popover-foreground shadow-lg data-ending-style:opacity-0 data-starting-style:opacity-0 data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:h-auto data-[side=bottom]:w-full data-[side=bottom]:border-t data-[side=bottom]:data-ending-style:translate-y-[2.5rem] data-[side=bottom]:data-starting-style:translate-y-[2.5rem] data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:border-r data-[side=left]:data-ending-style:translate-x-[-2.5rem] data-[side=left]:data-starting-style:translate-x-[-2.5rem] data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:border-l data-[side=right]:data-ending-style:translate-x-[2.5rem] data-[side=right]:data-starting-style:translate-x-[2.5rem] data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:h-auto data-[side=top]:w-full data-[side=top]:border-b data-[side=top]:data-ending-style:translate-y-[-2.5rem] data-[side=top]:data-starting-style:translate-y-[-2.5rem] sm:max-w-sm data-[side=bottom]:sm:max-w-none data-[side=top]:sm:max-w-none",
@@ -63,15 +68,15 @@ function SheetContent({
           <SheetPrimitive.Close
             data-slot="sheet-close"
             render={
-              <Button
-                variant="ghost"
+              <IconButton
                 className="absolute top-3 right-3"
+                label="Close"
                 size="icon-sm"
+                variant="ghost"
               />
             }
           >
-            <XIcon />
-            <span className="sr-only">Close</span>
+            <XIcon aria-hidden="true" />
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

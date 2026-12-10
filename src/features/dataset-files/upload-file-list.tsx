@@ -19,6 +19,7 @@ import { MfidText } from "@/components/crucible/mfid-text"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { ResourceTypeIcon } from "@/components/crucible/resource-type-icon"
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Input } from "@/components/ui/input"
 import {
@@ -504,8 +505,8 @@ const UploadFileRow = memo(function UploadFileRowItem({
               </TruncatedText>
             )}
             {!locked && !editing ? (
-              <Button
-                aria-label={`Rename ${item.filename}`}
+              <IconButton
+                label={`Rename ${item.filename}`}
                 className="shrink-0"
                 onClick={() => onRenameChange(item.id, true)}
                 size="icon-xs"
@@ -513,7 +514,7 @@ const UploadFileRow = memo(function UploadFileRowItem({
                 variant="ghost"
               >
                 <RenameUploadIcon aria-hidden="true" />
-              </Button>
+              </IconButton>
             ) : null}
           </div>
           <span className="ml-auto flex shrink-0 items-center gap-2">
@@ -535,15 +536,15 @@ const UploadFileRow = memo(function UploadFileRowItem({
               )
             ) : null}
             {locked ? null : (
-              <Button
-                aria-label={`Remove ${item.filename} from the upload list`}
+              <IconButton
+                label={`Remove ${item.filename} from the upload list`}
                 onClick={() => onRemove(item.id)}
                 size="icon-sm"
                 type="button"
                 variant="ghost"
               >
                 <CloseIcon aria-hidden="true" />
-              </Button>
+              </IconButton>
             )}
           </span>
         </div>

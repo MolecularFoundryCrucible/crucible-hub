@@ -15,13 +15,7 @@ import {
   NextSiblingIcon,
   PreviousSiblingIcon,
 } from "@/components/crucible/icons"
-import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type {
   ResourceSort,
   SortDirection,
@@ -29,6 +23,7 @@ import type {
 import type { ResourceSequenceConfiguration } from "@/data/crucible/resource-sequence"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { isDialogKeyboardTarget } from "@/lib/keyboard"
+import { IconButton } from "@/components/ui/icon-button"
 
 export type ResourceSibling = {
   kind: "dataset" | "sample"
@@ -558,26 +553,18 @@ function SiblingBoundaryAction({
   const label = direction === "next" ? "Next" : "Previous"
   const Icon = direction === "next" ? NextSiblingIcon : PreviousSiblingIcon
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={`${label} item`}
-            disabled={!canLoad}
-            pending={loading}
-            onClick={onLoad}
-            size="icon"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        {loading ? <PendingIcon /> : <Icon aria-hidden="true" />}
-      </TooltipTrigger>
-      <TooltipContent>
-        {canLoad ? `Load the ${direction} items` : `No ${direction} item`}
-      </TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={`${label} item`}
+      disabled={!canLoad}
+      pending={loading}
+      onClick={onLoad}
+      size="icon"
+      type="button"
+      variant="outline"
+      tooltip={canLoad ? `Load the ${direction} items` : `No ${direction} item`}
+    >
+      {loading ? <PendingIcon /> : <Icon aria-hidden="true" />}
+    </IconButton>
   )
 }
 
@@ -603,27 +590,27 @@ function ResourceSiblingAction({
     )
   if (!target || disabled) {
     return (
-      <Button
-        aria-label={`${label} item`}
+      <IconButton
         disabled
+        label={`${label} item`}
         size="icon"
         type="button"
         variant="outline"
       >
         {icon}
-      </Button>
+      </IconButton>
     )
   }
 
   const common = {
-    "aria-label": `${label} item: ${target.name}`,
     children: icon,
     search: { fromProject, preview: undefined },
     state: { resourceSiblingSession: sessionId },
   }
   const action =
     target.kind === "sample" ? (
-      <Button
+      <IconButton
+        label={`${label} item: ${target.name}`}
         nativeButton={false}
         render={
           <Link
@@ -637,7 +624,8 @@ function ResourceSiblingAction({
         variant="outline"
       />
     ) : (
-      <Button
+      <IconButton
+        label={`${label} item: ${target.name}`}
         nativeButton={false}
         render={
           <Link
@@ -648,17 +636,11 @@ function ResourceSiblingAction({
           />
         }
         size="icon"
+        tooltip={`${label}: ${target.name}`}
         variant="outline"
       />
     )
-  return (
-    <Tooltip>
-      <TooltipTrigger render={action} />
-      <TooltipContent>
-        {label}: {target.name}
-      </TooltipContent>
-    </Tooltip>
-  )
+  return action
 }
 
 export function resourceSiblingSequenceLabel({

@@ -22,6 +22,7 @@ import {
   ShowGroupsIcon,
 } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -43,11 +44,6 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@/components/ui/combobox"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { useViewerPresentation } from "@/hooks/use-viewer-presentation"
 import {
   groupsCookie,
@@ -390,31 +386,25 @@ function CollectionBrowser({
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      aria-controls={listId}
-                      aria-expanded
-                      aria-label={`Hide ${listLabel}`}
-                      className="group-list-toggle"
-                      onClick={() => showList(false)}
-                      size="icon-xs"
-                      type="button"
-                      variant="outline"
-                    />
-                  }
-                >
-                  <span className="group-list-toggle-field">
-                    <FacetFieldIcon field={field} />
-                  </span>
-                  <HideGroupsIcon
-                    aria-hidden="true"
-                    className="group-list-toggle-hide size-4"
-                  />
-                </TooltipTrigger>
-                <TooltipContent>Hide {listLabel}</TooltipContent>
-              </Tooltip>
+              <IconButton
+                aria-controls={listId}
+                aria-expanded
+                label={`Hide ${listLabel}`}
+                className="group-list-toggle"
+                onClick={() => showList(false)}
+                size="icon-xs"
+                type="button"
+                variant="outline"
+                tooltip={`Hide ${listLabel}`}
+              >
+                <span className="group-list-toggle-field">
+                  <FacetFieldIcon field={field} />
+                </span>
+                <HideGroupsIcon
+                  aria-hidden="true"
+                  className="group-list-toggle-hide size-4"
+                />
+              </IconButton>
               <span>{title}</span>
             </CardTitle>
           </CardHeader>
@@ -775,23 +765,16 @@ function StepButton({
 }) {
   const Icon = direction === "next" ? NextSiblingIcon : PreviousSiblingIcon
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={label}
-            disabled={disabled}
-            onClick={onClick}
-            size="icon"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        <Icon aria-hidden="true" />
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={label}
+      disabled={disabled}
+      onClick={onClick}
+      size="icon"
+      type="button"
+      variant="outline"
+    >
+      <Icon aria-hidden="true" />
+    </IconButton>
   )
 }
 

@@ -40,7 +40,7 @@ Noto Sans and Noto Sans Mono are self-hosted (`--font-mono` backs every `font-mo
 - Spacing uses a 4 px base and named roles; radii are 4, 8, 12, and 16 px roles.
 - Primary touch controls are at least 44 px. Dense pointer rows may be 36 px when each target is at least 24 by 24 px, separated, and keyboard reachable.
 - Elevation: `level-0` flat, `level-1` sticky or raised, `level-2` menu or popover, `level-3` modal. Prefer surfaces and borders to shadow.
-- Layers, lowest to highest, applied as `z-(--layer-*)`: `raised`, `graph-overlay`, `graph-action`, `sticky`, `floating-utility`, `navigation`, `route-progress`, `modal`, `popover`, `tooltip`, `toast`. Popovers sit above modals because pickers and menus open inside dialogs and the inspector.
+- Layers, lowest to highest, applied as `z-(--layer-*)`: `raised`, `graph-overlay`, `graph-action`, `sticky`, `floating-utility`, `navigation`, `route-progress`, `modal`, `popover`, `toast`, `tooltip`. Popovers sit above modals because pickers and menus open inside dialogs and the inspector, and tooltips sit above toasts so a toast's Close button can show its tooltip.
 
 ## Color and themes
 
@@ -104,7 +104,7 @@ One reduced-motion block in `src/styles.css` removes movement: overlay scale and
 
 ## Icons and actions
 
-Routes and features import Lucide icons only through `src/components/crucible/icons.ts` or semantic icon wrappers. Icons beside 14 px text use `size-icon-label` (16 px) and beside 12 px text `size-icon-supporting` (14 px); button icons keep `buttonVariants` sizing. Decorative icons are `aria-hidden`; icons in buttons declare `data-icon="inline-start"` or `"inline-end"`. Icon-only controls need an accessible name and a tooltip and are reserved for obvious low-risk actions. No emoji or logo is a UI icon.
+Routes and features import Lucide icons only through `src/components/crucible/icons.ts` or semantic icon wrappers. Icons beside 14 px text use `size-icon-label` (16 px) and beside 12 px text `size-icon-supporting` (14 px); button icons keep `buttonVariants` sizing. Decorative icons are `aria-hidden`; icons in buttons declare `data-icon="inline-start"` or `"inline-end"`. Icon-only controls are `IconButton`, whose required `label` is both the accessible name and the tooltip, and are reserved for obvious low-risk actions. Lint rejects an icon size on a plain `Button`. No emoji or logo is a UI icon.
 
 Recurring actions are owned by shared components:
 
@@ -173,6 +173,7 @@ Tables use semantic markup without a headless table package. Column alignment co
 - Confirmations use `ConfirmationDialog`: `kind="dialog"` for reversible changes, `kind="alert"` for consequential or destructive ones.
 - Overlays avoid stacking. A dialog over a modal sheet keeps a transparent backdrop, and the sheet dims through `data-nested-dialog-open`.
 - Dialogs stay within the viewport, scroll internally, and keep their footer visible.
+- A dialog or sheet opens with focus on its first focusable content; when its corner Close button is the only one, the popup itself takes focus so the Close tooltip does not open with it.
 
 ## Responsive layout
 

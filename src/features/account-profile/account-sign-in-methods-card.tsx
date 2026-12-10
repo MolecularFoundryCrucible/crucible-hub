@@ -89,6 +89,7 @@ import {
   SetPasswordDialog,
   useIssuePasswordLink,
 } from "./password-actions"
+import { IconButton } from "@/components/ui/icon-button"
 
 export type AccountLinkOutcome =
   "pending" | "retry" | "cancelled" | "expired" | "failed"
@@ -413,8 +414,8 @@ function PasswordRowMenu({ children }: { children: React.ReactNode }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            aria-label="Actions for Password"
+          <IconButton
+            label="Actions for Password"
             size="icon-sm"
             variant="ghost"
           />
@@ -660,8 +661,8 @@ function RemoveSignInMethodAction({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${name}`}
+            <IconButton
+              label={`Actions for ${name}`}
               size="icon-sm"
               variant="ghost"
             />

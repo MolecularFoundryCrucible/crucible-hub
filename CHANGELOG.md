@@ -37,6 +37,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Warning text and icons meet contrast in light mode.
 - A Skip to main content link, card titles as headings, Overview cards in reading order on narrow screens, and labelled sort selects in Preferences improve keyboard and screen reader use.
 - Buttons keep keyboard focus while their request runs, and a failed download shows its reason and reference under the file name.
+- Every icon-only button shows its name in a tooltip, including dialog, sheet, inspector, popover and notification Close buttons.
 - Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
 - Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
 - Release and main-branch images publish only after CI passes on the same commit.
