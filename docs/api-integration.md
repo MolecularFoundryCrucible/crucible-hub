@@ -141,7 +141,7 @@ Home reads equally bounded sample and dataset pages ordered by creation time and
 
 Administration reads and writes use elevated, identity-scoped, no-store server functions and require Administrator view. People use `GET /users` and `/users/{user_ref}` routes for profile edits, `PATCH /users/{user_ref}/platform_role`, disable and enable, approval and rejection, sessions, sign-in methods, password links, and per-key revocation (`DELETE /users/{user_ref}/apikeys/{key_id}`). Service accounts are created with `POST /service_accounts`, change role through `PATCH /service_accounts/{service_account_ref}`, and rotate with `POST /service_accounts/{service_account_ref}/rotate_key`; one-time keys stay in mutation-local memory. Role changes may take up to the API's authentication-cache lifetime (60 seconds by default) to apply, and the UI does not imply otherwise.
 
-Deletion requests use `GET /deletion_requests` (`scope=submitted` or `reviewable`) and `GET /deletion_audit` for approved history, both with API ordering and cursors. Eligible administrators use elevated authority inside the deletion destination without changing the global mode. Per-request `capabilities.can_review` is the only signal for review actions.
+Deletion requests use `GET /deletion_requests` (`scope=submitted` or `reviewable`) and `GET /deletion_audit` for approved history, both with API ordering and cursors. Review and audit requests use elevated authority only while the Administrator view is on. Per-request `capabilities.can_review` is the only signal for review actions.
 
 ### Resources
 
