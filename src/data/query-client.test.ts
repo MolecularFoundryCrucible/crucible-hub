@@ -44,6 +44,13 @@ describe("Crucible Query client", () => {
     source.setQueryData(crucibleKeys.accountPreferences(scope), {
       preferences: { hub: { home_recent_scope: "mine" } },
     })
+    source.setQueryData(crucibleKeys.datasetThumbnails(scope, "d1"), [])
+    source.setQueryData(
+      crucibleKeys.datasetThumbnailPreviews(scope, ["d1"]),
+      []
+    )
+    source.setQueryData(crucibleKeys.accountSessions(scope), [])
+    source.setQueryData(crucibleKeys.userSessions(scope, "user-b"), [])
     await source
       .fetchQuery({
         queryKey: [...scope, "unknown", "failure"],
