@@ -48,7 +48,10 @@ html {
   border-left: 1px solid var(--border);
   background-color: var(--popover);
   transform: translateX(100%);
-  transition: transform var(--motion-standard) var(--motion-ease-standard);
+  opacity: 0;
+  transition:
+    transform var(--motion-standard) var(--motion-ease-exit),
+    opacity var(--motion-standard) var(--motion-ease-exit);
 }
 
 .window-splitter.preview-pane-splitter {
@@ -98,21 +101,28 @@ html {
 
   .docked-preview-pane[data-open] {
     transform: none;
+    opacity: 1;
+    transition-timing-function: var(--motion-ease-enter);
   }
 
   /* Docked, the inspector moves only with the pane: in and out together with
      the content beside it, never on its own. */
   [data-slot="sheet-content"].resource-inspector[data-docked] {
-    transition: transform var(--motion-standard) var(--motion-ease-standard);
+    transition:
+      transform var(--motion-standard) var(--motion-ease-enter),
+      opacity var(--motion-standard) var(--motion-ease-enter);
   }
 
   [data-slot="sheet-content"].resource-inspector[data-pane-motion="hiding"] {
     transform: translateX(100%);
+    opacity: 0;
+    transition-timing-function: var(--motion-ease-exit);
   }
 
   @starting-style {
     [data-slot="sheet-content"].resource-inspector[data-pane-motion="showing"] {
       transform: translateX(100%);
+      opacity: 0;
     }
   }
 }
@@ -474,7 +484,9 @@ html[data-splitter-collapsing="sidebar"] [data-slot="sidebar-inner"] {
 }
 
 [data-slot="sidebar-inner"] {
-  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  transition:
+    opacity var(--motion-standard) var(--motion-ease-standard),
+    transform var(--motion-standard) var(--motion-ease-standard);
 }
 
 .group-directory-divider {

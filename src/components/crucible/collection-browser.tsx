@@ -569,7 +569,12 @@ function CollectionBrowser({
           maxPx={(grid) => grid.clientWidth / 2}
           minToken="--container-group-directory-min"
           name="group-list"
-          onHide={(reset) => showList(false, reset)}
+          onHide={(drag) =>
+            showList(false, () => {
+              drag?.end()
+              drag?.restore()
+            })
+          }
           onResize={resizeList}
           pane={() => list.current}
           side="start"

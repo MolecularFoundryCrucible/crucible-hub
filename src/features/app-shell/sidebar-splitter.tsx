@@ -1,5 +1,8 @@
+import { flushSync } from "react-dom"
+
 import { WindowSplitter } from "@/components/crucible/window-splitter"
 import { SidebarRail, useSidebar } from "@/components/ui/sidebar"
+import { motionDuration } from "@/lib/motion"
 import {
   sidebarWidthCookie,
   writePresentationCookie,
@@ -31,10 +34,11 @@ export function SidebarSplitter() {
       maxPx={() => remToken("--sidebar-width-max")}
       minToken="--sidebar-width-min"
       name="sidebar"
-      onHide={(reset) => {
+      onHide={(drag) => {
         const focused = document.activeElement?.role === "separator"
-        reset?.()
-        setOpen(false)
+        flushSync(() => setOpen(false))
+        drag?.end()
+        if (drag) setTimeout(drag.restore, motionDuration("--motion-standard"))
         if (focused)
           document.querySelector<HTMLElement>("[data-sidebar-toggle]")?.focus()
       }}

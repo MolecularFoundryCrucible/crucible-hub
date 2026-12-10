@@ -299,7 +299,7 @@ test("keeps the app shell when a page fails to load", async ({ page }) => {
   ).toBeVisible()
 })
 
-test("resizes the navigation from its edge and collapses it to the icon rail on click", async ({
+test("resizes the navigation from its edge and collapses it to the icon rail", async ({
   page,
 }) => {
   await page.setViewportSize({ height: 900, width: 1600 })
@@ -316,9 +316,10 @@ test("resizes the navigation from its edge and collapses it to the icon rail on 
   await divider.dblclick()
   await expect(divider).toHaveAttribute("aria-valuenow", "16")
 
-  await divider.click()
-  await expect(divider).toHaveCount(0)
+  await divider.focus()
+  await page.keyboard.press("Enter")
   await expect(
     page.getByRole("button", { name: "Expand navigation" })
-  ).toBeVisible()
+  ).toBeFocused()
+  await expect(divider).toHaveCount(0)
 })

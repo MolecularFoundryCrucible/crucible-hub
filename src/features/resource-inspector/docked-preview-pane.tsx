@@ -4,7 +4,9 @@ import {
 } from "@/components/crucible/inspector-pane"
 import { ResourcePreviewContext } from "@/components/crucible/resource-preview-navigation"
 import { WindowSplitter } from "@/components/crucible/window-splitter"
+import { motionDuration } from "@/lib/motion"
 import { useId, useRef } from "react"
+import { flushSync } from "react-dom"
 
 import { useWindowClass } from "@/hooks/use-window-class"
 
@@ -47,10 +49,12 @@ export function DockedPreviewPane() {
           maxPx={() => window.innerWidth * 0.4}
           minToken="--spacing-inspector-width-min"
           name="preview-pane"
-          onHide={(reset) => {
+          onHide={(drag) => {
             const focused = document.activeElement?.role === "separator"
-            reset?.()
-            pane.setOpen(false)
+            flushSync(() => pane.setOpen(false))
+            drag?.end()
+            if (drag)
+              setTimeout(drag.restore, motionDuration("--motion-standard"))
             if (focused) pane.toggle.current?.focus()
           }}
           onResize={pane.resize}

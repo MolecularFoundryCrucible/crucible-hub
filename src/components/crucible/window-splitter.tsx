@@ -17,7 +17,7 @@ type SplitterMeasure = {
   target: HTMLElement
 }
 
-const clickDelay = 300
+export type HideDrag = { end: () => void; restore: () => void }
 
 const toRem = (px: number, rem: number) => Math.round((px / rem) * 100) / 100
 
@@ -33,7 +33,7 @@ function endDrag(measure: SplitterMeasure) {
  * commit it on release; `target` carries `data-splitter-dragging={name}`
  * meanwhile. With `onHide`, dragging below the minimum pulls the pane away
  * (`--splitter-pull`, 0 to 1, and `data-splitter-collapsing={name}` past half
- * the minimum, both on `target`), and releasing there, a click, or Enter
+ * the minimum, both on `target`), and releasing there or pressing Enter
  * hides it; a double-click restores the default width.
  */
 export function WindowSplitter({
@@ -58,8 +58,11 @@ export function WindowSplitter({
   /** The CSS custom property holding the smallest width. */
   minToken: string
   name: string
-  /** Hides the pane; `reset` restores the width the drag started from. */
-  onHide?: ((reset?: () => void) => void) | undefined
+  /**
+   * Hides the pane. After a drag, `drag.end` clears the drag state and
+   * `drag.restore` puts back the width the drag started from.
+   */
+  onHide?: ((drag?: HideDrag) => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
   pane: () => HTMLElement | null
@@ -69,7 +72,6 @@ export function WindowSplitter({
   variable: string
 }) {
   const drag = useRef<SplitterMeasure>(undefined)
-  const clickTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [dragging, setDragging] = useState(false)
   const [position, setPosition] = useState<{
     max: number
@@ -118,7 +120,6 @@ export function WindowSplitter({
   })
 
   useEffect(() => observe(), [])
-  useEffect(() => () => clearTimeout(clickTimer.current), [])
 
   const grow = side === "start" ? "ArrowRight" : "ArrowLeft"
   const shrink = side === "start" ? "ArrowLeft" : "ArrowRight"
@@ -141,10 +142,7 @@ export function WindowSplitter({
       aria-valuenow={position?.now ?? 0}
       className={cn("window-splitter", className)}
       data-dragging={dragging || undefined}
-      onDoubleClick={() => {
-        clearTimeout(clickTimer.current)
-        onResize(undefined)
-      }}
+      onDoubleClick={() => onResize(undefined)}
       onKeyDown={(event) => {
         const current = measure()
         if (!current) return
@@ -166,15 +164,13 @@ export function WindowSplitter({
         setDragging(false)
         if (!current.moved) {
           endDrag(current)
-          // A click hides the pane once it is clear it is not a double-click.
-          if (onHide)
-            clickTimer.current = setTimeout(() => onHide(), clickDelay)
           return
         }
         if (current.target.hasAttribute("data-splitter-collapsing") && onHide) {
-          onHide(() => {
-            endDrag(current)
-            current.target.style.setProperty(variable, current.startSize)
+          onHide({
+            end: () => endDrag(current),
+            restore: () =>
+              current.target.style.setProperty(variable, current.startSize),
           })
           return
         }
@@ -186,7 +182,6 @@ export function WindowSplitter({
       onPointerDown={(event) => {
         if (event.button !== 0) return
         event.preventDefault()
-        clearTimeout(clickTimer.current)
         drag.current = measure()
         if (!drag.current) return
         drag.current.startX = event.clientX

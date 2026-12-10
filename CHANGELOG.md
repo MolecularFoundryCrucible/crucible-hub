@@ -8,10 +8,10 @@ The public surface that versions protect is shareable URLs and their search para
 
 - Users and Service accounts load more results when filtered by activity.
 - Grouped data shows group names in full, hides the group list once a group is chosen when the list sits above the table, and drops the project or owner column when grouping by it.
-- The group list beside the table can be resized by dragging its divider or with the arrow keys, keeps its width, and hides by clicking or dragging its divider closed, pressing Enter, or clicking the list's header icon.
+- The group list beside the table can be resized by dragging its divider or with the arrow keys, keeps its width, and hides by dragging its divider closed, pressing Enter, or clicking the list's header icon.
 - While the group list is hidden, a group switcher above the table steps to the previous or next group or opens a searchable list of groups.
-- The docked preview pane on wide screens can be resized from its left edge, keeps its width, and hides by clicking its edge, dragging it closed or pressing Enter.
-- The navigation sidebar can be resized from its edge, keeps its width, and collapses to icons by clicking its edge, dragging it closed or pressing Enter.
+- The docked preview pane on wide screens can be resized from its left edge, keeps its width, and hides by dragging it closed or pressing Enter.
+- The navigation sidebar can be resized from its edge, keeps its width, and collapses to icons by dragging it closed or pressing Enter.
 - Double-clicking the edge of the group list, preview pane or sidebar resets its width.
 
 ## 1.9.2 - 2026-12-07
