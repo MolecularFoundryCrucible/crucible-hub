@@ -249,6 +249,42 @@
   );
 }
 
+.group-directory-bar {
+  display: none;
+}
+
+/* Stacked, a chosen group hides its list until the list is shown again; side
+   by side, the list hides only when someone hides it. */
+@container content (width < --theme(--container-directory-split)) {
+  .collection-browser[data-selected]:not([data-groups-reopened])
+    > .group-directory-card {
+    display: none;
+  }
+
+  .collection-browser[data-selected]:not([data-groups-reopened])
+    .group-directory-bar {
+    display: flex;
+  }
+}
+
+@container content (width >= --theme(--container-directory-split)) {
+  .collection-browser {
+    grid-template-columns: var(--container-group-directory) minmax(0, 1fr);
+  }
+
+  .collection-browser[data-groups-hidden] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collection-browser[data-groups-hidden] > .group-directory-card {
+    display: none;
+  }
+
+  .collection-browser[data-groups-hidden] .group-directory-bar {
+    display: flex;
+  }
+}
+
 .group-directory-columns {
   grid-template-columns: minmax(0, 1fr) var(--spacing-group-count-column);
 }

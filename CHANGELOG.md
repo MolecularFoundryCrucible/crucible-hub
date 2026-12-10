@@ -7,6 +7,7 @@ The public surface that versions protect is shareable URLs and their search para
 ## Unreleased
 
 - Users and Service accounts load more results when filtered by activity.
+- Grouped data shows group names in full, hides the group list once a group is chosen when the list sits above the table, can hide the list beside the table to widen it, and drops the project or owner column when grouping by it.
 
 ## 1.9.2 - 2026-12-07
 

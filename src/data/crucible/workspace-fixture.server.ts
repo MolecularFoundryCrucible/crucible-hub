@@ -170,6 +170,7 @@ function denseWorkspace(): Workspace {
           index === 0
             ? "Operando spectroscopy acquisition with a deliberately long descriptive name"
             : `Measurement dataset ${index + 1}`,
+        session_name: `2026-11-14_beamline-7.3.3_NiFe-operando-cycle-${String((index % 30) + 1).padStart(2, "0")}`,
         links:
           index === 0
             ? denseDatasetOneLinks

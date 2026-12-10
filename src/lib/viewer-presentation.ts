@@ -5,10 +5,12 @@ import type { WindowClass } from "./window-class"
 export const themeCookie = "crucible_hub_theme"
 export const sidebarCookie = "crucible_hub_sidebar"
 export const inspectorCookie = "crucible_hub_inspector"
+export const groupsCookie = "crucible_hub_groups"
 
 export type ThemeChoice = "dark" | "light" | "system"
 
 export type ViewerPresentation = {
+  groupsHidden: boolean
   inspectorOpen: boolean
   sidebarOpen: boolean
   theme: ThemeChoice
@@ -23,6 +25,7 @@ export function parseViewerPresentation(
   const timeZone = cookies[timeZoneCookie]
   const windowClass = cookies[windowClassCookie]
   return {
+    groupsHidden: cookies[groupsCookie] === "hidden",
     inspectorOpen: cookies[inspectorCookie] !== "collapsed",
     sidebarOpen: cookies[sidebarCookie] !== "collapsed",
     theme: theme === "dark" || theme === "light" ? theme : "system",

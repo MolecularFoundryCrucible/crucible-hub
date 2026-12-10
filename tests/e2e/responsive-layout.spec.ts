@@ -40,3 +40,22 @@ test("uses the icon rail and a modal inspector only at medium widths", async ({
   await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible()
   await expect(page.locator('[data-slot="sheet-overlay"]')).toHaveCount(0)
 })
+
+test("hides stacked groups once a group is chosen and shows them again", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&groupBy=session&view=grouped"
+  )
+  const groups = page.getByRole("navigation", { name: "Sessions groups" })
+  await groups.getByRole("button", { name: /post-cycle-mapping/ }).click()
+  const show = page.getByRole("button", { name: "Show sessions" })
+  await expect(show).toBeFocused()
+  await expect(groups).toBeHidden()
+
+  await show.click()
+  await expect(
+    groups.getByRole("button", { name: /post-cycle-mapping/ })
+  ).toBeFocused()
+})

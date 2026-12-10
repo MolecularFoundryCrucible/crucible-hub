@@ -8,6 +8,7 @@ import {
   ResourceUpdatedCell,
 } from "@/components/crucible/resource-collection-cells"
 import { ResourceCollectionNameCell } from "@/components/crucible/resource-collection-name-cell"
+import { useCollectionGroupField } from "@/components/crucible/collection-group-context"
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
 import { TableSortControl } from "@/components/crucible/table-sort-control"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
@@ -57,12 +58,15 @@ export function ResourceCollectionTable({
   items,
   kind,
   onSort,
-  showProjectColumn = true,
+  showProjectColumn: projectColumn = true,
   showSubtypeColumn = false,
   sort,
   subtypeLabel = kind === "dataset" ? "Measurement" : "Sample type",
   subtypeVisibility = "always",
 }: ResourceCollectionTableProps) {
+  const groupField = useCollectionGroupField()
+  const showProjectColumn = projectColumn && groupField !== "project"
+  const showOwnerColumn = groupField !== "owner"
   const enterClassName = useEnteringClassName(
     items.map((item) => item.unique_id)
   )
@@ -91,7 +95,9 @@ export function ResourceCollectionTable({
         {showProjectColumn ? (
           <col className="resource-collection-project-column w-column-secondary" />
         ) : null}
-        <col className="resource-collection-owner-column w-column-person" />
+        {showOwnerColumn ? (
+          <col className="resource-collection-owner-column w-column-person" />
+        ) : null}
         <col className="resource-collection-created-column w-column-date" />
         <col className="w-column-date" />
         <col className="w-column-action" />
@@ -115,7 +121,9 @@ export function ResourceCollectionTable({
               Project
             </TableHead>
           ) : null}
-          <TableHead className="resource-collection-owner">Owner</TableHead>
+          {showOwnerColumn ? (
+            <TableHead className="resource-collection-owner">Owner</TableHead>
+          ) : null}
           <SortableTableHead
             active={sort === "created"}
             className="resource-collection-created"
@@ -146,6 +154,7 @@ export function ResourceCollectionTable({
                 fromProject={fromProject}
                 key={sample.unique_id}
                 sample={sample}
+                showOwnerColumn={showOwnerColumn}
                 showProjectColumn={showProjectColumn}
                 showSubtypeColumn={showSubtypeColumn}
                 subtypeVisibility={subtypeVisibility}
@@ -157,6 +166,7 @@ export function ResourceCollectionTable({
                 dataset={dataset}
                 fromProject={fromProject}
                 key={dataset.unique_id}
+                showOwnerColumn={showOwnerColumn}
                 showProjectColumn={showProjectColumn}
                 showSubtypeColumn={showSubtypeColumn}
                 subtypeVisibility={subtypeVisibility}
@@ -176,6 +186,7 @@ const resourceSortFields = [
 type CollectionRowProps = {
   className?: string
   fromProject?: string
+  showOwnerColumn: boolean
   showProjectColumn: boolean
   showSubtypeColumn: boolean
   subtypeVisibility: "always" | "compact"
@@ -185,6 +196,7 @@ const SampleCollectionRow = memo(function SampleRow({
   className,
   fromProject,
   sample,
+  showOwnerColumn,
   showProjectColumn,
   showSubtypeColumn,
   subtypeVisibility,
@@ -208,7 +220,7 @@ const SampleCollectionRow = memo(function SampleRow({
           relation={sample.project_relation}
         />
       ) : null}
-      <ResourceOwnerCell owner={sample.owner} />
+      {showOwnerColumn ? <ResourceOwnerCell owner={sample.owner} /> : null}
       <ResourceCreatedCell
         className="resource-collection-created"
         value={sample.creation_time}
@@ -228,6 +240,7 @@ const DatasetCollectionRow = memo(function DatasetRow({
   className,
   dataset,
   fromProject,
+  showOwnerColumn,
   showProjectColumn,
   showSubtypeColumn,
   subtypeVisibility,
@@ -251,7 +264,7 @@ const DatasetCollectionRow = memo(function DatasetRow({
           relation={dataset.project_relation}
         />
       ) : null}
-      <ResourceOwnerCell owner={dataset.owner} />
+      {showOwnerColumn ? <ResourceOwnerCell owner={dataset.owner} /> : null}
       <ResourceCreatedCell
         className="resource-collection-created"
         value={dataset.creation_time}

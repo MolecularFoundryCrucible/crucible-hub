@@ -14,14 +14,14 @@ Fixtures are deterministic, contract-shaped data for components, routes, and bro
 
 `src/data/crucible/fixtures/demo-workspace.ts` holds the `operando-catalyst-study` workspace: synthetic people and a service account, a member project and a minimal discoverable project, an instrument, samples with varied visibility and metadata, related datasets, and files. The server adapter (`src/data/crucible/workspace-fixture.server.ts`) serves these scenarios:
 
-| Scenario     | Coverage                                                               |
-| ------------ | ---------------------------------------------------------------------- |
-| `populated`  | Typical member workspace and permitted actions (default)               |
-| `empty`      | Authenticated workspace without accessible content                     |
-| `restricted` | Public-safe and minimal representations                                |
-| `dense`      | Long values, full MFIDs, dense metadata, pagination, and relationships |
-| `partial`    | Local failures beside independently usable content                     |
-| `degraded`   | Failures, and every optional API feature switched off                  |
+| Scenario     | Coverage                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `populated`  | Typical member workspace and permitted actions (default)                                             |
+| `empty`      | Authenticated workspace without accessible content                                                   |
+| `restricted` | Public-safe and minimal representations                                                              |
+| `dense`      | Long values, full MFIDs, dense metadata, pagination, relationships, and 30 sessions sharing a prefix |
+| `partial`    | Local failures beside independently usable content                                                   |
+| `degraded`   | Failures, and every optional API feature switched off                                                |
 
 Dense fixtures apply instrument and project scope before cursor slicing and model assigned, shared, and unassigned resources explicitly, so collection, inspector, and permission-limited behavior is exercised without recreating API permission logic. Loading and refreshing are component state, not scenarios.
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  groupsCookie,
   inspectorCookie,
   parseViewerPresentation,
   sidebarCookie,
@@ -13,6 +14,7 @@ describe("parseViewerPresentation", () => {
   it("reads valid presentation cookies and falls back to defaults", () => {
     expect(
       parseViewerPresentation({
+        [groupsCookie]: "hidden",
         [inspectorCookie]: "collapsed",
         [sidebarCookie]: "collapsed",
         [themeCookie]: "dark",
@@ -20,6 +22,7 @@ describe("parseViewerPresentation", () => {
         [windowClassCookie]: "medium",
       })
     ).toEqual({
+      groupsHidden: true,
       inspectorOpen: false,
       sidebarOpen: false,
       theme: "dark",
@@ -28,6 +31,7 @@ describe("parseViewerPresentation", () => {
     })
     expect(
       parseViewerPresentation({
+        [groupsCookie]: "sideways",
         [inspectorCookie]: "sideways",
         [sidebarCookie]: "sideways",
         [themeCookie]: "purple",
@@ -35,6 +39,7 @@ describe("parseViewerPresentation", () => {
         [windowClassCookie]: "tablet",
       })
     ).toEqual({
+      groupsHidden: false,
       inspectorOpen: true,
       sidebarOpen: true,
       theme: "system",
@@ -42,6 +47,7 @@ describe("parseViewerPresentation", () => {
       windowClass: "expanded",
     })
     expect(parseViewerPresentation({})).toEqual({
+      groupsHidden: false,
       inspectorOpen: true,
       sidebarOpen: true,
       theme: "system",
