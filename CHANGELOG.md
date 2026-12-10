@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.10.0 - 2026-12-10
+
 - Account preferences and recently viewed history are always on, and `HUB_ACCOUNT_PREFERENCES_ENABLED` is no longer read.
 - Preferences can turn off character key shortcuts such as `?` and G then D.
 - Tooltips wait half a second on hover before opening, then open at once for neighboring controls.
