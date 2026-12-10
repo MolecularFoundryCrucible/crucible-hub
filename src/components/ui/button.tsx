@@ -77,12 +77,21 @@ function Button({
   size = "default",
   nativeButton = true,
   type = nativeButton ? "button" : undefined,
+  disabled,
+  focusableWhenDisabled,
+  pending,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    /** A request this button waits on; keeps the button focusable whenever it is disabled. */
+    pending?: boolean
+  }) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={buttonVariants({ variant, size, className })}
+      disabled={disabled || pending}
+      focusableWhenDisabled={focusableWhenDisabled ?? pending !== undefined}
       nativeButton={nativeButton}
       type={type}
       {...props}

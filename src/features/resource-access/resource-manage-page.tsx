@@ -548,7 +548,7 @@ export function ResourceAccessCard({
             </div>
             {managing ? (
               <Button
-                disabled={mutationPending}
+                pending={mutationPending}
                 onClick={() => {
                   setError(undefined)
                   setPendingPublic(!resource.public)

@@ -462,7 +462,7 @@ export function InstrumentAccessCard({
                               render={
                                 <Button
                                   aria-label={`Unassign ${operatorName(operator)}`}
-                                  disabled={mutationPending}
+                                  pending={mutationPending}
                                   onClick={() => {
                                     setError(undefined)
                                     setRemovingOperator(operator)
@@ -693,7 +693,8 @@ function AddOperatorDialog({
         ) : null}
         <DialogFooter className="mt-6">
           <Button
-            disabled={disabled || submitting}
+            disabled={disabled}
+            pending={submitting}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -701,7 +702,8 @@ function AddOperatorDialog({
             Cancel
           </Button>
           <Button
-            disabled={!candidate || disabled || submitting}
+            disabled={!candidate || disabled}
+            pending={submitting}
             onClick={() => void handleAdd()}
             type="button"
           >

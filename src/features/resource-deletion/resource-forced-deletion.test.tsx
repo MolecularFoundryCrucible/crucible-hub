@@ -242,8 +242,8 @@ describe("ResourceForcedDeletionCard", () => {
     expect(
       screen
         .getByRole("button", { name: /delete.*permanently/i })
-        .hasAttribute("disabled")
-    ).toBe(true)
+        .getAttribute("aria-disabled")
+    ).toBe("true")
 
     await waitFor(() => {
       expect(previewWorkspaceResourceDeletion).toHaveBeenCalledTimes(1)

@@ -77,7 +77,7 @@ export function SyncProjectsButton({ scope }: { scope: IdentityScope }) {
   if (!proposalSyncEnabled) return null
   return (
     <Button
-      disabled={mutation.isPending}
+      pending={mutation.isPending}
       onClick={() => mutation.mutate()}
       variant="outline"
     >

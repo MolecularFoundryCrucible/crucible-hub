@@ -407,7 +407,7 @@ function SubmittedTable({
               <TableCell className="identity-directory-action" kind="action">
                 {request.capabilities.can_withdraw ? (
                   <Button
-                    disabled={withdraw.isPending}
+                    pending={withdraw.isPending}
                     onClick={() => {
                       setError(undefined)
                       withdraw.mutate(request.id, {

@@ -26,7 +26,19 @@ export default [
           selector:
             "JSXOpeningElement[name.name=/^button$|Button$|Action$/] > JSXAttribute[name.name='aria-busy']",
           message:
-            "A pending button uses disabled with focusableWhenDisabled; aria-busy marks regions.",
+            "A button waiting on a request takes pending; aria-busy marks regions.",
+        },
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^(Button|AlertDialogAction)$/] > JSXAttribute[name.name='disabled'] :matches(Identifier[name=/^(pending|busy|committing|submitting|isSubmitting|refreshing|loading|isLoading|opening|mutationPending|isFetching)$/], MemberExpression > Identifier.property[name=/^(isPending|pending|isFetching|isFetchingNextPage)$/])",
+          message:
+            "Pass request state to the button's pending prop, not disabled, so the button keeps focus.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name=/^(Button|AlertDialogAction)$/]:has(JSXOpeningElement[name.name=/PendingIcon$/]) > JSXOpeningElement:not(:has(JSXAttribute[name.name='pending']))",
+          message:
+            "A button that shows a pending icon takes the pending prop, so the button keeps focus.",
         },
       ],
     },

@@ -544,7 +544,7 @@ function CollectionBrowser({
                   </Button>
                 ) : query.hasNextPage ? (
                   <Button
-                    disabled={query.isFetchingNextPage}
+                    pending={query.isFetchingNextPage}
                     onClick={() => void query.fetchNextPage()}
                     size="sm"
                     type="button"
@@ -736,7 +736,7 @@ function GroupSwitcher({
           {query.hasNextPage ? (
             <div className="border-t p-1">
               <Button
-                disabled={query.isFetchingNextPage}
+                pending={query.isFetchingNextPage}
                 onClick={() => void query.fetchNextPage()}
                 size="sm"
                 type="button"

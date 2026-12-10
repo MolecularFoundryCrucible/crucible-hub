@@ -73,7 +73,8 @@ export function CollectionPagination({
         {hasNextPage ? (
           <Button
             aria-describedby={isError ? errorId : undefined}
-            disabled={disabled || isLoading}
+            disabled={disabled}
+            pending={isLoading}
             onClick={onLoadMore}
             type="button"
             variant="outline"

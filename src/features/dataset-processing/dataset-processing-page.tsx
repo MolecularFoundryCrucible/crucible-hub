@@ -698,7 +698,7 @@ function IngestionRequestDialog({
           {error ? <InlineError>{error}</InlineError> : null}
           <DialogFooter>
             <Button
-              disabled={mutation.isPending}
+              pending={mutation.isPending}
               onClick={() => updateOpen(false)}
               type="button"
               variant="outline"
@@ -706,7 +706,8 @@ function IngestionRequestDialog({
               Cancel
             </Button>
             <Button
-              disabled={mutation.isPending || !selectedMfids.length}
+              disabled={!selectedMfids.length}
+              pending={mutation.isPending}
               type="submit"
             >
               {mutation.isPending ? (

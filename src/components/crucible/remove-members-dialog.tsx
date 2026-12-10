@@ -75,7 +75,7 @@ export function RemoveMembersDialog({
         {commitError ? <InlineError>{commitError}</InlineError> : null}
         <DialogFooter>
           <Button
-            disabled={committing}
+            pending={committing}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -83,7 +83,8 @@ export function RemoveMembersDialog({
             Cancel
           </Button>
           <Button
-            disabled={members.length === 0 || disabled || committing}
+            disabled={members.length === 0 || disabled}
+            pending={committing}
             onClick={() => void commit()}
             type="button"
             variant="destructive-solid"

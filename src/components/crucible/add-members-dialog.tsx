@@ -251,7 +251,8 @@ export function AddMembersDialog({
                         render={
                           <Button
                             aria-label={`Remove ${name}`}
-                            disabled={disabled || committing}
+                            disabled={disabled}
+                            pending={committing}
                             onClick={() => {
                               setStaged((current) =>
                                 current.filter(
@@ -280,7 +281,7 @@ export function AddMembersDialog({
         </FieldGroup>
         <DialogFooter>
           <Button
-            disabled={committing}
+            pending={committing}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -288,7 +289,8 @@ export function AddMembersDialog({
             Cancel
           </Button>
           <Button
-            disabled={staged.length === 0 || disabled || committing}
+            disabled={staged.length === 0 || disabled}
+            pending={committing}
             onClick={() => void commit()}
             type="button"
           >

@@ -121,7 +121,7 @@ export function DisabledAccountBanner({
         </div>
         {canSwitchAccount(user) ? (
           <Button
-            disabled={mutation.isPending}
+            pending={mutation.isPending}
             onClick={() => void enable()}
             variant="outline"
           >

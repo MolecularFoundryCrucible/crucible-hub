@@ -309,7 +309,7 @@ function ThumbnailEditor({
           />
         </Field>
         <div className="@fields:col-span-2">
-          <Button disabled={mutation.isPending} type="submit">
+          <Button pending={mutation.isPending} type="submit">
             <AddThumbnailIcon aria-hidden="true" data-icon="inline-start" />
             Add thumbnail
           </Button>
@@ -354,10 +354,8 @@ function ThumbnailEditor({
                 </Field>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    disabled={
-                      mutation.isPending ||
-                      draftName.trim() === thumbnail.thumbnail_name
-                    }
+                    disabled={draftName.trim() === thumbnail.thumbnail_name}
+                    pending={mutation.isPending}
                     onClick={() => void renameThumbnail(thumbnail)}
                     size="sm"
                     type="button"
@@ -369,7 +367,7 @@ function ThumbnailEditor({
                     Save name
                   </Button>
                   <Button
-                    disabled={mutation.isPending}
+                    pending={mutation.isPending}
                     onClick={() => setDeleting(thumbnail)}
                     size="sm"
                     type="button"

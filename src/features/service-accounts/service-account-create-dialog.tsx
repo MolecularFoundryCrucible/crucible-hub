@@ -184,7 +184,7 @@ export function ServiceAccountCreateDialog({
           {(usernameTaken) => (
             <DialogFooter>
               <Button
-                disabled={pending}
+                pending={pending}
                 onClick={() => setOpen(false)}
                 type="button"
                 variant="outline"
@@ -192,7 +192,8 @@ export function ServiceAccountCreateDialog({
                 Cancel
               </Button>
               <Button
-                disabled={pending || usernameTaken}
+                disabled={usernameTaken}
+                pending={pending}
                 form="service-account-create"
                 type="submit"
               >

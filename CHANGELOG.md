@@ -36,7 +36,7 @@ The public surface that versions protect is shareable URLs and their search para
 - A theme you choose no longer flips back while your saved preferences load.
 - Warning text and icons meet contrast in light mode.
 - A Skip to main content link, card titles as headings, Overview cards in reading order on narrow screens, and labelled sort selects in Preferences improve keyboard and screen reader use.
-- Buttons keep keyboard focus while their request runs, and a failed download shows its reason in the button tooltip.
+- Buttons keep keyboard focus while their request runs, and a failed download shows its reason and reference under the file name.
 - Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
 - Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
 - Release and main-branch images publish only after CI passes on the same commit.

@@ -27,8 +27,7 @@ export function RefreshButton({
     <Button
       aria-label={label ?? "Refresh"}
       data-refreshing={refreshing || undefined}
-      disabled={refreshing}
-      focusableWhenDisabled
+      pending={refreshing}
       onClick={onClick}
       size={size}
       type="button"

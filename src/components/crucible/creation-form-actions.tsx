@@ -28,8 +28,8 @@ export function CreationFormActions({
         Cancel
       </Button>
       <Button
-        disabled={pending || submitDisabled}
-        focusableWhenDisabled
+        disabled={submitDisabled}
+        pending={pending}
         form={formId}
         type="submit"
       >

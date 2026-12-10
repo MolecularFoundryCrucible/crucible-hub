@@ -61,7 +61,7 @@ export function EditableCardActions({
   return (
     <CardFooter className="justify-end gap-2">
       <Button
-        disabled={pending}
+        pending={pending}
         onClick={onCancel}
         type="button"
         variant="outline"
@@ -71,8 +71,8 @@ export function EditableCardActions({
       </Button>
       <Button
         aria-labelledby={labelId}
-        disabled={pending || disabled}
-        focusableWhenDisabled
+        disabled={disabled}
+        pending={pending}
         form={formId}
         type="submit"
       >

@@ -156,8 +156,7 @@ export function AdministratorViewStatus() {
     <CompactLabelTooltip label="Admin on">
       <Button
         aria-label="Admin on, turn off administrator view"
-        disabled={pending}
-        focusableWhenDisabled
+        pending={pending}
         onClick={() => setActive(false)}
         variant="warning"
       >

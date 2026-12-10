@@ -143,7 +143,7 @@ export function AccessGrantRow({
                 render={
                   <Button
                     aria-label={revokeAriaLabel}
-                    disabled={mutationPending}
+                    pending={mutationPending}
                     onClick={onRevoke}
                     size="icon-sm"
                     type="button"

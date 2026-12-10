@@ -324,7 +324,7 @@ export function PersonSignInMethodsSection({
         managesPasswords && hasPassword === false ? (
           <div className="flex flex-col items-end gap-2">
             <Button
-              disabled={link.pending}
+              pending={link.pending}
               onClick={link.issue}
               size="sm"
               variant="outline"

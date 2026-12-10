@@ -178,7 +178,7 @@ export function SystemStatusPopover({
             <p>The system status could not be checked.</p>
             <div>
               <Button
-                disabled={isFetching}
+                pending={isFetching}
                 size="xs"
                 variant="outline"
                 onClick={() => void handleRefresh()}

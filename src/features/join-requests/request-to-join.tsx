@@ -85,7 +85,7 @@ export function RequestToJoinProject({
         <Badge variant="warning">Request pending</Badge>
         {pending.capabilities.can_withdraw ? (
           <Button
-            disabled={withdraw.isPending}
+            pending={withdraw.isPending}
             onClick={() => {
               setError(undefined)
               withdraw.mutate(pending.id)

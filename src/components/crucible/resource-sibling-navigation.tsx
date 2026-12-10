@@ -563,7 +563,8 @@ function SiblingBoundaryAction({
         render={
           <Button
             aria-label={`${label} item`}
-            disabled={!canLoad || loading}
+            disabled={!canLoad}
+            pending={loading}
             onClick={onLoad}
             size="icon"
             type="button"

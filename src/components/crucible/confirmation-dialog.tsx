@@ -74,7 +74,7 @@ export function ConfirmationDialog({
     variant === "destructive" ? "destructive-solid" : variant
   const secondary = secondaryAction ? (
     <Button
-      disabled={pending}
+      pending={pending}
       onClick={secondaryAction.onClick}
       type="button"
       variant="outline"
@@ -115,8 +115,8 @@ export function ConfirmationDialog({
             {secondary}
             <AlertDialogAction
               aria-labelledby={confirmLabelId}
-              disabled={pending || confirmDisabled}
-              focusableWhenDisabled
+              disabled={confirmDisabled}
+              pending={pending}
               onClick={(event) => {
                 event.preventDefault()
                 onConfirm()
@@ -164,8 +164,8 @@ export function ConfirmationDialog({
           {secondary}
           <Button
             aria-labelledby={confirmLabelId}
-            disabled={pending || confirmDisabled}
-            focusableWhenDisabled
+            disabled={confirmDisabled}
+            pending={pending}
             onClick={onConfirm}
             type="button"
             variant={confirmVariant}

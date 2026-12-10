@@ -429,7 +429,7 @@ function AddRelationshipDialog({
         </FieldGroup>
         <DialogFooter>
           <Button
-            disabled={mutation.isPending}
+            pending={mutation.isPending}
             onClick={() => changeOpen(false)}
             type="button"
             variant="outline"
@@ -437,7 +437,8 @@ function AddRelationshipDialog({
             Cancel
           </Button>
           <Button
-            disabled={!selected || mutation.isPending}
+            disabled={!selected}
+            pending={mutation.isPending}
             onClick={() => void add()}
             type="button"
           >

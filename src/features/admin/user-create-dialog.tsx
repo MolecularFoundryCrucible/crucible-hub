@@ -229,7 +229,7 @@ export function UserCreateDialog({
           {([isTaken, isSubmitting]) => (
             <DialogFooter>
               <Button
-                disabled={isSubmitting}
+                pending={isSubmitting}
                 onClick={() => setOpen(false)}
                 type="button"
                 variant="outline"
@@ -237,7 +237,8 @@ export function UserCreateDialog({
                 Cancel
               </Button>
               <Button
-                disabled={isTaken || isSubmitting}
+                disabled={isTaken}
+                pending={isSubmitting}
                 form="user-create"
                 type="submit"
               >

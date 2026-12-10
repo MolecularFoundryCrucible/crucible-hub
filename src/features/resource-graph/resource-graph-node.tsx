@@ -224,8 +224,7 @@ function GraphNodeExpansionAction({
             )}
             data-error={status === "error" ? "" : undefined}
             data-pending={pending ? "" : undefined}
-            disabled={pending}
-            focusableWhenDisabled
+            pending={pending}
             onClick={(event) => {
               event.stopPropagation()
               onExpand(node.unique_id, mode)

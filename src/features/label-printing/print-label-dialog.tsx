@@ -240,7 +240,7 @@ function PrintLabelDialogContent({
         {error ? <InlineError>{error}</InlineError> : null}
         <DialogFooter>
           <Button
-            disabled={pending}
+            pending={pending}
             onClick={onDone}
             type="button"
             variant="outline"
@@ -248,7 +248,8 @@ function PrintLabelDialogContent({
             Cancel
           </Button>
           <Button
-            disabled={pending || !selectedPrinter || !labelName.trim()}
+            disabled={!selectedPrinter || !labelName.trim()}
+            pending={pending}
             type="submit"
           >
             {pending ? (
