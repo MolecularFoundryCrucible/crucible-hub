@@ -8,6 +8,7 @@ import {
   UploadMetadataIcon,
 } from "@/components/crucible/icons"
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
+import { InlineError } from "@/components/crucible/form-error"
 import { JsonEditor } from "@/components/crucible/json-editor"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
 import { Button } from "@/components/ui/button"
@@ -356,11 +357,7 @@ export function MetadataInput({
           </div>
         </>
       )}
-      {notice ? (
-        <p className="text-supporting text-destructive" role="status">
-          {notice}
-        </p>
-      ) : null}
+      {notice ? <InlineError size="supporting">{notice}</InlineError> : null}
       <ConfirmationDialog
         confirmLabel="Replace"
         description="Replace the current metadata with the file, or merge the file into it. When both have a field, the file's value wins."
