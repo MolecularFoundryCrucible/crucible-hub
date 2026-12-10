@@ -3,16 +3,19 @@
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
 import { anchoredOverlayMotionClassName } from "@/lib/motion"
+import { tooltipDelayMs, tooltipWarmupMs } from "@/lib/timing"
 import { cn } from "@/lib/utils"
 
 function TooltipProvider({
-  delay = 500,
+  delay = tooltipDelayMs,
+  timeout = tooltipWarmupMs,
   ...props
 }: TooltipPrimitive.Provider.Props) {
   return (
     <TooltipPrimitive.Provider
       data-slot="tooltip-provider"
       delay={delay}
+      timeout={timeout}
       {...props}
     />
   )

@@ -21,10 +21,10 @@ import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
 import { notifyError, notifySuccess } from "@/components/crucible/notifications"
 import { recentResourcesQueryOptions } from "@/data/crucible/recent-resources.queries"
 import { useAccountPreferences } from "@/hooks/use-account-preferences"
+import { recentViewRecordIntervalMs } from "@/lib/timing"
 
 export type RecentlyViewedResource = RecentResource
 
-const recordInterval = 60 * 1000
 const lastRecorded = new Map<string, number>()
 
 type RecentlyViewedResourceInput = Omit<RecentlyViewedResource, "viewedAt">
@@ -181,7 +181,7 @@ export function useRememberRecentlyViewed(
     )
     const key = `${identityKey}:${item.uniqueId}`
     const now = Date.now()
-    if (now - (lastRecorded.get(key) ?? 0) < recordInterval) return
+    if (now - (lastRecorded.get(key) ?? 0) < recentViewRecordIntervalMs) return
     lastRecorded.set(key, now)
     void recordRecentResourceView({
       data: {

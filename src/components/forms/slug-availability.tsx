@@ -28,6 +28,7 @@ import {
 import type { FormFieldLike } from "./field-state"
 import { fieldErrors, shouldShowFieldError } from "./field-state"
 import { PendingIcon } from "@/components/crucible/pending-icon"
+import { availabilityCheckDebounceMs } from "@/lib/timing"
 
 type SlugAvailabilityStatus = "checking" | "no-exact-match" | "taken" | "error"
 
@@ -71,7 +72,7 @@ function useSlugAvailability({
   candidate,
   checkAvailability,
   currentValue,
-  debounceMs = 400,
+  debounceMs = availabilityCheckDebounceMs,
   entityLabel = "Slug",
   onLiveTakenChange,
   rejectedValue,

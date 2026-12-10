@@ -12,6 +12,7 @@ import type {
 } from "./resource-graph-flow-model"
 import type { GraphOrientation } from "./resource-graph-display"
 import { createLayoutQueue } from "./resource-graph-layout-queue"
+import { graphLayoutTimeoutMs } from "@/lib/timing"
 
 export type LayoutDirection = "DOWN" | "RIGHT"
 
@@ -21,8 +22,6 @@ export type LayoutPosition = {
   x: number
   y: number
 }
-
-const ELK_LAYOUT_TIMEOUT_MS = 6000
 
 let elk: ELKInstance | undefined
 
@@ -46,7 +45,7 @@ const layoutQueue = createLayoutQueue({
   engine: resourceGraphLayoutEngine,
   layout: (engine: ELKInstance, graph: ElkNode) => engine.layout(graph),
   onFailure: (engine: ELKInstance) => resetResourceGraphLayoutEngine(engine),
-  timeoutMs: ELK_LAYOUT_TIMEOUT_MS,
+  timeoutMs: graphLayoutTimeoutMs,
 })
 
 export function warmResourceGraphLayoutEngine() {

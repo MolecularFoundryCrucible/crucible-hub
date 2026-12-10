@@ -83,11 +83,12 @@ Shared pieces, each with one home:
 - `PendingRegion` marks a reloading region with `aria-busy` and dims it only after the indicator delay; `useDelayedFlag` delays other indicators such as `DelayedPendingIcon`.
 - Dialog content keeps its state until the close animation ends, through `onOpenChangeComplete` or `useExitSafeMount`.
 - Script-timed motion reads tokens through `motionDuration`, which returns 0 under reduced motion.
+- Timings only script uses (hover delays, debounces, feedback durations, timeouts) are named in `src/lib/timing.ts`.
 - A button in flight is `disabled` with Base UI's `focusableWhenDisabled`, so it keeps focus and ignores presses, and a label that changes while pending names the button through `aria-labelledby`. `aria-busy` marks regions, never buttons. Copy controls confirm for 2 seconds through `useCopyFeedback`.
 - Search-only navigation (filters, the inspector) never starts a view transition.
 - View transitions go through the browser API in one place, `src/lib/view-transitions.ts`: the router's `defaultViewTransition` tags route changes with the `page` type, where CSS names `.app-main` so the chrome stays still, and `withViewTransition` runs in-page changes such as hiding the group list. Browsers without view transition types get no route transition. React's `<ViewTransition>` is not used, because it does not fire for TanStack Router navigations.
 
-One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
+One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, raw timing numbers in client code outside `src/lib/timing.ts`, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
 
 ## Identity
 
@@ -95,7 +96,7 @@ One reduced-motion block in `src/styles.css` removes movement: overlay scale and
 - `ResourceIdentity` shows the type icon, name, optional context, and optional MFID. Unnamed samples and datasets read `Untitled sample` or `Untitled dataset`; projects and instruments fall back to their ID, then MFID.
 - `PersonLink` and `ResourceIdentityLink` link every reference to a person, project, or instrument through `IdentityHoverCard`. A record's own name in its row, breadcrumbs, search results, and group headers is a plain link. Cards never hold information needed to navigate or understand the row.
 - `TruncatedText` shows cut-off text in the Hub tooltip. Native `title` tooltips are used only on `<time>`.
-- Tooltips open after 500 ms of hover and at once on keyboard focus; once one is open, the next opens at once within Base UI's 400 ms warm-up.
+- Tooltips open after `tooltipDelayMs` of hover and at once on keyboard focus; once one has closed, the next opens at once within `tooltipWarmupMs`.
 - `MfidText` owns identifier typography; `MfidValue` adds copy. `MfidQrCode` renders the MFID with a quiet zone and a Print action, and the Identity card sizes it from its own width.
 - The QR scanner shows a square viewfinder framed in the `scan-frame` role, keeps scanning after an unrecognized code, and offers `IdentifierInput` as a manual fallback.
 - Timestamps display in the viewer's time zone (`Sep 6, 2026, 14:32`), formatted on the server from the `crucible_hub_time_zone` cookie, or in UTC until hydration without it. Editing uses native local date-time controls.

@@ -93,6 +93,74 @@ const patterns = [
   },
 ]
 
+const timingName = /delay|debounce|timeout|duration|interval|grace|cooldown/i
+
+function numericValue(node) {
+  if (!node) return undefined
+  if (ts.isNumericLiteral(node)) return Number(node.text.replaceAll("_", ""))
+  if (ts.isParenthesizedExpression(node)) return numericValue(node.expression)
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.AsteriskToken
+  ) {
+    const left = numericValue(node.left)
+    const right = numericValue(node.right)
+    return left === undefined || right === undefined ? undefined : left * right
+  }
+  return undefined
+}
+
+function timingFile(localPath) {
+  return (
+    /^(?:components|features|hooks|lib|routes)\//.test(localPath) &&
+    localPath !== "lib/timing.ts" &&
+    !/\.(?:server|test)\.tsx?$/.test(localPath)
+  )
+}
+
+function scanTimingLiterals(path, localPath, content) {
+  const source = ts.createSourceFile(
+    path,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  )
+  function report(node, what) {
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart())
+    violations.push(
+      `${localPath}:${line + 1}: raw timing ${what} (name it in src/lib/timing.ts or use a --motion-* token)`
+    )
+  }
+  function visit(node) {
+    if (
+      ts.isCallExpression(node) &&
+      /^(?:window\.)?set(?:Timeout|Interval)$/.test(
+        node.expression.getText(source)
+      ) &&
+      numericValue(node.arguments[1])
+    )
+      report(node, node.expression.getText(source))
+    if (
+      (ts.isPropertyAssignment(node) ||
+        ts.isVariableDeclaration(node) ||
+        ts.isParameter(node) ||
+        ts.isBindingElement(node) ||
+        ts.isJsxAttribute(node)) &&
+      node.name &&
+      timingName.test(node.name.getText(source))
+    ) {
+      const initializer =
+        node.initializer && ts.isJsxExpression(node.initializer)
+          ? node.initializer.expression
+          : node.initializer
+      if (numericValue(initializer)) report(node, node.name.getText(source))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
 const themeSource = readFileSync(join(sourceRoot, "styles.css"), "utf8")
 const knownTextUtilities = new Set([
   ...[...themeSource.matchAll(/--text-([a-z0-9-]+):/g)]
@@ -540,6 +608,8 @@ function scan(directory) {
         violations.push(`${localPath}: unknown text utility text-${name}`)
       }
     }
+    if (timingFile(localPath))
+      scanTimingLiterals(path, localPath, readFileSync(path, "utf8"))
     if (allowedPrefixes.some((prefix) => localPath.startsWith(prefix))) {
       if (localPath.startsWith("components/ui/")) {
         const primitive = readFileSync(path, "utf8")

@@ -18,6 +18,7 @@ import {
   isDialogKeyboardTarget,
   isEditableKeyboardTarget,
 } from "@/lib/keyboard"
+import { shortcutSequenceTimeoutMs } from "@/lib/timing"
 
 const navigationShortcuts = {
   d: "/data",
@@ -133,7 +134,10 @@ export function KeyboardShortcuts({
       if (key === "g") {
         event.preventDefault()
         sequenceStarted.current = true
-        sequenceTimer.current = setTimeout(resetSequence, 1_000)
+        sequenceTimer.current = setTimeout(
+          resetSequence,
+          shortcutSequenceTimeoutMs
+        )
       }
     }
 

@@ -20,6 +20,7 @@ import type { HubResult } from "@/data/crucible/result"
 import { readRetryAfterSeconds } from "@/lib/retry-after"
 import type { FixtureScenario } from "@/data/crucible/fixture-scenarios"
 import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
+import { uploadProgressIntervalMs } from "@/lib/timing"
 
 export type UploadPhase = "preparing" | "uploading" | "completing" | "done"
 
@@ -29,7 +30,6 @@ export type UploadProgress = {
   uploadedBytes: number
 }
 
-const PROGRESS_INTERVAL_MS = 250
 const DEFAULT_COMPLETION_RETRY_SECONDS = 5
 const MAX_COMPLETION_ATTEMPTS = 3
 
@@ -198,7 +198,7 @@ export async function uploadDatasetFile(options: {
   let lastReport = 0
   const report = (force = false) => {
     const now = performance.now()
-    if (!force && now - lastReport < PROGRESS_INTERVAL_MS) return
+    if (!force && now - lastReport < uploadProgressIntervalMs) return
     lastReport = now
     let uploadedBytes = completedBytes
     for (const loaded of partLoaded.values()) uploadedBytes += loaded

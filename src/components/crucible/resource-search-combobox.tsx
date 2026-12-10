@@ -16,7 +16,8 @@ import { searchQueryOptions } from "@/data/crucible/search.queries"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import type { WorkspaceSearchResult } from "@/data/crucible/workspace-source"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs, searchMinQueryLength } from "@/lib/search"
+import { searchMinQueryLength } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
 
 export type SearchableResourceKind =
   "dataset" | "instrument" | "person" | "project" | "sample"

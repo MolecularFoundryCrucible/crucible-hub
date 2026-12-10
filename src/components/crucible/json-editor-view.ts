@@ -22,6 +22,7 @@ import { json } from "@codemirror/lang-json"
 import { linter, lintGutter } from "@codemirror/lint"
 import type { Diagnostic } from "@codemirror/lint"
 import { tags } from "@lezer/highlight"
+import { editorValidationDelayMs } from "@/lib/timing"
 
 export type JsonEditorOptions = {
   ariaLabel: string
@@ -186,7 +187,7 @@ export function createJsonEditor(
         json(),
         syntaxHighlighting(highlightStyle),
         linter((current) => jsonDiagnostics(current.state, options.validate), {
-          delay: 300,
+          delay: editorValidationDelayMs,
         }),
         keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap]),
         theme,

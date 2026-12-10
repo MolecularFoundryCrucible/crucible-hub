@@ -19,6 +19,7 @@ import { RecentlyViewedProvider } from "@/features/recently-viewed/recently-view
 import type { RouterContext } from "@/router-context"
 
 import appCss from "../styles.css?url"
+import { toastDurationMs } from "@/lib/timing"
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   beforeLoad: () => ({ presentation: readViewerPresentation() }),
@@ -97,7 +98,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               <TooltipProvider>
                 <RouteProgress />
                 {children}
-                <Toaster limit={3} timeout={5000} />
+                <Toaster limit={3} timeout={toastDurationMs} />
               </TooltipProvider>
             </ThemeProvider>
           </RecentlyViewedProvider>

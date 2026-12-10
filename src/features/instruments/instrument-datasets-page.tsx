@@ -78,7 +78,7 @@ import {
   useDefaultSort,
 } from "@/features/preferences/data-group-by"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
 import {
   DateRangeFilter,
   dateRangeLabel,
