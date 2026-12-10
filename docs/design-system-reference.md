@@ -111,7 +111,7 @@ Recurring actions are owned by shared components:
 - `ManagementToggle`: ghost Edit and Done for inline list management, using `data-active` because its name already includes the visible word.
 - `ResourceFullPageLink`, `CardViewAllLink`, and `ResourceCreationLink`: canonical navigation and creation links.
 - `RotateCredentialAction`, `AccessGrantListActions`, and `UnlinkRelationshipAction`: key rotation, access list footers, and relationship unlinking.
-- `RefreshButton`: refresh with `aria-busy`, spinning icon, and last-updated tooltip.
+- `RefreshButton`: refresh that stays focusable while pending, with a spinning icon and last-updated tooltip.
 
 Button variants are summarized in [design-system.md](design-system.md#actions). Further rules:
 
