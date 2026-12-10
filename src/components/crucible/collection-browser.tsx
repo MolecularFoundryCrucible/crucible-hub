@@ -14,7 +14,7 @@ import { SummaryFieldIcon } from "@/components/crucible/summary-field-icon"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { SortableHeaderButton } from "@/components/crucible/sortable-header-button"
 import { CollectionGroupContext } from "@/components/crucible/collection-group-context"
-import { ShowGroupsIcon } from "@/components/crucible/icons"
+import { HideGroupsIcon, ShowGroupsIcon } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -27,6 +27,11 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { Skeleton } from "@/components/ui/skeleton"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useViewerPresentation } from "@/hooks/use-viewer-presentation"
 import { prefersReducedMotion } from "@/lib/motion"
 import {
@@ -366,9 +371,37 @@ function CollectionBrowser({
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <span className="entity-icon-well entity-icon-well-sm">
-                <FacetFieldIcon field={field} />
-              </span>
+              {selected ? (
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Button
+                        aria-controls={listId}
+                        aria-expanded
+                        aria-label={`Hide ${listLabel}`}
+                        className="group-list-toggle"
+                        onClick={() => showList(false)}
+                        size="icon-xs"
+                        type="button"
+                        variant="outline"
+                      />
+                    }
+                  >
+                    <span className="group-list-toggle-field">
+                      <FacetFieldIcon field={field} />
+                    </span>
+                    <HideGroupsIcon
+                      aria-hidden="true"
+                      className="group-list-toggle-hide size-4"
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent>Hide {listLabel}</TooltipContent>
+                </Tooltip>
+              ) : (
+                <span className="entity-icon-well entity-icon-well-sm">
+                  <FacetFieldIcon field={field} />
+                </span>
+              )}
               <span>{title}</span>
             </CardTitle>
           </CardHeader>

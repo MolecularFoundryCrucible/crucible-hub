@@ -8,7 +8,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 - Users and Service accounts load more results when filtered by activity.
 - Grouped data shows group names in full, hides the group list once a group is chosen when the list sits above the table, and drops the project or owner column when grouping by it.
-- The group list beside the table can be resized by dragging its divider or with the arrow keys, keeps its width, and hides by dragging it closed or pressing Enter.
+- The group list beside the table can be resized by dragging its divider or with the arrow keys, keeps its width, and hides by dragging it closed, pressing Enter, or clicking the list's header icon.
 
 ## 1.9.2 - 2026-12-07
 

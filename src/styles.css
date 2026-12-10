@@ -253,6 +253,20 @@
   display: none;
 }
 
+/* The list's field icon turns into the hide icon it acts as. */
+.group-list-toggle-field {
+  display: contents;
+}
+
+.group-list-toggle-hide,
+.group-list-toggle:is(:hover, :focus-visible) > .group-list-toggle-field {
+  display: none;
+}
+
+.group-list-toggle:is(:hover, :focus-visible) > .group-list-toggle-hide {
+  display: block;
+}
+
 /* Stacked, a chosen group hides its list until the list is shown again; side
    by side, the list hides only when someone hides it. */
 @container content (width < --theme(--container-directory-split)) {
