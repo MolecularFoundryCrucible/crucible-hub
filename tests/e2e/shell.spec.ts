@@ -325,6 +325,11 @@ test("resizes the navigation from its edge and collapses it to the icon rail", a
   await expect
     .poll(async () => (await divider.boundingBox())?.x ?? Infinity)
     .toBeLessThan(100)
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running")
+  )
   const rail = await divider.boundingBox()
   await page.mouse.move(rail!.x + rail!.width / 2, 400)
   await page.mouse.down()
