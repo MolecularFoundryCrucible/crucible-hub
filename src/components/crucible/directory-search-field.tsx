@@ -4,11 +4,12 @@ import { CloseIcon, SearchIcon } from "@/components/crucible/icons"
 import {
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs, searchMinQueryLength } from "@/lib/search"
+import { searchMinQueryLength } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
+import { IconButton } from "@/components/ui/icon-button"
 
 export function DirectorySearchField({
   label,
@@ -76,13 +77,14 @@ export function DirectorySearchField({
       />
       {value ? (
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            aria-label="Clear search"
+          <IconButton
+            inputGroup
+            label="Clear search"
             onClick={clear}
             size="icon-xs"
           >
             <CloseIcon aria-hidden="true" />
-          </InputGroupButton>
+          </IconButton>
         </InputGroupAddon>
       ) : null}
     </InputGroup>

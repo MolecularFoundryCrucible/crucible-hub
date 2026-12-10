@@ -76,12 +76,12 @@ describe("ProjectCreationForm lead", () => {
 
     expect(screen.getByText("Project lead")).toBeTruthy()
     expect(screen.getByText("Avery Chen")).toBeTruthy()
-    expect(document.getElementById("project_lead")).toBeNull()
+    expect(screen.queryByLabelText(/^Project lead/)).toBeNull()
     cleanup()
 
     renderForm("elevated")
 
-    expect(document.getElementById("project_lead")).not.toBeNull()
+    expect(screen.getByLabelText(/^Project lead/)).toBeTruthy()
   })
 
   it("explains a refused lead", async () => {

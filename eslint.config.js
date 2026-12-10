@@ -18,6 +18,55 @@ export default [
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^button$|Button$|Action$/] > JSXAttribute[name.name='aria-busy']",
+          message:
+            "A button waiting on a request takes pending; aria-busy marks regions.",
+        },
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^(Button|IconButton|AlertDialogAction)$/] > JSXAttribute[name.name='disabled'] :matches(Identifier[name=/^(pending|busy|committing|submitting|isSubmitting|refreshing|loading|isLoading|opening|mutationPending|isFetching)$/], MemberExpression > Identifier.property[name=/^(isPending|pending|isFetching|isFetchingNextPage)$/])",
+          message:
+            "Pass request state to the button's pending prop, not disabled, so the button keeps focus.",
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name=/^(Button|IconButton|AlertDialogAction)$/]:has(JSXOpeningElement[name.name=/PendingIcon$/]) > JSXOpeningElement:not(:has(JSXAttribute[name.name='pending']))",
+          message:
+            "A button that shows a pending icon takes the pending prop, so the button keeps focus.",
+        },
+        {
+          selector:
+            "JSXOpeningElement[name.name=/^(Button|InputGroupButton)$/] > JSXAttribute[name.name='size'][value.value=/^(icon|icon-xs|icon-sm|icon-circle|table-action)$/]",
+          message:
+            "An icon-only button is an IconButton, which gives it a label and a tooltip.",
+        },
+        {
+          selector:
+            ":matches(JSXAttribute[name.name=/^(id|htmlFor|triggerId)$/] > JSXExpressionContainer, Property[key.name='id'], LogicalExpression) > MemberExpression[object.name='field'][property.name='name'], TemplateLiteral[quasis.0.value.raw=''][expressions.0.object.name='field'][expressions.0.property.name='name']",
+          message:
+            "Field ids repeat across forms on one page; use fieldControlId(field).",
+        },
+        {
+          selector:
+            "Literal[value='Try again'], JSXText[value=/^\\s*Try again\\s*$/]",
+          message:
+            "A button that repeats a failed request reads Retry; Try again is for sentences.",
+        },
+        {
+          selector: "CallExpression[callee.name='notifyError']",
+          message:
+            "Errors stay inline next to the action; notifyError is only for a failure nothing on screen owns.",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/{components,hooks,lib,data,server}/**"],
     rules: {
       "no-restricted-imports": ["error", { patterns: [noFeatureImports] }],
@@ -32,8 +81,29 @@ export default [
           patterns: [
             noFeatureImports,
             {
-              group: ["@/components/**", "@/hooks/**"],
+              group: [
+                "@/components/**",
+                "@/hooks/**",
+                "**/components/**",
+                "**/hooks/**",
+              ],
               message: "Data, server, and lib code must not import UI.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/features/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/routes/**", "**/routes/**"],
+              message: "Features must not import routes.",
             },
           ],
         },

@@ -207,16 +207,21 @@ function zonedFormatter(
   return formatter
 }
 
+const dayNumberFormatters = new Map<string, Intl.DateTimeFormat>()
+
 function zonedDayNumber(date: Date, timeZone: string) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-US", {
+  let formatter = dayNumberFormatters.get(timeZone)
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
       day: "numeric",
       month: "numeric",
       timeZone,
       year: "numeric",
     })
-      .formatToParts(date)
-      .map((part) => [part.type, part.value])
+    dayNumberFormatters.set(timeZone, formatter)
+  }
+  const parts = Object.fromEntries(
+    formatter.formatToParts(date).map((part) => [part.type, part.value])
   )
   return (
     Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day)) /

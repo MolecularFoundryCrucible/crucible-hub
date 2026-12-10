@@ -39,6 +39,7 @@ import type {
   WorkspaceDatasetThumbnail,
   WorkspaceDatasetThumbnailOperation,
 } from "@/data/crucible/workspace-source"
+import { useExitSafeValue } from "@/hooks/use-exit-safe"
 import { formatBytes } from "@/lib/format"
 
 import { ThumbnailViewer } from "./thumbnail-viewer"
@@ -163,7 +164,9 @@ function ThumbnailEditor({
   const [file, setFile] = useState<File>()
   const [name, setName] = useState("")
   const [draftNames, setDraftNames] = useState<Record<number, string>>({})
-  const [deleting, setDeleting] = useState<WorkspaceDatasetThumbnail>()
+  const [deletingRequest, setDeleting] = useState<WorkspaceDatasetThumbnail>()
+  const deletingExit = useExitSafeValue(deletingRequest)
+  const deleting = deletingExit.value
   const [error, setError] = useState<string>()
   const mutation = useMutation({
     mutationFn: async (operation: WorkspaceDatasetThumbnailOperation) =>
@@ -306,7 +309,7 @@ function ThumbnailEditor({
           />
         </Field>
         <div className="@fields:col-span-2">
-          <Button disabled={mutation.isPending} type="submit">
+          <Button pending={mutation.isPending} type="submit">
             <AddThumbnailIcon aria-hidden="true" data-icon="inline-start" />
             Add thumbnail
           </Button>
@@ -351,10 +354,8 @@ function ThumbnailEditor({
                 </Field>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    disabled={
-                      mutation.isPending ||
-                      draftName.trim() === thumbnail.thumbnail_name
-                    }
+                    disabled={draftName.trim() === thumbnail.thumbnail_name}
+                    pending={mutation.isPending}
                     onClick={() => void renameThumbnail(thumbnail)}
                     size="sm"
                     type="button"
@@ -366,7 +367,7 @@ function ThumbnailEditor({
                     Save name
                   </Button>
                   <Button
-                    disabled={mutation.isPending}
+                    pending={mutation.isPending}
                     onClick={() => setDeleting(thumbnail)}
                     size="sm"
                     type="button"
@@ -398,7 +399,8 @@ function ThumbnailEditor({
         }
         onOpenChange={(open) => !open && setDeleting(undefined)}
         onConfirm={() => void deleteThumbnail()}
-        open={Boolean(deleting)}
+        onOpenChangeComplete={deletingExit.onOpenChangeComplete}
+        open={Boolean(deletingRequest)}
         pending={mutation.isPending}
         pendingLabel="Deleting thumbnail"
         title="Delete thumbnail?"

@@ -50,7 +50,7 @@ import type {
   ProjectDataCollectionFilters,
 } from "./project-data-filter-state"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
 import type { FacetSelection } from "@/components/crucible/collection-facet-filter"
 import type { FacetValueKey } from "@/data/crucible/filter-draft"
 import {

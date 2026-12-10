@@ -17,6 +17,7 @@ import {
   CollectionToolbar,
 } from "@/components/crucible/collection-browser"
 import { MfidText } from "@/components/crucible/mfid-text"
+import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
 import {
@@ -500,11 +501,12 @@ function ServiceAccountCollection({
                       className="identity-directory-mfid"
                       data-label="Crucible ID"
                     >
-                      <MfidText
-                        className="block truncate"
-                        title={serviceAccount.unique_id}
-                        value={serviceAccount.unique_id}
-                      />
+                      <TruncatedText className="block">
+                        <MfidText
+                          className="block truncate"
+                          value={serviceAccount.unique_id}
+                        />
+                      </TruncatedText>
                     </TableCell>
                     <TableCell
                       className="identity-directory-role"

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react"
+import { copyFeedbackMs } from "@/lib/timing"
 
 export type CopyState = "error" | "idle" | "success"
-
-const SUCCESS_DURATION = 2000
 
 /**
  * Copies text and reports the result. Success clears itself after a short
@@ -17,7 +16,7 @@ export function useCopyFeedback() {
     if (feedback.state !== "success") return
     const timeout = window.setTimeout(
       () => setFeedback({ state: "idle" }),
-      SUCCESS_DURATION
+      copyFeedbackMs
     )
     return () => window.clearTimeout(timeout)
   }, [feedback])

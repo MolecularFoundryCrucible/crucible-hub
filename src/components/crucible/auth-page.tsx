@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import { BrandMark } from "@/components/crucible/brand-mark"
 import { SignInFailureIcon } from "@/components/crucible/icons"
+import { SystemStatusPopover } from "@/components/crucible/system-status-popover"
 import {
   Card,
   CardContent,
@@ -40,7 +41,10 @@ export function AuthPage({
                 <SignInFailureIcon />
               </span>
             ) : null}
-            <CardTitle className={error ? undefined : "auth-page-title"}>
+            <CardTitle
+              className={error ? undefined : "auth-page-title"}
+              render={<div />}
+            >
               {!error ? <BrandMark className="auth-page-mark" /> : null}
               <h1 className="text-title-page">{title}</h1>
             </CardTitle>
@@ -55,6 +59,9 @@ export function AuthPage({
             <CardFooter className="auth-page-footer">{footer}</CardFooter>
           ) : null}
         </Card>
+        <div className="flex justify-center text-supporting text-muted-foreground">
+          <SystemStatusPopover />
+        </div>
       </div>
     </main>
   )

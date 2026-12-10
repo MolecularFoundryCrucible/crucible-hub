@@ -153,9 +153,16 @@ function withoutSampleFacetField(
   filters: SampleFacetFilters
 ) {
   const { ownerId, ownerIdIsNull, sampleType, sampleTypeIsNull } = filters
-  return field === "owner"
-    ? { sampleType, sampleTypeIsNull }
-    : { ownerId, ownerIdIsNull }
+  switch (field) {
+    case "owner":
+      return { sampleType, sampleTypeIsNull }
+    case "sample_type":
+      return { ownerId, ownerIdIsNull }
+    case "project":
+      return { ownerId, ownerIdIsNull, sampleType, sampleTypeIsNull }
+    default:
+      return field satisfies never
+  }
 }
 
 function withoutDatasetFacetField(
@@ -178,58 +185,71 @@ function withoutDatasetFacetField(
     : filters.instrumentMfidIsNull
       ? { instrumentMfidIsNull: true as const }
       : {}
-  if (field === "owner") {
-    return {
-      dataFormat,
-      dataFormatIsNull,
-      ...instrument,
-      measurement,
-      measurementIsNull,
-      sessionName,
-      sessionNameIsNull,
-    }
-  }
-  if (field === "instrument") {
-    return {
-      dataFormat,
-      dataFormatIsNull,
-      measurement,
-      measurementIsNull,
-      ownerId,
-      ownerIdIsNull,
-      sessionName,
-      sessionNameIsNull,
-    }
-  }
-  if (field === "data_format") {
-    return {
-      measurement,
-      measurementIsNull,
-      ...instrument,
-      ownerId,
-      ownerIdIsNull,
-      sessionName,
-      sessionNameIsNull,
-    }
-  }
-  if (field === "measurement") {
-    return {
-      dataFormat,
-      dataFormatIsNull,
-      ...instrument,
-      ownerId,
-      ownerIdIsNull,
-      sessionName,
-      sessionNameIsNull,
-    }
-  }
-  return {
-    dataFormat,
-    dataFormatIsNull,
-    ...instrument,
-    measurement,
-    measurementIsNull,
-    ownerId,
-    ownerIdIsNull,
+  switch (field) {
+    case "owner":
+      return {
+        dataFormat,
+        dataFormatIsNull,
+        ...instrument,
+        measurement,
+        measurementIsNull,
+        sessionName,
+        sessionNameIsNull,
+      }
+    case "instrument":
+      return {
+        dataFormat,
+        dataFormatIsNull,
+        measurement,
+        measurementIsNull,
+        ownerId,
+        ownerIdIsNull,
+        sessionName,
+        sessionNameIsNull,
+      }
+    case "data_format":
+      return {
+        measurement,
+        measurementIsNull,
+        ...instrument,
+        ownerId,
+        ownerIdIsNull,
+        sessionName,
+        sessionNameIsNull,
+      }
+    case "measurement":
+      return {
+        dataFormat,
+        dataFormatIsNull,
+        ...instrument,
+        ownerId,
+        ownerIdIsNull,
+        sessionName,
+        sessionNameIsNull,
+      }
+    case "session":
+      return {
+        dataFormat,
+        dataFormatIsNull,
+        ...instrument,
+        measurement,
+        measurementIsNull,
+        ownerId,
+        ownerIdIsNull,
+      }
+    case "project":
+      return {
+        dataFormat,
+        dataFormatIsNull,
+        ...instrument,
+        measurement,
+        measurementIsNull,
+        ownerId,
+        ownerIdIsNull,
+        sessionName,
+        sessionNameIsNull,
+      }
+    default:
+      return field satisfies never
   }
 }

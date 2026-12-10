@@ -15,19 +15,15 @@ import {
   NextSiblingIcon,
   PreviousSiblingIcon,
 } from "@/components/crucible/icons"
-import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type {
   ResourceSort,
   SortDirection,
 } from "@/data/crucible/collection-query"
 import type { ResourceSequenceConfiguration } from "@/data/crucible/resource-sequence"
 import { PendingIcon } from "@/components/crucible/pending-icon"
+import { isDialogKeyboardTarget } from "@/lib/keyboard"
+import { IconButton } from "@/components/ui/icon-button"
 
 export type ResourceSibling = {
   kind: "dataset" | "sample"
@@ -412,7 +408,7 @@ export function ResourceSiblingNavigationControls({
     },
     [fromProject, navigate, navigation]
   )
-  const movePrevious = useEffectEvent(() => {
+  const movePrevious = () => {
     if (!navigation) return
     if (navigation.previous) {
       void navigateTo(navigation.previous)
@@ -421,8 +417,8 @@ export function ResourceSiblingNavigationControls({
     void navigation.loadPrevious().then((target) => {
       if (target) void navigateTo(target)
     })
-  })
-  const moveNext = useEffectEvent(async () => {
+  }
+  const moveNext = async () => {
     if (!navigation) return
     if (navigation.next) {
       await navigateTo(navigation.next)
@@ -430,47 +426,42 @@ export function ResourceSiblingNavigationControls({
     }
     const target = await navigation.loadNext()
     if (target) await navigateTo(target)
+  }
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (
+      !navigation ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      isEditingOrOverlayTarget(event.target)
+    ) {
+      return
+    }
+    if (
+      event.key === "ArrowLeft" &&
+      (navigation.previous || navigation.hasPreviousPage) &&
+      !navigation.loadingDirection
+    ) {
+      event.preventDefault()
+      movePrevious()
+    }
+    if (
+      event.key === "ArrowRight" &&
+      (navigation.next || navigation.hasNextPage) &&
+      !navigation.loadingDirection
+    ) {
+      event.preventDefault()
+      void moveNext()
+    }
   })
 
   useEffect(() => {
-    if (!navigation) return
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        isEditingOrOverlayTarget(event.target)
-      ) {
-        return
-      }
-      if (
-        event.key === "ArrowLeft" &&
-        (navigation.previous || navigation.hasPreviousPage) &&
-        !navigation.loadingDirection
-      ) {
-        event.preventDefault()
-        movePrevious()
-      }
-      if (
-        event.key === "ArrowRight" &&
-        (navigation.next || navigation.hasNextPage) &&
-        !navigation.loadingDirection
-      ) {
-        event.preventDefault()
-        void moveNext()
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [
-    navigation?.hasNextPage,
-    navigation?.hasPreviousPage,
-    navigation?.loadingDirection,
-    navigation?.next,
-    navigation?.previous,
-  ])
+    const listener = (event: KeyboardEvent) => handleKeyDown(event)
+    window.addEventListener("keydown", listener)
+    return () => window.removeEventListener("keydown", listener)
+  }, [])
 
   const canMovePrevious = Boolean(
     navigation?.previous || navigation?.hasPreviousPage
@@ -562,25 +553,18 @@ function SiblingBoundaryAction({
   const label = direction === "next" ? "Next" : "Previous"
   const Icon = direction === "next" ? NextSiblingIcon : PreviousSiblingIcon
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            aria-label={`${label} item`}
-            disabled={!canLoad || loading}
-            onClick={onLoad}
-            size="icon"
-            type="button"
-            variant="outline"
-          />
-        }
-      >
-        {loading ? <PendingIcon /> : <Icon aria-hidden="true" />}
-      </TooltipTrigger>
-      <TooltipContent>
-        {canLoad ? `Load the ${direction} items` : `No ${direction} item`}
-      </TooltipContent>
-    </Tooltip>
+    <IconButton
+      label={`${label} item`}
+      disabled={!canLoad}
+      pending={loading}
+      onClick={onLoad}
+      size="icon"
+      type="button"
+      variant="outline"
+      tooltip={canLoad ? `Load the ${direction} items` : `No ${direction} item`}
+    >
+      {loading ? <PendingIcon /> : <Icon aria-hidden="true" />}
+    </IconButton>
   )
 }
 
@@ -606,27 +590,27 @@ function ResourceSiblingAction({
     )
   if (!target || disabled) {
     return (
-      <Button
-        aria-label={`${label} item`}
+      <IconButton
         disabled
+        label={`${label} item`}
         size="icon"
         type="button"
         variant="outline"
       >
         {icon}
-      </Button>
+      </IconButton>
     )
   }
 
   const common = {
-    "aria-label": `${label} item: ${target.name}`,
     children: icon,
     search: { fromProject, preview: undefined },
     state: { resourceSiblingSession: sessionId },
   }
   const action =
     target.kind === "sample" ? (
-      <Button
+      <IconButton
+        label={`${label} item: ${target.name}`}
         nativeButton={false}
         render={
           <Link
@@ -640,7 +624,8 @@ function ResourceSiblingAction({
         variant="outline"
       />
     ) : (
-      <Button
+      <IconButton
+        label={`${label} item: ${target.name}`}
         nativeButton={false}
         render={
           <Link
@@ -651,17 +636,11 @@ function ResourceSiblingAction({
           />
         }
         size="icon"
+        tooltip={`${label}: ${target.name}`}
         variant="outline"
       />
     )
-  return (
-    <Tooltip>
-      <TooltipTrigger render={action} />
-      <TooltipContent>
-        {label}: {target.name}
-      </TooltipContent>
-    </Tooltip>
-  )
+  return action
 }
 
 export function resourceSiblingSequenceLabel({
@@ -738,13 +717,14 @@ function isEditingOrOverlayTarget(target: EventTarget | null) {
   return (
     Boolean(
       document.querySelector(
-        "[role='dialog'], [role='alertdialog'], [role='listbox'], [role='menu']"
+        "[role='alertdialog'], [role='listbox'], [role='menu']"
       )
     ) ||
+    isDialogKeyboardTarget(target) ||
     (target instanceof Element &&
       Boolean(
         target.closest(
-          "input, textarea, select, [contenteditable='true'], [role='textbox']"
+          "input, textarea, select, [contenteditable='true'], [role='textbox'], [role='separator']"
         )
       ))
   )

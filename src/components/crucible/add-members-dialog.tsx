@@ -20,13 +20,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { IconButton } from "@/components/ui/icon-button"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { useStagedCommit } from "@/components/crucible/use-staged-commit"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import type {
   WorkspaceResourceAccessPrincipalKind,
@@ -246,31 +242,26 @@ export function AddMembersDialog({
                         </NativeSelectOption>
                       ))}
                     </NativeSelect>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={
-                          <Button
-                            aria-label={`Remove ${name}`}
-                            disabled={disabled || committing}
-                            onClick={() => {
-                              setStaged((current) =>
-                                current.filter(
-                                  (candidate) =>
-                                    candidate.member.unique_id !==
-                                    entry.member.unique_id
-                                )
-                              )
-                            }}
-                            size="icon-sm"
-                            type="button"
-                            variant="outline"
-                          />
-                        }
-                      >
-                        <RemoveMemberIcon aria-hidden="true" />
-                      </TooltipTrigger>
-                      <TooltipContent>Remove</TooltipContent>
-                    </Tooltip>
+                    <IconButton
+                      label={`Remove ${name}`}
+                      disabled={disabled}
+                      pending={committing}
+                      onClick={() => {
+                        setStaged((current) =>
+                          current.filter(
+                            (candidate) =>
+                              candidate.member.unique_id !==
+                              entry.member.unique_id
+                          )
+                        )
+                      }}
+                      size="icon-sm"
+                      type="button"
+                      variant="outline"
+                      tooltip="Remove"
+                    >
+                      <RemoveMemberIcon aria-hidden="true" />
+                    </IconButton>
                   </li>
                 )
               })}
@@ -280,7 +271,7 @@ export function AddMembersDialog({
         </FieldGroup>
         <DialogFooter>
           <Button
-            disabled={committing}
+            pending={committing}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -288,7 +279,8 @@ export function AddMembersDialog({
             Cancel
           </Button>
           <Button
-            disabled={staged.length === 0 || disabled || committing}
+            disabled={staged.length === 0 || disabled}
+            pending={committing}
             onClick={() => void commit()}
             type="button"
           >

@@ -366,14 +366,15 @@ function RunPipelineDialog({
         {error ? <InlineError>{error}</InlineError> : null}
         <DialogFooter>
           <Button
-            disabled={mutation.isPending}
+            pending={mutation.isPending}
             onClick={() => onOpenChange(false)}
             variant="outline"
           >
             Cancel
           </Button>
           <Button
-            disabled={!pipeline || !parameters || mutation.isPending}
+            disabled={!pipeline || !parameters}
+            pending={mutation.isPending}
             form="run-pipeline"
             type="submit"
           >

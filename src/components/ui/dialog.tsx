@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import type * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
@@ -5,6 +6,8 @@ import { backdropMotionClassName, modalMotionClassName } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { IconButton } from "@/components/ui/icon-button"
+import { initialFocusPastClose } from "@/components/ui/popup-initial-focus"
 
 const createDialogHandle = DialogPrimitive.createHandle
 type DialogHandle = DialogPrimitive.Handle<unknown>
@@ -50,11 +53,14 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
+  const popup = useRef<HTMLDivElement>(null)
   return (
     <DialogPortal>
       <DialogOverlay forceRender />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        initialFocus={initialFocusPastClose(popup)}
+        ref={popup}
         className={cn(
           "@container/dialog fixed top-1/2 left-1/2 z-(--layer-modal) grid max-h-dialog-viewport w-full max-w-[calc(100%-2rem)] min-w-0 -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-xl bg-popover p-4 text-body text-popover-foreground ring-1 ring-foreground/10 outline-none sm:max-w-sm",
           modalMotionClassName,
@@ -67,15 +73,15 @@ function DialogContent({
           <DialogPrimitive.Close
             data-slot="dialog-close"
             render={
-              <Button
-                variant="ghost"
+              <IconButton
                 className="absolute top-2 right-2"
+                label="Close"
                 size="icon-sm"
+                variant="ghost"
               />
             }
           >
-            <XIcon />
-            <span className="sr-only">Close</span>
+            <XIcon aria-hidden="true" />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Popup>
@@ -105,7 +111,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "sticky bottom-0 flex flex-col-reverse gap-2 border-t bg-popover/95 pt-3 backdrop-blur-sm sm:flex-row sm:justify-end",
+        "sticky bottom-0 -mx-4 -mb-4 flex flex-col-reverse gap-2 border-t bg-popover/95 px-4 pt-3 pb-4 backdrop-blur-sm sm:flex-row sm:justify-end",
         className
       )}
       {...props}

@@ -1,3 +1,4 @@
+import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
 import {
   PendingName,
   PanelState,
@@ -20,13 +21,47 @@ import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { datasetFilesQueryOptions } from "@/data/crucible/resources.queries"
-import { FileDownloadAction } from "@/features/dataset-files/dataset-files-card"
+import {
+  FileDownloadAction,
+  FileDownloadError,
+  useFileDownload,
+} from "@/features/dataset-files/dataset-files-card"
 import { formatBytes } from "@/lib/format"
 
 const fileNameCollator = new Intl.Collator(undefined, {
   numeric: true,
   sensitivity: "base",
 })
+
+function InspectorFileItem({
+  className,
+  file,
+  identity,
+  scenario,
+}: {
+  className?: string
+  file: WorkspaceDatasetFile
+  identity: string
+  scenario: ReturnType<typeof fixtureScenarioFromScope>
+}) {
+  const download = useFileDownload(file, identity, scenario)
+  return (
+    <ResourceListItem className={className}>
+      <ResourceListItemContent className="px-0">
+        <div className="min-w-0 flex-1">
+          <ResourceIdentity
+            context={formatBytes(file.size)}
+            kind="file"
+            name={file.filename}
+            presentation="collection"
+          />
+          <FileDownloadError className="mt-0.5 pl-6" download={download} />
+        </div>
+        <FileDownloadAction download={download} />
+      </ResourceListItemContent>
+    </ResourceListItem>
+  )
+}
 
 export function InspectorDatasetFiles({
   datasetMfid,
@@ -78,25 +113,13 @@ export function InspectorDatasetFiles({
             <div>
               <ResourceList id={listId}>
                 {visibleFiles.map((file, index) => (
-                  <ResourceListItem
+                  <InspectorFileItem
                     className={revealedRowClassName(index)}
+                    file={file}
+                    identity={identity}
                     key={file.mfid}
-                  >
-                    <ResourceListItemContent className="px-0">
-                      <ResourceIdentity
-                        className="min-w-0 flex-1"
-                        context={formatBytes(file.size)}
-                        kind="file"
-                        name={file.filename}
-                        presentation="collection"
-                      />
-                      <FileDownloadAction
-                        file={file}
-                        identity={identity}
-                        scenario={scenario}
-                      />
-                    </ResourceListItemContent>
-                  </ResourceListItem>
+                    scenario={scenario}
+                  />
                 ))}
               </ResourceList>
               {sortedFiles.length > COLLAPSED_LIST_LIMIT ? (

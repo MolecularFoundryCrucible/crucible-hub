@@ -24,7 +24,6 @@ import {
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   Empty,
@@ -65,6 +64,7 @@ import {
   workerStatus,
   workerStatusBadges,
 } from "./worker-kind"
+import { IconButton } from "@/components/ui/icon-button"
 
 const route = getRouteApi("/_app/admin/workers/")
 
@@ -341,8 +341,8 @@ function WorkersTable({
             </TableCell>
             <TableCell kind="action">
               {row.deployment ? (
-                <Button
-                  aria-label={`Open ${row.label}`}
+                <IconButton
+                  label={`Open ${row.label}`}
                   render={
                     <Link
                       params={{ deployment: row.name }}
@@ -353,16 +353,16 @@ function WorkersTable({
                   variant="ghost"
                 >
                   <WorkerDetailsIcon aria-hidden="true" />
-                </Button>
+                </IconButton>
               ) : (
-                <Button
-                  aria-label={`Details for ${row.label}`}
+                <IconButton
+                  label={`Details for ${row.label}`}
                   onClick={() => onOpen(row.id)}
                   size="icon-sm"
                   variant="ghost"
                 >
                   <WorkerDetailsIcon aria-hidden="true" />
-                </Button>
+                </IconButton>
               )}
             </TableCell>
           </TableRow>

@@ -192,14 +192,14 @@ export function PendingUserActions({
     <div className="flex flex-col items-end gap-1">
       <div className="flex gap-2">
         <Button
-          disabled={busy}
+          pending={busy}
           onClick={() => setRejecting(true)}
           size="sm"
           variant="outline"
         >
           Reject
         </Button>
-        <Button disabled={busy} onClick={() => void runApprove()} size="sm">
+        <Button pending={busy} onClick={() => void runApprove()} size="sm">
           Approve
         </Button>
       </div>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import type { Dispatch, ReactNode, SetStateAction } from "react"
 import type { z } from "zod"
 
+import { fieldControlId } from "@/components/forms/field-state"
+
 import {
   AvailabilityAvailableIcon,
   AvailabilityCheckingIcon,
@@ -28,6 +30,7 @@ import {
 import type { FormFieldLike } from "./field-state"
 import { fieldErrors, shouldShowFieldError } from "./field-state"
 import { PendingIcon } from "@/components/crucible/pending-icon"
+import { availabilityCheckDebounceMs } from "@/lib/timing"
 
 type SlugAvailabilityStatus = "checking" | "no-exact-match" | "taken" | "error"
 
@@ -71,7 +74,7 @@ function useSlugAvailability({
   candidate,
   checkAvailability,
   currentValue,
-  debounceMs = 400,
+  debounceMs = availabilityCheckDebounceMs,
   entityLabel = "Slug",
   onLiveTakenChange,
   rejectedValue,
@@ -244,6 +247,7 @@ export function SlugAvailabilityField({
   entityLabel?: string
   errorId?: string
   field: FormFieldLike & {
+    form: { formId: string }
     handleBlur: () => void
     handleChange: (value: string) => void
     name: string
@@ -281,7 +285,7 @@ export function SlugAvailabilityField({
     validate: (candidate) => schema.safeParse(candidate).success,
   })
 
-  const fieldId = explicitId ?? field.name
+  const fieldId = explicitId ?? fieldControlId(field)
   const descriptionId = explicitDescriptionId ?? `${fieldId}-description`
   const errorId = explicitErrorId ?? `${fieldId}-error`
   const hasDescription = Boolean(description)

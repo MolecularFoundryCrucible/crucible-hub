@@ -13,6 +13,7 @@ export function accountSetupDestination(value?: string) {
     const destination = new URL(value, "https://hub.invalid")
     if (
       destination.origin !== "https://hub.invalid" ||
+      !destination.pathname.startsWith("/hub/") ||
       destination.pathname.startsWith("/hub/auth/") ||
       destination.pathname === "/hub/account/setup"
     ) {

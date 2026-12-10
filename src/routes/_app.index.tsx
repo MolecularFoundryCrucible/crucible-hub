@@ -19,13 +19,11 @@ export const Route = createFileRoute("/_app/")({
   loader: async ({ context, parentMatchPromise }) => {
     const source = (await parentMatchPromise).loaderData
     if (!source || source.status === "unavailable") return
-    const preferences = source.accountPreferencesEnabled
-      ? (
-          await context.queryClient
-            .ensureQueryData(accountPreferencesQueryOptions(source.scope))
-            .catch(() => undefined)
-        )?.preferences
-      : undefined
+    const preferences = (
+      await context.queryClient
+        .ensureQueryData(accountPreferencesQueryOptions(source.scope))
+        .catch(() => undefined)
+    )?.preferences
     const recentFilters = homeRecentResourceFilters({
       elevated: privilegeModeFromScope(source.scope) === "elevated",
       includePublicByDefault: preferences?.hub?.include_public_data === true,

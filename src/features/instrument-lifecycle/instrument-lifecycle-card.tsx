@@ -276,7 +276,7 @@ export function InstrumentLifecycleCard({
             </FieldGroup>
             <DialogFooter>
               <Button
-                disabled={pending}
+                pending={pending}
                 onClick={() => openDialog(false)}
                 type="button"
                 variant="outline"
@@ -285,10 +285,9 @@ export function InstrumentLifecycleCard({
               </Button>
               <Button
                 disabled={
-                  pending ||
-                  !selectedStatus ||
-                  selectedStatus === instrument.status
+                  !selectedStatus || selectedStatus === instrument.status
                 }
+                pending={pending}
                 type="submit"
               >
                 {pending ? (

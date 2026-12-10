@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { crucibleApiResponse } from "@/test/crucible-api-response"
+import { startRequestScope } from "@/test/start-request"
 
 import {
   addWorkspaceProjectMember,
@@ -99,13 +100,17 @@ describe("workspace project source", () => {
     })
     vi.stubGlobal("fetch", fetchMock)
 
-    const page = await readWorkspaceUserProjects({
-      direction: "desc",
-      limit: 100,
-      privilegeMode: "elevated",
-      sort: "created",
-      userRef: "user-mfid",
-    })
+    const page = await startRequestScope("https://hub.example.test/hub/", {
+      headers: { cookie: "crucible_hub_administrator_view=elevated" },
+    }).run(() =>
+      readWorkspaceUserProjects({
+        direction: "desc",
+        limit: 100,
+        privilegeMode: "elevated",
+        sort: "created",
+        userRef: "user-mfid",
+      })
+    )
     expect(page.items[0]).toMatchObject({
       role: "viewer",
       unique_id: "project-mfid",

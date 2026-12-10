@@ -136,7 +136,7 @@ export function PlatformRoleDialog({
         {error ? <InlineError>{error}</InlineError> : null}
         <DialogFooter>
           <Button
-            disabled={pending}
+            pending={pending}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -144,7 +144,8 @@ export function PlatformRoleDialog({
             Cancel
           </Button>
           <Button
-            disabled={!selectedRole || selectedRole === currentRole || pending}
+            disabled={!selectedRole || selectedRole === currentRole}
+            pending={pending}
             onClick={() => void confirm()}
             type="button"
           >

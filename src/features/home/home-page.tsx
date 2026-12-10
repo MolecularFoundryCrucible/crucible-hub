@@ -164,8 +164,8 @@ export function HomePage() {
           <section aria-labelledby="recent-research-title" className="min-w-0">
             <Card>
               <CardHeader>
-                <CardTitle>
-                  <h2 id="recent-research-title">Recently added data</h2>
+                <CardTitle id="recent-research-title">
+                  Recently added data
                 </CardTitle>
                 <CardAction className="flex flex-wrap items-center gap-2">
                   <SegmentedControl
@@ -253,7 +253,7 @@ export function HomePage() {
                       size="sm"
                       variant="outline"
                     >
-                      Try again
+                      Retry
                     </Button>
                   </div>
                 )}
@@ -284,8 +284,8 @@ export function HomePage() {
           <section aria-labelledby="recently-viewed-title">
             <Card>
               <CardHeader>
-                <CardTitle>
-                  <h2 id="recently-viewed-title">Recently viewed</h2>
+                <CardTitle id="recently-viewed-title">
+                  Recently viewed
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -517,9 +517,7 @@ function HomeOwnershipCard({
     <section aria-labelledby={titleId} className="min-w-0">
       <Card>
         <CardHeader>
-          <CardTitle>
-            <h2 id={titleId}>{title}</h2>
-          </CardTitle>
+          <CardTitle id={titleId}>{title}</CardTitle>
           <CardAction>{viewAll}</CardAction>
         </CardHeader>
         <CardContent>

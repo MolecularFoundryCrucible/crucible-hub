@@ -33,6 +33,7 @@ import {
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 import { useAppForm } from "@/components/forms/app-form"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
@@ -233,10 +234,10 @@ export function ProjectCreationForm({ scope }: { scope: IdentityScope }) {
                     {(field) => {
                       if (!canChooseLead) return null
                       const invalid = shouldShowFieldError(field)
-                      const errorId = `${formId}-${field.name}-error`
+                      const errorId = `${fieldControlId(field)}-error`
                       return (
                         <Field data-invalid={invalid}>
-                          <FieldLabel htmlFor={field.name} required>
+                          <FieldLabel htmlFor={fieldControlId(field)} required>
                             Project lead
                           </FieldLabel>
                           <ResourceChooser
@@ -249,7 +250,7 @@ export function ProjectCreationForm({ scope }: { scope: IdentityScope }) {
                               setSelectedLead(value)
                               field.handleChange(value?.unique_id ?? "")
                             }}
-                            triggerId={field.name}
+                            triggerId={fieldControlId(field)}
                             value={selectedLead}
                           />
                           <FieldError
@@ -282,7 +283,7 @@ export function ProjectCreationForm({ scope }: { scope: IdentityScope }) {
                 label={submitting ? "Creating" : "Create"}
                 onCancel={discard.requestCancel}
                 pending={submitting}
-                submitDisabled={isTaken || submitting}
+                submitDisabled={isTaken}
               />
             )}
           </form.Subscribe>

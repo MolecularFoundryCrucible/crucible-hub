@@ -40,7 +40,7 @@ Noto Sans and Noto Sans Mono are self-hosted (`--font-mono` backs every `font-mo
 - Spacing uses a 4 px base and named roles; radii are 4, 8, 12, and 16 px roles.
 - Primary touch controls are at least 44 px. Dense pointer rows may be 36 px when each target is at least 24 by 24 px, separated, and keyboard reachable.
 - Elevation: `level-0` flat, `level-1` sticky or raised, `level-2` menu or popover, `level-3` modal. Prefer surfaces and borders to shadow.
-- Layers, lowest to highest, applied as `z-(--layer-*)`: `raised`, `graph-overlay`, `graph-action`, `sticky`, `floating-utility`, `navigation`, `route-progress`, `modal`, `popover`, `tooltip`, `toast`. Popovers sit above modals because pickers and menus open inside dialogs and the inspector.
+- Layers, lowest to highest, applied as `z-(--layer-*)`: `raised`, `graph-overlay`, `graph-action`, `sticky`, `floating-utility`, `navigation`, `route-progress`, `modal`, `popover`, `toast`, `tooltip`. Popovers sit above modals because pickers and menus open inside dialogs and the inspector, and tooltips sit above toasts so a toast's Close button can show its tooltip.
 
 ## Color and themes
 
@@ -71,6 +71,7 @@ Motion explains change and never decorates. Durations are `--motion-fast`, `--mo
 | `reveal`           | conditional sections opening in place               | standard, height plus fade                             | standard                          |
 | `content-enter`    | new rows, appended pages, swapped panels            | standard, fade                                         | none                              |
 | `section-change`   | route-backed section tabs                           | standard crossfade through a view transition           | same                              |
+| `page-change`      | route changes outside section tabs                  | page region fades out fast and in standard, rising     | same                              |
 | `layout`           | sidebar collapse, inspector docking, graph relayout | standard; graph relayout and viewport moves deliberate | same                              |
 | `pending`          | dimming a reloading region                          | fast fade after the indicator delay (200 ms)           | fast                              |
 | `progress`         | route progress bar and inline spinners              | bar after 500 ms, spinners after the indicator delay   | bar finishes to full width, fades |
@@ -82,10 +83,12 @@ Shared pieces, each with one home:
 - `PendingRegion` marks a reloading region with `aria-busy` and dims it only after the indicator delay; `useDelayedFlag` delays other indicators such as `DelayedPendingIcon`.
 - Dialog content keeps its state until the close animation ends, through `onOpenChangeComplete` or `useExitSafeMount`.
 - Script-timed motion reads tokens through `motionDuration`, which returns 0 under reduced motion.
-- Controls in flight show pending with `aria-busy`, not `disabled`; copy controls confirm for 2 seconds through `useCopyFeedback`.
+- Timings only script uses (hover delays, debounces, feedback durations, timeouts) are named in `src/lib/timing.ts`.
+- A button that waits on a request gets the request state through `Button`'s `pending` prop, never through `disabled`. `pending` disables it with Base UI's `focusableWhenDisabled`, so it keeps focus and ignores presses, and keeps it focusable whenever it is disabled for another reason. A label that changes while pending names the button through `aria-labelledby`. `aria-busy` marks regions, never buttons. Lint rejects request state in a button's `disabled` and a pending icon on a button without `pending`. Copy controls confirm for 2 seconds through `useCopyFeedback`.
 - Search-only navigation (filters, the inspector) never starts a view transition.
+- View transitions go through the browser API in one place, `src/lib/view-transitions.ts`: the router's `defaultViewTransition` tags route changes with the `page` type, where CSS names `.app-main` so the chrome stays still, and `withViewTransition` runs in-page changes such as hiding the group list. Browsers without view transition types get no route transition. React's `<ViewTransition>` is not used, because it does not fire for TanStack Router navigations.
 
-One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
+One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, raw timing numbers in client code outside `src/lib/timing.ts`, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
 
 ## Identity
 
@@ -93,6 +96,7 @@ One reduced-motion block in `src/styles.css` removes movement: overlay scale and
 - `ResourceIdentity` shows the type icon, name, optional context, and optional MFID. Unnamed samples and datasets read `Untitled sample` or `Untitled dataset`; projects and instruments fall back to their ID, then MFID.
 - `PersonLink` and `ResourceIdentityLink` link every reference to a person, project, or instrument through `IdentityHoverCard`. A record's own name in its row, breadcrumbs, search results, and group headers is a plain link. Cards never hold information needed to navigate or understand the row.
 - `TruncatedText` shows cut-off text in the Hub tooltip. Native `title` tooltips are used only on `<time>`.
+- Tooltips open after `tooltipDelayMs` of hover and at once on keyboard focus; once one has closed, the next opens at once within `tooltipWarmupMs`.
 - `MfidText` owns identifier typography; `MfidValue` adds copy. `MfidQrCode` renders the MFID with a quiet zone and a Print action, and the Identity card sizes it from its own width.
 - The QR scanner shows a square viewfinder framed in the `scan-frame` role, keeps scanning after an unrecognized code, and offers `IdentifierInput` as a manual fallback.
 - Timestamps display in the viewer's time zone (`Sep 6, 2026, 14:32`), formatted on the server from the `crucible_hub_time_zone` cookie, or in UTC until hydration without it. Editing uses native local date-time controls.
@@ -100,7 +104,7 @@ One reduced-motion block in `src/styles.css` removes movement: overlay scale and
 
 ## Icons and actions
 
-Routes and features import Lucide icons only through `src/components/crucible/icons.ts` or semantic icon wrappers. Icons beside 14 px text use `size-icon-label` (16 px) and beside 12 px text `size-icon-supporting` (14 px); button icons keep `buttonVariants` sizing. Decorative icons are `aria-hidden`; icons in buttons declare `data-icon="inline-start"` or `"inline-end"`. Icon-only controls need an accessible name and a tooltip and are reserved for obvious low-risk actions. No emoji or logo is a UI icon.
+Routes and features import Lucide icons only through `src/components/crucible/icons.ts` or semantic icon wrappers. Icons beside 14 px text use `size-icon-label` (16 px) and beside 12 px text `size-icon-supporting` (14 px); button icons keep `buttonVariants` sizing. Decorative icons are `aria-hidden`; icons in buttons declare `data-icon="inline-start"` or `"inline-end"`. Icon-only controls are `IconButton`, whose required `label` is both the accessible name and the tooltip, and are reserved for obvious low-risk actions. Lint rejects an icon size on a plain `Button`. No emoji or logo is a UI icon.
 
 Recurring actions are owned by shared components:
 
@@ -109,7 +113,7 @@ Recurring actions are owned by shared components:
 - `ManagementToggle`: ghost Edit and Done for inline list management, using `data-active` because its name already includes the visible word.
 - `ResourceFullPageLink`, `CardViewAllLink`, and `ResourceCreationLink`: canonical navigation and creation links.
 - `RotateCredentialAction`, `AccessGrantListActions`, and `UnlinkRelationshipAction`: key rotation, access list footers, and relationship unlinking.
-- `RefreshButton`: refresh with `aria-busy`, spinning icon, and last-updated tooltip.
+- `RefreshButton`: refresh that stays focusable while pending, with a spinning icon and last-updated tooltip.
 
 Button variants are summarized in [design-system.md](design-system.md#actions). Further rules:
 
@@ -124,7 +128,7 @@ Button variants are summarized in [design-system.md](design-system.md#actions). 
 
 ## Shell and page composition
 
-- The sidebar uses the square Hub logo, a light-blue surface in light mode and dark blue in dark mode, and the orange `selection` marker for the current destination. Collapsed, it shows Recent as one menu and Administrator view as a shield icon.
+- The sidebar uses the square Hub logo, a light-blue surface in light mode and dark blue in dark mode, and the orange `selection` marker for the current destination. Collapsed, it shows Recent as one menu and Administrator view as a shield icon. Its edge is a `WindowSplitter` that resizes it between `--sidebar-width-min` and `--sidebar-width-max`. Dragged below the minimum it gives way by up to 2 rem without fading, then snaps to the icon rail past half the minimum, and snaps open again if dragged back; releasing short of the snap springs it back to the minimum. Enter collapses or expands it, and a double-click on the rail expands it.
 - Sign-in and sign-in error pages use a centered card without the sidebar.
 - Page headers have one title, an optional resource icon well (`.entity-icon-well`), and actions that stay beside the title at every width. Detail pages draw a rule under the header; directories set `divider={false}`.
 - Breadcrumbs stay on one line: ancestors shrink first, the current page last, and every truncated segment has a tooltip and full accessible name.
@@ -152,11 +156,12 @@ Tables use semantic markup without a headless table package. Column alignment co
 | `action`  | Trailing row actions               | End                     |
 | `select`  | Row selection checkboxes           | Center                  |
 
-- Sortable headers expose `aria-sort` and name the next direction; `TableSortControl` replaces them when rows stack.
+- Sortable headers are named by their column and expose the order through `aria-sort`; `TableSortControl` replaces them when rows stack.
 - A resource or person name is the row's only navigation target. Stored file names open in a new tab and say so.
 - Compact layouts reflow rows into labelled stacked records or bounded table scroll, never page-wide horizontal scroll.
 - Selecting rows in a review table replaces the column headings with bulk actions.
 - Every directory wraps its toolbar and results in `CollectionSection` and uses `CollectionToolbar`: what is shown on the left (type switch or search, then filters), how it is shown on the right (`Group by`, Refresh).
+- Grouped directories show their group list beside the table from `directory-split`, and above it when narrower. Group rows show no icon unless it differs between rows, and names wrap in full: words hyphenate, and sessions break where they must. Stacked, a chosen group hides the list. The list's header icon is also its Hide button, with or without a chosen group, and shows the hide icon on hover or focus; above the table, a Show button brings the list back beside a group switcher (previous, a searchable list of the loaded groups, next), and focus moves to whichever control stays visible. Side by side, a WAI-ARIA window splitter sets the list's width between 14 rem and half the content: drag it, or use the arrow keys, Home, and End; double-click restores the default. Every splitter and the collapsed sidebar rail use the `--cursor-splitter` cursor. Dragging below the minimum pulls the list left and fades it; past half the minimum it falls back further, and releasing there, or pressing Enter, hides the list behind the same Show button. Hiding and showing run as a view transition: the list slides out or in from the left while the results move into place. The width is a CSS custom property set inline and saved in a presentation cookie, so the server renders it. Grouping by project or owner drops that column from the table.
 - `CollectionFilterPanel` is a sheet of `FilterSection`s using `FilterValuePicker`, `FilterChoice`, and `DateRangeFilter`. It edits a draft: Reset restores defaults, and Apply reads Show N with the draft's count. Applied filters show as `RemovablePill`s with Clear all.
 - Directory search fields debounce 250 ms with a three-character minimum, as the top-bar search does.
 
@@ -168,6 +173,7 @@ Tables use semantic markup without a headless table package. Column alignment co
 - Confirmations use `ConfirmationDialog`: `kind="dialog"` for reversible changes, `kind="alert"` for consequential or destructive ones.
 - Overlays avoid stacking. A dialog over a modal sheet keeps a transparent backdrop, and the sheet dims through `data-nested-dialog-open`.
 - Dialogs stay within the viewport, scroll internally, and keep their footer visible.
+- A dialog or sheet opens with focus on its first focusable content; when its corner Close button is the only one, the popup itself takes focus so the Close tooltip does not open with it.
 
 ## Responsive layout
 
@@ -200,9 +206,9 @@ Inside the shell, `main` is the named `content` container, and cards, sheets, di
 The inspector is one adaptive shadcn Sheet whose mode follows the window class above ([decision 0037](../decisions/0037-adapt-resource-inspector-to-viewport.md)); URL and history behavior are in [decision 0008](../decisions/0008-inspect-linked-resources-in-place.md).
 
 - Non-modal modes have no backdrop. An outside press on nothing interactive or Escape closes it; scrolling and focus movement do not, and its scrolling stays inside it.
-- The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar.
+- The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar. Its left edge is the same window splitter as the group list (`WindowSplitter`): drag or arrow keys resize it between `--spacing-inspector-width-min` and 40% of the window, double-click resets it, and dragging it closed or pressing Enter hides the pane and returns focus to the top-bar toggle.
 - A top bar holds Back (through in-panel history, or close) and Close. The header shows the resource icon well, name (two lines at most), MFID, any deletion-request status, and Open.
-- Sections: Context, Thumbnails (datasets), Files (datasets, 10 at most before expanding), Relationships (no editing), and Scientific metadata. Sample and dataset footers add Graph and, when allowed or pending, Delete.
+- Sections: Context, Thumbnails (datasets), Files (datasets, 10 at most before expanding), Relationships (no editing), and Scientific metadata. The footer holds Open and Print label; sample and dataset footers add Delete or its deletion-request status.
 - Opening focuses the heading; closing restores focus to the trigger or a stable heading without moving the page.
 
 ## Resource graphs
@@ -223,10 +229,12 @@ Behavior is in [decision 0026](../decisions/0026-explore-bounded-resource-graphs
 - Paginated collections show loaded and total counts, auto-load near the end with a `Load more` fallback, stop on error while keeping loaded rows, and offer Back to top.
 - Placeholder data never bridges incompatible ownership, filter, scope, type, status, or search contexts.
 - Errors stay in their panel, row, file, dialog, or field, formatted by the shared safe formatter so correlation references remain. Route error boundaries keep the nearest stable shell and reload the document on Vite preload errors.
+- A button that repeats a failed request reads `Retry` or `Retry <thing>`; sentences around it say "Try again". Lint rejects `Try again` as a label.
 - Toasts acknowledge short completed mutations whose result is already visible. Validation, errors, warnings, progress, destructive outcomes, partial completion, one-time credentials, and copy feedback stay inline.
+- An error toasts only when nothing on screen owns the failed action: a preference saved in the background, or Administrator view, which several controls switch. Lint flags other `notifyError` calls.
 
 ## Accessibility and validation
 
-Target WCAG 2.2 AA in both themes: keyboard operation without traps, visible unobscured focus, 4.5:1 text and 3:1 large text and boundaries, 200 percent zoom, text-spacing overrides, reflow at 320 CSS px, target sizes, announced async status, correct landmarks and semantics, and nothing that requires color, hover, drag, precise pointing, or animation. Keyboard shortcuts are listed in the Shortcuts dialog and never fire while typing or inside a dialog. Graphs have a non-visual alternative through focusable nodes, the Relationships card, and the inspector.
+Target WCAG 2.2 AA in both themes: keyboard operation without traps, visible unobscured focus, 4.5:1 text and 3:1 large text and boundaries, 200 percent zoom, text-spacing overrides, reflow at 320 CSS px, target sizes, announced async status, correct landmarks and semantics, and nothing that requires color, hover, drag, precise pointing, or animation. Keyboard shortcuts are listed in the Shortcuts dialog and never fire while typing or inside a dialog, and Preferences can turn off the character key shortcuts (`?` and the `G` sequences); `F` acts only on a focused graph node. Graphs have a non-visual alternative through focusable nodes, the Relationships card, and the inspector.
 
 Validation uses the fixture pages, `npm run design:check` (token policy, raw buttons, uncatalogued icons, and contrast for every role pair in both themes), component tests, and the Playwright suite in `tests/e2e`. Screenshots are local review artifacts and are not committed.

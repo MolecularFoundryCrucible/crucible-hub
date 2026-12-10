@@ -87,7 +87,7 @@ export function ProjectLeaveCard({
       <ManagementAction
         action={
           <Button
-            disabled={pending}
+            pending={pending}
             onClick={() => {
               setError(undefined)
               setOpen(true)

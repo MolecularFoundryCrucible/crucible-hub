@@ -1,10 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { notifyError } from "@/components/crucible/notifications"
-import {
-  useAccountPreferencesEnabled,
-  useOptionalWorkspaceScope,
-} from "@/components/crucible/workspace-provider"
+import { useOptionalWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { applyMergePatch } from "@/data/crucible/preferences"
 import type {
@@ -21,7 +18,7 @@ const noPreferences: AccountPreferences = {}
 
 export function useAccountPreferences() {
   const workspaceScope = useOptionalWorkspaceScope()
-  const enabled = useAccountPreferencesEnabled() && Boolean(workspaceScope)
+  const enabled = Boolean(workspaceScope)
   const scope =
     workspaceScope ?? identityScope("anonymous", "anonymous", "normal")
   const queryClient = useQueryClient()
@@ -57,16 +54,30 @@ export function useAccountPreferences() {
       return { previous }
     },
     onError: (error, _patch, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(options.queryKey, context.previous)
+      const previous = context?.previous
+      if (previous) {
+        queryClient.setQueryData(options.queryKey, (current) => ({
+          ...(current ?? previous),
+          preferences: previous.preferences,
+        }))
       }
+      // eslint-disable-next-line no-restricted-syntax -- preferences save in the background from many controls
       notifyError(
         "Preference not saved",
         hubErrorMessage(error, "Crucible could not save your preference.")
       )
     },
     onSuccess: (update) => {
-      queryClient.setQueryData(options.queryKey, update.document)
+      const queued =
+        queryClient.isMutating({
+          predicate: (pending) =>
+            pending.options.scope?.id === "account-preferences",
+        }) > 1
+      queryClient.setQueryData(options.queryKey, (current) =>
+        queued && current
+          ? { ...update.document, preferences: current.preferences }
+          : update.document
+      )
     },
   })
 

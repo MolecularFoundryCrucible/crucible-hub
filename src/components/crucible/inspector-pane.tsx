@@ -16,17 +16,13 @@ import type {
   ResourcePreviewIdentity,
   ResourcePreviewNavigation,
 } from "@/components/crucible/resource-preview-navigation"
-import { Button } from "@/components/ui/button"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { motionDuration } from "@/lib/motion"
 import {
   inspectorCookie,
+  inspectorWidthCookie,
   writePresentationCookie,
 } from "@/lib/viewer-presentation"
+import { IconButton } from "@/components/ui/icon-button"
 
 type RememberedPreview = {
   identity?: ResourcePreviewIdentity
@@ -53,7 +49,11 @@ type InspectorPane = {
   ) => void
   registerHostPreview: (close: () => void) => () => void
   remember: (preview: RememberedPreview) => void
+  /** Saves the docked pane's width in rem, or undefined for the default. */
+  resize: (rem: number | undefined) => void
   setOpen: (open: boolean) => void
+  /** The top-bar button that shows and hides the pane. */
+  toggle: React.RefObject<HTMLButtonElement | null>
   trigger: React.RefObject<HTMLElement | null>
 }
 
@@ -85,6 +85,7 @@ export function InspectorPaneProvider({
   const [motion, setMotion] = useState<InspectorPane["motion"]>(null)
   const motionTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const trigger = useRef<HTMLElement | null>(null)
+  const toggle = useRef<HTMLButtonElement | null>(null)
 
   useEffect(() => () => clearTimeout(motionTimer.current), [])
 
@@ -125,6 +126,15 @@ export function InspectorPaneProvider({
             ? current
             : { current: preview, previous: trail }
         }),
+      resize: (rem: number | undefined) => {
+        const root = document.documentElement.style
+        if (rem === undefined) root.removeProperty("--preview-pane-saved")
+        else root.setProperty("--preview-pane-saved", `${rem}rem`)
+        writePresentationCookie(
+          inspectorWidthCookie,
+          rem === undefined ? "" : String(rem)
+        )
+      },
       setOpen: (next: boolean) => {
         clearTimeout(motionTimer.current)
         setMotion(next ? "showing" : "hiding")
@@ -147,6 +157,7 @@ export function InspectorPaneProvider({
       memory,
       motion,
       open,
+      toggle,
       trigger,
     }),
     [actions, hostPreviews, memory, motion, open]
@@ -202,21 +213,15 @@ export function InspectorPaneToggle() {
   const Icon = pane.open ? HidePreviewPaneIcon : ShowPreviewPaneIcon
   return (
     <div className="hidden border-l pl-3 wide:flex">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              aria-label={label}
-              onClick={() => pane.setOpen(!pane.open)}
-              size="icon"
-              variant="ghost"
-            />
-          }
-        >
-          <Icon aria-hidden="true" />
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      <IconButton
+        label={label}
+        onClick={() => pane.setOpen(!pane.open)}
+        ref={pane.toggle}
+        size="icon"
+        variant="ghost"
+      >
+        <Icon aria-hidden="true" />
+      </IconButton>
     </div>
   )
 }

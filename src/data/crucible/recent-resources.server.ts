@@ -7,10 +7,7 @@ import { crucibleRequestSignal } from "@/server/crucible/request-signal.server"
 
 import type { FixtureScenario } from "./fixture-scenarios"
 import type { RecentResource } from "./recent-resources"
-import {
-  readAccountPreferencesEnabled,
-  readWorkspaceConfiguration,
-} from "./workspace-config.server"
+import { readWorkspaceConfiguration } from "./workspace-config.server"
 import { readWorkspaceFixture } from "./workspace-fixture.server"
 import type { Workspace } from "./workspace-source"
 
@@ -29,9 +26,6 @@ function readConfiguration() {
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
-  }
-  if (!readAccountPreferencesEnabled(configuration.mode)) {
-    throw new Error("Recent resources are not enabled on this server.")
   }
   return configuration
 }

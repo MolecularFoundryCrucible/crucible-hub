@@ -12,6 +12,7 @@ import { useFieldContext } from "@/components/forms/form-context"
 import {
   fieldErrors,
   shouldShowFieldError,
+  fieldControlId,
 } from "@/components/forms/field-state"
 
 type FieldFrameProps = {
@@ -28,9 +29,10 @@ type ControlProps<T> = Omit<
 function useTextField() {
   const field = useFieldContext<string>()
   const invalid = shouldShowFieldError(field)
-  const descriptionId = `${field.name}-description`
-  const errorId = `${field.name}-error`
-  return { descriptionId, errorId, field, invalid }
+  const controlId = fieldControlId(field)
+  const descriptionId = `${controlId}-description`
+  const errorId = `${controlId}-error`
+  return { controlId, descriptionId, errorId, field, invalid }
 }
 
 function FieldFrame({
@@ -39,10 +41,10 @@ function FieldFrame({
   label,
   required,
 }: FieldFrameProps & { children: ReactNode }) {
-  const { descriptionId, errorId, field, invalid } = useTextField()
+  const { controlId, descriptionId, errorId, field, invalid } = useTextField()
   return (
     <Field data-invalid={invalid}>
-      <FieldLabel htmlFor={field.name} optional={!required} required={required}>
+      <FieldLabel htmlFor={controlId} optional={!required} required={required}>
         {label}
       </FieldLabel>
       {children}
@@ -55,7 +57,7 @@ function FieldFrame({
 }
 
 function useControlProps(description: ReactNode) {
-  const { descriptionId, errorId, field, invalid } = useTextField()
+  const { controlId, descriptionId, errorId, field, invalid } = useTextField()
   return {
     "aria-describedby":
       [description ? descriptionId : null, invalid ? errorId : null]
@@ -63,7 +65,7 @@ function useControlProps(description: ReactNode) {
         .join(" ") || undefined,
     "aria-errormessage": invalid ? errorId : undefined,
     "aria-invalid": invalid || undefined,
-    id: field.name,
+    id: controlId,
     name: field.name,
     onBlur: field.handleBlur,
     onChange: (event: { target: { value: string } }) =>

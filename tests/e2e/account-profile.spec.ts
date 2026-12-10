@@ -1,5 +1,5 @@
 import { expect, test } from "../fixtures"
-import { analyzeAccessibility } from "../accessibility"
+import { expectAccessibleInBothThemes } from "../accessibility"
 
 test("opens profile management from the account avatar, saves changes, and protects unsaved edits", async ({
   page,
@@ -81,7 +81,7 @@ test("opens profile management from the account avatar, saves changes, and prote
     page.getByRole("button", { name: "Save", exact: true })
   ).toBeDisabled()
 
-  expect((await analyzeAccessibility(page)).violations).toEqual([])
+  await expectAccessibleInBothThemes(page)
 
   await page.getByRole("button", { name: "Expand navigation" }).click()
   await page

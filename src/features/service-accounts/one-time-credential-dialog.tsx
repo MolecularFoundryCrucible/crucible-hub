@@ -11,14 +11,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { useCopyFeedback } from "@/hooks/use-copy-feedback"
 import { useExitSafeValue } from "@/hooks/use-exit-safe"
 import { formatUsername } from "@/lib/username"
+import { IconButton } from "@/components/ui/icon-button"
 
 export function OneTimeCredentialDialog({
   credential,
@@ -83,26 +79,19 @@ export function OneTimeCredentialDialog({
                 readOnly
                 value={shown.api_key}
               />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      aria-label={copyLabel}
-                      onClick={() => void copy(shown.api_key)}
-                      size="icon"
-                      type="button"
-                      variant="ghost"
-                    />
-                  }
-                >
-                  {copyState === "success" ? (
-                    <CopySuccessIcon aria-hidden="true" />
-                  ) : (
-                    <CopyIcon aria-hidden="true" />
-                  )}
-                </TooltipTrigger>
-                <TooltipContent>{copyLabel}</TooltipContent>
-              </Tooltip>
+              <IconButton
+                label={copyLabel}
+                onClick={() => void copy(shown.api_key)}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                {copyState === "success" ? (
+                  <CopySuccessIcon aria-hidden="true" />
+                ) : (
+                  <CopyIcon aria-hidden="true" />
+                )}
+              </IconButton>
             </div>
             <span className="sr-only" role="status">
               {copyState === "success" ? "API key copied" : null}

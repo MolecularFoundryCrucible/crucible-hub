@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Slider } from "@/components/ui/slider"
+import { parseTimestamp } from "@/lib/format"
 
 export type DateRangeValue = { from?: string; to?: string }
 
@@ -27,12 +28,14 @@ function dayNumber(day: string) {
 
 /** The calendar day (YYYY-MM-DD) of a moment in the given time zone. */
 export function dayInTimeZone(moment: Date | string, timeZone?: string) {
+  const date = typeof moment === "string" ? parseTimestamp(moment) : moment
+  if (!date) return ""
   return new Intl.DateTimeFormat("en-CA", {
     day: "2-digit",
     month: "2-digit",
     timeZone,
     year: "numeric",
-  }).format(typeof moment === "string" ? new Date(moment) : moment)
+  }).format(date)
 }
 
 export type DateSliderUnit = "day" | "week" | "month" | "year"
@@ -179,7 +182,7 @@ export function DateRangeFilter({
   const endStop = (day: string | undefined) => {
     if (!stops || !day) return last
     const index = stops.boundaries.findIndex((start) => start > day)
-    return index < 1 ? last : index
+    return index === -1 ? last : Math.max(index, 1)
   }
   const positions =
     mode === "range"

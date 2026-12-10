@@ -8,10 +8,7 @@ import {
   useState,
 } from "react"
 
-import {
-  useAccountPreferencesEnabled,
-  useOptionalWorkspaceScope,
-} from "@/components/crucible/workspace-provider"
+import { useOptionalWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import { identityScope, sameAccountKey } from "@/data/crucible/query-keys"
 import type { RecentResource } from "@/data/crucible/recent-resources"
@@ -20,14 +17,14 @@ import {
   clearRecentResourceHistory,
   recordRecentResourceView,
 } from "@/data/crucible/recent-resources.functions"
-import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
-import { notifyError, notifySuccess } from "@/components/crucible/notifications"
+import { unwrapHubResult } from "@/data/crucible/result"
+import { notifySuccess } from "@/components/crucible/notifications"
 import { recentResourcesQueryOptions } from "@/data/crucible/recent-resources.queries"
 import { useAccountPreferences } from "@/hooks/use-account-preferences"
+import { recentViewRecordIntervalMs } from "@/lib/timing"
 
 export type RecentlyViewedResource = RecentResource
 
-const recordInterval = 60 * 1000
 const lastRecorded = new Map<string, number>()
 
 type RecentlyViewedResourceInput = Omit<RecentlyViewedResource, "viewedAt">
@@ -130,7 +127,7 @@ function useRecentlyViewedContext() {
 
 function useAccountHistory() {
   const workspaceScope = useOptionalWorkspaceScope()
-  const enabled = useAccountPreferencesEnabled() && Boolean(workspaceScope)
+  const enabled = Boolean(workspaceScope)
   const scope =
     workspaceScope ?? identityScope("anonymous", "anonymous", "normal")
   return { enabled, options: recentResourcesQueryOptions(scope), scope }
@@ -163,13 +160,14 @@ export function useRememberRecentlyViewed(
   const { remember } = context
   const history = useAccountHistory()
   const queryClient = useQueryClient()
-  const recording =
-    useAccountPreferences().preferences.record_recent_resources !== false
+  const account = useAccountPreferences()
+  const recording = account.preferences.record_recent_resources !== false
+  const ready = !account.enabled || account.loaded || Boolean(account.error)
 
   useEffect(() => {
     if (!item) return
     remember(identityKey, item)
-    if (!history.enabled || !recording) return
+    if (!history.enabled || !recording || !ready) return
     const viewedAt = new Date().toISOString()
     queryClient.setQueryData(history.options.queryKey, (current) =>
       current
@@ -183,7 +181,7 @@ export function useRememberRecentlyViewed(
     )
     const key = `${identityKey}:${item.uniqueId}`
     const now = Date.now()
-    if (now - (lastRecorded.get(key) ?? 0) < recordInterval) return
+    if (now - (lastRecorded.get(key) ?? 0) < recentViewRecordIntervalMs) return
     lastRecorded.set(key, now)
     void recordRecentResourceView({
       data: {
@@ -202,6 +200,7 @@ export function useRememberRecentlyViewed(
     item?.name,
     item?.projectId,
     item?.uniqueId,
+    ready,
     recording,
     remember,
   ])
@@ -216,11 +215,6 @@ export function useClearRecentHistory(onCleared: () => void) {
         await clearRecentResourceHistory({
           data: { scenario: fixtureScenarioFromScope(history.scope) },
         })
-      ),
-    onError: (error) =>
-      notifyError(
-        "History not cleared",
-        hubErrorMessage(error, "Crucible could not clear your history.")
       ),
     onSuccess: () => {
       lastRecorded.clear()

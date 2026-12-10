@@ -29,11 +29,7 @@ export const Route = createFileRoute("/_app/instruments/")({
     const source = (await parentMatchPromise).loaderData
     if (!source || source.status === "unavailable") return
 
-    const defaultSort = await loadDefaultSort(
-      context.queryClient,
-      source.scope,
-      source.accountPreferencesEnabled
-    )
+    const defaultSort = await loadDefaultSort(context.queryClient, source.scope)
     const preferredSort = defaultSort?.instruments
     const effectiveSort = deps.sort ?? preferredSort?.sort
     const effectiveDirection =

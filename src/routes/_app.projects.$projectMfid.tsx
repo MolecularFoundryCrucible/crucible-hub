@@ -21,19 +21,9 @@ export const Route = createFileRoute("/_app/projects/$projectMfid")({
         context.queryClient.ensureQueryData(
           projectQueryOptions(source.scope, params.projectMfid)
         ),
-        loadDataGroupBy(
-          context.queryClient,
-          source.scope,
-          source.accountPreferencesEnabled
-        ),
-        loadDefaultSort(
-          context.queryClient,
-          source.scope,
-          source.accountPreferencesEnabled
-        ),
-        source.accountPreferencesEnabled
-          ? loadIncludePublicByDefault(context.queryClient, source.scope)
-          : false,
+        loadDataGroupBy(context.queryClient, source.scope),
+        loadDefaultSort(context.queryClient, source.scope),
+        loadIncludePublicByDefault(context.queryClient, source.scope),
       ])
     return {
       dataGroupBy,

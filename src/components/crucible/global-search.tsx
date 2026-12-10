@@ -34,7 +34,8 @@ import type {
   WorkspaceSearchResult,
 } from "@/data/crucible/workspace-source"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs, searchMinQueryLength } from "@/lib/search"
+import { searchMinQueryLength } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
 import {
   isDialogKeyboardTarget,
   isEditableKeyboardTarget,
@@ -179,7 +180,7 @@ function QuickSearchControl({
     normalizedQuery !== debouncedQuery
   const searching =
     normalizedQuery.length >= searchMinQueryLength &&
-    (waitingForDebounce || result.isPending || !response)
+    (waitingForDebounce || result.isPending || (!result.isError && !response))
   const partialFailure = response?.groups.some((group) => group.error) ?? false
 
   useEffect(() => {

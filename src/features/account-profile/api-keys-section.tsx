@@ -41,6 +41,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import {
@@ -73,6 +74,7 @@ import type {
   WorkspaceApiKeyState,
 } from "@/data/crucible/workspace-source"
 import { OneTimeCredentialDialog } from "@/features/service-accounts/one-time-credential-dialog"
+import { useExitSafeValue } from "@/hooks/use-exit-safe"
 
 export type ApiKeyOwner =
   | { kind: "self"; canCreate: boolean }
@@ -296,14 +298,15 @@ function ApiKeyActions({
   scope: IdentityScope
 }) {
   const [dialog, setDialog] = useState<"rename" | "revoke">()
+  const dialogExit = useExitSafeValue(dialog)
   const name = keyName(apiKey)
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${name}`}
+            <IconButton
+              label={`Actions for ${name}`}
               size="icon-sm"
               variant="ghost"
             />
@@ -329,17 +332,21 @@ function ApiKeyActions({
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      {dialog === "rename" ? (
+      {dialogExit.value === "rename" ? (
         <RenameApiKeyDialog
           apiKey={apiKey}
           onClose={() => setDialog(undefined)}
+          onOpenChangeComplete={dialogExit.onOpenChangeComplete}
+          open={dialog === "rename"}
           scope={scope}
         />
       ) : null}
-      {dialog === "revoke" ? (
+      {dialogExit.value === "revoke" ? (
         <RevokeApiKeyDialog
           apiKey={apiKey}
           onClose={() => setDialog(undefined)}
+          onOpenChangeComplete={dialogExit.onOpenChangeComplete}
+          open={dialog === "revoke"}
           owner={owner}
           scope={scope}
         />
@@ -351,10 +358,14 @@ function ApiKeyActions({
 function RenameApiKeyDialog({
   apiKey,
   onClose,
+  onOpenChangeComplete,
+  open,
   scope,
 }: {
   apiKey: WorkspaceApiKey
   onClose: () => void
+  onOpenChangeComplete: (open: boolean) => void
+  open: boolean
   scope: IdentityScope
 }) {
   const queryClient = useQueryClient()
@@ -393,8 +404,9 @@ function RenameApiKeyDialog({
       description={`The key ending ${apiKey.last4} keeps working under its new name.`}
       error={error}
       onConfirm={submit}
-      onOpenChange={(open) => !open && onClose()}
-      open
+      onOpenChange={(next) => !next && onClose()}
+      onOpenChangeComplete={onOpenChangeComplete}
+      open={open}
       pending={mutation.isPending}
       pendingLabel="Saving"
       title="Rename API key"
@@ -423,11 +435,15 @@ function RenameApiKeyDialog({
 function RevokeApiKeyDialog({
   apiKey,
   onClose,
+  onOpenChangeComplete,
+  open,
   owner,
   scope,
 }: {
   apiKey: WorkspaceApiKey
   onClose: () => void
+  onOpenChangeComplete: (open: boolean) => void
+  open: boolean
   owner: ApiKeyOwner
   scope: IdentityScope
 }) {
@@ -473,8 +489,9 @@ function RevokeApiKeyDialog({
       error={error}
       kind="alert"
       onConfirm={() => mutation.mutate()}
-      onOpenChange={(open) => !open && onClose()}
-      open
+      onOpenChange={(next) => !next && onClose()}
+      onOpenChangeComplete={onOpenChangeComplete}
+      open={open}
       pending={mutation.isPending}
       pendingLabel="Revoking"
       title={`Revoke ${name}?`}

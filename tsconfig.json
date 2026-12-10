@@ -4,7 +4,6 @@
     "**/*.tsx",
     "eslint.config.js",
     "playwright.config.ts",
-    "prettier.config.js",
     "vite.config.ts",
     "vitest.config.ts"
   ],

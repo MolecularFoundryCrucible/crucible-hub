@@ -1,9 +1,10 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { Link, Outlet } from "@tanstack/react-router"
 import { ContentBoundary } from "@/components/crucible/content-layout"
 import { PageHeader } from "@/components/crucible/page-header"
 import { PageLayout } from "@/components/crucible/page-layout"
+import { hubErrorMessage } from "@/data/crucible/result"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import {
   ResourceSectionNavigation,
@@ -185,11 +186,13 @@ function DefaultSortSelect<TSort extends string>({
   label,
   onChange,
   options,
+  sortLabel,
   value,
 }: {
   defaultOrdering: { direction: SortDirection; sort: TSort }
   idPrefix: string
   label: string
+  sortLabel?: string
   onChange: (value: { direction: SortDirection; sort: TSort } | null) => void
   options: readonly {
     defaultDirection: SortDirection
@@ -214,6 +217,7 @@ function DefaultSortSelect<TSort extends string>({
   return (
     <div className="flex flex-wrap items-center gap-2">
       <NativeSelect
+        aria-label={sortLabel}
         id={`${idPrefix}-sort`}
         onChange={(event) => {
           const matched = options.find(
@@ -295,6 +299,7 @@ function ResourceSequenceSelect({
           }}
           idPrefix={id}
           label={label}
+          sortLabel={`${label} sort field`}
           onChange={(order) =>
             apply({
               ...active,
@@ -355,6 +360,7 @@ function LabelPrinterField() {
 export function GeneralPreferences() {
   const { preferences, update } = useAccountPreferences()
   const { setTheme, theme } = useThemePreference()
+  const characterKeysId = useId()
 
   return (
     <FieldGroup>
@@ -380,6 +386,25 @@ export function GeneralPreferences() {
             }
             options={recentScopeOptions}
             value={preferences.hub?.home_recent_scope ?? "all"}
+          />
+        </PreferenceField>
+      </FieldSet>
+      <FieldSeparator />
+      <FieldSet>
+        <FieldLegend>Keyboard</FieldLegend>
+        <PreferenceField
+          description="Single-key shortcuts such as ? and G then D. Shortcuts with Ctrl, the arrow keys and Esc always work."
+          id={characterKeysId}
+          title="Character key shortcuts"
+        >
+          <Switch
+            checked={preferences.hub?.character_key_shortcuts !== false}
+            id={characterKeysId}
+            onCheckedChange={(checked) =>
+              update({
+                hub: { character_key_shortcuts: checked ? null : false },
+              })
+            }
           />
         </PreferenceField>
       </FieldSet>
@@ -567,8 +592,19 @@ export function HistoryPreferences() {
         confirmLabel="Clear history"
         description="Your list will be empty on every device. The resources are not affected."
         kind="alert"
+        error={
+          clearHistory.isError
+            ? hubErrorMessage(
+                clearHistory.error,
+                "Crucible could not clear your history."
+              )
+            : undefined
+        }
         onConfirm={() => clearHistory.mutate()}
-        onOpenChange={setClearOpen}
+        onOpenChange={(open) => {
+          setClearOpen(open)
+          if (!open) clearHistory.reset()
+        }}
         open={clearOpen}
         pending={clearHistory.isPending}
         pendingLabel="Clearing history"

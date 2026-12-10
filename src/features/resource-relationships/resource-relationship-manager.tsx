@@ -144,9 +144,7 @@ export function ResourceRelationshipManager({
   return (
     <Card>
       <CardHeader>
-        <CardTitle aria-level={2} role="heading">
-          Relationships
-        </CardTitle>
+        <CardTitle>Relationships</CardTitle>
         <CardAction>
           <div className="flex items-center gap-1">
             {canManage ? (
@@ -431,7 +429,7 @@ function AddRelationshipDialog({
         </FieldGroup>
         <DialogFooter>
           <Button
-            disabled={mutation.isPending}
+            pending={mutation.isPending}
             onClick={() => changeOpen(false)}
             type="button"
             variant="outline"
@@ -439,7 +437,8 @@ function AddRelationshipDialog({
             Cancel
           </Button>
           <Button
-            disabled={!selected || mutation.isPending}
+            disabled={!selected}
+            pending={mutation.isPending}
             onClick={() => void add()}
             type="button"
           >

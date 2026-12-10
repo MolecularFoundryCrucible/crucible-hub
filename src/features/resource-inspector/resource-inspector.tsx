@@ -27,6 +27,7 @@ import {
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
@@ -293,9 +294,7 @@ export function ResourceInspector({
           )}
           <SheetClose
             className="ml-auto"
-            render={
-              <Button aria-label="Close" size="icon-sm" variant="ghost" />
-            }
+            render={<IconButton label="Close" size="icon-sm" variant="ghost" />}
           >
             <CloseInspectorIcon aria-hidden="true" />
           </SheetClose>
@@ -367,14 +366,7 @@ export function ResourceInspector({
           ) : null}
         </div>
         {preview ? (
-          <SheetFooter
-            className={cn(
-              "grid gap-2 border-t bg-card",
-              previewKind === "sample" || previewKind === "dataset"
-                ? "grid-cols-3"
-                : "grid-cols-2"
-            )}
-          >
+          <SheetFooter className="grid auto-cols-fr grid-flow-col gap-2 border-t bg-card">
             <InspectorActions
               mfid={resource?.unique_id ?? preview}
               mode={mode}

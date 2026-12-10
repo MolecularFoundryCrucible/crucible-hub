@@ -9,7 +9,7 @@ import {
   getWorkspaceServiceAccountAdmin,
   getWorkspaceServiceAccounts,
 } from "./service-accounts.functions"
-import type { UserActivityFilter } from "./user-activity"
+import type { ActivityPageParam, UserActivityFilter } from "./user-activity"
 import type { WorkspaceServiceAccountSort } from "./workspace-source"
 
 export const serviceAccountPageLimit = 50
@@ -27,14 +27,17 @@ export function serviceAccountsCursorQueryOptions(
   }
 ) {
   const scenario = fixtureScenarioFromScope(scope)
+  const initialPageParam: ActivityPageParam = { cursor: filters.cursor }
   return infiniteQueryOptions({
-    initialPageParam: filters.cursor,
-    queryFn: async ({ pageParam, signal }) =>
-      unwrapHubResult(
+    initialPageParam,
+    queryFn: async ({ pageParam, signal }) => {
+      const activityAt = pageParam.activityAt ?? Date.now()
+      const page = unwrapHubResult(
         await getWorkspaceServiceAccounts({
           data: {
             activity: filters.activity,
-            cursor: pageParam,
+            activityAt,
+            cursor: pageParam.cursor,
             direction: filters.direction,
             includeTotal: filters.includeTotal,
             limit: filters.limit,
@@ -44,7 +47,9 @@ export function serviceAccountsCursorQueryOptions(
           },
           signal,
         })
-      ),
+      )
+      return { ...page, activityAt }
+    },
     placeholderData: (previousData, previousQuery) =>
       identityScopedPreviousData(scope, previousData, previousQuery),
     queryKey: crucibleKeys.serviceAccountCursorChain(scope, {
@@ -56,7 +61,10 @@ export function serviceAccountsCursorQueryOptions(
       query: filters.query,
       sort: filters.sort,
     }),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    getNextPageParam: (page): ActivityPageParam | undefined =>
+      page.nextCursor
+        ? { activityAt: page.activityAt, cursor: page.nextCursor }
+        : undefined,
     ...(scenario ? { retry: false } : {}),
   })
 }

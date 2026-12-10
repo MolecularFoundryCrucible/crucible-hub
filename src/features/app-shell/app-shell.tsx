@@ -53,7 +53,6 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
-  SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
@@ -64,6 +63,10 @@ import { pendingDeletionRequestsCountQueryOptions } from "@/data/crucible/deleti
 import { pendingJoinRequestsCountQueryOptions } from "@/data/crucible/join-requests.queries"
 import { identityScope } from "@/data/crucible/query-keys"
 import type { IdentityScope } from "@/data/crucible/query-keys"
+import {
+  SidebarSplitter,
+  sidebarId,
+} from "@/features/app-shell/sidebar-splitter"
 import { DockedPreviewPane } from "@/features/resource-inspector/docked-preview-pane"
 import { switchDataKind } from "@/features/data/data-filter-state"
 import { RecentlyViewedScope } from "@/features/recently-viewed/recently-viewed"
@@ -155,6 +158,12 @@ export function AppShell({
 
   const shell = (
     <RecentlyViewedScope identityKey={recentlyViewedIdentity}>
+      <a
+        className="sr-only rounded-lg bg-background text-label text-foreground shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--layer-toast) focus:px-4 focus:py-2 focus:ring-3 focus:ring-ring/50 focus:outline-none"
+        href="#main-content"
+      >
+        Skip to main content
+      </a>
       <TimeZoneSync />
       {sessionAuth && account ? (
         <SessionTabSync
@@ -172,8 +181,9 @@ export function AppShell({
         >
           <Sidebar
             aria-label="Primary navigation"
-            role="navigation"
             collapsible="icon"
+            id={sidebarId}
+            role="navigation"
           >
             <SidebarBrand />
             <SidebarContent>
@@ -233,7 +243,7 @@ export function AppShell({
                                   pathname === "/data"
                                     ? (prev: Record<string, unknown>) =>
                                         switchDataKind(prev, "samples")
-                                    : {}
+                                    : { kind: "samples" }
                                 }
                                 to="/data"
                               />
@@ -453,7 +463,7 @@ export function AppShell({
               <SidebarRecentResources />
             </SidebarContent>
             <SidebarUtilities shortcuts={shortcuts} />
-            <SidebarRail />
+            <SidebarSplitter />
           </Sidebar>
           <PreviewPaneInset>
             <header className="sticky top-0 z-(--layer-navigation) flex h-app-header items-center gap-3 border-b bg-background/95 px-page-margin backdrop-blur">
@@ -520,9 +530,11 @@ function AppMain({ children }: { children: React.ReactNode }) {
   const pending = useOptionalAdministratorViewControl()?.pending ?? false
   return (
     <PendingRegion
-      className="@container/content mx-auto w-full max-w-content flex-1 px-page-margin py-page-block"
+      className="app-main @container/content mx-auto w-full max-w-content flex-1 px-page-margin py-page-block"
+      id="main-content"
       pending={pending}
       render={<main />}
+      tabIndex={-1}
     >
       {children}
     </PendingRegion>

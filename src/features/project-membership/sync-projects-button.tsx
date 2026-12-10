@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-import { notifyError, notifySuccess } from "@/components/crucible/notifications"
+import { InlineError } from "@/components/crucible/form-error"
+import { notifySuccess } from "@/components/crucible/notifications"
 import { DelayedPendingIcon } from "@/components/crucible/pending-icon"
 import { useFeatureEnabled } from "@/components/crucible/workspace-provider"
 import { Button } from "@/components/ui/button"
@@ -65,27 +66,31 @@ export function SyncProjectsButton({ scope }: { scope: IdentityScope }) {
         })
       }
     },
-    onError: (cause) => {
-      notifyError(
-        "Projects could not be synced",
-        hubErrorMessage(cause, "Try again in a moment.")
-      )
-    },
   })
   const proposalSyncEnabled = useFeatureEnabled("proposal_sync")
 
   if (!proposalSyncEnabled) return null
   return (
-    <Button
-      disabled={mutation.isPending}
-      onClick={() => mutation.mutate()}
-      variant="outline"
-    >
-      <DelayedPendingIcon
-        data-icon="inline-start"
+    <div className="flex flex-col items-end gap-2">
+      <Button
         pending={mutation.isPending}
-      />
-      Sync from proposals
-    </Button>
+        onClick={() => mutation.mutate()}
+        variant="outline"
+      >
+        <DelayedPendingIcon
+          data-icon="inline-start"
+          pending={mutation.isPending}
+        />
+        Sync from proposals
+      </Button>
+      {mutation.isError ? (
+        <InlineError className="max-w-xs text-right" size="supporting">
+          {hubErrorMessage(
+            mutation.error,
+            "Projects could not be synced. Try again in a moment."
+          )}
+        </InlineError>
+      ) : null}
+    </div>
   )
 }

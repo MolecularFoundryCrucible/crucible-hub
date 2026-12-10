@@ -39,7 +39,9 @@ function zoneOffset(instant: number, timeZone: string) {
 function startOfDay(year: number, month: number, day: number, zone: string) {
   const wallClock = Date.UTC(year, month - 1, day)
   const estimate = wallClock - zoneOffset(wallClock, zone)
-  return wallClock - zoneOffset(estimate, zone)
+  const start = wallClock - zoneOffset(estimate, zone)
+  const missingMidnight = start + zoneOffset(start, zone) < wallClock
+  return missingMidnight ? estimate : start
 }
 
 export function dayStartUtc(date: string, timeZone: string) {

@@ -330,7 +330,7 @@ export function applyDataFilters(
       filters.kind === "datasets" ? filters.instrumentMfid : undefined,
     instrumentMfidIsNull:
       filters.kind === "datasets" ? filters.instrumentMfidIsNull : undefined,
-    kind: filters.kind === "samples" ? undefined : filters.kind,
+    kind: filters.kind,
     projectMfid: filters.projectMfid,
     projectScope:
       filters.projectScope === "all" ? undefined : filters.projectScope,
@@ -357,7 +357,7 @@ export function clearDataFilters(
     ownerId: undefined,
     ownerIdIsNull: undefined,
     ownerIdSet: undefined,
-    kind: previous.kind === "datasets" ? "datasets" : undefined,
+    kind: previous.kind === "datasets" ? "datasets" : "samples",
     projectMfid: undefined,
     projectScope: undefined,
     preview: undefined,
@@ -365,6 +365,39 @@ export function clearDataFilters(
     sampleCursor: undefined,
     visibility: undefined,
   }
+}
+
+const sampleOnlySearchFields = [
+  "sampleCursor",
+  "sampleType",
+  "sampleTypeIsNull",
+  "sampleTypeSet",
+] as const
+const datasetOnlySearchFields = [
+  "dataFormat",
+  "dataFormatIsNull",
+  "dataFormatSet",
+  "datasetCursor",
+  "instrumentMfid",
+  "instrumentMfidIsNull",
+  "measurement",
+  "measurementIsNull",
+  "measurementSet",
+  "sessionName",
+  "sessionNameIsNull",
+  "sessionNameSet",
+] as const
+
+/** The kind a data search without one opens: the one its fields imply, else the account's default data view. */
+export function defaultDataKind(
+  search: Readonly<Record<string, unknown>>,
+  preferred: DataKind | undefined
+): DataKind {
+  if (sampleOnlySearchFields.some((field) => search[field] !== undefined))
+    return "samples"
+  if (datasetOnlySearchFields.some((field) => search[field] !== undefined))
+    return "datasets"
+  return preferred ?? "samples"
 }
 
 export function switchDataKind(
@@ -379,7 +412,7 @@ export function switchDataKind(
     instrumentMfid: kind === "datasets" ? previous.instrumentMfid : undefined,
     instrumentMfidIsNull:
       kind === "datasets" ? previous.instrumentMfidIsNull : undefined,
-    kind: kind === "samples" ? undefined : kind,
+    kind,
     groupBy: undefined,
     groupValue: undefined,
     groupValueIsNull: undefined,

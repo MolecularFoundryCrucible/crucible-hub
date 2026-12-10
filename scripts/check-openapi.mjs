@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { mkdtempSync, readFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
@@ -20,18 +20,23 @@ if (digest !== lock.sha256) {
 
 const temporaryDirectory = mkdtempSync(join(tmpdir(), "crucible-hub-openapi-"))
 const temporaryOutput = join(temporaryDirectory, "crucible-api.ts")
-execFileSync(
-  "node_modules/.bin/openapi-typescript",
-  [contractPath, "-o", temporaryOutput],
-  {
-    stdio: "inherit",
-  }
-)
-
-if (
-  readFileSync(temporaryOutput, "utf8") !== readFileSync(generatedPath, "utf8")
-) {
-  throw new Error(
-    "Generated OpenAPI types are stale. Run npm run api:generate."
+try {
+  execFileSync(
+    "node_modules/.bin/openapi-typescript",
+    [contractPath, "-o", temporaryOutput],
+    {
+      stdio: "inherit",
+    }
   )
+
+  if (
+    readFileSync(temporaryOutput, "utf8") !==
+    readFileSync(generatedPath, "utf8")
+  ) {
+    throw new Error(
+      "Generated OpenAPI types are stale. Run npm run api:generate."
+    )
+  }
+} finally {
+  rmSync(temporaryDirectory, { force: true, recursive: true })
 }

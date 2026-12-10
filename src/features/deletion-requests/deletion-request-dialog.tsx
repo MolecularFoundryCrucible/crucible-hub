@@ -224,7 +224,7 @@ export function DeletionRequestDialog({
             ) : null}
             <DialogFooter>
               <Button
-                disabled={mutation.isPending}
+                pending={mutation.isPending}
                 onClick={() => {
                   setReviewerNotes("")
                   mutation.reset()
@@ -238,7 +238,7 @@ export function DeletionRequestDialog({
               {request.capabilities.can_review ? (
                 <>
                   <Button
-                    disabled={mutation.isPending}
+                    pending={mutation.isPending}
                     onClick={() => void review("rejected")}
                     type="button"
                     variant="outline"
@@ -253,7 +253,7 @@ export function DeletionRequestDialog({
                     )}
                   </Button>
                   <Button
-                    disabled={mutation.isPending}
+                    pending={mutation.isPending}
                     onClick={() => void review("approved")}
                     type="button"
                     variant="destructive-solid"

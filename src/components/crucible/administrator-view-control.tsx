@@ -3,6 +3,10 @@ import type { Query, QueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { createContext, useContext } from "react"
 
+import {
+  CompactLabelTooltip,
+  compactLabelProps,
+} from "@/components/crucible/compact-label-tooltip"
 import { AdministratorViewEnabledIcon } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { notifyError, notifySuccess } from "@/components/crucible/notifications"
@@ -11,7 +15,6 @@ import { updateGlobalPrivilegeMode } from "@/data/crucible/privilege-mode.functi
 import type { WorkspacePrivilegeMode } from "@/data/crucible/privilege-mode"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
-import { useAccountPreferencesEnabled } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { pendingDeletionRequestsCountQueryOptions } from "@/data/crucible/deletion-requests.queries"
 import { identityScopeWithPrivilegeMode } from "@/data/crucible/query-keys"
@@ -50,7 +53,6 @@ function useAdministratorView({
 }) {
   const queryClient = useQueryClient()
   const router = useRouter()
-  const preferencesEnabled = useAccountPreferencesEnabled()
   const mutation = useMutation({
     mutationFn: async (mode: WorkspacePrivilegeMode) =>
       unwrapHubResult(
@@ -62,6 +64,7 @@ function useAdministratorView({
         })
       ),
     onError: (error) => {
+      // eslint-disable-next-line no-restricted-syntax -- several controls switch this mode
       notifyError(
         "Access mode was not changed",
         hubErrorMessage(
@@ -79,9 +82,7 @@ function useAdministratorView({
         queryClient.prefetchQuery(
           pendingDeletionRequestsCountQueryOptions(nextScope)
         ),
-        preferencesEnabled
-          ? queryClient.prefetchQuery(recentResourcesQueryOptions(nextScope))
-          : undefined,
+        queryClient.prefetchQuery(recentResourcesQueryOptions(nextScope)),
         router.invalidate({ sync: true }),
       ])
       // Drop elevated data only once the shell has switched to ordinary
@@ -153,17 +154,21 @@ export function AdministratorViewStatus() {
   if (!active) return null
 
   return (
-    <Button
-      aria-label="Turn off administrator view"
-      aria-busy={pending || undefined}
-      onClick={() => setActive(false)}
-      variant="warning"
-    >
-      <AdministratorViewEnabledIcon
-        aria-hidden="true"
-        data-icon="inline-start"
-      />
-      <span className="hidden md:inline">Admin on</span>
-    </Button>
+    <CompactLabelTooltip label="Admin on">
+      <Button
+        aria-label="Admin on, turn off administrator view"
+        pending={pending}
+        onClick={() => setActive(false)}
+        variant="warning"
+      >
+        <AdministratorViewEnabledIcon
+          aria-hidden="true"
+          data-icon="inline-start"
+        />
+        <span className="hidden md:inline" {...compactLabelProps}>
+          Admin on
+        </span>
+      </Button>
+    </CompactLabelTooltip>
   )
 }

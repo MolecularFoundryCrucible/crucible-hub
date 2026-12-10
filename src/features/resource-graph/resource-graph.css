@@ -186,7 +186,7 @@
 }
 
 .resource-graph-flow-node-eyebrow {
-  color: var(--graph-current);
+  color: var(--warning-text);
   font-size: var(--text-label-compact);
   font-weight: var(--text-label-compact--font-weight);
   line-height: var(--text-label-compact--line-height);

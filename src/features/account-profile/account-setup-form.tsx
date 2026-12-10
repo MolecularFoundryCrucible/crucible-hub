@@ -143,7 +143,12 @@ export function AccountSetupForm({
         }
       >
         {(canSubmit) => (
-          <Button disabled={!canSubmit || submitting} size="lg" type="submit">
+          <Button
+            disabled={!canSubmit}
+            pending={submitting}
+            size="lg"
+            type="submit"
+          >
             {submitting ? (
               <>
                 <PendingIcon data-icon="inline-start" />

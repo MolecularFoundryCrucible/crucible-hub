@@ -64,7 +64,7 @@ test("renders the desktop workspace accessibly in light and dark themes", async 
   await page.getByRole("menuitemradio", { name: "Dark" }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.keyboard.press("Escape")
-  await page.waitForTimeout(300)
+  await expect(page.getByRole("menu")).toBeHidden()
   const darkResults = await analyzeAccessibility(page)
   expect(darkResults.violations).toEqual([])
 })
@@ -297,4 +297,57 @@ test("keeps the app shell when a page fails to load", async ({ page }) => {
   await expect(
     page.getByRole("navigation").getByRole("link", { name: "Projects" })
   ).toBeVisible()
+})
+
+test("resizes the navigation from its edge and collapses it to the icon rail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1600 })
+  await page.goto("/hub/")
+  await page.waitForLoadState("networkidle")
+  const divider = page.getByRole("separator", { name: "Resize navigation" })
+
+  await divider.focus()
+  await page.keyboard.press("End")
+  await expect(divider).toHaveAttribute("aria-valuenow", "24")
+  await page.reload()
+  await page.waitForLoadState("networkidle")
+  await expect(divider).toHaveAttribute("aria-valuenow", "24")
+  await divider.dblclick()
+  await expect(divider).toHaveAttribute("aria-valuenow", "16")
+
+  await divider.focus()
+  await page.keyboard.press("Enter")
+  await expect(
+    page.getByRole("button", { name: "Expand navigation" })
+  ).toBeFocused()
+
+  await expect
+    .poll(async () => (await divider.boundingBox())?.x ?? Infinity)
+    .toBeLessThan(100)
+  const rail = await divider.boundingBox()
+  await page.mouse.move(rail!.x + rail!.width / 2, 400)
+  await page.mouse.down()
+  await page.mouse.move(300, 400, { steps: 5 })
+  await page.mouse.up()
+  await expect(
+    page.getByRole("button", { name: "Collapse navigation" })
+  ).toBeVisible()
+})
+
+test("opens a dialog without its Close tooltip and names Close on focus", async ({
+  page,
+}) => {
+  await page.goto("/hub/data")
+  await page.waitForLoadState("networkidle")
+  await page.locator("body").press("Shift+?")
+  const dialog = page.getByRole("dialog")
+  await expect(dialog).toBeVisible()
+  const tooltip = page.locator('[data-slot="tooltip-content"]')
+  await page.waitForTimeout(700)
+  await expect(tooltip).toHaveCount(0)
+
+  await page.keyboard.press("Tab")
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
+  await expect(tooltip).toHaveText("Close")
 })

@@ -10,7 +10,6 @@ import {
 function stubApiMode() {
   vi.stubEnv("NODE_ENV", "development")
   vi.stubEnv("HUB_DATA_SOURCE", "api")
-  vi.stubEnv("HUB_ACCOUNT_PREFERENCES_ENABLED", "true")
   vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
   vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
 }

@@ -49,22 +49,23 @@ const securityHeadersMiddleware = createMiddleware().server(
   }
 )
 const privateDocumentMiddleware = createMiddleware().server(
-  async ({ next, request }) => {
+  async ({ next }) => {
+    const result = await next()
     if (
       process.env.HUB_DATA_SOURCE === "hub-auth" &&
-      request.headers.get("accept")?.includes("text/html")
+      result.response.headers.get("content-type")?.includes("text/html")
     ) {
-      setResponseHeader("Cache-Control", "private, no-store")
+      result.response.headers.set("Cache-Control", "private, no-store")
     }
-    return next()
+    return result
   }
 )
 
 export const startInstance = createStart(() => ({
   requestMiddleware: [
     securityHeadersMiddleware,
-    csrfMiddleware,
     correlationMiddleware,
+    csrfMiddleware,
     privateDocumentMiddleware,
     sessionMiddleware,
   ],

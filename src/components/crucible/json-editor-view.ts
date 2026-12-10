@@ -22,11 +22,13 @@ import { json } from "@codemirror/lang-json"
 import { linter, lintGutter } from "@codemirror/lint"
 import type { Diagnostic } from "@codemirror/lint"
 import { tags } from "@lezer/highlight"
+import { editorValidationDelayMs } from "@/lib/timing"
 
 export type JsonEditorOptions = {
   ariaLabel: string
   disabled: boolean
   doc: string
+  invalid?: boolean
   onChange: (value: string) => void
   validate?: (value: string) => string | null
 }
@@ -160,6 +162,13 @@ export function createJsonEditor(
   options: JsonEditorOptions
 ) {
   const editable = new Compartment()
+  const attributes = new Compartment()
+  const contentAttributes = (invalid: boolean | undefined) =>
+    EditorView.contentAttributes.of({
+      "aria-label": options.ariaLabel,
+      "aria-multiline": "true",
+      ...(invalid ? { "aria-invalid": "true" } : {}),
+    })
   let onChange = options.onChange
   const view = new EditorView({
     parent,
@@ -178,14 +187,11 @@ export function createJsonEditor(
         json(),
         syntaxHighlighting(highlightStyle),
         linter((current) => jsonDiagnostics(current.state, options.validate), {
-          delay: 300,
+          delay: editorValidationDelayMs,
         }),
         keymap.of([...defaultKeymap, ...historyKeymap, ...foldKeymap]),
         theme,
-        EditorView.contentAttributes.of({
-          "aria-label": options.ariaLabel,
-          "aria-multiline": "true",
-        }),
+        attributes.of(contentAttributes(options.invalid)),
         editable.of(EditorView.editable.of(!options.disabled)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChange(update.state.doc.toString())
@@ -199,6 +205,10 @@ export function createJsonEditor(
     setDisabled: (disabled: boolean) =>
       view.dispatch({
         effects: editable.reconfigure(EditorView.editable.of(!disabled)),
+      }),
+    setInvalid: (invalid: boolean | undefined) =>
+      view.dispatch({
+        effects: attributes.reconfigure(contentAttributes(invalid)),
       }),
     setDoc: (doc: string) => {
       if (doc === view.state.doc.toString()) return

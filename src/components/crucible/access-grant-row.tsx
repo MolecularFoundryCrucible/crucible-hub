@@ -15,6 +15,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { IconButton } from "@/components/ui/icon-button"
 
 export function AccessGrantListActions({
   addIcon = "member",
@@ -138,23 +139,17 @@ export function AccessGrantRow({
             {roleEditor ?? roleBadge}
           </span>
           {revocable ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    aria-label={revokeAriaLabel}
-                    disabled={mutationPending}
-                    onClick={onRevoke}
-                    size="icon-sm"
-                    type="button"
-                    variant="destructive"
-                  />
-                }
-              >
-                <RemoveMemberIcon aria-hidden="true" />
-              </TooltipTrigger>
-              <TooltipContent>{revokeTooltipLabel}</TooltipContent>
-            </Tooltip>
+            <IconButton
+              label={revokeAriaLabel}
+              pending={mutationPending}
+              onClick={onRevoke}
+              size="icon-sm"
+              type="button"
+              variant="destructive"
+              tooltip={revokeTooltipLabel}
+            >
+              <RemoveMemberIcon aria-hidden="true" />
+            </IconButton>
           ) : managing ? (
             <Tooltip>
               <TooltipTrigger

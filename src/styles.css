@@ -11,8 +11,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The preview width is saved inline on html (--preview-pane-saved) by its
+   splitter; --splitter-pull is set there while the splitter drags it closed. */
+html {
+  --preview-pane-saved: var(--spacing-inspector-width);
+  --preview-pane-width: var(--spacing-inspector-width);
+  --splitter-pull: 0;
+}
+
+@media (width >= --theme(--breakpoint-wide)) {
+  html {
+    --preview-pane-width: clamp(
+      var(--spacing-inspector-width-min),
+      var(--preview-pane-saved),
+      40vw
+    );
+  }
+}
+
 [data-slot="sheet-content"].resource-inspector {
-  width: min(100%, var(--spacing-inspector-width));
+  width: min(100%, var(--preview-pane-width));
   max-width: none;
 }
 
@@ -26,16 +44,53 @@
   inset-block: 0;
   right: 0;
   z-index: var(--layer-navigation);
-  width: var(--spacing-inspector-width);
+  width: var(--preview-pane-width);
   border-left: 1px solid var(--border);
   background-color: var(--popover);
   transform: translateX(100%);
-  transition: transform var(--motion-standard) var(--motion-ease-standard);
+  opacity: 0;
+  transition:
+    transform var(--motion-standard) var(--motion-ease-exit),
+    opacity var(--motion-standard) var(--motion-ease-exit);
+}
+
+.window-splitter.preview-pane-splitter {
+  display: none;
 }
 
 @media (width >= --theme(--breakpoint-wide)) {
   [data-slot="sidebar-inset"][data-inspector-pane="open"] {
-    padding-right: var(--spacing-inspector-width);
+    padding-right: var(--preview-pane-width);
+  }
+
+  .window-splitter.preview-pane-splitter {
+    display: flex;
+    position: fixed;
+    inset-block: 0;
+    right: var(--preview-pane-width);
+    z-index: calc(var(--layer-navigation) + var(--layer-raised));
+    transform: translateX(50%);
+  }
+
+  html[data-splitter-dragging="preview-pane"] [data-slot="sidebar-inset"],
+  html[data-splitter-dragging="preview-pane"] .docked-preview-pane,
+  html[data-splitter-dragging="preview-pane"] .resource-inspector[data-docked] {
+    transition: none;
+  }
+
+  html[data-splitter-dragging="preview-pane"]:not([data-splitter-collapsing])
+    :is(.docked-preview-pane[data-open], .resource-inspector[data-docked]) {
+    transform: translateX(calc(var(--splitter-pull) * 2rem));
+    opacity: calc(1 - var(--splitter-pull) * 0.5);
+  }
+
+  html[data-splitter-collapsing="preview-pane"]
+    :is(.docked-preview-pane[data-open], .resource-inspector[data-docked]) {
+    transform: translateX(3rem);
+    opacity: 0.3;
+    transition:
+      transform var(--motion-fast) var(--motion-ease-standard),
+      opacity var(--motion-fast) var(--motion-ease-standard);
   }
 
   .docked-preview-pane {
@@ -46,21 +101,29 @@
 
   .docked-preview-pane[data-open] {
     transform: none;
+    opacity: 1;
+    transition-timing-function: var(--motion-ease-enter);
   }
 
   /* Docked, the inspector moves only with the pane: in and out together with
      the content beside it, never on its own. */
   [data-slot="sheet-content"].resource-inspector[data-docked] {
-    transition: transform var(--motion-standard) var(--motion-ease-standard);
+    z-index: var(--layer-navigation);
+    transition:
+      transform var(--motion-standard) var(--motion-ease-enter),
+      opacity var(--motion-standard) var(--motion-ease-enter);
   }
 
   [data-slot="sheet-content"].resource-inspector[data-pane-motion="hiding"] {
     transform: translateX(100%);
+    opacity: 0;
+    transition-timing-function: var(--motion-ease-exit);
   }
 
   @starting-style {
     [data-slot="sheet-content"].resource-inspector[data-pane-motion="showing"] {
       transform: translateX(100%);
+      opacity: 0;
     }
   }
 }
@@ -249,6 +312,204 @@
   );
 }
 
+.group-directory-bar {
+  display: none;
+}
+
+.collection-browser[data-groups-hidden] > .group-directory-card {
+  display: none;
+}
+
+.collection-browser[data-groups-hidden] .group-directory-bar {
+  display: flex;
+}
+
+/* The list's field icon turns into the hide icon it acts as. */
+.group-list-toggle-field {
+  display: contents;
+}
+
+.group-list-toggle-hide,
+.group-list-toggle:is(:hover, :focus-visible) > .group-list-toggle-field {
+  display: none;
+}
+
+.group-list-toggle:is(:hover, :focus-visible) > .group-list-toggle-hide {
+  display: block;
+}
+
+/* Stacked, a chosen group hides its list until the list is shown again; side
+   by side, the list hides only when someone hides it. */
+@container content (width < --theme(--container-directory-split)) {
+  .collection-browser[data-selected]:not([data-groups-reopened])
+    > .group-directory-card {
+    display: none;
+  }
+
+  .collection-browser[data-selected]:not([data-groups-reopened])
+    .group-directory-bar {
+    display: flex;
+  }
+}
+
+/* CollectionBrowser sets the saved width inline, over this default. */
+.collection-browser {
+  --group-list-width: var(--container-group-directory);
+  --splitter-pull: 0;
+}
+
+.collection-browser > .group-directory-card {
+  transition:
+    transform var(--motion-standard) var(--motion-ease-standard),
+    opacity var(--motion-standard) var(--motion-ease-standard);
+}
+
+.collection-browser[data-splitter-dragging]:not([data-splitter-collapsing])
+  > .group-directory-card {
+  transform: translateX(calc(var(--splitter-pull) * -2rem));
+  opacity: calc(1 - var(--splitter-pull) * 0.5);
+  transition: none;
+}
+
+.collection-browser[data-splitter-collapsing] > .group-directory-card {
+  transform: translateX(-3rem);
+  opacity: 0.3;
+}
+
+.collection-browser[data-view-transition] > .group-directory-card {
+  view-transition-name: group-list;
+}
+
+.collection-browser[data-view-transition] > .group-directory-results {
+  view-transition-name: group-results;
+}
+
+@keyframes group-list-out {
+  to {
+    transform: translateX(-3rem);
+    opacity: 0;
+  }
+}
+
+::view-transition-group(group-list),
+::view-transition-group(group-results) {
+  animation-duration: var(--motion-standard);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
+::view-transition-group(group-results) {
+  overflow: clip;
+}
+
+::view-transition-old(group-list) {
+  animation: group-list-out var(--motion-standard) var(--motion-ease-exit) both;
+}
+
+::view-transition-new(group-list) {
+  animation: group-list-out var(--motion-standard) var(--motion-ease-enter)
+    reverse both;
+}
+
+/* The results keep their final layout and are revealed by the moving box,
+   rather than stretched from the old size. */
+::view-transition-old(group-results) {
+  display: none;
+}
+
+::view-transition-new(group-results) {
+  width: auto;
+  height: auto;
+  animation: none;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* WindowSplitter: the hit area is 24px wide; its line shows on hover, while
+   dragging, and on keyboard focus. --splitter-pull is set while it drags a
+   pane below its minimum, on the element holding the pane's width. */
+.window-splitter {
+  display: flex;
+  justify-content: center;
+  width: var(--spacing-group-divider-target);
+  cursor: var(--cursor-splitter);
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.window-splitter::before {
+  width: 1px;
+  background-color: transparent;
+  content: "";
+  transition:
+    background-color var(--motion-fast) var(--motion-ease-standard),
+    width var(--motion-fast) var(--motion-ease-standard);
+}
+
+.window-splitter:hover::before,
+.window-splitter[data-dragging]::before {
+  width: 2px;
+  background-color: var(--color-border-strong);
+}
+
+.window-splitter:focus-visible::before {
+  width: 3px;
+  background-color: var(--color-ring);
+}
+
+.window-splitter.sidebar-splitter {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  z-index: var(--layer-raised);
+  transform: translateX(50%);
+}
+
+/* Below its minimum the dragged sidebar gives way by up to 2rem, then snaps to
+   the rail; it follows the pointer except while it snaps. */
+html[data-splitter-dragging="sidebar"] {
+  --sidebar-width: clamp(
+    calc(var(--sidebar-width-min) - var(--splitter-pull) * 2rem),
+    var(--sidebar-saved),
+    var(--sidebar-width-max)
+  );
+}
+
+html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
+  :is([data-slot="sidebar-gap"], [data-slot="sidebar-container"]) {
+  transition: none;
+}
+
+.group-directory-divider {
+  display: none;
+}
+
+@container content (width >= --theme(--container-directory-split)) {
+  .collection-browser {
+    column-gap: 0;
+    grid-template-columns:
+      clamp(var(--container-group-directory-min), var(--group-list-width), 50%)
+      var(--spacing-group-divider) minmax(0, 1fr);
+  }
+
+  /* The hit area overhangs its gap column. */
+  .group-directory-divider {
+    position: relative;
+    z-index: var(--layer-raised);
+    display: flex;
+    align-self: stretch;
+    justify-self: center;
+  }
+
+  .collection-browser[data-groups-hidden] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collection-browser[data-groups-hidden] > .group-directory-divider {
+    display: none;
+  }
+}
+
 .group-directory-columns {
   grid-template-columns: minmax(0, 1fr) var(--spacing-group-count-column);
 }
@@ -293,6 +554,7 @@
   --container-reading: 48rem;
   --container-action: 32rem;
   --container-action-min: 22rem;
+  --container-group-directory-min: 14rem;
   --container-group-directory: 18rem;
   --container-state: 36rem;
   --spacing-page-gutter: 1rem;
@@ -319,7 +581,10 @@
   --spacing-column-secondary: 25%;
   --spacing-column-secondary-max: 16rem;
   --spacing-group-count-column: 5rem;
+  --spacing-group-divider: 1rem;
+  --spacing-group-divider-target: 1.5rem;
   --spacing-inspector-width: 26rem;
+  --spacing-inspector-width-min: 20rem;
   --spacing-dialog-viewport: calc(100dvh - 1rem);
   --spacing-dialog-media: calc(100dvh - 12rem);
   --spacing-metadata-editor-height: 20rem;
@@ -504,7 +769,7 @@
   place-items: center;
   border-radius: var(--radius-lg);
   background: color-mix(in oklch, var(--warning) 12%, transparent);
-  color: var(--warning);
+  color: var(--warning-text);
 }
 
 .auth-page-status svg {
@@ -666,7 +931,17 @@
   --graph-grid: color-mix(in srgb, var(--foreground) 16%, transparent);
   --graph-grid-dot: 1.25px;
   --graph-grid-size: 20px;
-  --sidebar-width: 16rem;
+  /* Two separate arrowheads in common Linux cursor themes, unlike col-resize. */
+  --cursor-splitter: e-resize;
+  --sidebar-width-min: 14rem;
+  --sidebar-width-max: 24rem;
+  /* The sidebar's splitter saves its width inline on html, over this default. */
+  --sidebar-saved: 16rem;
+  --sidebar-width: clamp(
+    var(--sidebar-width-min),
+    var(--sidebar-saved),
+    var(--sidebar-width-max)
+  );
   /* The collapsed rail's 1px border would leave 31px for 32px icon buttons. */
   --sidebar-width-icon: calc(3rem + 1px);
   --sidebar-width-mobile: 18rem;
@@ -682,9 +957,9 @@
   --motion-pending-opacity: 0.6;
   --focus-width: 0.1875rem;
   --focus-offset: 0.125rem;
+  --layer-tooltip: 80;
   --layer-toast: 70;
   --layer-toast-stack: 1000;
-  --layer-tooltip: 60;
   --layer-popover: 50;
   --layer-modal: 40;
   --layer-route-progress: 30;
@@ -899,6 +1174,37 @@ body {
   view-transition-name: resource-section;
 }
 
+/* Route changes (the router's `page` type) fade the page region over the
+   still chrome; its size changes at once. */
+:root:active-view-transition-type(page) .app-main {
+  view-transition-name: page;
+}
+
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: page-out var(--motion-fast) var(--motion-ease-exit) both;
+}
+
+::view-transition-new(page) {
+  animation: page-in var(--motion-standard) var(--motion-ease-enter) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -1011,17 +1317,25 @@ body {
   transition-timing-function: var(--motion-ease-exit);
 }
 
-/* Toasts sit beside an open inspector or docked pane instead of over its
-   header. */
+/* Toasts and Back to top sit beside an open inspector or docked pane instead
+   of under it. */
 @media (width >= --theme(--breakpoint-md)) {
   :root:has(.resource-inspector[data-open]) [data-slot="toast-viewport"] {
-    right: calc(var(--spacing-inspector-width) + var(--spacing) * 4);
+    right: calc(var(--preview-pane-width) + var(--spacing) * 4);
+  }
+
+  :root:has(.resource-inspector[data-open]) .back-to-top {
+    right: calc(var(--preview-pane-width) + var(--spacing-page-margin));
   }
 }
 
 @media (width >= --theme(--breakpoint-wide)) {
   :root:has([data-inspector-pane="open"]) [data-slot="toast-viewport"] {
-    right: calc(var(--spacing-inspector-width) + var(--spacing) * 4);
+    right: calc(var(--preview-pane-width) + var(--spacing) * 4);
+  }
+
+  :root:has([data-inspector-pane="open"]) .back-to-top {
+    right: calc(var(--preview-pane-width) + var(--spacing-page-margin));
   }
 }
 
@@ -1046,6 +1360,17 @@ body {
   [data-slot="dialog-overlay"]:has(
     ~ [data-slot="dialog-content"][data-nested]
   ) {
+  background-color: transparent;
+  backdrop-filter: none;
+}
+
+/* A confirmation rendered beside its dialog, not inside it, has its own
+   backdrop; it too leaves the dimming to the dialog or sheet below. */
+:root:has(
+    [data-slot="sheet-overlay"],
+    [data-slot="dialog-content"]:not([data-nested])
+  )
+  [data-slot="alert-dialog-overlay"] {
   background-color: transparent;
   backdrop-filter: none;
 }

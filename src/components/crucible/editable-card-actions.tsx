@@ -3,6 +3,8 @@ import {
   EditResourceIcon,
   SaveChangesIcon,
 } from "@/components/crucible/icons"
+import { useId } from "react"
+
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { Button } from "@/components/ui/button"
 import { CardFooter } from "@/components/ui/card"
@@ -52,13 +54,14 @@ export function EditableCardActions({
   submitLabel?: string
 }) {
   const label = pending ? pendingLabel : submitLabel
-  const disabled = !canSubmit || !dirty || pending
+  const disabled = !canSubmit || !dirty
 
   const showPending = useDelayedFlag(pending)
+  const labelId = useId()
   return (
     <CardFooter className="justify-end gap-2">
       <Button
-        disabled={pending}
+        pending={pending}
         onClick={onCancel}
         type="button"
         variant="outline"
@@ -66,13 +69,19 @@ export function EditableCardActions({
         <CancelChangesIcon aria-hidden="true" data-icon="inline-start" />
         Cancel
       </Button>
-      <Button disabled={disabled} form={formId} type="submit">
+      <Button
+        aria-labelledby={labelId}
+        disabled={disabled}
+        pending={pending}
+        form={formId}
+        type="submit"
+      >
         {showPending ? (
           <PendingIcon data-icon="inline-start" />
         ) : (
           <SaveChangesIcon aria-hidden="true" data-icon="inline-start" />
         )}
-        {label}
+        <span id={labelId}>{label}</span>
       </Button>
     </CardFooter>
   )

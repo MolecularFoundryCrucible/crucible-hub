@@ -13,10 +13,12 @@ import {
 } from "@/components/ui/dialog"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar"
+import { useAccountPreferences } from "@/hooks/use-account-preferences"
 import {
   isDialogKeyboardTarget,
   isEditableKeyboardTarget,
 } from "@/lib/keyboard"
+import { shortcutSequenceTimeoutMs } from "@/lib/timing"
 
 const navigationShortcuts = {
   d: "/data",
@@ -74,6 +76,8 @@ export function KeyboardShortcuts({
   projectActive: boolean
 }) {
   const navigate = useNavigate()
+  const { preferences } = useAccountPreferences()
+  const characterKeys = preferences.hub?.character_key_shortcuts !== false
   const [open, setOpen] = useState(false)
   const sequenceStarted = useRef(false)
   const sequenceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
@@ -81,6 +85,7 @@ export function KeyboardShortcuts({
   )
 
   useEffect(() => {
+    if (!characterKeys) return
     const resetSequence = () => {
       sequenceStarted.current = false
       if (sequenceTimer.current) clearTimeout(sequenceTimer.current)
@@ -129,7 +134,10 @@ export function KeyboardShortcuts({
       if (key === "g") {
         event.preventDefault()
         sequenceStarted.current = true
-        sequenceTimer.current = setTimeout(resetSequence, 1_000)
+        sequenceTimer.current = setTimeout(
+          resetSequence,
+          shortcutSequenceTimeoutMs
+        )
       }
     }
 
@@ -138,7 +146,7 @@ export function KeyboardShortcuts({
       resetSequence()
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [navigate, pathname])
+  }, [characterKeys, navigate, pathname])
 
   return (
     <Dialog handle={handle} open={open} onOpenChange={setOpen}>
@@ -147,33 +155,38 @@ export function KeyboardShortcuts({
           <DialogTitle>Keyboard shortcuts</DialogTitle>
           <DialogDescription>
             Shortcuts are disabled while typing in a field.
+            {characterKeys
+              ? null
+              : " Character key shortcuts are turned off in Preferences."}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          {keyboardShortcutGroups(pathname, projectActive).map((group) => (
-            <section
-              aria-label={group.title}
-              className="flex flex-col gap-2"
-              key={group.title}
-            >
-              <h3 className="text-supporting text-muted-foreground">
-                {group.title}
-              </h3>
-              <dl className="flex flex-col gap-2">
-                {group.shortcuts.map((shortcut) => (
-                  <div
-                    className="grid grid-cols-3 items-center gap-4"
-                    key={shortcut.description}
-                  >
-                    <dt>
-                      <ShortcutKeys shortcut={shortcut} />
-                    </dt>
-                    <dd className="col-span-2">{shortcut.description}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+          {keyboardShortcutGroups(pathname, projectActive, characterKeys).map(
+            (group) => (
+              <section
+                aria-label={group.title}
+                className="flex flex-col gap-2"
+                key={group.title}
+              >
+                <h3 className="text-supporting text-muted-foreground">
+                  {group.title}
+                </h3>
+                <dl className="flex flex-col gap-2">
+                  {group.shortcuts.map((shortcut) => (
+                    <div
+                      className="grid grid-cols-3 items-center gap-4"
+                      key={shortcut.description}
+                    >
+                      <dt>
+                        <ShortcutKeys shortcut={shortcut} />
+                      </dt>
+                      <dd className="col-span-2">{shortcut.description}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )
+          )}
         </div>
       </DialogContent>
     </Dialog>
@@ -197,7 +210,8 @@ function ShortcutKeys({ shortcut }: { shortcut: Shortcut }) {
 
 export function keyboardShortcutGroups(
   pathname: string,
-  projectActive: boolean
+  projectActive: boolean,
+  characterKeys = true
 ): ShortcutGroup[] {
   const context = getResourceContext(pathname)
   const processingUsesP = context?.kind === "dataset"
@@ -246,14 +260,22 @@ export function keyboardShortcutGroups(
       ],
     })
   }
+  if (characterKeys) return groups
   return groups
+    .map((group) => ({
+      ...group,
+      shortcuts: group.shortcuts.filter(
+        (shortcut) => !shortcut.sequence && shortcut.keys[0] !== "?"
+      ),
+    }))
+    .filter((group) => group.shortcuts.length > 0)
 }
 
 function getResourceContext(pathname: string): ResourceContext | null {
   const match = pathname.match(
     /^\/(datasets|instruments|projects|samples)\/([^/]+)/
   )
-  if (!match) return null
+  if (!match || match[2] === "new") return null
 
   const kind = match[1]?.slice(0, -1)
   const mfid = match[2]

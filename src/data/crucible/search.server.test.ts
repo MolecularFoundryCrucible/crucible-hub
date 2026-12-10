@@ -145,6 +145,21 @@ describe("workspace search source", () => {
     ).toBe(true)
   })
 
+  it("rejects the whole search when the session has expired", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 401 }))
+    )
+
+    await expect(
+      searchWorkspace({ kinds: allKinds, limit: 8, query: "operando" })
+    ).rejects.toMatchObject({ status: 401 })
+  })
+
   it("falls back to the username or MFID when a person has no display name", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")

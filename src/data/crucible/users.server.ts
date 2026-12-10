@@ -23,6 +23,7 @@ import type { UserActivityFilter } from "./user-activity"
 
 type UserListInput = {
   activity?: UserActivityFilter
+  activityAt?: number
   cursor?: string
   direction?: "asc" | "desc"
   includeTotal?: boolean
@@ -142,7 +143,7 @@ export async function readWorkspaceUsers(
           (u.email && u.email.toLowerCase().includes(q))
       )
     }
-    const activity = userActivityQuery(input.activity)
+    const activity = userActivityQuery(input.activity, input.activityAt)
     items = items.filter((u) => {
       if (activity.never_active) return !u.last_active_at
       if (activity.active_since) {
@@ -176,7 +177,7 @@ export async function readWorkspaceUsers(
         limit: input.limit,
         q: input.query,
         sort: input.sort,
-        ...userActivityQuery(input.activity),
+        ...userActivityQuery(input.activity, input.activityAt),
       },
     },
     signal: crucibleRequestSignal(requestSignal),

@@ -5,7 +5,10 @@ import createClient from "openapi-fetch"
 import type { WorkspacePrivilegeMode } from "@/data/crucible/privilege-mode"
 import type { paths } from "@/generated/crucible-api"
 
-import { readGlobalPrivilegeMode } from "./privilege-mode.server"
+import {
+  readGlobalPrivilegeMode,
+  requireAdministratorView,
+} from "./privilege-mode.server"
 
 type ClientConfiguration = {
   baseUrl: string
@@ -15,6 +18,7 @@ type ClientConfiguration = {
 
 type ClientAuthority = {
   privilegeMode?: WorkspacePrivilegeMode | null
+  elevationProbe?: boolean
 }
 
 class CruciblePrivilegeModeError extends Error {
@@ -31,6 +35,9 @@ export function createCrucibleClient(
   { baseUrl, bearerToken, fetch }: ClientConfiguration,
   authority: ClientAuthority = {}
 ) {
+  if (authority.privilegeMode === "elevated" && !authority.elevationProbe) {
+    requireAdministratorView()
+  }
   const privilegeMode =
     authority.privilegeMode === null
       ? null

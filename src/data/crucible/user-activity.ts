@@ -8,6 +8,9 @@ export const userActivityFilters = [
 
 export type UserActivityFilter = (typeof userActivityFilters)[number]
 
+/** One cutoff for every page of a list, since API cursors are signed with the filters of the first page. */
+export type ActivityPageParam = { activityAt?: number; cursor?: string }
+
 export const userActivityFilterOptions = [
   { label: "Any activity", value: "" },
   { label: "Active in the last 7 days", value: "active_7" },

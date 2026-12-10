@@ -14,10 +14,7 @@ import type {
   AccountPreferencesUpdate,
 } from "./preferences"
 import type { FixtureScenario } from "./fixture-scenarios"
-import {
-  readAccountPreferencesEnabled,
-  readWorkspaceConfiguration,
-} from "./workspace-config.server"
+import { readWorkspaceConfiguration } from "./workspace-config.server"
 import { readWorkspaceFixture } from "./workspace-fixture.server"
 import { readGlobalPrivilegeMode } from "@/server/crucible/privilege-mode.server"
 
@@ -66,9 +63,6 @@ function readConfiguration() {
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
-  }
-  if (!readAccountPreferencesEnabled(configuration.mode)) {
-    throw new Error("Account preferences are not enabled on this server.")
   }
   return configuration
 }

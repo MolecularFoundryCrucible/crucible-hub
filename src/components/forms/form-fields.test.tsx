@@ -46,8 +46,8 @@ describe("shared form fields", () => {
   it("describes the control with its description", () => {
     render(<TestForm description="Shown on the project page." />)
     const name = screen.getByRole("textbox", { name: /Name/ })
-    expect(name.getAttribute("aria-describedby")).toBe("name-description")
-    expect(document.getElementById("name-description")!.textContent).toBe(
+    expect(name.getAttribute("aria-describedby")).toBe(`${name.id}-description`)
+    expect(document.getElementById(`${name.id}-description`)!.textContent).toBe(
       "Shown on the project page."
     )
     expect(name.getAttribute("aria-invalid")).toBeNull()
@@ -59,10 +59,23 @@ describe("shared form fields", () => {
     const error = await screen.findByText("Enter a name.")
     const name = screen.getByRole("textbox", { name: /Name/ })
     expect(name.getAttribute("aria-invalid")).toBe("true")
-    expect(name.getAttribute("aria-errormessage")).toBe("name-error")
+    expect(name.getAttribute("aria-errormessage")).toBe(`${name.id}-error`)
     expect(name.getAttribute("aria-describedby")).toBe(
-      "name-description name-error"
+      `${name.id}-description ${name.id}-error`
     )
-    expect(error.closest("#name-error")).not.toBeNull()
+    expect(error.closest(`[id="${name.id}-error"]`)).not.toBeNull()
+  })
+
+  it("keeps ids unique when two forms share a field name", () => {
+    render(
+      <>
+        <TestForm />
+        <TestForm />
+      </>
+    )
+    const ids = screen
+      .getAllByRole("textbox", { name: /Name/ })
+      .map((input) => input.id)
+    expect(new Set(ids).size).toBe(2)
   })
 })

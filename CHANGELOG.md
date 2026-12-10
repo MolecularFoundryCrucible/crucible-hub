@@ -6,6 +6,48 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Account preferences and recently viewed history are always on, and `HUB_ACCOUNT_PREFERENCES_ENABLED` is no longer read.
+- Preferences can turn off character key shortcuts such as `?` and G then D.
+- Tooltips wait half a second on hover before opening, then open at once for neighboring controls.
+- The sign-in and error pages show API status, and the status reports the public API address instead of the server's internal one.
+- Users and Service accounts load more results when filtered by activity.
+- Grouped data shows group names in full, hides the group list once a group is chosen when the list sits above the table, and drops the project or owner column when grouping by it.
+- The group list beside the table can be resized by dragging its divider or with the arrow keys, keeps its width, and hides by dragging its divider closed, pressing Enter, or clicking the list's header icon.
+- While the group list is hidden, a group switcher above the table steps to the previous or next group or opens a searchable list of groups.
+- The docked preview pane on wide screens can be resized from its left edge, keeps its width, and hides by dragging it closed or pressing Enter.
+- The navigation sidebar can be resized from its edge, keeps its width, snaps to icons when dragged past its minimum or on Enter, and snaps open again when dragged out.
+- Moving to another page fades the page content while the sidebar, top bar and preview pane stay still.
+- Double-clicking the edge of the group list, preview pane or sidebar resets its width.
+- Account setup no longer redirects to addresses outside the Hub.
+- Elevated requests are refused unless Administrator view is on.
+- Fixture data in production requires `HUB_ENABLE_FIXTURES=true`, as documented.
+- An ended Hub session asks you to sign in again instead of showing a retryable error, and Search reports it instead of showing empty groups.
+- A pending account link survives a request for a fresh sign-in.
+- A malformed cookie set by another site on the same domain no longer breaks the page.
+- Quick Search shows an error when the search fails instead of spinning.
+- Project groups and facet counts keep the active sample type and session filters.
+- Searching a filter's values stops loading pages after a few and offers Load more.
+- Saving scientific metadata after an edit conflict loads the latest version.
+- The default data view preference applies to every way into Data and project data, not only the sidebar's Data link.
+- Buttons that repeat a failed request read Retry everywhere.
+- Failures to clear history, sync projects or add a sign-in method show next to the action instead of in a notification.
+- Screen readers announce sortable columns by name, with the sort order from the header.
+- Recently viewed waits for your recording preference before recording a visit.
+- The lineage graph no longer shows Graph unavailable while a resource loads.
+- Left and right arrow navigation between records works while a preview is docked, and creation pages no longer offer record shortcuts.
+- Dialogs open above the docked preview pane, and Back to top sits beside it.
+- Date filters handle days whose midnight is skipped by daylight saving time, and relative times use the selected time zone.
+- A theme you choose no longer flips back while your saved preferences load.
+- Warning text and icons meet contrast in light mode.
+- A Skip to main content link, card titles as headings, Overview cards in reading order on narrow screens, and labelled sort selects in Preferences improve keyboard and screen reader use.
+- Buttons keep keyboard focus while their request runs, and a failed download shows its reason and reference under the file name.
+- Every icon-only button shows its name in a tooltip, including dialog, sheet, inspector, popover and notification Close buttons.
+- Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
+- Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
+- Release and main-branch images publish only after CI passes on the same commit.
+- The server runs on the official Nitro 3 release candidate instead of a nightly build, and `npm run audit` now covers it.
+- Main-branch images link the footer to their commit instead of a nonexistent `vmain` tag, and the container health check follows `PORT`.
+
 ## 1.9.2 - 2026-12-07
 
 - The Hub is built against the Crucible API 4.3.0 contract and needs API 4.3.0 or later.

@@ -84,7 +84,7 @@ import {
 } from "@/data/crucible/cursor-pages"
 import { useDefaultSort } from "@/features/preferences/data-group-by"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
-import { searchDebounceMs } from "@/lib/search"
+import { searchDebounceMs } from "@/lib/timing"
 import { FilterValuePicker } from "@/components/crucible/collection-facet-filter"
 import type { FilterValueOption } from "@/components/crucible/collection-facet-filter"
 import type {

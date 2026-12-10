@@ -1,20 +1,18 @@
 name: CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
   schedule:
     - cron: "23 15 * * 1"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.workflow == 'CI' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.workflow == 'CI' }}
 
 jobs:
   validate:
@@ -37,9 +35,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - id: node
+        run: sed -n 's/^FROM node:\([0-9.]*\)[-@].*/version=\1/p' Dockerfile | head -n 1 >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26.13.1
+          node-version: ${{ steps.node.outputs.version }}
           cache: npm
       - run: npm run secrets:check
       - run: npm ci
@@ -50,14 +50,37 @@ jobs:
       - run: npm run audit
       - run: npm run skills:stale
 
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t crucible-hub:check .
+      - name: Run the container as the non-root user
+        run: |
+          set -euo pipefail
+          docker run -d --name crucible-hub-check -e HUB_ENABLE_FIXTURES=true -p 127.0.0.1:4175:3000 crucible-hub:check
+          for _ in $(seq 1 24); do
+            [ "$(docker inspect --format '{{.State.Health.Status}}' crucible-hub-check)" = healthy ] && break
+            sleep 5
+          done
+          docker inspect --format '{{.Config.User}} {{.State.Health.Status}}' crucible-hub-check | grep -qx 'node healthy'
+          curl -fsS http://127.0.0.1:4175/hub/health
+          curl -fsS http://127.0.0.1:4175/hub/data > /dev/null
+      - name: Show container logs
+        if: failure()
+        run: docker logs crucible-hub-check
+
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: node
+        run: sed -n 's/^FROM node:\([0-9.]*\)[-@].*/version=\1/p' Dockerfile | head -n 1 >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 26.13.1
+          node-version: ${{ steps.node.outputs.version }}
           cache: npm
       - run: npm ci
       - run: npm run test:e2e

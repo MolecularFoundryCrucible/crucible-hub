@@ -8,6 +8,7 @@ import type {
 } from "./resource-graph-flow-model"
 import { graphViewportOptions } from "./resource-graph-layout"
 import type { LayoutPosition } from "./resource-graph-layout"
+import { touchHintMs } from "@/lib/timing"
 
 /**
  * Touch gestures on the graph surface: two-finger pan and pinch, and
@@ -67,7 +68,7 @@ export function useGraphTouchGestures({
       hintTimer = setTimeout(() => {
         onTouchHintChange(false)
         hintTimer = undefined
-      }, 1800)
+      }, touchHintMs)
     }
 
     const isInteractiveControl = (target: EventTarget | null) =>

@@ -10,6 +10,7 @@ import {
 
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { IconButton } from "@/components/ui/icon-button"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -112,12 +113,13 @@ function ToastAction({
 function ToastClose({
   children,
   className,
-  render = <Button size="icon-sm" variant="ghost" />,
+  render = (
+    <IconButton label="Dismiss notification" size="icon-sm" variant="ghost" />
+  ),
   ...props
 }: ToastPrimitive.Close.Props) {
   return (
     <ToastPrimitive.Close
-      aria-label="Dismiss notification"
       className={cn(
         "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
         className
@@ -138,7 +140,7 @@ function ToastIcon({ type }: { type?: string }) {
     ) : type === "info" ? (
       <InfoIcon aria-hidden="true" className="text-info" />
     ) : type === "warning" ? (
-      <TriangleAlertIcon aria-hidden="true" className="text-warning" />
+      <TriangleAlertIcon aria-hidden="true" className="text-warning-text" />
     ) : type === "error" ? (
       <OctagonXIcon aria-hidden="true" className="text-destructive" />
     ) : type === "loading" ? (

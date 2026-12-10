@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  defaultDataKind,
   applyDataFilters,
   clearDataFilters,
   dataFacetContext,
@@ -204,7 +205,7 @@ describe("global data filter state", () => {
     expect(switchDataKind(previous, "samples")).toEqual({
       datasetCursor: undefined,
       instrumentMfid: undefined,
-      kind: undefined,
+      kind: "samples",
       preview: undefined,
       projectMfid: "project-1",
       sampleCursor: undefined,
@@ -217,5 +218,12 @@ describe("global data filter state", () => {
       projectMfid: "project-1",
       sampleCursor: undefined,
     })
+  })
+
+  it("opens a search without a kind as the kind its fields imply, else the preferred one", () => {
+    expect(defaultDataKind({}, "datasets")).toBe("datasets")
+    expect(defaultDataKind({}, undefined)).toBe("samples")
+    expect(defaultDataKind({ sampleType: "wafer" }, "datasets")).toBe("samples")
+    expect(defaultDataKind({ measurement: "XRD" }, "samples")).toBe("datasets")
   })
 })

@@ -53,13 +53,12 @@ Hub creates a correlation ID for every document, server-function, and server-rou
 
 Hub reads `GET /features` with the account when it loads and hides what the server has switched off: `uploads`, `ingestion` (after upload), `printing`, `proposal_sync`, and `passwords`. A missing or unreadable list counts every feature as on (`src/data/crucible/features.ts`). Hub-side settings narrow this further:
 
-| Setting                                | Effect                                                               |
-| -------------------------------------- | -------------------------------------------------------------------- |
-| `HUB_UPLOADS_ENABLED=true`             | Required with the `uploads` feature for browser uploads in API modes |
-| `HUB_UPLOAD_INGESTION_ENABLED=true`    | Required with `uploads` and `ingestion` for ingestion after upload   |
-| `HUB_ACCOUNT_PREFERENCES_ENABLED=true` | Enables account preferences and recently viewed history in API modes |
+| Setting                             | Effect                                                               |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `HUB_UPLOADS_ENABLED=true`          | Required with the `uploads` feature for browser uploads in API modes |
+| `HUB_UPLOAD_INGESTION_ENABLED=true` | Required with `uploads` and `ingestion` for ingestion after upload   |
 
-Fixture mode always enables uploads and ingestion after upload, and enables preferences unless the setting is `false`; the `degraded` fixture scenario switches every API feature off.
+Fixture mode always enables uploads and ingestion after upload; the `degraded` fixture scenario switches every API feature off.
 
 ## Query keys and hydration
 
@@ -125,7 +124,7 @@ Home reads equally bounded sample and dataset pages ordered by creation time and
 - Multi-item actions (membership adds, access grants and revocations, deletion reviews) run as sequential single operations, keep confirmed successes, and keep failures selected for retry.
 - Multi-stage workflows keep completed non-secret stages and retry only what is incomplete; a confirmed resource is never recreated.
 - Every mutation server function authenticates, validates, and checks same-origin independently.
-- A `403` asking for a recent sign-in opens the shared re-authentication prompt and resumes the action.
+- A `401` step-up challenge asking for a recent sign-in opens the shared re-authentication prompt and resumes the action.
 
 ### Account
 
@@ -141,7 +140,7 @@ Home reads equally bounded sample and dataset pages ordered by creation time and
 
 Administration reads and writes use elevated, identity-scoped, no-store server functions and require Administrator view. People use `GET /users` and `/users/{user_ref}` routes for profile edits, `PATCH /users/{user_ref}/platform_role`, disable and enable, approval and rejection, sessions, sign-in methods, password links, and per-key revocation (`DELETE /users/{user_ref}/apikeys/{key_id}`). Service accounts are created with `POST /service_accounts`, change role through `PATCH /service_accounts/{service_account_ref}`, and rotate with `POST /service_accounts/{service_account_ref}/rotate_key`; one-time keys stay in mutation-local memory. Role changes may take up to the API's authentication-cache lifetime (60 seconds by default) to apply, and the UI does not imply otherwise.
 
-Deletion requests use `GET /deletion_requests` (`scope=submitted` or `reviewable`) and `GET /deletion_audit` for approved history, both with API ordering and cursors. Eligible administrators use elevated authority inside the deletion destination without changing the global mode. Per-request `capabilities.can_review` is the only signal for review actions.
+Deletion requests use `GET /deletion_requests` (`scope=submitted` or `reviewable`) and `GET /deletion_audit` for approved history, both with API ordering and cursors. Review and audit requests use elevated authority only while the Administrator view is on. Per-request `capabilities.can_review` is the only signal for review actions.
 
 ### Resources
 
@@ -176,4 +175,4 @@ Uploads follow [decision 0005](../decisions/0005-direct-object-storage-uploads.m
 
 ## Validation
 
-`npm run validate` runs formatting, lint, types, unused-code, tests, contract drift (`api:check`), the server boundary, design tokens, documentation links, and secrets checks, then the production build. Adapter and contract tests cover input validation, error mapping, cancellation and timeout, cursor behavior, detail-preserving caches, approved hydration, and client replacement between accounts. Browser tests run on fixtures; live services are never a routine test dependency. The API-key development mode is refused in production and described in [authentication](authentication.md#api-key-mode).
+`npm run validate` runs formatting, lint, types, unused-code, tests, contract drift (`api:check`), the server boundary, design tokens, and documentation links, then the production build. CI also runs `npm run secrets:check`, which needs Docker and is not part of `validate`. Adapter and contract tests cover input validation, error mapping, cancellation and timeout, cursor behavior, detail-preserving caches, approved hydration, and client replacement between accounts. Browser tests run on fixtures; live services are never a routine test dependency. The API-key development mode is refused in production and described in [authentication](authentication.md#api-key-mode).

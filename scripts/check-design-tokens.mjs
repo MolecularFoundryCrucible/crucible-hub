@@ -24,7 +24,6 @@ const patterns = [
     label: "raw color",
     expression: /(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl|oklch)\()/i,
   },
-  { label: "inline style", expression: /style=\{\{/ },
   {
     label: "arbitrary utility value",
     expression: /(?:^|\s)[a-z-]+-\[[^\]]+\]/,
@@ -93,6 +92,74 @@ const patterns = [
     expression: /(?:^|[\s"'`:])-?z-(?:\d+|\[)|\[z-index:|zIndex:\s*\d/m,
   },
 ]
+
+const timingName = /delay|debounce|timeout|duration|interval|grace|cooldown/i
+
+function numericValue(node) {
+  if (!node) return undefined
+  if (ts.isNumericLiteral(node)) return Number(node.text.replaceAll("_", ""))
+  if (ts.isParenthesizedExpression(node)) return numericValue(node.expression)
+  if (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.AsteriskToken
+  ) {
+    const left = numericValue(node.left)
+    const right = numericValue(node.right)
+    return left === undefined || right === undefined ? undefined : left * right
+  }
+  return undefined
+}
+
+function timingFile(localPath) {
+  return (
+    /^(?:components|features|hooks|lib|routes)\//.test(localPath) &&
+    localPath !== "lib/timing.ts" &&
+    !/\.(?:server|test)\.tsx?$/.test(localPath)
+  )
+}
+
+function scanTimingLiterals(path, localPath, content) {
+  const source = ts.createSourceFile(
+    path,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  )
+  function report(node, what) {
+    const { line } = source.getLineAndCharacterOfPosition(node.getStart())
+    violations.push(
+      `${localPath}:${line + 1}: raw timing ${what} (name it in src/lib/timing.ts or use a --motion-* token)`
+    )
+  }
+  function visit(node) {
+    if (
+      ts.isCallExpression(node) &&
+      /^(?:window\.)?set(?:Timeout|Interval)$/.test(
+        node.expression.getText(source)
+      ) &&
+      numericValue(node.arguments[1])
+    )
+      report(node, node.expression.getText(source))
+    if (
+      (ts.isPropertyAssignment(node) ||
+        ts.isVariableDeclaration(node) ||
+        ts.isParameter(node) ||
+        ts.isBindingElement(node) ||
+        ts.isJsxAttribute(node)) &&
+      node.name &&
+      timingName.test(node.name.getText(source))
+    ) {
+      const initializer =
+        node.initializer && ts.isJsxExpression(node.initializer)
+          ? node.initializer.expression
+          : node.initializer
+      if (numericValue(initializer)) report(node, node.name.getText(source))
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
 
 const themeSource = readFileSync(join(sourceRoot, "styles.css"), "utf8")
 const knownTextUtilities = new Set([
@@ -312,6 +379,48 @@ function hasTextContent(node) {
   )
 }
 
+/** Inline styles may only hand runtime values to CSS through custom properties. */
+function scanInlineStyles(path, localPath, content) {
+  const source = ts.createSourceFile(
+    path,
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  )
+  function customPropertiesOnly(expression) {
+    while (
+      ts.isAsExpression(expression) ||
+      ts.isSatisfiesExpression(expression) ||
+      ts.isParenthesizedExpression(expression)
+    )
+      expression = expression.expression
+    return (
+      ts.isObjectLiteralExpression(expression) &&
+      expression.properties.every(
+        (property) =>
+          ts.isPropertyAssignment(property) &&
+          ts.isStringLiteral(property.name) &&
+          property.name.text.startsWith("--")
+      )
+    )
+  }
+  function visit(node) {
+    if (ts.isJsxAttribute(node) && node.name.getText(source) === "style") {
+      const expression =
+        node.initializer && ts.isJsxExpression(node.initializer)
+          ? node.initializer.expression
+          : undefined
+      if (!expression || !customPropertiesOnly(expression))
+        violations.push(
+          `${localPath}: inline style (set only CSS custom properties and style with them in CSS)`
+        )
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
 function scanButtonUsage(path, localPath, content) {
   if (localPath.endsWith(".test.tsx")) return
   const source = ts.createSourceFile(
@@ -499,6 +608,8 @@ function scan(directory) {
         violations.push(`${localPath}: unknown text utility text-${name}`)
       }
     }
+    if (timingFile(localPath))
+      scanTimingLiterals(path, localPath, readFileSync(path, "utf8"))
     if (allowedPrefixes.some((prefix) => localPath.startsWith(prefix))) {
       if (localPath.startsWith("components/ui/")) {
         const primitive = readFileSync(path, "utf8")
@@ -567,7 +678,10 @@ function scan(directory) {
         violations.push(`${localPath}: ${rule.message}`)
       }
     }
-    if (extname(path) === ".tsx") scanButtonUsage(path, localPath, content)
+    if (extname(path) === ".tsx") {
+      scanButtonUsage(path, localPath, content)
+      scanInlineStyles(path, localPath, content)
+    }
     for (const pattern of patterns) {
       if (pattern.exempt?.(localPath)) continue
       if (pattern.expression.test(content))

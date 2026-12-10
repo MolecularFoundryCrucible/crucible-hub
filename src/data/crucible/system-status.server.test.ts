@@ -13,6 +13,7 @@ describe("system-status server source", () => {
 
   afterEach(() => {
     clearSystemStatusCache()
+    vi.useRealTimers()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
@@ -75,6 +76,7 @@ describe("system-status server source", () => {
       )
     )
 
+    clearSystemStatusCache()
     const degraded = await readSystemStatus(undefined, true)
 
     expect(degraded.status).toBe("degraded")
@@ -118,10 +120,11 @@ describe("system-status server source", () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
-  it("probes readiness without the signed-in session in hub-auth mode", async () => {
+  it("probes readiness without the signed-in session in hub-auth mode and reports the public API address", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "hub-auth")
-    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.internal.test")
+    vi.stubEnv("HUB_AUTH_PUBLIC_API_URL", "https://api.example.test")
 
     const requests: Request[] = []
     vi.stubGlobal(
@@ -139,6 +142,8 @@ describe("system-status server source", () => {
     const status = await readSystemStatus(undefined, true)
 
     expect(status.api.status).toBe("ok")
+    expect(status.api.url).toBe("https://api.example.test")
+    expect(new URL(requests[0]!.url).host).toBe("api.internal.test")
     expect(new URL(requests[0]!.url).pathname).toBe("/health/ready")
     expect(requests[0]!.headers.get("authorization")).toBeNull()
   })
@@ -176,6 +181,11 @@ describe("system-status server source", () => {
     expect(second.api.version).toBe("1.0.1")
     expect(callCount).toBe(1)
 
+    const throttled = await readSystemStatus(undefined, true)
+    expect(throttled.api.version).toBe("1.0.1")
+    expect(callCount).toBe(1)
+
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 6_000 })
     const third = await readSystemStatus(undefined, true)
     expect(third.api.version).toBe("1.0.2")
     expect(callCount).toBe(2)

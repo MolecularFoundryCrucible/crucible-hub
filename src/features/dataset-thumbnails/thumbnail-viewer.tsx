@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import type { WorkspaceDatasetThumbnail } from "@/data/crucible/workspace-source"
+import { useExitSafeValue } from "@/hooks/use-exit-safe"
 
 const swipeDistance = 48
 
@@ -22,7 +23,8 @@ export function ThumbnailViewer({
   onIndexChange: (index: number | null) => void
   thumbnails: readonly WorkspaceDatasetThumbnail[]
 }) {
-  const thumbnail = index === null ? undefined : thumbnails[index]
+  const requested = index === null ? undefined : thumbnails[index]
+  const { onOpenChangeComplete, value: thumbnail } = useExitSafeValue(requested)
   const count = thumbnails.length
   const current = index ?? 0
   const hasPrevious = current > 0
@@ -36,7 +38,8 @@ export function ThumbnailViewer({
   return (
     <Dialog
       onOpenChange={(open) => !open && onIndexChange(null)}
-      open={Boolean(thumbnail)}
+      onOpenChangeComplete={onOpenChangeComplete}
+      open={Boolean(requested)}
     >
       <DialogContent
         className="sm:max-w-2xl"

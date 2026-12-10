@@ -168,9 +168,7 @@ function ManagementUnavailable() {
     <ContentBoundary width="reading">
       <Card>
         <CardHeader>
-          <CardTitle aria-level={2} role="heading">
-            Management unavailable
-          </CardTitle>
+          <CardTitle>Management unavailable</CardTitle>
         </CardHeader>
         <CardContent className="text-body text-muted-foreground">
           You do not have an available project management action.

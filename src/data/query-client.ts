@@ -16,6 +16,15 @@ const dehydratedQueryFamilies = new Set([
   "samples",
 ])
 
+const undehydratedSubfamilies = new Set([
+  "api-keys",
+  "auth-events",
+  "pending-link",
+  "sessions",
+  "thumbnail-previews",
+  "thumbnails",
+])
+
 const maximumRetryCount = 2
 const maximumRetryDelay = 30_000
 
@@ -56,6 +65,11 @@ function shouldDehydrateCrucibleQuery(query: Query) {
     serverId.length > 0 &&
     typeof accountMfid === "string" &&
     accountMfid.length > 0 &&
+    !query.queryKey
+      .slice(5, 7)
+      .some(
+        (part) => typeof part === "string" && undehydratedSubfamilies.has(part)
+      ) &&
     (accountPreferences ||
       ((privilegeMode === "normal" || privilegeMode === "elevated") &&
         typeof family === "string" &&

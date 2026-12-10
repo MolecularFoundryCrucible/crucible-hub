@@ -68,6 +68,8 @@ export {
   Settings as PreferencesIcon,
   SunMoon as ThemeIcon,
   PanelLeftClose as CollapseSidebarIcon,
+  PanelLeftClose as HideGroupsIcon,
+  PanelLeftOpen as ShowGroupsIcon,
   PanelLeftOpen as ExpandSidebarIcon,
   PanelRightClose as HidePreviewPaneIcon,
   PanelRightOpen as ShowPreviewPaneIcon,

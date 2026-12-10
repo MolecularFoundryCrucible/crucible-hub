@@ -244,7 +244,7 @@ export function ResourceSiblingConfigurationAction({
           {navigation ? (
             <Button
               className="sm:mr-auto"
-              disabled={pending}
+              pending={pending}
               onClick={() => {
                 clear?.(resource.unique_id)
                 setOpen(false)
@@ -259,7 +259,7 @@ export function ResourceSiblingConfigurationAction({
             Cancel
           </DialogClose>
           <Button
-            disabled={pending}
+            pending={pending}
             form="resource-sibling-configuration"
             type="submit"
           >

@@ -256,7 +256,7 @@ export function InstrumentRegistrationForm({
                 label={submitting ? "Registering" : "Register"}
                 onCancel={discard.requestCancel}
                 pending={submitting}
-                submitDisabled={isTaken || submitting}
+                submitDisabled={isTaken}
               />
             )}
           </form.Subscribe>

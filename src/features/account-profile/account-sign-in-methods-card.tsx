@@ -21,7 +21,7 @@ import {
   VerifiedCredentialIcon,
 } from "@/components/crucible/icons"
 import { useFeatureEnabled } from "@/components/crucible/workspace-provider"
-import { notifyError, notifySuccess } from "@/components/crucible/notifications"
+import { notifySuccess } from "@/components/crucible/notifications"
 import { OrcidValue } from "@/components/crucible/orcid-value"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
 import {
@@ -89,6 +89,7 @@ import {
   SetPasswordDialog,
   useIssuePasswordLink,
 } from "./password-actions"
+import { IconButton } from "@/components/ui/icon-button"
 
 export type AccountLinkOutcome =
   "pending" | "retry" | "cancelled" | "expired" | "failed"
@@ -177,6 +178,7 @@ export function AccountSignInMethodsSection({
   const methods = useQuery(signInMethodsQueryOptions(scope))
   const account = useQuery(accountQueryOptions(scope)).data
   const announced = useRef(false)
+  const [linkFailure, setLinkFailure] = useState<string>()
   const [settingPassword, setSettingPassword] = useState(false)
   const [removingPassword, setRemovingPassword] = useState(false)
   const passwordsEnabled = useFeatureEnabled("passwords")
@@ -184,7 +186,7 @@ export function AccountSignInMethodsSection({
   useEffect(() => {
     if (!linkOutcome || linkOutcome === "pending" || announced.current) return
     announced.current = true
-    notifyError("Sign-in method not added", linkOutcomeMessages[linkOutcome])
+    setLinkFailure(linkOutcomeMessages[linkOutcome])
     onLinkOutcomeHandled()
   }, [linkOutcome, onLinkOutcomeHandled])
 
@@ -212,13 +214,22 @@ export function AccountSignInMethodsSection({
   return (
     <SignInMethodsSection
       action={
-        addable.length > 0 || canSetPassword ? (
-          <AddSignInMethodMenu
-            methods={addable}
-            onSetPassword={
-              canSetPassword ? () => setSettingPassword(true) : undefined
-            }
-          />
+        addable.length > 0 || canSetPassword || linkFailure ? (
+          <div className="flex flex-col items-end gap-2">
+            {addable.length > 0 || canSetPassword ? (
+              <AddSignInMethodMenu
+                methods={addable}
+                onSetPassword={
+                  canSetPassword ? () => setSettingPassword(true) : undefined
+                }
+              />
+            ) : null}
+            {linkFailure ? (
+              <InlineError className="max-w-xs text-right" size="supporting">
+                {linkFailure}
+              </InlineError>
+            ) : null}
+          </div>
         ) : null
       }
       emptyText="You have no sign-in methods."
@@ -324,7 +335,7 @@ export function PersonSignInMethodsSection({
         managesPasswords && hasPassword === false ? (
           <div className="flex flex-col items-end gap-2">
             <Button
-              disabled={link.pending}
+              pending={link.pending}
               onClick={link.issue}
               size="sm"
               variant="outline"
@@ -413,8 +424,8 @@ function PasswordRowMenu({ children }: { children: React.ReactNode }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            aria-label="Actions for Password"
+          <IconButton
+            label="Actions for Password"
             size="icon-sm"
             variant="ghost"
           />
@@ -660,8 +671,8 @@ function RemoveSignInMethodAction({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${name}`}
+            <IconButton
+              label={`Actions for ${name}`}
               size="icon-sm"
               variant="ghost"
             />

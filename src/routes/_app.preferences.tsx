@@ -6,7 +6,7 @@ export const Route = createFileRoute("/_app/preferences")({
   head: () => ({ meta: [{ title: "Preferences | Crucible Hub" }] }),
   loader: async ({ context, parentMatchPromise }) => {
     const source = (await parentMatchPromise).loaderData
-    if (source?.status !== "ready" || !source.accountPreferencesEnabled) {
+    if (source?.status !== "ready") {
       throw notFound()
     }
     await context.queryClient.ensureQueryData(

@@ -180,7 +180,7 @@ describe("DatasetFiles", () => {
     await waitFor(() =>
       expect(screen.getByText("File metadata could not be loaded")).toBeTruthy()
     )
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }))
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }))
     await waitFor(() =>
       expect(screen.getByText(demoWorkspace.files[0].filename)).toBeTruthy()
     )
@@ -260,8 +260,8 @@ describe("DatasetFiles", () => {
         await screen.findByRole("button", {
           name: `Download unavailable for ${file.filename}`,
         })
-      ).hasAttribute("disabled")
-    ).toBe(true)
+      ).getAttribute("aria-disabled")
+    ).toBe("true")
     expect(requestWorkspaceFileDownload).not.toHaveBeenCalled()
   })
 
@@ -375,16 +375,13 @@ describe("DatasetFiles", () => {
 
     expect(order()).toEqual(["Notes.txt", "run-2.h5", "run-10.h5"])
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Sort by size descending." })
-    )
+    const sizeHeader = screen.getByRole("columnheader", { name: "Size" })
+    fireEvent.click(screen.getByRole("button", { name: "Size" }))
     expect(order()).toEqual(["run-10.h5", "Notes.txt", "run-2.h5"])
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Size, sorted descending. Sort ascending.",
-      })
-    )
+    expect(sizeHeader.getAttribute("aria-sort")).toBe("descending")
+    fireEvent.click(screen.getByRole("button", { name: "Size" }))
     expect(order()).toEqual(["run-2.h5", "Notes.txt", "run-10.h5"])
+    expect(sizeHeader.getAttribute("aria-sort")).toBe("ascending")
   })
 
   it("aborts and discards a pending capability when identity changes", async () => {
@@ -420,8 +417,8 @@ describe("DatasetFiles", () => {
         .getByRole("button", {
           name: `Preparing download for ${file.filename}`,
         })
-        .hasAttribute("disabled")
-    ).toBe(true)
+        .getAttribute("aria-disabled")
+    ).toBe("true")
     const signal = vi.mocked(requestWorkspaceFileDownload).mock.calls[0]![0]
       .signal
 

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react"
+import { createContext, useContext, useMemo } from "react"
 
 import {
   identityScopeWithPrivilegeMode,
@@ -14,7 +14,6 @@ import type {
 } from "@/data/crucible/features"
 
 type WorkspaceContextValue = {
-  accountPreferencesEnabled: boolean
   features: WorkspaceFeatures
   mode: WorkspaceMode
   privilegeMode: WorkspacePrivilegeMode
@@ -28,7 +27,6 @@ const WorkspaceContext = createContext<WorkspaceContextValue | undefined>(
 )
 
 export function WorkspaceProvider({
-  accountPreferencesEnabled = false,
   children,
   features = allFeaturesEnabled,
   mode,
@@ -37,7 +35,6 @@ export function WorkspaceProvider({
   uploadIngestionEnabled = false,
   uploadsEnabled = false,
 }: {
-  accountPreferencesEnabled?: boolean
   children: React.ReactNode
   features?: WorkspaceFeatures
   mode: WorkspaceMode
@@ -46,18 +43,27 @@ export function WorkspaceProvider({
   uploadIngestionEnabled?: boolean
   uploadsEnabled?: boolean
 }) {
+  const value = useMemo(
+    () => ({
+      features,
+      mode,
+      privilegeMode,
+      scope,
+      uploadIngestionEnabled,
+      uploadsEnabled,
+    }),
+    [
+      features,
+      mode,
+      privilegeMode,
+      scope,
+      uploadIngestionEnabled,
+      uploadsEnabled,
+    ]
+  )
+
   return (
-    <WorkspaceContext.Provider
-      value={{
-        accountPreferencesEnabled,
-        features,
-        mode,
-        privilegeMode,
-        scope,
-        uploadIngestionEnabled,
-        uploadsEnabled,
-      }}
-    >
+    <WorkspaceContext.Provider value={value}>
       {children}
     </WorkspaceContext.Provider>
   )
@@ -113,10 +119,6 @@ export function useFeatureEnabled(feature: WorkspaceFeature) {
 
 export function useAdministrationScope() {
   return identityScopeWithPrivilegeMode(useWorkspaceScope(), "elevated")
-}
-
-export function useAccountPreferencesEnabled() {
-  return useContext(WorkspaceContext)?.accountPreferencesEnabled ?? false
 }
 
 export function useOptionalWorkspaceScope() {

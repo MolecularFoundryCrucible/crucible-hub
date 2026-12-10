@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
 
-import { CrucibleResponseError } from "./request-error.server"
+import {
+  CrucibleResponseError,
+  HubSessionError,
+  signInRequiredMessage,
+} from "./request-error.server"
 import { safeCrucibleCall } from "./safe-call.server"
 
 describe("safe Crucible calls", () => {
@@ -25,6 +29,21 @@ describe("safe Crucible calls", () => {
       })
     })
     expect(missingRecord).toMatchObject({ error: { kind: "not-found" } })
+  })
+
+  it("reports a missing or ended Hub session as unauthenticated and not retryable", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    for (const error of [
+      new HubSessionError(),
+      new Error(signInRequiredMessage),
+    ]) {
+      const result = await safeCrucibleCall("session", async () => {
+        throw error
+      })
+      expect(result).toMatchObject({
+        error: { kind: "unauthenticated", retryable: false },
+      })
+    }
   })
 
   it("says a route this API version lacks is not available, without an error log", async () => {

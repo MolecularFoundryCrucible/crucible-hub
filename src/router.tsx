@@ -1,6 +1,7 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router"
 import { RouteError } from "@/components/crucible/route-error"
 import { createQueryClient } from "@/data/query-client"
+import { pageViewTransition } from "@/lib/view-transitions"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 import { routeTree } from "./routeTree.gen"
 
@@ -16,6 +17,7 @@ export function getRouter() {
       location.state.__TSR_key ??
       location.href,
     defaultErrorComponent: RouteError,
+    defaultViewTransition: pageViewTransition(),
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
     defaultStaleTime: Infinity,

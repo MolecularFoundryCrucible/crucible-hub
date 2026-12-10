@@ -19,7 +19,8 @@ export function RotateCredentialAction({
   const showPending = useDelayedFlag(pending)
   return (
     <Button
-      disabled={disabled || pending}
+      disabled={disabled}
+      pending={pending}
       onClick={onClick}
       size="sm"
       type="button"

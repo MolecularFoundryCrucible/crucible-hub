@@ -23,7 +23,7 @@ import {
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import { getSystemStatus } from "@/data/crucible/system-status.functions"
 import { systemStatusQueryOptions } from "@/data/crucible/system-status.queries"
-import { hubBuild } from "@/lib/build-info"
+import { hubBuild, isReleaseVersion } from "@/lib/build-info"
 import {
   Tooltip,
   TooltipContent,
@@ -35,6 +35,7 @@ import type { HubBuild } from "@/lib/build-info"
 import { cn } from "@/lib/utils"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { RefreshButton } from "@/components/crucible/refresh-button"
+import { IconButton } from "@/components/ui/icon-button"
 
 function StatusMark({
   domain,
@@ -55,7 +56,7 @@ function StatusMark({
           className={cn(
             "size-4",
             tone === "success" && "text-success",
-            tone === "warning" && "text-warning",
+            tone === "warning" && "text-warning-text",
             tone === "destructive" && "text-destructive"
           )}
         />
@@ -158,9 +159,7 @@ export function SystemStatusPopover({
             System status
           </PopoverTitle>
           <PopoverClose
-            render={
-              <Button aria-label="Close" size="icon-xs" variant="ghost" />
-            }
+            render={<IconButton label="Close" size="icon-xs" variant="ghost" />}
           >
             <CloseIcon aria-hidden="true" />
           </PopoverClose>
@@ -178,7 +177,7 @@ export function SystemStatusPopover({
             <p>The system status could not be checked.</p>
             <div>
               <Button
-                disabled={isFetching}
+                pending={isFetching}
                 size="xs"
                 variant="outline"
                 onClick={() => void handleRefresh()}
@@ -259,7 +258,9 @@ export function SystemStatusPopover({
                 title="Hub"
               >
                 <span className="text-supporting text-muted-foreground">
-                  v{build.version}
+                  {isReleaseVersion(build.version)
+                    ? `v${build.version}`
+                    : build.version}
                   {build.commit ? ` • ${build.commit}` : null}
                 </span>
               </StatusRow>

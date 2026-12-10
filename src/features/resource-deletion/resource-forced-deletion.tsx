@@ -136,7 +136,7 @@ export function ResourceForcedDeletionCard({
         action={
           <Button
             aria-label={`Delete ${resourceDetailDisplayName(resource)} permanently`}
-            disabled={opening}
+            pending={opening}
             onClick={() => void openDialog()}
             type="button"
             variant="destructive"

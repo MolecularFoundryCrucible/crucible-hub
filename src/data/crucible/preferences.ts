@@ -80,6 +80,7 @@ export const accountPreferencesSchema = z.object({
   record_recent_resources: z.boolean().optional().catch(undefined),
   hub: z
     .object({
+      character_key_shortcuts: z.boolean().optional().catch(undefined),
       data_group_by: dataGroupByPreferenceSchema.optional().catch(undefined),
       default_sort: defaultSortPreferenceSchema.optional().catch(undefined),
       home_recent_scope: homeRecentScopePreferenceSchema
@@ -102,6 +103,7 @@ export const accountPreferencesPatchSchema = z
     record_recent_resources: z.boolean().nullable().optional(),
     hub: z
       .object({
+        character_key_shortcuts: z.boolean().nullable().optional(),
         data_group_by: dataGroupByPatchSchema.nullable().optional(),
         default_sort: defaultSortPatchSchema.nullable().optional(),
         home_recent_scope: homeRecentScopePreferenceSchema

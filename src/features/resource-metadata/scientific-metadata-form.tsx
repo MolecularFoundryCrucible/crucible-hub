@@ -233,9 +233,10 @@ function ScientificMetadataDraft({
       "The scientific metadata changed since you started editing, for example because ingestion added entries. Save again to replace it with your version, or cancel to see the current metadata."
     )
     try {
-      const latest = await queryClient.fetchQuery(
-        resourceMetadataQueryOptions(scope, resource.unique_id)
-      )
+      const latest = await queryClient.fetchQuery({
+        ...resourceMetadataQueryOptions(scope, resource.unique_id),
+        staleTime: 0,
+      })
       setStored(latest)
       showStoredMetadata(latest.scientific_metadata)
     } catch (error) {

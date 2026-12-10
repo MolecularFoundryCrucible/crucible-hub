@@ -114,6 +114,15 @@ export function isStepUpChallenge(response: Response) {
   )
 }
 
+export const signInRequiredMessage = "Sign in to Crucible Hub to continue."
+
+export class HubSessionError extends Error {
+  constructor(message = "The Hub session has ended.") {
+    super(message)
+    this.name = "HubSessionError"
+  }
+}
+
 export class CrucibleResponseError extends Error {
   readonly status: number
   readonly retryAfterSeconds?: number

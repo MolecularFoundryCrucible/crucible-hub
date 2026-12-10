@@ -9,7 +9,6 @@ import {
 } from "@/components/crucible/icons"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
-import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Field, FieldLabel } from "@/components/ui/field"
+import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import {
   removeDatasetFileFn,
@@ -131,8 +131,8 @@ export function FileRowActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button
-              aria-label={`Actions for ${file.filename}`}
+            <IconButton
+              label={`Actions for ${file.filename}`}
               size="icon-sm"
               variant="ghost"
             />

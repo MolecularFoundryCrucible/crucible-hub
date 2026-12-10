@@ -115,7 +115,11 @@ export function ResourceDeletionRequestCard({
 
   const action = activeRequest ? (
     <Button
-      aria-label={deletionRequestStatusLabel(activeRequest.status)}
+      aria-label={
+        presentation === "compact"
+          ? `Delete: ${deletionRequestStatusLabel(activeRequest.status)}`
+          : deletionRequestStatusLabel(activeRequest.status)
+      }
       className={presentation === "compact" ? "w-full" : undefined}
       disabled
       variant="outline"
@@ -127,7 +131,11 @@ export function ResourceDeletionRequestCard({
     </Button>
   ) : (
     <Button
-      aria-label={`Request deletion of ${resourceDetailDisplayName(resource)}`}
+      aria-label={
+        presentation === "compact"
+          ? `Delete ${resourceDetailDisplayName(resource)}`
+          : `Request deletion of ${resourceDetailDisplayName(resource)}`
+      }
       className={presentation === "compact" ? "w-full" : undefined}
       onClick={() => setOpen(true)}
       variant="destructive"

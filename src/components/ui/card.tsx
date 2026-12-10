@@ -1,3 +1,5 @@
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import type * as React from "react"
 
 import { cn } from "@/lib/utils"
@@ -38,17 +40,25 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn(
-        "min-w-0 font-heading text-title-section break-words",
-        className
-      )}
-      {...props}
-    />
-  )
+function CardTitle({
+  className,
+  render,
+  ...props
+}: useRender.ComponentProps<"h2">) {
+  return useRender({
+    defaultTagName: "h2",
+    props: mergeProps<"h2">(
+      {
+        className: cn(
+          "min-w-0 font-heading text-title-section break-words",
+          className
+        ),
+      },
+      props
+    ),
+    render,
+    state: { slot: "card-title" },
+  })
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {

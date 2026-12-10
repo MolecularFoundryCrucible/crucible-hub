@@ -23,7 +23,6 @@ import {
   ThemeIcon,
 } from "@/components/crucible/icons"
 import { PrincipalTypeIcon } from "@/components/crucible/resource-type-icon"
-import { useAccountPreferencesEnabled } from "@/components/crucible/workspace-provider"
 import { PendingUsersBadge } from "@/components/crucible/pending-users-badge"
 import type { DialogHandle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
@@ -63,7 +62,6 @@ export function AccountControls({
   account: Workspace["account"]
   sessionAuth: boolean
 }) {
-  const preferencesEnabled = useAccountPreferencesEnabled()
   return (
     <div className="ml-auto flex items-center gap-2">
       <AdministratorViewStatus />
@@ -92,12 +90,10 @@ export function AccountControls({
                 <AccountIcon />
                 My profile
               </DropdownMenuItem>
-              {preferencesEnabled ? (
-                <DropdownMenuItem render={<Link to="/preferences" />}>
-                  <PreferencesIcon />
-                  Preferences
-                </DropdownMenuItem>
-              ) : null}
+              <DropdownMenuItem render={<Link to="/preferences" />}>
+                <PreferencesIcon />
+                Preferences
+              </DropdownMenuItem>
               {sessionAuth ? (
                 <>
                   <DropdownMenuSeparator />
@@ -192,6 +188,7 @@ export function SidebarUtilities({ shortcuts }: { shortcuts: DialogHandle }) {
         {isMobile ? null : (
           <SidebarMenuItem>
             <SidebarMenuButton
+              data-sidebar-toggle=""
               onClick={toggleSidebar}
               tooltip={expanded ? "Collapse navigation" : "Expand navigation"}
             >
@@ -223,7 +220,7 @@ export function SidebarAdministratorViewControl() {
     return (
       <SidebarMenuButton
         aria-label="Administrator view"
-        aria-busy={pending || undefined}
+        aria-disabled={pending || undefined}
         aria-pressed={active}
         onClick={() => setActive(!active)}
         tooltip={active ? "Administrator view on" : "Administrator view off"}
@@ -241,9 +238,9 @@ export function SidebarAdministratorViewControl() {
       <span className="min-w-0 flex-1 truncate">Administrator view</span>
       <Switch
         aria-label="Administrator view"
-        aria-busy={pending || undefined}
         checked={active}
         onCheckedChange={setActive}
+        readOnly={pending}
         size="sm"
         variant="warning"
       />

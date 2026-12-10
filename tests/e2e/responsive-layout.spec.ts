@@ -40,3 +40,52 @@ test("uses the icon rail and a modal inspector only at medium widths", async ({
   await expect(page.locator('[data-slot="sheet-content"]')).toBeVisible()
   await expect(page.locator('[data-slot="sheet-overlay"]')).toHaveCount(0)
 })
+
+test("hides stacked groups once a group is chosen and shows them again", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&groupBy=session&view=grouped"
+  )
+  const groups = page.getByRole("navigation", { name: "Sessions groups" })
+  await groups.getByRole("button", { name: /post-cycle-mapping/ }).click()
+  const show = page.getByRole("button", { name: "Show sessions" })
+  await expect(show).toBeFocused()
+  await expect(groups).toBeHidden()
+
+  await page.getByRole("button", { name: "Previous session" }).click()
+  await expect(
+    page.getByRole("combobox", { name: "Session: operando-cycle-04" })
+  ).toBeVisible()
+
+  await show.click()
+  await expect(
+    groups.getByRole("button", { name: /operando-cycle-04/ })
+  ).toBeFocused()
+})
+
+test("resizes and hides the side-by-side group list from its divider", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&groupBy=session&view=grouped"
+  )
+  await page.waitForLoadState("networkidle")
+  const groups = page.locator(".group-directory-card")
+  const divider = page.getByRole("separator", { name: "Resize sessions list" })
+  await divider.focus()
+  await page.keyboard.press("End")
+  await expect(divider).toHaveAttribute("aria-valuenow", "50")
+
+  await page.reload()
+  await page.waitForLoadState("networkidle")
+  await expect(divider).toHaveAttribute("aria-valuenow", "50")
+  await divider.focus()
+  await page.keyboard.press("Enter")
+  await expect(
+    page.getByRole("button", { name: "Show sessions" })
+  ).toBeFocused()
+  await expect(groups).toBeHidden()
+})

@@ -41,4 +41,15 @@ describe("AppFooter", () => {
       "https://github.com/MolecularFoundryCrucible/crucible-hub/commit/7386cff"
     )
   })
+
+  it("links the commit instead of a version tag for main images", () => {
+    const commit = "7386cff0123456789abcdef0123456789abcdef0"
+    renderFooter({ build: { commit, development: false, version: "main" } })
+
+    const link = screen.getByRole("link", { name: `Revision ${commit}` })
+    expect(link.textContent).toBe("7386cff")
+    expect(link.getAttribute("href")).toBe(
+      `https://github.com/MolecularFoundryCrucible/crucible-hub/commit/${commit}`
+    )
+  })
 })

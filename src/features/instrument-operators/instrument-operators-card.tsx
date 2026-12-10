@@ -40,12 +40,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { IconButton } from "@/components/ui/icon-button"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import {
   addWorkspaceInstrumentMember,
   addWorkspaceInstrumentOperator,
@@ -457,26 +453,20 @@ export function InstrumentAccessCard({
                         ) : null}
                         <AccessRoleBadge label="Operator" role="editor" />
                         {managing ? (
-                          <Tooltip>
-                            <TooltipTrigger
-                              render={
-                                <Button
-                                  aria-label={`Unassign ${operatorName(operator)}`}
-                                  disabled={mutationPending}
-                                  onClick={() => {
-                                    setError(undefined)
-                                    setRemovingOperator(operator)
-                                  }}
-                                  size="icon-sm"
-                                  type="button"
-                                  variant="destructive"
-                                />
-                              }
-                            >
-                              <RemoveMemberIcon aria-hidden="true" />
-                            </TooltipTrigger>
-                            <TooltipContent>Unassign operator</TooltipContent>
-                          </Tooltip>
+                          <IconButton
+                            label={`Unassign ${operatorName(operator)}`}
+                            pending={mutationPending}
+                            onClick={() => {
+                              setError(undefined)
+                              setRemovingOperator(operator)
+                            }}
+                            size="icon-sm"
+                            type="button"
+                            variant="destructive"
+                            tooltip="Unassign operator"
+                          >
+                            <RemoveMemberIcon aria-hidden="true" />
+                          </IconButton>
                         ) : null}
                       </div>
                     </li>
@@ -693,7 +683,8 @@ function AddOperatorDialog({
         ) : null}
         <DialogFooter className="mt-6">
           <Button
-            disabled={disabled || submitting}
+            disabled={disabled}
+            pending={submitting}
             onClick={() => onOpenChange(false)}
             type="button"
             variant="outline"
@@ -701,7 +692,8 @@ function AddOperatorDialog({
             Cancel
           </Button>
           <Button
-            disabled={!candidate || disabled || submitting}
+            disabled={!candidate || disabled}
+            pending={submitting}
             onClick={() => void handleAdd()}
             type="button"
           >

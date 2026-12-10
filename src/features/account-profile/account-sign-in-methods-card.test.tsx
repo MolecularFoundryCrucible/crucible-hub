@@ -56,7 +56,6 @@ vi.mock("@/data/crucible/session.functions", () => ({
   getHubSignInOptions: vi.fn(),
 }))
 vi.mock("@/components/crucible/notifications", () => ({
-  notifyError: vi.fn(),
   notifySuccess: vi.fn(),
 }))
 
@@ -321,13 +320,11 @@ describe("AccountSignInMethodsCard", () => {
 
   it("reports a link that did not finish and clears the outcome", async () => {
     vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))
-    const { notifyError } = await import("@/components/crucible/notifications")
     const { onLinkOutcomeHandled } = renderCard("retry")
 
     await waitFor(() => expect(onLinkOutcomeHandled).toHaveBeenCalled())
-    expect(vi.mocked(notifyError)).toHaveBeenCalledWith(
-      "Sign-in method not added",
-      expect.stringContaining("didn't ask you to sign in again")
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "didn't ask you to sign in again"
     )
   })
 

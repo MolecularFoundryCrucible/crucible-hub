@@ -10,8 +10,8 @@ import {
 } from "@/components/crucible/icons"
 import { DatasetThumbnailImage } from "@/components/crucible/dataset-thumbnail"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
-import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
+import { IconButton } from "@/components/ui/icon-button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { datasetThumbnailsQueryOptions } from "@/data/crucible/resources.queries"
 
@@ -71,8 +71,8 @@ export function InspectorDatasetThumbnails({
               {rangeLabel}
             </span>
             <ButtonGroup aria-label="Thumbnail navigation">
-              <Button
-                aria-label="Previous thumbnails"
+              <IconButton
+                label="Previous thumbnails"
                 disabled={!canShowPrevious}
                 onClick={() =>
                   setPageStart(
@@ -84,9 +84,9 @@ export function InspectorDatasetThumbnails({
                 variant="ghost"
               >
                 <PreviousSiblingIcon aria-hidden="true" />
-              </Button>
-              <Button
-                aria-label="Next thumbnails"
+              </IconButton>
+              <IconButton
+                label="Next thumbnails"
                 disabled={!canShowNext}
                 onClick={() =>
                   setPageStart(
@@ -101,7 +101,7 @@ export function InspectorDatasetThumbnails({
                 variant="ghost"
               >
                 <NextSiblingIcon aria-hidden="true" />
-              </Button>
+              </IconButton>
             </ButtonGroup>
           </div>
         ) : null}

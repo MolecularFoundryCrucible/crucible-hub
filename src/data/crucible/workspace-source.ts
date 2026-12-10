@@ -772,7 +772,6 @@ export type WorkspaceSource =
   | {
       status: "ready"
       mode: WorkspaceMode
-      accountPreferencesEnabled: boolean
       features: WorkspaceFeatures
       privilegeMode: WorkspacePrivilegeMode
       uploadIngestionEnabled: boolean

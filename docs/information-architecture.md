@@ -87,7 +87,7 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 
 Recently added data (All or Mine) and Recently viewed fill the main column; Your projects (up to seven, with role badges) and Your instruments (up to seven active instruments you manage) share the side column on wide screens, with creation links when empty and View all links to their directories.
 
-Recently viewed is scoped to the server and account. When account preferences are on (`HUB_ACCOUNT_PREFERENCES_ENABLED`), it comes from the account's history in the API (Preferences > History can turn recording off or clear it); otherwise it is held in memory for up to eight resources and clears on reload or account change. It never enters URLs or browser storage. Home shows five and the sidebar four.
+Recently viewed is scoped to the server and account. It comes from the account's history in the API (Preferences > History can turn recording off or clear it); until that history loads, or if it fails, up to eight resources viewed since the page loaded are held in memory. It never enters URLs or browser storage. Home shows five and the sidebar four.
 
 ## Collections
 

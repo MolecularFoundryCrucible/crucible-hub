@@ -4,6 +4,10 @@ import type { MouseEvent } from "react"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { Button } from "@/components/ui/button"
 import { HubApiClientError, hubErrorMessage } from "@/data/crucible/result"
+import {
+  reauthenticationClosedGraceMs,
+  reauthenticationPollMs,
+} from "@/lib/timing"
 
 const REAUTHENTICATED_HASH = "#reauthenticated"
 export const REAUTHENTICATION_CHANNEL = "crucible-hub-reauthentication"
@@ -33,8 +37,6 @@ function openReauthenticationPopup() {
   )
 }
 
-const popupClosedGraceMs = 500
-
 function confirmInPopup(): Promise<boolean> {
   const popup = openReauthenticationPopup()
   if (!popup) return Promise.resolve(false)
@@ -50,8 +52,8 @@ function confirmInPopup(): Promise<boolean> {
     const watch = window.setInterval(() => {
       if (!popup.closed) return
       closedAt ??= Date.now()
-      if (Date.now() - closedAt >= popupClosedGraceMs) finish(false)
-    }, 250)
+      if (Date.now() - closedAt >= reauthenticationClosedGraceMs) finish(false)
+    }, reauthenticationPollMs)
   })
 }
 

@@ -24,8 +24,8 @@ export function JsonEditor({
 }) {
   const container = useRef<HTMLDivElement>(null)
   const editor = useRef<JsonEditorHandle>(null)
-  const initial = useRef({ disabled, onChange, validate, value })
-  initial.current = { disabled, onChange, validate, value }
+  const initial = useRef({ disabled, invalid, onChange, validate, value })
+  initial.current = { disabled, invalid, onChange, validate, value }
 
   useEffect(() => {
     let cancelled = false
@@ -36,6 +36,7 @@ export function JsonEditor({
         ariaLabel,
         disabled: current.disabled,
         doc: current.value,
+        invalid: current.invalid,
         onChange: current.onChange,
         validate: current.validate,
       })
@@ -56,17 +57,21 @@ export function JsonEditor({
   }, [disabled])
 
   useEffect(() => {
+    editor.current?.setInvalid(invalid)
+  }, [invalid])
+
+  useEffect(() => {
     editor.current?.setOnChange(onChange)
   }, [onChange])
 
   return (
     <div
-      aria-invalid={invalid || undefined}
       className={cn(
-        "h-metadata-editor-height resize-y overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 aria-invalid:border-destructive",
+        "h-metadata-editor-height resize-y overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-invalid:border-destructive",
         disabled && "opacity-50",
         className
       )}
+      data-invalid={invalid || undefined}
       data-slot="json-editor"
       ref={container}
     />

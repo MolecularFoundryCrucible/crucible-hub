@@ -1,3 +1,4 @@
+import { getGlobalStartContext } from "@tanstack/react-start"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { fixtureScenarioSchema } from "@/data/crucible/fixture-scenarios"
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/files/$fileMfid/open")({
           new URL(request.url).searchParams.get("scenario")
         )
         const result = await safeCrucibleCall(
-          crypto.randomUUID(),
+          getGlobalStartContext()?.correlationId ?? crypto.randomUUID(),
           () =>
             createWorkspaceFileDownload(
               params.fileMfid,

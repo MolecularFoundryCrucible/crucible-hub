@@ -50,7 +50,7 @@ function AdministratorViewRequired({
             </EmptyHeader>
             <EmptyContent>
               <Button
-                disabled={pending}
+                pending={pending}
                 onClick={() => setActive(true)}
                 variant="warning"
               >

@@ -7,7 +7,9 @@ import type { ValueIssueKind } from "./request-error.server"
 import {
   CrucibleContractError,
   CrucibleResponseError,
+  HubSessionError,
   isHubConflictCode,
+  signInRequiredMessage,
 } from "./request-error.server"
 
 type SafeCrucibleCallOptions = {
@@ -22,8 +24,15 @@ export async function safeCrucibleCall<T>(
   try {
     return { status: "ok", data: await operation() }
   } catch (error) {
+    const unauthenticated =
+      error instanceof HubSessionError ||
+      (error instanceof Error && error.message === signInRequiredMessage)
     const status =
-      error instanceof CrucibleResponseError ? error.status : undefined
+      error instanceof CrucibleResponseError
+        ? error.status
+        : unauthenticated
+          ? 401
+          : undefined
     const cancelled =
       error instanceof DOMException && error.name === "AbortError"
     const unavailable =

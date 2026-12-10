@@ -71,7 +71,7 @@ test("requests only the selected file and hands off a fresh capability", async (
     name: `Preparing download for ${readyFile}`,
   })
   await expect(pendingDownload).toBeDisabled()
-  await expect(pendingDownload).toHaveAttribute("aria-busy", "true")
+  await expect(pendingDownload).toBeFocused()
   await expect(row.getByRole("status")).toHaveText(
     `Preparing download for ${readyFile}`
   )
@@ -87,6 +87,24 @@ test("requests only the selected file and hands off a fresh capability", async (
   await expect.poll(() => handoffs).toBe(2)
   expect(downloadRequests[1]!.postData()).toContain(readyFileMfid)
   expect(downloadRequests[1]!.postData()).not.toContain(unavailableFileMfid)
+})
+
+test("shows a failed download in its row", async ({ page }) => {
+  await page.route("**/hub/_serverFn/**", async (route) => {
+    if (isDownloadRequest(route.request())) await route.abort()
+    else await route.continue()
+  })
+  await page.goto(datasetPath)
+  await page.waitForLoadState("networkidle")
+  const row = fileRow(page, readyFile)
+  await row.getByRole("button", { name: `Download ${readyFile}` }).click()
+
+  const error = row.getByText("Download could not be prepared.")
+  await expect(error).toBeVisible()
+  expect((await error.boundingBox())!.width).toBeGreaterThan(1)
+  await expect(
+    row.getByRole("button", { name: `Retry download for ${readyFile}` })
+  ).toBeEnabled()
 })
 
 test("opens stored files inline through a fresh link per visit", async ({

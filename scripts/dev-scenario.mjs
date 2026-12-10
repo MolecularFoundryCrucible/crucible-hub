@@ -38,11 +38,11 @@ for (const key of [
   "HUB_SESSION_DATABASE_USER",
   "HUB_SESSION_DATABASE_PASSWORD",
   "HUB_SESSION_KEYS",
-  "HUB_ACCOUNT_PREFERENCES_ENABLED",
   "NODE_EXTRA_CA_CERTS",
   "NODE_ENV",
 ]) {
   delete environment[key]
+  delete environment[`${key}_FILE`]
 }
 
 function scenarioCredentials() {

@@ -90,9 +90,7 @@ function ContentGridItem({ className, span, ...props }: ContentGridItemProps) {
   )
 }
 
-// Stacked, the columns dissolve so their cards follow their own order classes.
-const detailAsideColumnClassName =
-  "contents @split/content:flex @split/content:flex-col @split/content:gap-page-section"
+const detailAsideColumnClassName = "flex flex-col gap-page-section"
 
 export {
   ContentBoundary,

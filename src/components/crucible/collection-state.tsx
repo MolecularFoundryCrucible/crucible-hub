@@ -544,11 +544,11 @@ export function CollectionLoadError({
   retry: () => void
 }) {
   return (
-    <Empty className="min-h-state border">
+    <Empty className="min-h-state border" role="alert">
       <EmptyHeader>
         <EmptyTitle>{label} could not be loaded</EmptyTitle>
         <Button onClick={retry} variant="outline">
-          Try again
+          Retry
         </Button>
       </EmptyHeader>
     </Empty>
@@ -589,7 +589,7 @@ export function CollectionUpdateError({
         </CardTitle>
         <CardAction>
           <Button onClick={retry} size="sm" variant="outline">
-            Try again
+            Retry
           </Button>
         </CardAction>
       </CardHeader>
@@ -602,7 +602,7 @@ export function PanelState({
   children,
   description,
   retry,
-  retryLabel = "Try again",
+  retryLabel = "Retry",
   role,
   title,
 }: {
@@ -648,7 +648,7 @@ export function PanelUpdateError({
       <p className="text-body text-muted-foreground">{description}</p>
       {retry ? (
         <Button onClick={retry} size="sm" variant="outline">
-          Try again
+          Retry
         </Button>
       ) : null}
     </div>

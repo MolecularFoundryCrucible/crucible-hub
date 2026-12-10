@@ -6,7 +6,6 @@ import { ScanQrCodeIcon } from "@/components/crucible/icons"
 import { IdentifierInput } from "@/components/crucible/identifier-input"
 import { QrCodeScanner } from "@/components/crucible/qr-code-scanner"
 import { Button } from "@/components/ui/button"
-import { InputGroupButton } from "@/components/ui/input-group"
 import {
   Dialog,
   DialogContent,
@@ -15,12 +14,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 import { extractMfidFromQrCode } from "@/lib/crucible-qr-code"
+import { IconButton } from "@/components/ui/icon-button"
 
 /** Scans an MFID from the camera; shown inside the search field. */
 export function QrScannerAction() {
@@ -67,24 +62,19 @@ export function QrScannerAction() {
       onOpenChangeComplete={resetAfterClose}
       open={open}
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <DialogTrigger
-              render={
-                <InputGroupButton
-                  aria-label="Scan QR code"
-                  ref={trigger}
-                  size="icon-sm"
-                />
-              }
-            />
-          }
-        >
-          <ScanQrCodeIcon aria-hidden="true" className="size-4" />
-        </TooltipTrigger>
-        <TooltipContent side="bottom">Scan QR code</TooltipContent>
-      </Tooltip>
+      <DialogTrigger
+        render={
+          <IconButton
+            inputGroup
+            label="Scan QR code"
+            ref={trigger}
+            size="icon-sm"
+            tooltipProps={{ side: "bottom" }}
+          />
+        }
+      >
+        <ScanQrCodeIcon aria-hidden="true" className="size-4" />
+      </DialogTrigger>
       <DialogContent className="sm:max-w-xl" finalFocus={trigger}>
         <DialogHeader>
           <DialogTitle>

@@ -27,7 +27,12 @@ export function CreationFormActions({
       >
         Cancel
       </Button>
-      <Button disabled={submitDisabled} form={formId} type="submit">
+      <Button
+        disabled={submitDisabled}
+        pending={pending}
+        form={formId}
+        type="submit"
+      >
         {pending ? <PendingIcon data-icon="inline-start" /> : null}
         {label}
       </Button>

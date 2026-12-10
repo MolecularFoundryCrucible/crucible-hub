@@ -1,8 +1,10 @@
+import { InlineError } from "@/components/crucible/form-error"
 import {
   TablePending,
   PanelState,
   PanelUpdateError,
 } from "@/components/crucible/collection-state"
+import type { ComponentProps } from "react"
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { lazyNamed } from "@/lib/lazy-named"
@@ -39,11 +41,6 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
   useUploadsEnabled,
   useWorkspaceScope,
 } from "@/components/crucible/workspace-provider"
@@ -61,6 +58,7 @@ import { PendingIcon } from "@/components/crucible/pending-icon"
 import { DeletedFilesSection } from "./deleted-files-section"
 import { FileRowActions } from "./file-row-actions"
 import type { FileRowPermissions } from "./file-row-actions"
+import { IconButton } from "@/components/ui/icon-button"
 
 const UploadFilesDialog = lazyNamed(
   () => import("./upload-dialog"),
@@ -237,34 +235,14 @@ export function FilesTable({
         </TableHeader>
         <TableBody>
           {visibleFiles.map((file, index) => (
-            <TableRow className={revealedRowClassName(index)} key={file.mfid}>
-              <TableCell className="w-full max-w-0">
-                <ResourceIdentity
-                  kind="file"
-                  name={file.filename}
-                  nameContent={<FileOpenLink file={file} scenario={scenario} />}
-                  presentation="collection"
-                />
-                <span className="mt-0.5 block pl-6 text-supporting text-muted-foreground @md:hidden">
-                  {formatBytes(file.size)}
-                </span>
-              </TableCell>
-              <TableCell className="hidden @md:table-cell" kind="numeric">
-                {formatBytes(file.size)}
-              </TableCell>
-              <TableCell kind="action">
-                <span className="flex items-center justify-end gap-1">
-                  <FileDownloadAction
-                    file={file}
-                    identity={identity}
-                    scenario={scenario}
-                  />
-                  {permissions ? (
-                    <FileRowActions file={file} permissions={permissions} />
-                  ) : null}
-                </span>
-              </TableCell>
-            </TableRow>
+            <DatasetFileRow
+              className={revealedRowClassName(index)}
+              file={file}
+              identity={identity}
+              key={file.mfid}
+              permissions={permissions}
+              scenario={scenario}
+            />
           ))}
         </TableBody>
       </Table>
@@ -305,21 +283,63 @@ export function FileOpenLink({
   )
 }
 
+function DatasetFileRow({
+  className,
+  file,
+  identity,
+  permissions,
+  scenario,
+}: {
+  className?: string
+  file: WorkspaceDatasetFile
+  identity: string
+  permissions?: ComponentProps<typeof FileRowActions>["permissions"]
+  scenario: ReturnType<typeof fixtureScenarioFromScope>
+}) {
+  const download = useFileDownload(file, identity, scenario)
+  return (
+    <TableRow className={className}>
+      <TableCell className="w-full max-w-0">
+        <ResourceIdentity
+          kind="file"
+          name={file.filename}
+          nameContent={<FileOpenLink file={file} scenario={scenario} />}
+          presentation="collection"
+        />
+        <span className="mt-0.5 block pl-6 text-supporting text-muted-foreground @md:hidden">
+          {formatBytes(file.size)}
+        </span>
+        <FileDownloadError
+          className="mt-0.5 pl-6 whitespace-normal"
+          download={download}
+        />
+      </TableCell>
+      <TableCell className="hidden @md:table-cell" kind="numeric">
+        {formatBytes(file.size)}
+      </TableCell>
+      <TableCell kind="action">
+        <span className="flex items-center justify-end gap-1">
+          <FileDownloadAction download={download} />
+          {permissions ? (
+            <FileRowActions file={file} permissions={permissions} />
+          ) : null}
+        </span>
+      </TableCell>
+    </TableRow>
+  )
+}
+
 type FileDownloadState =
   | { status: "idle" }
   | { status: "pending" }
   | { reference?: string; status: "error" }
   | { status: "unavailable" }
 
-export function FileDownloadAction({
-  file,
-  identity,
-  scenario,
-}: {
-  file: WorkspaceDatasetFile
-  identity: string
+export function useFileDownload(
+  file: WorkspaceDatasetFile,
+  identity: string,
   scenario: ReturnType<typeof fixtureScenarioFromScope>
-}) {
+) {
   const [state, setState] = useState<FileDownloadState>({ status: "idle" })
   const target = `${identity}\0${file.mfid}`
   const committedTarget = useRef(target)
@@ -382,6 +402,16 @@ export function FileDownloadAction({
     }
   }
 
+  return { file, start: download, state, supported }
+}
+
+type FileDownload = ReturnType<typeof useFileDownload>
+
+export function FileDownloadAction({
+  download: { file, start, state, supported },
+}: {
+  download: FileDownload
+}) {
   const unavailable = !supported || state.status === "unavailable"
   const pending = state.status === "pending"
   const error = state.status === "error"
@@ -402,33 +432,39 @@ export function FileDownloadAction({
 
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" />} tabIndex={-1}>
-          <Button
-            aria-busy={pending}
-            aria-label={actionLabel}
-            disabled={pending || unavailable}
-            onClick={pending || unavailable ? undefined : () => void download()}
-            size="table-action"
-            variant="ghost"
-          >
-            {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>{actionLabel}</TooltipContent>
-      </Tooltip>
+      <IconButton
+        label={actionLabel}
+        disabled={unavailable}
+        focusableWhenDisabled
+        onClick={() => void start()}
+        pending={pending}
+        size="table-action"
+        variant="ghost"
+      >
+        {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
+      </IconButton>
       {pending || unavailable ? (
         <span className="sr-only" role="status">
           {actionLabel}
         </span>
       ) : null}
-      {state.status === "error" ? (
-        <span className="sr-only" role="alert">
-          Download could not be prepared.
-          {state.reference ? ` Reference: ${state.reference}` : ""}
-        </span>
-      ) : null}
     </>
+  )
+}
+
+export function FileDownloadError({
+  className,
+  download: { state },
+}: {
+  className?: string
+  download: FileDownload
+}) {
+  if (state.status !== "error") return null
+  return (
+    <InlineError className={className} size="supporting">
+      Download could not be prepared.
+      {state.reference ? ` Reference: ${state.reference}` : ""}
+    </InlineError>
   )
 }
 

@@ -1,3 +1,5 @@
+import { useId } from "react"
+
 import { InlineError } from "./form-error"
 import {
   AlertDialog,
@@ -64,11 +66,15 @@ export function ConfirmationDialog({
   title,
   variant = "default",
 }: ConfirmationProps) {
+  const confirmLabelId = useId()
+  const activeConfirmLabel = pending
+    ? (pendingLabel ?? confirmLabel)
+    : confirmLabel
   const confirmVariant =
     variant === "destructive" ? "destructive-solid" : variant
   const secondary = secondaryAction ? (
     <Button
-      disabled={pending}
+      pending={pending}
       onClick={secondaryAction.onClick}
       type="button"
       variant="outline"
@@ -108,7 +114,9 @@ export function ConfirmationDialog({
             </AlertDialogCancel>
             {secondary}
             <AlertDialogAction
-              disabled={pending || confirmDisabled}
+              aria-labelledby={confirmLabelId}
+              disabled={confirmDisabled}
+              pending={pending}
               onClick={(event) => {
                 event.preventDefault()
                 onConfirm()
@@ -119,7 +127,7 @@ export function ConfirmationDialog({
                 data-icon="inline-start"
                 pending={Boolean(pending)}
               />
-              {pending ? (pendingLabel ?? confirmLabel) : confirmLabel}
+              <span id={confirmLabelId}>{activeConfirmLabel}</span>
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -155,7 +163,9 @@ export function ConfirmationDialog({
           </Button>
           {secondary}
           <Button
-            disabled={pending || confirmDisabled}
+            aria-labelledby={confirmLabelId}
+            disabled={confirmDisabled}
+            pending={pending}
             onClick={onConfirm}
             type="button"
             variant={confirmVariant}
@@ -164,7 +174,7 @@ export function ConfirmationDialog({
               data-icon="inline-start"
               pending={Boolean(pending)}
             />
-            {pending ? (pendingLabel ?? confirmLabel) : confirmLabel}
+            <span id={confirmLabelId}>{activeConfirmLabel}</span>
           </Button>
         </DialogFooter>
       </DialogContent>

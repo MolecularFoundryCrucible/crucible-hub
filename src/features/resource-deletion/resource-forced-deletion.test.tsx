@@ -142,14 +142,14 @@ describe("ResourceForcedDeletionCard", () => {
     const confirmButton = screen.getByRole("button", {
       name: "Delete permanently",
     })
-    expect(confirmButton.hasAttribute("disabled")).toBe(true)
+    expect(confirmButton.getAttribute("aria-disabled")).toBe("true")
 
     const confirmationInput = screen.getByLabelText(/Type DELETE to confirm/i)
     fireEvent.change(confirmationInput, { target: { value: "delete" } })
-    expect(confirmButton.hasAttribute("disabled")).toBe(true)
+    expect(confirmButton.getAttribute("aria-disabled")).toBe("true")
 
     fireEvent.change(confirmationInput, { target: { value: "DELETE" } })
-    expect(confirmButton.hasAttribute("disabled")).toBe(false)
+    expect(confirmButton.getAttribute("aria-disabled")).toBe("false")
 
     fireEvent.click(confirmButton)
 
@@ -186,7 +186,7 @@ describe("ResourceForcedDeletionCard", () => {
     })
     const confirmationInput = screen.getByLabelText(/Type DELETE to confirm/i)
     fireEvent.change(confirmationInput, { target: { value: "DELETE" } })
-    expect(confirmButton.hasAttribute("disabled")).toBe(true)
+    expect(confirmButton.getAttribute("aria-disabled")).toBe("true")
     expect(confirmWorkspaceResourceDeletion).not.toHaveBeenCalled()
   })
 
@@ -242,8 +242,8 @@ describe("ResourceForcedDeletionCard", () => {
     expect(
       screen
         .getByRole("button", { name: /delete.*permanently/i })
-        .hasAttribute("disabled")
-    ).toBe(true)
+        .getAttribute("aria-disabled")
+    ).toBe("true")
 
     await waitFor(() => {
       expect(previewWorkspaceResourceDeletion).toHaveBeenCalledTimes(1)
@@ -280,7 +280,7 @@ describe("ResourceForcedDeletionCard", () => {
     expect(
       screen
         .getByRole("button", { name: "Delete permanently" })
-        .hasAttribute("disabled")
-    ).toBe(true)
+        .getAttribute("aria-disabled")
+    ).toBe("true")
   })
 })
