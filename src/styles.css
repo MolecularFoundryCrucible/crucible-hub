@@ -15,12 +15,18 @@
    splitter; --splitter-pull is set there while the splitter drags it closed. */
 html {
   --preview-pane-saved: var(--spacing-inspector-width);
-  --preview-pane-width: clamp(
-    var(--spacing-inspector-width-min),
-    var(--preview-pane-saved),
-    40vw
-  );
+  --preview-pane-width: var(--spacing-inspector-width);
   --splitter-pull: 0;
+}
+
+@media (width >= --theme(--breakpoint-wide)) {
+  html {
+    --preview-pane-width: clamp(
+      var(--spacing-inspector-width-min),
+      var(--preview-pane-saved),
+      40vw
+    );
+  }
 }
 
 [data-slot="sheet-content"].resource-inspector {
