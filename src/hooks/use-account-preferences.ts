@@ -57,8 +57,12 @@ export function useAccountPreferences() {
       return { previous }
     },
     onError: (error, _patch, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(options.queryKey, context.previous)
+      const previous = context?.previous
+      if (previous) {
+        queryClient.setQueryData(options.queryKey, (current) => ({
+          ...(current ?? previous),
+          preferences: previous.preferences,
+        }))
       }
       notifyError(
         "Preference not saved",
@@ -66,7 +70,16 @@ export function useAccountPreferences() {
       )
     },
     onSuccess: (update) => {
-      queryClient.setQueryData(options.queryKey, update.document)
+      const queued =
+        queryClient.isMutating({
+          predicate: (pending) =>
+            pending.options.scope?.id === "account-preferences",
+        }) > 1
+      queryClient.setQueryData(options.queryKey, (current) =>
+        queued && current
+          ? { ...update.document, preferences: current.preferences }
+          : update.document
+      )
     },
   })
 
