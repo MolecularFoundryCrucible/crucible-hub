@@ -40,6 +40,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Confirmations and the thumbnail viewer keep their content while closing, and a confirmation over a dialog no longer dims twice.
 - Cancelling an upload during a retry wait stops it at once, and a failed lazy chunk reloads the page once instead of looping.
 - Release and main-branch images publish only after CI passes on the same commit.
+- The server runs on the official Nitro 3 release candidate instead of a nightly build, and `npm run audit` now covers it.
 - Main-branch images link the footer to their commit instead of a nonexistent `vmain` tag, and the container health check follows `PORT`.
 
 ## 1.9.2 - 2026-12-07
