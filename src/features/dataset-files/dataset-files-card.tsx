@@ -403,19 +403,28 @@ export function FileDownloadAction({
   return (
     <>
       <Tooltip>
-        <TooltipTrigger render={<span className="inline-flex" />} tabIndex={-1}>
-          <Button
-            aria-busy={pending}
-            aria-label={actionLabel}
-            disabled={pending || unavailable}
-            onClick={pending || unavailable ? undefined : () => void download()}
-            size="table-action"
-            variant="ghost"
-          >
-            {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
-          </Button>
+        <TooltipTrigger
+          render={
+            <Button
+              aria-busy={pending || undefined}
+              aria-disabled={unavailable || undefined}
+              aria-label={actionLabel}
+              className="aria-disabled:opacity-50"
+              onClick={
+                pending || unavailable ? undefined : () => void download()
+              }
+              size="table-action"
+              variant="ghost"
+            />
+          }
+        >
+          {pending ? <PendingIcon /> : <ActionIcon aria-hidden="true" />}
         </TooltipTrigger>
-        <TooltipContent>{actionLabel}</TooltipContent>
+        <TooltipContent>
+          {error
+            ? `Download could not be prepared. ${actionLabel}.${state.reference ? ` Reference: ${state.reference}` : ""}`
+            : actionLabel}
+        </TooltipContent>
       </Tooltip>
       {pending || unavailable ? (
         <span className="sr-only" role="status">

@@ -282,7 +282,7 @@ export function ProjectCreationForm({ scope }: { scope: IdentityScope }) {
                 label={submitting ? "Creating" : "Create"}
                 onCancel={discard.requestCancel}
                 pending={submitting}
-                submitDisabled={isTaken || submitting}
+                submitDisabled={isTaken}
               />
             )}
           </form.Subscribe>

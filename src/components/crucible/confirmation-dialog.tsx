@@ -108,10 +108,11 @@ export function ConfirmationDialog({
             </AlertDialogCancel>
             {secondary}
             <AlertDialogAction
-              disabled={pending || confirmDisabled}
+              aria-busy={pending || undefined}
+              disabled={confirmDisabled}
               onClick={(event) => {
                 event.preventDefault()
-                onConfirm()
+                if (!pending) onConfirm()
               }}
               variant={confirmVariant}
             >
@@ -155,8 +156,9 @@ export function ConfirmationDialog({
           </Button>
           {secondary}
           <Button
-            disabled={pending || confirmDisabled}
-            onClick={onConfirm}
+            aria-busy={pending || undefined}
+            disabled={confirmDisabled}
+            onClick={pending ? undefined : onConfirm}
             type="button"
             variant={confirmVariant}
           >

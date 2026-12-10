@@ -386,7 +386,6 @@ export function SampleCreationForm({
               onCancel={discard.requestCancel}
               pending={busy}
               submitDisabled={
-                busy ||
                 uncertainOutcome ||
                 (Boolean(createdSample) && !incompleteStages)
               }

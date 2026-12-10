@@ -441,7 +441,6 @@ export function DatasetCreationForm({
               onCancel={discard.requestCancel}
               pending={busy}
               submitDisabled={
-                busy ||
                 uncertainOutcome ||
                 (Boolean(createdDataset) && !incompleteStages)
               }

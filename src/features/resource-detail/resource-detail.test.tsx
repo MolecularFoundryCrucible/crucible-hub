@@ -260,8 +260,8 @@ describe("DatasetFiles", () => {
         await screen.findByRole("button", {
           name: `Download unavailable for ${file.filename}`,
         })
-      ).hasAttribute("disabled")
-    ).toBe(true)
+      ).getAttribute("aria-disabled")
+    ).toBe("true")
     expect(requestWorkspaceFileDownload).not.toHaveBeenCalled()
   })
 
@@ -420,8 +420,8 @@ describe("DatasetFiles", () => {
         .getByRole("button", {
           name: `Preparing download for ${file.filename}`,
         })
-        .hasAttribute("disabled")
-    ).toBe(true)
+        .getAttribute("aria-busy")
+    ).toBe("true")
     const signal = vi.mocked(requestWorkspaceFileDownload).mock.calls[0]![0]
       .signal
 

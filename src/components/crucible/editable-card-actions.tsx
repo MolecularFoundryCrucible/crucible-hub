@@ -52,7 +52,7 @@ export function EditableCardActions({
   submitLabel?: string
 }) {
   const label = pending ? pendingLabel : submitLabel
-  const disabled = !canSubmit || !dirty || pending
+  const disabled = !canSubmit || !dirty
 
   const showPending = useDelayedFlag(pending)
   return (
@@ -66,7 +66,13 @@ export function EditableCardActions({
         <CancelChangesIcon aria-hidden="true" data-icon="inline-start" />
         Cancel
       </Button>
-      <Button disabled={disabled} form={formId} type="submit">
+      <Button
+        aria-busy={pending || undefined}
+        disabled={disabled}
+        form={formId}
+        onClick={pending ? (event) => event.preventDefault() : undefined}
+        type="submit"
+      >
         {showPending ? (
           <PendingIcon data-icon="inline-start" />
         ) : (
