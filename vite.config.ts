@@ -62,6 +62,8 @@ const rolldownOptions = {
   },
 } satisfies NonNullable<UserConfig["build"]>["rolldownOptions"]
 
+export const importProtection = { behavior: { build: "error" } } as const
+
 const config = defineConfig({
   base: "/hub/",
   define: {
@@ -94,6 +96,7 @@ const config = defineConfig({
     tailwindcss(),
     tanstackStart({
       start: { entry: "start.ts" },
+      importProtection,
       router: {
         codeSplittingOptions: {
           defaultBehavior: [
