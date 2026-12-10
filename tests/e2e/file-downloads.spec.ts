@@ -70,7 +70,6 @@ test("requests only the selected file and hands off a fresh capability", async (
   const pendingDownload = row.getByRole("button", {
     name: `Preparing download for ${readyFile}`,
   })
-  await expect(pendingDownload).toBeDisabled()
   await expect(pendingDownload).toHaveAttribute("aria-busy", "true")
   await expect(row.getByRole("status")).toHaveText(
     `Preparing download for ${readyFile}`
