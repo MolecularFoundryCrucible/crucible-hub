@@ -127,6 +127,11 @@ export type DirectorySortField = z.infer<typeof directorySortFieldSchema>
 export type ResourceSequencePreference = z.infer<
   typeof resourceSequencePreferenceSchema
 >
+
+export const defaultDirectoryOrdering = {
+  direction: "asc",
+  sort: "name",
+} as const satisfies { direction: "asc" | "desc"; sort: DirectorySortField }
 export type AccountPreferences = z.infer<typeof accountPreferencesSchema>
 export type AccountPreferencesPatch = z.infer<
   typeof accountPreferencesPatchSchema

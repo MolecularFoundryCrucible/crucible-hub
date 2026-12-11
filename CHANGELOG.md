@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Projects and Instruments list alphabetically by name unless a default sort is set in Preferences.
+
 ## 1.10.0 - 2026-12-10
 
 - Account preferences and recently viewed history are always on, and `HUB_ACCOUNT_PREFERENCES_ENABLED` is no longer read.

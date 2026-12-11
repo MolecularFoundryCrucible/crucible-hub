@@ -74,6 +74,7 @@ import type {
   SortDirection,
 } from "@/data/crucible/collection-query"
 import { instrumentStatuses } from "@/data/crucible/instrument-status"
+import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import type {
   WorkspaceInstrument,
   WorkspaceSearchResult,
@@ -112,19 +113,19 @@ export function InstrumentsPage() {
   const { data: account } = useSuspenseQuery(accountQueryOptions(scope))
   const loaderData = route.useLoaderData()
   const defaultSort = useDefaultSort(loaderData?.defaultSort)
-  const preferredSort = defaultSort?.instruments
+  const preferredSort = defaultSort?.instruments ?? defaultDirectoryOrdering
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const status = search.status ?? "active"
-  const sort = search.sort ?? preferredSort?.sort
+  const sort = search.sort ?? preferredSort.sort
   const queryDirection =
-    search.direction ?? (search.sort ? undefined : preferredSort?.direction)
+    search.direction ?? (search.sort ? undefined : preferredSort.direction)
   const direction = queryDirection ?? "asc"
   const instrumentResult = useInfiniteQuery(
     instrumentsCursorQueryOptions(scope, {
       affiliation: search.affiliation,
       cursor: search.cursor,
-      direction: sort ? queryDirection : undefined,
+      direction: queryDirection,
       includeOwner: true,
       includeTotal: true,
       instrumentType: search.instrumentType,

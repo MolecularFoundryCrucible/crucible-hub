@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import {
   projectPageLimit,
   projectsCursorQueryOptions,
@@ -27,10 +28,10 @@ export const Route = createFileRoute("/_app/projects/")({
     if (!source || source.status === "unavailable") return
 
     const defaultSort = await loadDefaultSort(context.queryClient, source.scope)
-    const preferredSort = defaultSort?.projects
-    const effectiveSort = deps.sort ?? preferredSort?.sort
+    const preferredSort = defaultSort?.projects ?? defaultDirectoryOrdering
+    const effectiveSort = deps.sort ?? preferredSort.sort
     const effectiveDirection =
-      deps.direction ?? (deps.sort ? undefined : preferredSort?.direction)
+      deps.direction ?? (deps.sort ? undefined : preferredSort.direction)
     const apiSort = effectiveSort === "name" ? "title" : effectiveSort
     const accountUserMfid = source.scope[2]
 
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/_app/projects/")({
       activeSince: deps.activeSince,
       affiliation: deps.role ? undefined : deps.affiliation,
       cursor: deps.cursor,
-      direction: apiSort ? effectiveDirection : undefined,
+      direction: effectiveDirection,
       includeTotal: true,
       limit: projectPageLimit,
       memberRef: deps.role ? accountUserMfid : undefined,
