@@ -535,7 +535,7 @@ function UserProfileCard({
                   )}
                 </dd>
               </div>
-              <div className="col-span-2 min-w-0 @fields:col-span-1">
+              <div className="col-span-2 min-w-0">
                 <dt className="text-label text-muted-foreground">
                   Crucible ID
                 </dt>
