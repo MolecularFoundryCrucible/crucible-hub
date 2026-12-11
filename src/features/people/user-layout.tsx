@@ -145,7 +145,6 @@ export function UserPage() {
             className={resourceSectionLinkClassName}
             params={{ userId }}
             to="/users/$userId"
-            viewTransition
           >
             Overview
           </Link>
@@ -157,7 +156,6 @@ export function UserPage() {
               className={resourceSectionLinkClassName}
               params={{ userId }}
               to="/users/$userId/api-keys"
-              viewTransition
             >
               API keys
             </Link>
@@ -168,7 +166,6 @@ export function UserPage() {
             className={resourceSectionLinkClassName}
             params={{ userId }}
             to="/users/$userId/sign-in"
-            viewTransition
           >
             Sign-in
           </Link>
@@ -178,7 +175,6 @@ export function UserPage() {
             className={resourceSectionLinkClassName}
             params={{ userId }}
             to="/users/$userId/sessions"
-            viewTransition
           >
             Sessions
           </Link>

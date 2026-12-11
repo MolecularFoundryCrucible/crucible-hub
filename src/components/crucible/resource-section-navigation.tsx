@@ -37,5 +37,5 @@ export function ResourceSectionPanel({
 }: {
   children: React.ReactNode
 }) {
-  return <div className="resource-section-panel min-w-0">{children}</div>
+  return <div className="min-w-0">{children}</div>
 }

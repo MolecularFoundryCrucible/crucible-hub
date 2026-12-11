@@ -59,6 +59,12 @@ export default [
             "A button that repeats a failed request reads Retry; Try again is for sentences.",
         },
         {
+          selector:
+            "JSXAttribute[name.name='viewTransition'], Property[key.name=/^(defaultViewTransition|viewTransition)$/]",
+          message:
+            "Navigation is instant; use withViewTransition only for in-page changes.",
+        },
+        {
           selector: "CallExpression[callee.name='notifyError']",
           message:
             "Errors stay inline next to the action; notifyError is only for a failure nothing on screen owns.",

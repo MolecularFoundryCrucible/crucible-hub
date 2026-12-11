@@ -7,6 +7,7 @@ The public surface that versions protect is shareable URLs and their search para
 ## Unreleased
 
 - Projects and Instruments list alphabetically by name unless a default sort is set in Preferences.
+- Pages and section tabs switch instantly, without the fade and rise, and accept clicks right away.
 
 ## 1.10.0 - 2026-12-10
 

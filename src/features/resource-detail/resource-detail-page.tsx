@@ -354,7 +354,6 @@ function ResourceNavigation({
         <Link
           activeOptions={{ exact: true, includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ sampleMfid: resource.unique_id }}
           search={{ fromProject, preview: undefined }}
@@ -366,7 +365,6 @@ function ResourceNavigation({
         <Link
           activeOptions={{ includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ sampleMfid: resource.unique_id }}
           preload={false}
@@ -380,7 +378,6 @@ function ResourceNavigation({
         <Link
           activeOptions={{ includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ sampleMfid: resource.unique_id }}
           preload={false}
@@ -398,7 +395,6 @@ function ResourceNavigation({
       <Link
         activeOptions={{ exact: true, includeSearch: false }}
         activeProps={resourceSectionActiveProps}
-        viewTransition
         className={resourceSectionLinkClassName}
         params={{ datasetMfid: resource.unique_id }}
         search={{ fromProject, preview: undefined }}
@@ -410,7 +406,6 @@ function ResourceNavigation({
       <Link
         activeOptions={{ includeSearch: false }}
         activeProps={resourceSectionActiveProps}
-        viewTransition
         className={resourceSectionLinkClassName}
         params={{ datasetMfid: resource.unique_id }}
         preload={false}
@@ -423,7 +418,6 @@ function ResourceNavigation({
       <Link
         activeOptions={{ includeSearch: false }}
         activeProps={resourceSectionActiveProps}
-        viewTransition
         className={resourceSectionLinkClassName}
         params={{ datasetMfid: resource.unique_id }}
         preload={false}
@@ -437,7 +431,6 @@ function ResourceNavigation({
       <Link
         activeOptions={{ includeSearch: false }}
         activeProps={resourceSectionActiveProps}
-        viewTransition
         className={resourceSectionLinkClassName}
         params={{ datasetMfid: resource.unique_id }}
         preload={false}

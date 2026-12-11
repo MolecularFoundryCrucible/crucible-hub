@@ -44,7 +44,6 @@ function AccountLayout() {
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
           to="/account"
-          viewTransition
         >
           Overview
         </Link>
@@ -53,7 +52,6 @@ function AccountLayout() {
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
           to="/account/api-keys"
-          viewTransition
         >
           API keys
         </Link>
@@ -62,7 +60,6 @@ function AccountLayout() {
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
           to="/account/sign-in"
-          viewTransition
         >
           Sign-in
         </Link>
@@ -71,7 +68,6 @@ function AccountLayout() {
           activeProps={resourceSectionActiveProps}
           className={resourceSectionLinkClassName}
           to="/account/sessions"
-          viewTransition
         >
           Sessions
         </Link>

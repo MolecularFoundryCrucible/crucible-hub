@@ -1170,51 +1170,9 @@ body {
   transform: rotate(90deg);
 }
 
-.resource-section-panel {
-  view-transition-name: resource-section;
-}
-
-/* Route changes (the router's `page` type) fade the page region over the
-   still chrome; its size changes at once. */
-:root:active-view-transition-type(page) .app-main {
-  view-transition-name: page;
-}
-
-::view-transition-group(page) {
-  animation: none;
-}
-
-::view-transition-old(page) {
-  animation: page-out var(--motion-fast) var(--motion-ease-exit) both;
-}
-
-::view-transition-new(page) {
-  animation: page-in var(--motion-standard) var(--motion-ease-enter) both;
-}
-
-@keyframes page-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
-}
-
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
-}
-
-::view-transition-group(resource-section),
-::view-transition-old(resource-section),
-::view-transition-new(resource-section) {
-  animation-duration: var(--motion-standard);
-  animation-timing-function: var(--motion-ease-standard);
 }
 
 .reveal-panel {
