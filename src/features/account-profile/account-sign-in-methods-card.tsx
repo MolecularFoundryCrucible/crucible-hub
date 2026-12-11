@@ -121,12 +121,10 @@ const linkOutcomeMessages: Record<
 }
 
 const refusals: Partial<Record<HubConflictCode | "unknown", string>> = {
-  linked_elsewhere:
-    "This login already belongs to another Crucible account, so it can't be added to yours.",
-  second_orcid:
-    "Your account already has an ORCID, and an account can have only one.",
-  orcid_of_another:
-    "This ORCID is the ID of another Crucible account, so it can't be added to yours. If both accounts are yours, ask an administrator.",
+  linked_to_another_account:
+    "This login already belongs to another Crucible account, so it can't be added to yours. If both accounts are yours, ask an administrator.",
+  provider_already_linked:
+    "Your account already has a login from this provider. Remove it before adding a different one.",
   link_expired:
     "This request expired or was already used. Add the sign-in method again.",
   unknown: "This login can't be added to your account.",
@@ -189,15 +187,6 @@ export function AccountSignInMethodsSection({
     setLinkFailure(linkOutcomeMessages[linkOutcome])
     onLinkOutcomeHandled()
   }, [linkOutcome, onLinkOutcomeHandled])
-
-  const lookupOff = conflictCode(identities.error) === "identity_lookup_off"
-  useEffect(() => {
-    if (!lookupOff || linkOutcome !== "pending") return
-    void cancelWorkspaceAccountLinkFn().catch(() => undefined)
-    onLinkOutcomeHandled()
-  }, [linkOutcome, lookupOff, onLinkOutcomeHandled])
-
-  if (lookupOff) return null
 
   const list = identities.data ?? []
   const addable = identities.data
@@ -321,7 +310,6 @@ export function PersonSignInMethodsSection({
   const link = useIssuePasswordLink(scope, userId)
   const [removingPassword, setRemovingPassword] = useState(false)
   const passwordsEnabled = useFeatureEnabled("passwords")
-  if (conflictCode(identities.error) === "identity_lookup_off") return null
   const hasPassword = hasPasswordFrom(password?.signInMethods)
   const count = (identities.data?.length ?? 0) + (hasPassword ? 1 : 0)
   const own = userId === scope[2]
@@ -843,7 +831,7 @@ function PendingLinkDialog({
       hubErrorMessage(preview.error, "The sign-in method could not be added."))
     : !data
       ? refusals.link_expired
-      : data.status === "available" || data.status === "already_yours"
+      : data.status === "available" || data.status === "linked_to_your_account"
         ? undefined
         : refusals[data.status]
   const message = refusal ?? loadRefusal
@@ -867,7 +855,7 @@ function PendingLinkDialog({
   }
 
   const name = identityName(data)
-  const alreadyYours = data.status === "already_yours"
+  const alreadyYours = data.status === "linked_to_your_account"
   return (
     <ConfirmationDialog
       confirmLabel={alreadyYours ? "Mark as verified" : "Add sign-in method"}

@@ -280,7 +280,11 @@ describe("linking another way to sign in", () => {
 
   it.each([
     [401, undefined, "link_expired"],
-    [409, { detail: { code: "linked_elsewhere" } }, "linked_elsewhere"],
+    [
+      409,
+      { detail: { code: "linked_to_another_account" } },
+      "linked_to_another_account",
+    ],
   ])(
     "reports a refused confirmation (%i) and forgets the link",
     async (status, body, code) => {

@@ -393,9 +393,10 @@ export interface paths {
         };
         /**
          * List Sign In Methods
-         * @description The ways to sign in on this deployment, each a `provider` value for the sign-in routes; empty
-         *     when sign-in is off. With passwords on, the last entry is `password`, which carries
-         *     `registration_url` while people can ask for an account.
+         * @description The ways to sign in on this deployment from the caller's network, each a `provider` value for the
+         *     sign-in routes; empty when sign-in is off. Methods limited to trusted networks are left out elsewhere.
+         *     With passwords usable, the last entry is `password`, which carries `registration_url` while people
+         *     can ask for an account.
          */
         get: operations["list_sign_in_methods_auth_methods_get"];
         put?: never;
@@ -3068,7 +3069,7 @@ export interface paths {
          * Search Users
          * @description Search users by username, first name, or last name, ordered by match quality.
          *     Returns public profiles only (no email) in the shared paginated envelope.
-         *     Minimum query length: 3 characters. Maximum results: 50.
+         *     Disabled accounts are found only by administrators in elevated mode. Maximum results: 50.
          */
         get: operations["search_users_users_search_get"];
         put?: never;
@@ -5366,10 +5367,10 @@ export interface components {
             provider_name: string;
             /**
              * Status
-             * @description available and already_yours can be confirmed; already_yours marks the login verified. The others are refused.
+             * @description available and linked_to_your_account can be confirmed; linked_to_your_account marks the login verified. The others are refused.
              * @enum {string}
              */
-            status: "available" | "already_yours" | "linked_elsewhere" | "second_orcid" | "orcid_of_another";
+            status: "available" | "linked_to_your_account" | "linked_to_another_account" | "provider_already_linked";
         };
         /**
          * LinkRelationshipType
@@ -5765,10 +5766,10 @@ export interface components {
             /** Total */
             total?: number | null;
         };
-        /** PaginatedResponse[UserPublicRead] */
-        PaginatedResponse_UserPublicRead_: {
+        /** PaginatedResponse[UserSearchResult] */
+        PaginatedResponse_UserSearchResult_: {
             /** Items */
-            items: components["schemas"]["UserPublicRead"][];
+            items: components["schemas"]["UserSearchResult"][];
             /** Limit */
             limit: number;
             /** Next Cursor */
@@ -6895,10 +6896,10 @@ export interface components {
             /** Last Name */
             last_name: string;
             /**
-             * Unique Id
-             * @description Human ORCID. When omitted, the server assigns an MFID.
+             * Orcid
+             * @description The person's ORCID, linked as their ORCID login. The server assigns every new user an MFID as `unique_id`; `unique_id` is accepted here as an older name for this field.
              */
-            unique_id?: string | null;
+            orcid?: string | null;
             /** Username */
             username: string;
         };
@@ -6997,6 +6998,38 @@ export interface components {
          * @enum {string}
          */
         UserSearchField: "first_name" | "last_name" | "username" | "unique_id" | "email";
+        /** UserSearchResult */
+        UserSearchResult: {
+            /**
+             * Disabled At
+             * @description When an administrator switched this account off. Only administrators in elevated mode find disabled accounts.
+             */
+            disabled_at?: string | null;
+            /** First Name */
+            first_name: string;
+            /**
+             * Is Service Account
+             * @default false
+             */
+            is_service_account: boolean;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Orcid
+             * @description The person's linked ORCID, when they have one.
+             */
+            orcid?: string | null;
+            /**
+             * Orcid Verified
+             * @description Whether the ORCID was confirmed by signing in with it; null without an ORCID.
+             */
+            orcid_verified?: boolean | null;
+            /** Unique Id */
+            unique_id: string;
+            user_capabilities?: components["schemas"]["UserCapabilities"] | null;
+            /** Username */
+            username?: string | null;
+        };
         /**
          * UserSort
          * @enum {string}
@@ -7597,7 +7630,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `last_sign_in_method`, or `identity_lookup_off` */
+            /** @description `last_sign_in_method` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7662,13 +7695,6 @@ export interface operations {
             };
             /** @description `hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `identity_lookup_off` */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12420,7 +12446,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `identity_lookup_off`, or the preview status that refuses the link: `linked_elsewhere`, `second_orcid`, `orcid_of_another` */
+            /** @description The preview status that refuses the link: `linked_to_another_account`, `provider_already_linked` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12470,13 +12496,6 @@ export interface operations {
             };
             /** @description Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `identity_lookup_off`: linking waits for the identity lookup setting */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12623,7 +12642,7 @@ export interface operations {
                     "text/html": unknown;
                 };
             };
-            /** @description The account waits for approval */
+            /** @description The account waits for approval, or passwords cannot be used from this network */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13837,7 +13856,7 @@ export interface operations {
     search_resource_metadata_v2_resources_metadata_search_get: {
         parameters: {
             query: {
-                /** @description Full-text search against scientific metadata content. */
+                /** @description Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms. */
                 q: string;
                 limit?: number;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches records the caller owns. member matches records the caller reaches through one of their own grants (personal, project, explicit share or group, and the operator group of an instrument a service account is bound to), so records visible only because they are public are excluded; combine with visibility to narrow further. For platform administrators, member counts only their own grants, not their global access. Applies to dataset and sample results; project and instrument results are not narrowed. */
@@ -15557,7 +15576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_UserPublicRead_"];
+                    "application/json": components["schemas"]["PaginatedResponse_UserSearchResult_"];
                 };
             };
             /** @description Validation Error */
@@ -16228,7 +16247,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `last_sign_in_method`, `service_account`, or `identity_lookup_off` */
+            /** @description `last_sign_in_method` or `service_account` */
             409: {
                 headers: {
                     [name: string]: unknown;

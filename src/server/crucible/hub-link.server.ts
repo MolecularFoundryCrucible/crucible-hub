@@ -3,6 +3,8 @@ import "@tanstack/react-start/server-only"
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 import { z } from "zod"
 
+import type { components } from "@/generated/crucible-api"
+
 import {
   hubIssuerMatches,
   hubClientPost,
@@ -28,11 +30,10 @@ const localLinks = (globals[linksKey] ??= new Map())
 
 const linkStatuses = [
   "available",
-  "already_yours",
-  "linked_elsewhere",
-  "second_orcid",
-  "orcid_of_another",
-] as const
+  "linked_to_your_account",
+  "linked_to_another_account",
+  "provider_already_linked",
+] as const satisfies readonly components["schemas"]["LinkPreviewRead"]["status"][]
 
 type HubLinkStatus = (typeof linkStatuses)[number] | "unknown"
 

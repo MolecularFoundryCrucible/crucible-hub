@@ -59,7 +59,7 @@ describe("DirectorySearchField", () => {
   it("commits undefined when below the minimum length", () => {
     const { search } = renderField({ query: "avery" })
 
-    type("av")
+    type("  ")
     act(() => {
       vi.advanceTimersByTime(250)
     })

@@ -6,6 +6,12 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- The Hub is built against unreleased Crucible API `main` (`ebd2713`) and needs the API release that follows 4.3.2.
+- Search runs from the first character typed, including metadata search and the Users and Service accounts filters.
+- Adding a sign-in method from a provider the account already has a login from explains that the existing login must be removed first.
+- Adding a login that belongs to another account suggests asking an administrator when both accounts are yours.
+- Creating a user sends the optional ORCID as `orcid`, and Crucible assigns the new account's MFID.
+
 ## 1.10.1 - 2026-12-10
 
 - Projects and Instruments list alphabetically by name unless a default sort is set in Preferences.

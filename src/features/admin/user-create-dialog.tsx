@@ -44,7 +44,7 @@ const createUserSchema = z.object({
   email: emailSchema.or(z.literal("")),
   first_name: z.string().trim().min(1, "Enter a first name.").max(255),
   last_name: z.string().trim().min(1, "Enter a last name.").max(255),
-  unique_id: z.string().trim().max(255),
+  orcid: z.string().trim().max(255),
   username: usernameSchema,
 })
 
@@ -72,8 +72,8 @@ export function UserCreateDialog({
             email: values.email ? values.email : undefined,
             first_name: values.first_name,
             last_name: values.last_name,
+            orcid: values.orcid || undefined,
             scenario: fixtureScenarioFromScope(scope),
-            unique_id: values.unique_id || undefined,
             username: values.username,
           },
         })
@@ -85,7 +85,7 @@ export function UserCreateDialog({
       email: "",
       first_name: "",
       last_name: "",
-      unique_id: "",
+      orcid: "",
       username: "",
     },
     validators: {
@@ -190,7 +190,7 @@ export function UserCreateDialog({
                   />
                 )}
               </form.Field>
-              <form.Field name="unique_id">
+              <form.Field name="orcid">
                 {(field) => {
                   const invalid = shouldShowFieldError(field)
                   return (

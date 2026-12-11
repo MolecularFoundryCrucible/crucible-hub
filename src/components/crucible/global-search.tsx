@@ -85,7 +85,7 @@ export function GlobalSearch({
 
   function showAllResults(includePublic = false) {
     const normalizedQuery = query.trim()
-    if (normalizedQuery.length < 3) return
+    if (normalizedQuery.length < searchMinQueryLength) return
     setQuery("")
     void navigate({
       to: "/search",
@@ -255,7 +255,7 @@ function QuickSearchControl({
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (normalizedQuery.length < 3) return
+    if (normalizedQuery.length < searchMinQueryLength) return
     finishSearch()
     onShowAll()
   }
@@ -391,11 +391,11 @@ function QuickSearchControl({
               />
             </div>
           ) : null}
-          {normalizedQuery.length < 3 ? (
+          {normalizedQuery.length < searchMinQueryLength ? (
             <QuickSearchStatus>
               {activeProjectMfid
-                ? `Type at least 3 characters to search ${projectLabel || "this project"}.`
-                : "Type at least 3 characters to search Crucible."}
+                ? `Type to search ${projectLabel || "this project"}.`
+                : "Type to search Crucible."}
             </QuickSearchStatus>
           ) : searching ? (
             <QuickSearchStatus
@@ -452,7 +452,7 @@ function QuickSearchControl({
           <div className="border-t p-1">
             <Button
               className="w-full justify-between"
-              disabled={normalizedQuery.length < 3}
+              disabled={normalizedQuery.length < searchMinQueryLength}
               onClick={() => {
                 finishSearch()
                 onShowAll()

@@ -5119,13 +5119,12 @@
             "type": "string"
           },
           "status": {
-            "description": "available and already_yours can be confirmed; already_yours marks the login verified. The others are refused.",
+            "description": "available and linked_to_your_account can be confirmed; linked_to_your_account marks the login verified. The others are refused.",
             "enum": [
               "available",
-              "already_yours",
-              "linked_elsewhere",
-              "second_orcid",
-              "orcid_of_another"
+              "linked_to_your_account",
+              "linked_to_another_account",
+              "provider_already_linked"
             ],
             "title": "Status",
             "type": "string"
@@ -6633,11 +6632,11 @@
         "title": "PaginatedResponse[Union[UserRead, UserPublicRead]]",
         "type": "object"
       },
-      "PaginatedResponse_UserPublicRead_": {
+      "PaginatedResponse_UserSearchResult_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/UserPublicRead"
+              "$ref": "#/components/schemas/UserSearchResult"
             },
             "title": "Items",
             "type": "array"
@@ -6684,7 +6683,7 @@
           "limit",
           "items"
         ],
-        "title": "PaginatedResponse[UserPublicRead]",
+        "title": "PaginatedResponse[UserSearchResult]",
         "type": "object"
       },
       "PasswordChange": {
@@ -9501,7 +9500,7 @@
             "title": "Last Name",
             "type": "string"
           },
-          "unique_id": {
+          "orcid": {
             "anyOf": [
               {
                 "type": "string"
@@ -9510,8 +9509,8 @@
                 "type": "null"
               }
             ],
-            "description": "Human ORCID. When omitted, the server assigns an MFID.",
-            "title": "Unique Id"
+            "description": "The person's ORCID, linked as their ORCID login. The server assigns every new user an MFID as `unique_id`; `unique_id` is accepted here as an older name for this field.",
+            "title": "Orcid"
           },
           "username": {
             "title": "Username",
@@ -9794,6 +9793,92 @@
         ],
         "title": "UserSearchField",
         "type": "string"
+      },
+      "UserSearchResult": {
+        "properties": {
+          "disabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an administrator switched this account off. Only administrators in elevated mode find disabled accounts.",
+            "title": "Disabled At"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "is_service_account": {
+            "default": false,
+            "title": "Is Service Account",
+            "type": "boolean"
+          },
+          "last_name": {
+            "title": "Last Name",
+            "type": "string"
+          },
+          "orcid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's linked ORCID, when they have one.",
+            "title": "Orcid"
+          },
+          "orcid_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the ORCID was confirmed by signing in with it; null without an ORCID.",
+            "title": "Orcid Verified"
+          },
+          "unique_id": {
+            "title": "Unique Id",
+            "type": "string"
+          },
+          "user_capabilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserCapabilities"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "unique_id",
+          "first_name",
+          "last_name"
+        ],
+        "title": "UserSearchResult",
+        "type": "object"
       },
       "UserSort": {
         "enum": [
@@ -10294,7 +10379,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.3.0"
+    "version": "4.3.2"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -10991,7 +11076,7 @@
             "description": "Not one of your logins"
           },
           "409": {
-            "description": "`last_sign_in_method`, or `identity_lookup_off`"
+            "description": "`last_sign_in_method`"
           },
           "422": {
             "content": {
@@ -11092,9 +11177,6 @@
           },
           "403": {
             "description": "`hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code"
-          },
-          "409": {
-            "description": "`identity_lookup_off`"
           },
           "422": {
             "content": {
@@ -12230,7 +12312,7 @@
     },
     "/auth/methods": {
       "get": {
-        "description": "The ways to sign in on this deployment, each a `provider` value for the sign-in routes; empty\nwhen sign-in is off. With passwords on, the last entry is `password`, which carries\n`registration_url` while people can ask for an account.",
+        "description": "The ways to sign in on this deployment from the caller's network, each a `provider` value for the\nsign-in routes; empty when sign-in is off. Methods limited to trusted networks are left out elsewhere.\nWith passwords usable, the last entry is `password`, which carries `registration_url` while people\ncan ask for an account.",
         "operationId": "list_sign_in_methods_auth_methods_get",
         "responses": {
           "200": {
@@ -13940,7 +14022,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -19840,7 +19922,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -23113,7 +23195,7 @@
             "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
           },
           "409": {
-            "description": "`identity_lookup_off`, or the preview status that refuses the link: `linked_elsewhere`, `second_orcid`, `orcid_of_another`"
+            "description": "The preview status that refuses the link: `linked_to_another_account`, `provider_already_linked`"
           },
           "422": {
             "content": {
@@ -23172,9 +23254,6 @@
           },
           "401": {
             "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
-          },
-          "409": {
-            "description": "`identity_lookup_off`: linking waits for the identity lookup setting"
           },
           "422": {
             "content": {
@@ -23351,7 +23430,7 @@
             "content": {
               "text/html": {}
             },
-            "description": "The account waits for approval"
+            "description": "The account waits for approval, or passwords cannot be used from this network"
           },
           "404": {
             "description": "Passwords are off"
@@ -24821,7 +24900,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -25931,13 +26010,14 @@
         "operationId": "search_resource_metadata_v2_resources_metadata_search_get",
         "parameters": [
           {
-            "description": "Full-text search against scientific metadata content.",
+            "description": "Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms.",
             "in": "query",
             "name": "q",
             "required": true,
             "schema": {
-              "description": "Full-text search against scientific metadata content.",
-              "minLength": 3,
+              "description": "Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms.",
+              "maxLength": 200,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -28950,7 +29030,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -29867,7 +29947,7 @@
               "anyOf": [
                 {
                   "maxLength": 200,
-                  "minLength": 3,
+                  "minLength": 1,
                   "type": "string"
                 },
                 {
@@ -30975,7 +31055,7 @@
     },
     "/users/search": {
       "get": {
-        "description": "Search users by username, first name, or last name, ordered by match quality.\nReturns public profiles only (no email) in the shared paginated envelope.\nMinimum query length: 3 characters. Maximum results: 50.",
+        "description": "Search users by username, first name, or last name, ordered by match quality.\nReturns public profiles only (no email) in the shared paginated envelope.\nDisabled accounts are found only by administrators in elevated mode. Maximum results: 50.",
         "operationId": "search_users_users_search_get",
         "parameters": [
           {
@@ -30986,7 +31066,7 @@
             "schema": {
               "description": "Search term matched against username, first name, and last name. Queries may contain at most 200 characters and 10 terms.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -31045,7 +31125,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponse_UserPublicRead_"
+                  "$ref": "#/components/schemas/PaginatedResponse_UserSearchResult_"
                 }
               }
             },
@@ -32359,7 +32439,7 @@
             "description": "Not one of this person's logins"
           },
           "409": {
-            "description": "`last_sign_in_method`, `service_account`, or `identity_lookup_off`"
+            "description": "`last_sign_in_method` or `service_account`"
           },
           "422": {
             "content": {

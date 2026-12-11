@@ -16,7 +16,6 @@ import {
 } from "./account-sign-in-methods-card"
 import type { AccountLinkOutcome } from "./account-sign-in-methods-card"
 import {
-  cancelWorkspaceAccountLinkFn,
   confirmWorkspaceAccountLinkFn,
   getPendingWorkspaceAccountLink,
   getWorkspaceAccountIdentities,
@@ -253,22 +252,6 @@ describe("AccountSignInMethodsCard", () => {
     ).toBeTruthy()
   })
 
-  it("hides itself and drops a returning link while the API has sign-in methods turned off", async () => {
-    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(
-      failure("conflict", "identity_lookup_off") as never
-    )
-    const { onLinkOutcomeHandled } = renderCard("pending")
-
-    await waitFor(() =>
-      expect(vi.mocked(getWorkspaceAccountIdentities)).toHaveBeenCalled()
-    )
-    await waitFor(() =>
-      expect(screen.queryByText("Sign-in methods")).toBeNull()
-    )
-    await waitFor(() => expect(onLinkOutcomeHandled).toHaveBeenCalled())
-    expect(vi.mocked(cancelWorkspaceAccountLinkFn)).toHaveBeenCalled()
-  })
-
   it("confirms an available login and returns to the list", async () => {
     vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))
     vi.mocked(getPendingWorkspaceAccountLink).mockResolvedValue(
@@ -293,7 +276,11 @@ describe("AccountSignInMethodsCard", () => {
   })
 
   it.each([
-    ["linked_elsewhere", /already belongs to another Crucible account/],
+    [
+      "linked_to_another_account",
+      /already belongs to another Crucible account/,
+    ],
+    ["provider_already_linked", /already has a login from this provider/],
     ["unknown", /can't be added to your account/],
   ] as const)(
     "explains a %s login without offering to confirm",

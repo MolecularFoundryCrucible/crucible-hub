@@ -712,8 +712,8 @@ export type WorkspaceUserCreate = {
   email?: string | null
   first_name: string
   last_name: string
+  orcid?: string | null
   project_ids?: readonly string[] | null
-  unique_id?: string | null
   username: string
 }
 

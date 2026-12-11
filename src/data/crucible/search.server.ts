@@ -7,6 +7,7 @@ import {
 } from "@/data/crucible/fixtures/demo-workspace"
 import { formatUsername } from "@/lib/username"
 import { resourceDisplayName } from "@/lib/resource-name"
+import { searchMinQueryLength } from "@/lib/search"
 
 import { CrucibleResponseError } from "../../server/crucible/request-error.server"
 import { createCrucibleClient } from "../../server/crucible/client.server"
@@ -645,7 +646,7 @@ export async function searchWorkspace(
   }
 
   const isBrowse = !input.query.trim()
-  if (!isBrowse && input.query.trim().length < 3) {
+  if (!isBrowse && input.query.trim().length < searchMinQueryLength) {
     return {
       groups: input.kinds.map((kind) => group(kind, [])),
       query: input.query,

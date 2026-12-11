@@ -77,7 +77,7 @@ The opener treats the pop-up as cancelled once `popup.closed` stays true for hal
 
 ### Linked logins and approvals
 
-The account page lists the person's logins from the API and hides the list when the API reports identity lookup is off. Adding a login needs a fresh sign-in, stores a ten-minute link transaction tied to the current session, uses `<public Hub origin>/hub/auth/link/callback` (which the API must also allow), and follows the API's returned address only if it is on the public API URL. The link is previewed and confirmed only for `available` and `already_yours` results. Removing a login needs a fresh sign-in, is disabled for the only login, and ends the person's other Hub sessions. In Administrator view, administrators can see and remove another person's logins (ending all of that person's sessions) but never add them, and can approve or reject accounts waiting for approval. A waiting account never receives a Hub session.
+The account page lists the person's logins from the API. Adding a login needs a fresh sign-in, stores a ten-minute link transaction tied to the current session, uses `<public Hub origin>/hub/auth/link/callback` (which the API must also allow), and follows the API's returned address only if it is on the public API URL. The link is previewed and confirmed only for `available` and `linked_to_your_account` results. Removing a login needs a fresh sign-in, is disabled for the only login, and ends the person's other Hub sessions. In Administrator view, administrators can see and remove another person's logins (ending all of that person's sessions) but never add them, and can approve or reject accounts waiting for approval. A waiting account never receives a Hub session.
 
 ## Sign-out
 

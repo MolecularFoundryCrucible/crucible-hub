@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
+import { searchMinQueryLength } from "@/lib/search"
 
 import { userActivityFilters } from "./user-activity"
 
@@ -31,7 +32,7 @@ const userListInputSchema = z
     includeTotal: z.boolean().optional(),
     is_service_account: z.boolean().optional(),
     limit: z.number().int().min(1).max(1000),
-    query: z.string().trim().min(1).max(200).optional(),
+    query: z.string().trim().min(searchMinQueryLength).max(200).optional(),
     scenario: fixtureScenarioSchema.optional(),
     activity: z.enum(userActivityFilters).optional(),
     activityAt: z.number().int().nonnegative().optional(),
@@ -88,9 +89,9 @@ const userCreateInputSchema = z
     email: profileEmailSchema.optional(),
     first_name: z.string().trim().min(1, "Enter a first name.").max(255),
     last_name: z.string().trim().min(1, "Enter a last name.").max(255),
+    orcid: z.string().trim().max(255).optional(),
     project_ids: z.array(z.string().trim().min(1)).optional(),
     scenario: fixtureScenarioSchema.optional(),
-    unique_id: z.string().trim().max(255).optional(),
     username: usernameSchema,
   })
   .strict()

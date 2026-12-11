@@ -144,7 +144,7 @@ export function SearchPage() {
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const normalizedQuery = query.trim()
-    if (normalizedQuery.length < 3) return
+    if (normalizedQuery.length < searchMinQueryLength) return
     void navigate({
       to: "/search",
       search: (previous) => ({ ...previous, q: normalizedQuery }),
