@@ -37,6 +37,7 @@ import type {
   ResourceSort,
   SortDirection,
 } from "@/data/crucible/collection-query"
+import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import type {
   DirectorySortField,
   ResourceSequencePreference,
@@ -86,14 +87,6 @@ const directorySortOptions = [
   label: string
   value: DirectorySortField
 }[]
-
-const defaultDirectoryOrdering = {
-  direction: "asc",
-  sort: "name",
-} as const satisfies {
-  direction: SortDirection
-  sort: DirectorySortField
-}
 
 const sampleSequenceOptions = [
   { label: "Same project and sample type", value: "project_subtype" },

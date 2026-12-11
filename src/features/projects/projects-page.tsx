@@ -41,6 +41,7 @@ import { ResourceCreationLink } from "@/components/crucible/resource-creation-ac
 import { ResourceDirectoryNameCell } from "@/components/crucible/resource-directory-name-cell"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
+import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { SyncProjectsButton } from "@/features/project-membership/sync-projects-button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -107,13 +108,13 @@ export function ProjectsPage() {
   const { data: account } = useSuspenseQuery(accountQueryOptions(scope))
   const loaderData = route.useLoaderData()
   const defaultSort = useDefaultSort(loaderData?.defaultSort)
-  const preferredSort = defaultSort?.projects
+  const preferredSort = defaultSort?.projects ?? defaultDirectoryOrdering
   const search = route.useSearch()
   const navigate = route.useNavigate()
 
-  const effectiveSort = search.sort ?? preferredSort?.sort
+  const effectiveSort = search.sort ?? preferredSort.sort
   const queryDirection =
-    search.direction ?? (search.sort ? undefined : preferredSort?.direction)
+    search.direction ?? (search.sort ? undefined : preferredSort.direction)
   const apiSort = effectiveSort === "name" ? "title" : effectiveSort
 
   const projectResult = useInfiniteQuery(
@@ -121,7 +122,7 @@ export function ProjectsPage() {
       activeSince: search.activeSince,
       affiliation: search.role ? undefined : search.affiliation,
       cursor: search.cursor,
-      direction: apiSort ? queryDirection : undefined,
+      direction: queryDirection,
       includeTotal: true,
       limit: projectPageLimit,
       memberRef: search.role ? account.unique_id : undefined,

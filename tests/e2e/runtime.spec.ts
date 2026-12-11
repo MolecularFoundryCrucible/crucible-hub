@@ -148,3 +148,20 @@ test("explains each sign-in error reason", async ({ page }) => {
     "/hub/auth/sign-in"
   )
 })
+
+for (const [path, column] of [
+  ["/hub/projects", "Project"],
+  ["/hub/instruments", "Instrument"],
+] as const) {
+  test(`sorts ${path} by name until a preference says otherwise`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ height: 900, width: 1440 })
+    await page.goto(path)
+    await page.waitForLoadState("networkidle")
+    const table = page.getByRole("main").getByRole("table")
+    await expect(
+      table.getByRole("columnheader", { name: column })
+    ).toHaveAttribute("aria-sort", "ascending")
+  })
+}

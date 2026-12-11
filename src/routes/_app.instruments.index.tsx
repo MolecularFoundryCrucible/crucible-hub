@@ -3,6 +3,7 @@ import {
   instrumentPageLimit,
   instrumentsCursorQueryOptions,
 } from "@/data/crucible/instruments.queries"
+import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import { prefetchInfiniteQueryWithReadableCache } from "@/data/query-prefetch"
 import { loadDefaultSort } from "@/features/preferences/data-group-by"
 import {
@@ -30,15 +31,15 @@ export const Route = createFileRoute("/_app/instruments/")({
     if (!source || source.status === "unavailable") return
 
     const defaultSort = await loadDefaultSort(context.queryClient, source.scope)
-    const preferredSort = defaultSort?.instruments
-    const effectiveSort = deps.sort ?? preferredSort?.sort
+    const preferredSort = defaultSort?.instruments ?? defaultDirectoryOrdering
+    const effectiveSort = deps.sort ?? preferredSort.sort
     const effectiveDirection =
-      deps.direction ?? (deps.sort ? undefined : preferredSort?.direction)
+      deps.direction ?? (deps.sort ? undefined : preferredSort.direction)
 
     const options = instrumentsCursorQueryOptions(source.scope, {
       affiliation: deps.affiliation,
       cursor: deps.cursor,
-      direction: effectiveSort ? effectiveDirection : undefined,
+      direction: effectiveDirection,
       includeOwner: true,
       includeTotal: true,
       instrumentType: deps.instrumentType,
