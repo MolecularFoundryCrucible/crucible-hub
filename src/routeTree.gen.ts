@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as AccountLinkRouteImport } from './routes/account-link'
 import { Route as FixtureUploadsRouteImport } from './routes/fixture-uploads'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as ReauthenticatedRouteImport } from './routes/reauthenticated'
@@ -87,6 +88,11 @@ import { Route as AppProjectsProjectMfidManageIndexRouteImport } from './routes/
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountLinkRoute = AccountLinkRouteImport.update({
+  id: '/account-link',
+  path: '/account-link',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FixtureUploadsRoute = FixtureUploadsRouteImport.update({
@@ -490,6 +496,7 @@ const AppProjectsProjectMfidManageIndexRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/account-link': typeof AccountLinkRoute
   '/fixture-uploads': typeof FixtureUploadsRoute
   '/health': typeof HealthRoute
   '/reauthenticated': typeof ReauthenticatedRoute
@@ -565,6 +572,7 @@ export interface FileRoutesByFullPath {
   '/projects/$projectMfid/manage/': typeof AppProjectsProjectMfidManageIndexRoute
 }
 export interface FileRoutesByTo {
+  '/account-link': typeof AccountLinkRoute
   '/fixture-uploads': typeof FixtureUploadsRoute
   '/health': typeof HealthRoute
   '/reauthenticated': typeof ReauthenticatedRoute
@@ -633,6 +641,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/account-link': typeof AccountLinkRoute
   '/fixture-uploads': typeof FixtureUploadsRoute
   '/health': typeof HealthRoute
   '/reauthenticated': typeof ReauthenticatedRoute
@@ -712,6 +721,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account-link'
     | '/fixture-uploads'
     | '/health'
     | '/reauthenticated'
@@ -787,6 +797,7 @@ export interface FileRouteTypes {
     | '/projects/$projectMfid/manage/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/account-link'
     | '/fixture-uploads'
     | '/health'
     | '/reauthenticated'
@@ -854,6 +865,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/account-link'
     | '/fixture-uploads'
     | '/health'
     | '/reauthenticated'
@@ -932,6 +944,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  AccountLinkRoute: typeof AccountLinkRoute
   FixtureUploadsRoute: typeof FixtureUploadsRoute
   HealthRoute: typeof HealthRoute
   ReauthenticatedRoute: typeof ReauthenticatedRoute
@@ -955,6 +968,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-link': {
+      id: '/account-link'
+      path: '/account-link'
+      fullPath: '/account-link'
+      preLoaderRoute: typeof AccountLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fixture-uploads': {
@@ -1733,6 +1753,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  AccountLinkRoute: AccountLinkRoute,
   FixtureUploadsRoute: FixtureUploadsRoute,
   HealthRoute: HealthRoute,
   ReauthenticatedRoute: ReauthenticatedRoute,

@@ -21,6 +21,14 @@ import {
   VerifiedCredentialIcon,
 } from "@/components/crucible/icons"
 import { useFeatureEnabled } from "@/components/crucible/workspace-provider"
+import {
+  accountLinkChannel,
+  endAccountLinkAttempt,
+  isAccountLinkMessage,
+  openAccountLinkPopup,
+} from "@/features/account-profile/account-link-popup"
+import type { AccountLinkOutcome } from "@/features/account-profile/account-link-popup"
+import { accountLinkWaitMs } from "@/lib/timing"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { OrcidValue } from "@/components/crucible/orcid-value"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
@@ -91,9 +99,6 @@ import {
 } from "./password-actions"
 import { IconButton } from "@/components/ui/icon-button"
 
-export type AccountLinkOutcome =
-  "pending" | "retry" | "cancelled" | "expired" | "failed"
-
 type SignInMethod = {
   display_name: string
   is_orcid: boolean
@@ -118,6 +123,8 @@ const linkOutcomeMessages: Record<
   cancelled: "Signing in with the provider was cancelled.",
   expired: "The request expired or was started in another session. Try again.",
   failed: "The sign-in method could not be added. Try again.",
+  limited:
+    "You've started too many sign-in links. Try again in about 10 minutes.",
 }
 
 const refusals: Partial<Record<HubConflictCode | "unknown", string>> = {
@@ -167,10 +174,12 @@ export function addableSignInMethods(
 
 export function AccountSignInMethodsSection({
   linkOutcome,
+  onLinkOutcome,
   onLinkOutcomeHandled,
   scope,
 }: {
   linkOutcome?: AccountLinkOutcome
+  onLinkOutcome: (outcome: AccountLinkOutcome) => void
   onLinkOutcomeHandled: () => void
   scope: IdentityScope
 }) {
@@ -184,6 +193,7 @@ export function AccountSignInMethodsSection({
   const passwordsEnabled = useFeatureEnabled("passwords")
 
   useEffect(() => {
+    if (!linkOutcome) announced.current = false
     if (!linkOutcome || linkOutcome === "pending" || announced.current) return
     announced.current = true
     setLinkFailure(linkOutcomeMessages[linkOutcome])
@@ -219,9 +229,14 @@ export function AccountSignInMethodsSection({
             {addable.length > 0 || canSetPassword ? (
               <AddSignInMethodMenu
                 methods={addable}
+                onLinkOutcome={(outcome) => {
+                  setLinkFailure(undefined)
+                  onLinkOutcome(outcome)
+                }}
                 onSetPassword={
                   canSetPassword ? () => setSettingPassword(true) : undefined
                 }
+                scope={scope}
               />
             ) : null}
             {linkFailure ? (
@@ -713,12 +728,56 @@ function RemoveSignInMethodAction({
 
 function AddSignInMethodMenu({
   methods,
+  onLinkOutcome,
   onSetPassword,
+  scope,
 }: {
   methods: readonly SignInMethod[]
+  onLinkOutcome: (outcome: AccountLinkOutcome) => void
   onSetPassword?: () => void
+  scope: IdentityScope
 }) {
+  const queryClient = useQueryClient()
   const [error, setError] = useState<React.ReactNode>()
+  const [waiting, setWaiting] = useState<{ attempt: string; name: string }>()
+
+  useEffect(() => {
+    if (!waiting) return
+    const channel = new BroadcastChannel(accountLinkChannel)
+    channel.onmessage = (event: MessageEvent) => {
+      if (!isAccountLinkMessage(event.data, waiting.attempt)) return
+      setWaiting(undefined)
+      queryClient.removeQueries({
+        queryKey: accountPendingLinkQueryOptions(scope).queryKey,
+      })
+      void queryClient.invalidateQueries({
+        queryKey: accountIdentitiesQueryOptions(scope).queryKey,
+      })
+      onLinkOutcome(event.data.outcome)
+    }
+    const expiry = window.setTimeout(
+      () => setWaiting(undefined),
+      accountLinkWaitMs
+    )
+    return () => {
+      channel.close()
+      window.clearTimeout(expiry)
+    }
+  }, [onLinkOutcome, queryClient, scope, waiting])
+
+  function add(method: SignInMethod) {
+    setError(undefined)
+    const attempt = openAccountLinkPopup(method.key)
+    if (attempt) setWaiting({ attempt, name: method.display_name })
+    else mutation.mutate(method.key)
+  }
+
+  function cancelWaiting() {
+    setWaiting(undefined)
+    endAccountLinkAttempt()
+    void cancelWorkspaceAccountLinkFn().catch(() => undefined)
+  }
+
   const mutation = useMutation({
     mutationFn: (providerKey: string) =>
       withReauthentication(async () =>
@@ -729,7 +788,7 @@ function AddSignInMethodMenu({
     onError: (cause, providerKey) =>
       setError(
         conflictCode(cause) === "too_many_links"
-          ? "You've started too many sign-in links. Try again in about 10 minutes."
+          ? linkOutcomeMessages.limited
           : hubActionError(
               cause,
               "The sign-in method could not be added.",
@@ -759,13 +818,7 @@ function AddSignInMethodMenu({
           <DropdownMenuGroup>
             <DropdownMenuLabel>Sign in with</DropdownMenuLabel>
             {methods.map((method) => (
-              <DropdownMenuItem
-                key={method.key}
-                onClick={() => {
-                  setError(undefined)
-                  mutation.mutate(method.key)
-                }}
-              >
+              <DropdownMenuItem key={method.key} onClick={() => add(method)}>
                 {method.is_orcid ? (
                   <img alt="" className="size-4" src={orcidIdUrl} />
                 ) : (
@@ -788,6 +841,16 @@ function AddSignInMethodMenu({
           </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
+      {waiting ? (
+        <div className="flex max-w-xs flex-col items-end gap-1 text-right">
+          <p className="text-supporting text-muted-foreground" role="status">
+            Finish signing in with {waiting.name} in the new window.
+          </p>
+          <Button onClick={cancelWaiting} size="sm" variant="ghost">
+            Cancel
+          </Button>
+        </div>
+      ) : null}
       {error ? (
         <InlineError className="max-w-xs text-right">{error}</InlineError>
       ) : null}

@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
+
 ## 1.10.1 - 2026-12-10
 
 - Projects and Instruments list alphabetically by name unless a default sort is set in Preferences.

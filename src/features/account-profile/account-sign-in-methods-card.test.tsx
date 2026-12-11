@@ -14,7 +14,11 @@ import {
   PersonSignInMethodsSection,
   addableSignInMethods,
 } from "./account-sign-in-methods-card"
-import type { AccountLinkOutcome } from "./account-sign-in-methods-card"
+import {
+  accountLinkChannel,
+  postAccountLinkOutcome,
+} from "./account-link-popup"
+import type { AccountLinkOutcome } from "./account-link-popup"
 import {
   cancelWorkspaceAccountLinkFn,
   confirmWorkspaceAccountLinkFn,
@@ -132,6 +136,7 @@ async function chooseFromMenu(trigger: string, item: string | RegExp) {
 }
 
 function renderCard(linkOutcome?: AccountLinkOutcome) {
+  const onLinkOutcome = vi.fn()
   const onLinkOutcomeHandled = vi.fn()
   render(
     <QueryClientProvider
@@ -141,12 +146,13 @@ function renderCard(linkOutcome?: AccountLinkOutcome) {
     >
       <AccountSignInMethodsSection
         linkOutcome={linkOutcome}
+        onLinkOutcome={onLinkOutcome}
         onLinkOutcomeHandled={onLinkOutcomeHandled}
         scope={identityScope("server-1", "person-1")}
       />
     </QueryClientProvider>
   )
-  return { onLinkOutcomeHandled }
+  return { onLinkOutcome, onLinkOutcomeHandled }
 }
 
 describe("addableSignInMethods", () => {
@@ -238,6 +244,32 @@ describe("AccountSignInMethodsCard", () => {
       data: { providerKey: "lbl" },
     })
     vi.unstubAllGlobals()
+  })
+
+  it("adds a login in a popup and hands its outcome to the page", async () => {
+    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))
+    const open = vi.spyOn(window, "open").mockReturnValue({} as Window)
+    const { onLinkOutcome } = renderCard()
+
+    fireEvent.click(await chooseFromMenu("Add sign-in method", "Berkeley Lab"))
+    expect(open).toHaveBeenCalledWith(
+      "/hub/account-link?provider=lbl",
+      "crucible-hub-account-link",
+      "popup,width=520,height=720"
+    )
+    expect(
+      await screen.findByText(
+        "Finish signing in with Berkeley Lab in the new window."
+      )
+    ).toBeTruthy()
+    const channel = new BroadcastChannel(accountLinkChannel)
+    channel.postMessage({ attempt: "other-tab", outcome: "failed" })
+    expect(postAccountLinkOutcome("pending")).toBe(true)
+    channel.close()
+    await waitFor(() => expect(onLinkOutcome).toHaveBeenCalledWith("pending"))
+    expect(onLinkOutcome).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(startWorkspaceAccountLinkFn)).not.toHaveBeenCalled()
+    open.mockRestore()
   })
 
   it("asks for a recent sign-in when adding a login needs one", async () => {
@@ -424,6 +456,7 @@ describe("AccountSignInMethodsCard", () => {
           scope={scope}
         >
           <AccountSignInMethodsSection
+            onLinkOutcome={vi.fn()}
             onLinkOutcomeHandled={vi.fn()}
             scope={scope}
           />
