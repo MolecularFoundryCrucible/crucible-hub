@@ -644,7 +644,6 @@ export function PreferencesPage() {
             key={item.to}
             resetScroll={false}
             to={item.to}
-            viewTransition
           >
             {item.label}
           </Link>

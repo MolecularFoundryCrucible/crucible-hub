@@ -356,3 +356,43 @@ test("opens a dialog without its Close tooltip and names Close on focus", async 
   await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused()
   await expect(tooltip).toHaveText("Close")
 })
+
+test("switches pages and section tabs without a view transition", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document)
+    Object.assign(window, { viewTransitions: 0 })
+    document.startViewTransition = (update) => {
+      Object.assign(window, {
+        viewTransitions:
+          (window as unknown as { viewTransitions: number }).viewTransitions +
+          1,
+      })
+      return start(update)
+    }
+  })
+  await page.goto("/hub/")
+  await page.waitForLoadState("networkidle")
+  await page
+    .getByRole("navigation")
+    .getByRole("link", { name: "Projects", exact: true })
+    .first()
+    .click()
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Operando Catalyst Mapping" })
+    .first()
+    .click()
+  await page
+    .getByRole("navigation", { name: "Project sections" })
+    .getByRole("link")
+    .last()
+    .click()
+  await page.waitForLoadState("networkidle")
+  expect(
+    await page.evaluate(
+      () => (window as unknown as { viewTransitions: number }).viewTransitions
+    )
+  ).toBe(0)
+})

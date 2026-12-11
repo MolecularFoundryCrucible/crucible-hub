@@ -120,7 +120,6 @@ export function InstrumentPage() {
         <Link
           activeOptions={{ exact: true, includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ instrumentMfid }}
           search={{}}
@@ -131,7 +130,6 @@ export function InstrumentPage() {
         <Link
           activeOptions={{ includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ instrumentMfid }}
           search={{}}
@@ -146,7 +144,6 @@ export function InstrumentPage() {
           <Link
             activeOptions={{ includeSearch: false }}
             activeProps={resourceSectionActiveProps}
-            viewTransition
             className={resourceSectionLinkClassName}
             params={{ instrumentMfid }}
             search={{}}

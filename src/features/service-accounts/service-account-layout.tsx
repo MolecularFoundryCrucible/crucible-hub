@@ -123,7 +123,6 @@ function ServiceAccountAdminDetail({
           className={resourceSectionLinkClassName}
           params={{ serviceAccountMfid }}
           to="/admin/service-accounts/$serviceAccountMfid"
-          viewTransition
         >
           Overview
         </Link>
@@ -133,7 +132,6 @@ function ServiceAccountAdminDetail({
           className={resourceSectionLinkClassName}
           params={{ serviceAccountMfid }}
           to="/admin/service-accounts/$serviceAccountMfid/api-keys"
-          viewTransition
         >
           API keys
         </Link>
@@ -143,7 +141,6 @@ function ServiceAccountAdminDetail({
           className={resourceSectionLinkClassName}
           params={{ serviceAccountMfid }}
           to="/admin/service-accounts/$serviceAccountMfid/sign-in-history"
-          viewTransition
         >
           Sign-in history
         </Link>

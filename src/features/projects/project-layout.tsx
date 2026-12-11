@@ -135,7 +135,6 @@ export function ProjectWorkspace() {
         <Link
           activeOptions={{ exact: true, includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ projectMfid }}
           search={{}}
@@ -147,7 +146,6 @@ export function ProjectWorkspace() {
         <Link
           activeOptions={{ includeSearch: false }}
           activeProps={resourceSectionActiveProps}
-          viewTransition
           className={resourceSectionLinkClassName}
           params={{ projectMfid }}
           search={{}}
@@ -160,7 +158,6 @@ export function ProjectWorkspace() {
           <Link
             activeOptions={{ includeSearch: false }}
             activeProps={resourceSectionActiveProps}
-            viewTransition
             className={resourceSectionLinkClassName}
             params={{ projectMfid }}
             search={{}}
