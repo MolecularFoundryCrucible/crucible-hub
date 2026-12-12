@@ -1391,6 +1391,27 @@
         "title": "Body_device_decided_oauth_device_approve_post",
         "type": "object"
       },
+      "Body_link_review_answer_oauth_link_review_post": {
+        "properties": {
+          "decision": {
+            "pattern": "^(add|cancel)$",
+            "title": "Decision",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "decision"
+        ],
+        "title": "Body_link_review_answer_oauth_link_review_post",
+        "type": "object"
+      },
       "Body_password_link_submitted_oauth_password_link_post": {
         "properties": {
           "confirm": {
@@ -5128,64 +5149,6 @@
           "session_token"
         ],
         "title": "LinkCode",
-        "type": "object"
-      },
-      "LinkPreviewRead": {
-        "properties": {
-          "label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Label"
-          },
-          "orcid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Orcid"
-          },
-          "provider_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Key"
-          },
-          "provider_name": {
-            "title": "Provider Name",
-            "type": "string"
-          },
-          "status": {
-            "description": "available and linked_to_your_account can be confirmed; linked_to_your_account marks the login verified. The others are refused.",
-            "enum": [
-              "available",
-              "linked_to_your_account",
-              "linked_to_another_account",
-              "provider_already_linked"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider_name",
-          "status"
-        ],
-        "title": "LinkPreviewRead",
         "type": "object"
       },
       "LinkRelationshipType": {
@@ -11153,7 +11116,7 @@
     },
     "/account/identities/{provider_key}/link": {
       "post": {
-        "description": "Start adding another way to sign in. Returns a one-time address on the API to send the\nperson's browser to; the provider asks them to sign in, and the Hub then previews and confirms\nthe link with POST /oauth/link/preview and /oauth/link/confirm.",
+        "description": "Start adding another way to sign in. Returns a one-time address on the API to send the\nperson's browser to; the provider asks them to sign in, the API's page asks them to confirm, and\nthe Hub then writes the link with POST /oauth/link/confirm.",
         "operationId": "start_account_link_account_identities__provider_key__link_post",
         "parameters": [
           {
@@ -23214,7 +23177,7 @@
     },
     "/oauth/link/confirm": {
       "post": {
-        "description": "Add the login to the account of the person who started the link and is confirming it now.",
+        "description": "Add the login to the account of the person who started the link and is confirming it now:\n201 when it is added, 200 when it was already on the account and is now verified.",
         "operationId": "link_confirm_oauth_link_confirm_post",
         "requestBody": {
           "content": {
@@ -23242,11 +23205,19 @@
               }
             }
           },
+          "201": {
+            "description": "The login was added",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
           "401": {
             "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
           },
           "409": {
-            "description": "The preview status that refuses the link: `linked_to_another_account`, `provider_already_linked`"
+            "description": "The status that refuses the link: `linked_to_another_account`, `provider_already_linked`"
           },
           "422": {
             "content": {
@@ -23273,26 +23244,29 @@
         ]
       }
     },
-    "/oauth/link/preview": {
-      "post": {
-        "description": "Name the login a link code would add, for the confirmation page. Changes nothing.",
-        "operationId": "link_preview_oauth_link_preview_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LinkCode"
-              }
+    "/oauth/link/review": {
+      "get": {
+        "description": "After the provider: the login, the account it would join, and Add or Cancel.",
+        "operationId": "link_review_page_oauth_link_review_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Token",
+              "type": "string"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/LinkPreviewRead"
+                  "type": "string"
                 }
               }
             },
@@ -23303,8 +23277,11 @@
               }
             }
           },
-          "401": {
-            "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired link, or another browser"
           },
           "422": {
             "content": {
@@ -23315,17 +23292,48 @@
               }
             },
             "description": "Validation Error"
-          },
-          "503": {
-            "description": "Hub sign-in unavailable"
           }
         },
-        "security": [
-          {
-            "HTTPBasic": []
+        "summary": "Link Review Page",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "The person's answer. Add gives the Hub a code, which it confirms with the session that started the link.",
+        "operationId": "link_review_answer_oauth_link_review_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_link_review_answer_oauth_link_review_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Back to the Hub's link callback with code and state after Add, or with error and state: access_denied after Cancel, or the refusing status"
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired link, or another browser"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
-        ],
-        "summary": "Link Preview",
+        },
+        "summary": "Link Review Answer",
         "tags": [
           "auth"
         ]

@@ -93,9 +93,11 @@ function AccountLink() {
           : "Continue on your account's Sign-in page."
       }
       title={
-        outcome === "pending"
-          ? "Signed in with the provider"
-          : "Sign-in method not added"
+        outcome === "linked"
+          ? "Sign-in method added"
+          : outcome === "verified"
+            ? "Sign-in method verified"
+            : "Sign-in method not added"
       }
     >
       <Button

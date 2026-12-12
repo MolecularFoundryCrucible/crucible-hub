@@ -33,7 +33,7 @@ export const Route = createFileRoute("/auth/link/callback")({
           })
           outcome = "failed"
         }
-        if (outcome !== "pending") {
+        if (outcome !== "linked" && outcome !== "verified") {
           console.warn("[Crucible Hub] Sign-in link not completed", {
             outcome,
           })

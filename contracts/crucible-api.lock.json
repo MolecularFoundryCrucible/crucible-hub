@@ -1,10 +1,10 @@
 {
   "sourceRepository": "crucible-api",
   "sourceRelease": null,
-  "sourceAsset": "openapi-d4617d04c94a3d471af824c86dd18ea87cabc3b0",
-  "sourceRevision": "d4617d04c94a3d471af824c86dd18ea87cabc3b0",
+  "sourceAsset": "openapi-7442bd1e2ecd89d75930601c0895ff9f9cc98340",
+  "sourceRevision": "7442bd1e2ecd89d75930601c0895ff9f9cc98340",
   "minimumRelease": null,
-  "sha256": "fac8e75439c481620aee00c7d49e774ba22623ea5a2a90b0e9b8eea7f6a0850e",
+  "sha256": "db570c75f458f3264e504dde813ee052c2c62fb11c95def24e589cd824f0c19a",
   "openapi": "3.1.0",
-  "generatedAt": "2026-12-12T02:25:59.000Z"
+  "generatedAt": "2026-12-12T02:31:21.000Z"
 }

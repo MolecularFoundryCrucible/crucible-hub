@@ -62,8 +62,6 @@ export const crucibleKeys = {
     [...scope, "account", "auth-events"] as const,
   accountIdentities: (scope: IdentityScope) =>
     [...scope, "account", "identities"] as const,
-  accountPendingLink: (scope: IdentityScope) =>
-    [...scope, "account", "pending-link"] as const,
   signInMethods: (scope: IdentityScope) =>
     [...scope, "account", "sign-in-methods"] as const,
   accountPreferences: (scope: IdentityScope) =>

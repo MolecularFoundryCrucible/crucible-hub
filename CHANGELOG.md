@@ -6,7 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- The Hub is built against unreleased Crucible API `main` (`d4617d0`) and needs the API release that follows 4.3.2.
+- The Hub is built against unreleased Crucible API `main` (`7442bd1`) and needs the API release that follows 4.3.2.
+- Adding a sign-in method is confirmed on the API's own page, and the Hub's confirmation dialog is removed.
 - `/account/setup` is removed; the API reviews a new account's profile before its first sign-in.
 - Search runs from the first character typed, including metadata search and the Users and Service accounts filters.
 - Adding a sign-in method from a provider the account already has a login from explains that the existing login must be removed first.

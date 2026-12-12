@@ -23,11 +23,7 @@ import {
   withHubAuthRequest,
 } from "./hub-auth.server"
 import { productionHubAuthReady } from "./hub-auth-config.server"
-import {
-  createHubLink,
-  finishHubLinkCallback,
-  previewHubLink,
-} from "./hub-link.server"
+import { createHubLink, finishHubLinkCallback } from "./hub-link.server"
 import {
   checkPostgresSessionStore,
   closePostgresSessionPool,
@@ -199,8 +195,8 @@ describe.skipIf(!databaseUrl)("Hub sessions shared through Postgres", () => {
     vi.setSystemTime(new Date("2026-10-06T22:00:00.000Z"))
     stubSharedEnv()
     const owner = await signedInSession((path) =>
-      path === "/oauth/link/preview"
-        ? Response.json({ provider_name: "ORCID", status: "available" })
+      path === "/oauth/link/confirm"
+        ? Response.json({ id: 2 }, { status: 201 })
         : new Response(null, { status: 404 })
     )
     const { state } = await owner.inRequest(() => createHubLink("orcid"))
@@ -215,10 +211,7 @@ describe.skipIf(!databaseUrl)("Hub sessions shared through Postgres", () => {
           }),
         "/hub/auth/link/callback"
       )
-    ).resolves.toBe("pending")
-    await expect(
-      owner.inRequest(() => previewHubLink())
-    ).resolves.toMatchObject({ providerName: "ORCID", status: "available" })
+    ).resolves.toBe("linked")
     const other = await signedInSession(() => new Response(null))
     await expect(
       other.inRequest(

@@ -2,12 +2,15 @@ import { accountLinkWaitMs } from "@/lib/timing"
 import { windowClassBreakpoints } from "@/lib/window-class"
 
 export const accountLinkOutcomes = [
-  "pending",
+  "linked",
+  "verified",
   "retry",
   "cancelled",
   "expired",
   "failed",
   "limited",
+  "linked-to-another-account",
+  "provider-already-linked",
 ] as const
 
 export type AccountLinkOutcome = (typeof accountLinkOutcomes)[number]

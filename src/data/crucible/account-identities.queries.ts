@@ -1,7 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 
 import {
-  getPendingWorkspaceAccountLink,
   getWorkspaceAccountIdentities,
   getWorkspaceUserIdentities,
 } from "./account-identities.functions"
@@ -21,16 +20,6 @@ export function accountIdentitiesQueryOptions(scope: IdentityScope) {
           signal,
         })
       ),
-  })
-}
-
-export function accountPendingLinkQueryOptions(scope: IdentityScope) {
-  return queryOptions({
-    queryKey: crucibleKeys.accountPendingLink(scope),
-    queryFn: async ({ signal }) =>
-      unwrapHubResult(await getPendingWorkspaceAccountLink({ signal })),
-    retry: false,
-    staleTime: Infinity,
   })
 }
 

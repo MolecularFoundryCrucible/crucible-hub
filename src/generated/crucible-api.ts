@@ -169,8 +169,8 @@ export interface paths {
         /**
          * Start Account Link
          * @description Start adding another way to sign in. Returns a one-time address on the API to send the
-         *     person's browser to; the provider asks them to sign in, and the Hub then previews and confirms
-         *     the link with POST /oauth/link/preview and /oauth/link/confirm.
+         *     person's browser to; the provider asks them to sign in, the API's page asks them to confirm, and
+         *     the Hub then writes the link with POST /oauth/link/confirm.
          */
         post: operations["start_account_link_account_identities__provider_key__link_post"];
         delete?: never;
@@ -1928,7 +1928,8 @@ export interface paths {
         put?: never;
         /**
          * Link Confirm
-         * @description Add the login to the account of the person who started the link and is confirming it now.
+         * @description Add the login to the account of the person who started the link and is confirming it now:
+         *     201 when it is added, 200 when it was already on the account and is now verified.
          */
         post: operations["link_confirm_oauth_link_confirm_post"];
         delete?: never;
@@ -1937,20 +1938,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/oauth/link/preview": {
+    "/oauth/link/review": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Link Review Page
+         * @description After the provider: the login, the account it would join, and Add or Cancel.
+         */
+        get: operations["link_review_page_oauth_link_review_get"];
         put?: never;
         /**
-         * Link Preview
-         * @description Name the login a link code would add, for the confirmation page. Changes nothing.
+         * Link Review Answer
+         * @description The person's answer. Add gives the Hub a code, which it confirms with the session that started the link.
          */
-        post: operations["link_preview_oauth_link_preview_post"];
+        post: operations["link_review_answer_oauth_link_review_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4113,6 +4118,13 @@ export interface components {
             /** Decision Token */
             decision_token: string;
         };
+        /** Body_link_review_answer_oauth_link_review_post */
+        Body_link_review_answer_oauth_link_review_post: {
+            /** Decision */
+            decision: string;
+            /** Token */
+            token: string;
+        };
         /** Body_password_link_submitted_oauth_password_link_post */
         Body_password_link_submitted_oauth_password_link_post: {
             /** Confirm */
@@ -5405,23 +5417,6 @@ export interface components {
              * @description The access token of the session confirming the link; it must belong to the person who started it.
              */
             session_token: string;
-        };
-        /** LinkPreviewRead */
-        LinkPreviewRead: {
-            /** Label */
-            label?: string | null;
-            /** Orcid */
-            orcid?: string | null;
-            /** Provider Key */
-            provider_key?: string | null;
-            /** Provider Name */
-            provider_name: string;
-            /**
-             * Status
-             * @description available and linked_to_your_account can be confirmed; linked_to_your_account marks the login verified. The others are refused.
-             * @enum {string}
-             */
-            status: "available" | "linked_to_your_account" | "linked_to_another_account" | "provider_already_linked";
         };
         /**
          * LinkRelationshipType
@@ -12490,6 +12485,14 @@ export interface operations {
                     "application/json": components["schemas"]["IdentityRead"];
                 };
             };
+            /** @description The login was added */
+            201: {
+                headers: {
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes */
             401: {
                 headers: {
@@ -12497,7 +12500,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The preview status that refuses the link: `linked_to_another_account`, `provider_already_linked` */
+            /** @description The status that refuses the link: `linked_to_another_account`, `provider_already_linked` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12522,18 +12525,16 @@ export interface operations {
             };
         };
     };
-    link_preview_oauth_link_preview_post: {
+    link_review_page_oauth_link_review_get: {
         parameters: {
-            query?: never;
+            query: {
+                token: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinkCode"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -12542,15 +12543,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LinkPreviewRead"];
+                    "text/html": string;
                 };
             };
-            /** @description Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes */
-            401: {
+            /** @description Unknown, used or expired link, or another browser */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "text/html": unknown;
+                };
             };
             /** @description Validation Error */
             422: {
@@ -12561,12 +12564,45 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Hub sign-in unavailable */
-            503: {
+        };
+    };
+    link_review_answer_oauth_link_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_link_review_answer_oauth_link_review_post"];
+            };
+        };
+        responses: {
+            /** @description Back to the Hub's link callback with code and state after Add, or with error and state: access_denied after Cancel, or the refusing status */
+            303: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unknown, used or expired link, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

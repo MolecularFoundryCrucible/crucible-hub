@@ -2,11 +2,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
-import {
-  cancelHubLink,
-  confirmHubLink,
-  previewHubLink,
-} from "@/server/crucible/hub-link.server"
+import { cancelHubLink } from "@/server/crucible/hub-link.server"
 import { safeCrucibleCall } from "@/server/crucible/safe-call.server"
 
 import {
@@ -101,24 +97,6 @@ export const startWorkspaceAccountLinkFn = createServerFn({ method: "POST" })
         data.popup === true,
         context.requestSignal
       )
-    )
-  })
-
-export const getPendingWorkspaceAccountLink = createServerFn({ method: "GET" })
-  .middleware([queryCancellationMiddleware])
-  .handler(async ({ context }) => {
-    setResponseHeader("Cache-Control", "no-store")
-    return safeCrucibleCall(context.correlationId, () =>
-      previewHubLink(context.requestSignal)
-    )
-  })
-
-export const confirmWorkspaceAccountLinkFn = createServerFn({ method: "POST" })
-  .middleware([queryCancellationMiddleware])
-  .handler(async ({ context }) => {
-    setResponseHeader("Cache-Control", "no-store")
-    return safeCrucibleCall(context.correlationId, () =>
-      confirmHubLink(context.requestSignal)
     )
   })
 

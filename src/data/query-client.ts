@@ -19,7 +19,6 @@ const dehydratedQueryFamilies = new Set([
 const undehydratedSubfamilies = new Set([
   "api-keys",
   "auth-events",
-  "pending-link",
   "sessions",
   "thumbnail-previews",
   "thumbnails",
