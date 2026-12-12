@@ -20,9 +20,6 @@ import {
 } from "./account-link-popup"
 import type { AccountLinkOutcome } from "./account-link-popup"
 import {
-  cancelWorkspaceAccountLinkFn,
-  confirmWorkspaceAccountLinkFn,
-  getPendingWorkspaceAccountLink,
   getWorkspaceAccountIdentities,
   getWorkspaceUserIdentities,
   startWorkspaceAccountLinkFn,
@@ -32,6 +29,7 @@ import {
   issueWorkspaceUserPasswordLinkFn,
   setWorkspaceAccountPasswordFn,
 } from "@/data/crucible/passwords.functions"
+import { notifySuccess } from "@/components/crucible/notifications"
 import { WorkspaceProvider } from "@/components/crucible/workspace-provider"
 import { allFeaturesEnabled } from "@/data/crucible/features"
 import { identityScope } from "@/data/crucible/query-keys"
@@ -40,8 +38,6 @@ import type { WorkspaceAccountIdentity } from "@/data/crucible/workspace-source"
 
 vi.mock("@/data/crucible/account-identities.functions", () => ({
   cancelWorkspaceAccountLinkFn: vi.fn(async () => ({ status: "ok" })),
-  confirmWorkspaceAccountLinkFn: vi.fn(),
-  getPendingWorkspaceAccountLink: vi.fn(),
   getWorkspaceAccountIdentities: vi.fn(),
   getWorkspaceUserIdentities: vi.fn(),
   removeWorkspaceAccountIdentityFn: vi.fn(),
@@ -265,9 +261,9 @@ describe("AccountSignInMethodsCard", () => {
     ).toBeTruthy()
     const channel = new BroadcastChannel(accountLinkChannel)
     channel.postMessage({ attempt: "other-tab", outcome: "failed" })
-    expect(postAccountLinkOutcome("pending")).toBe(true)
+    expect(postAccountLinkOutcome("linked")).toBe(true)
     channel.close()
-    await waitFor(() => expect(onLinkOutcome).toHaveBeenCalledWith("pending"))
+    await waitFor(() => expect(onLinkOutcome).toHaveBeenCalledWith("linked"))
     expect(onLinkOutcome).toHaveBeenCalledTimes(1)
     expect(vi.mocked(startWorkspaceAccountLinkFn)).not.toHaveBeenCalled()
     open.mockRestore()
@@ -286,70 +282,17 @@ describe("AccountSignInMethodsCard", () => {
     ).toBeTruthy()
   })
 
-  it("hides itself and drops a returning link while the API has sign-in methods turned off", async () => {
-    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(
-      failure("conflict", "identity_lookup_off") as never
-    )
-    const { onLinkOutcomeHandled } = renderCard("pending")
-
-    await waitFor(() =>
-      expect(vi.mocked(getWorkspaceAccountIdentities)).toHaveBeenCalled()
-    )
-    await waitFor(() =>
-      expect(screen.queryByText("Sign-in methods")).toBeNull()
-    )
-    await waitFor(() => expect(onLinkOutcomeHandled).toHaveBeenCalled())
-    expect(vi.mocked(cancelWorkspaceAccountLinkFn)).toHaveBeenCalled()
-  })
-
-  it("confirms an available login and returns to the list", async () => {
-    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))
-    vi.mocked(getPendingWorkspaceAccountLink).mockResolvedValue(
-      ok({
-        label: "a.chen@lab.example",
-        orcid: null,
-        providerName: "Berkeley Lab",
-        status: "available",
-      }) as never
-    )
-    vi.mocked(confirmWorkspaceAccountLinkFn).mockResolvedValue(ok(undefined))
-    const { onLinkOutcomeHandled } = renderCard("pending")
-
-    expect(
-      await screen.findByText(
-        "Add Berkeley Lab (a.chen@lab.example) as a way to sign in to your Crucible account?"
-      )
-    ).toBeTruthy()
-    fireEvent.click(screen.getByRole("button", { name: "Add sign-in method" }))
-    await waitFor(() => expect(onLinkOutcomeHandled).toHaveBeenCalled())
-    expect(vi.mocked(confirmWorkspaceAccountLinkFn)).toHaveBeenCalledTimes(1)
-  })
-
   it.each([
-    ["linked_elsewhere", /already belongs to another Crucible account/],
-    ["unknown", /can't be added to your account/],
-  ] as const)(
-    "explains a %s login without offering to confirm",
-    async (status, message) => {
-      vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(
-        ok([orcidLogin])
-      )
-      vi.mocked(getPendingWorkspaceAccountLink).mockResolvedValue(
-        ok({
-          label: null,
-          orcid: "0000-0002-1825-0097",
-          providerName: "ORCID",
-          status,
-        })
-      )
-      renderCard("pending")
+    ["linked", "Sign-in method added"],
+    ["verified", "Sign-in method verified"],
+  ] as const)("announces a %s login", async (outcome, message) => {
+    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))
+    const { onLinkOutcomeHandled } = renderCard(outcome)
 
-      expect(await screen.findByText(message)).toBeTruthy()
-      expect(
-        screen.queryByRole("button", { name: "Add sign-in method" })
-      ).toBeNull()
-    }
-  )
+    await waitFor(() => expect(onLinkOutcomeHandled).toHaveBeenCalled())
+    expect(vi.mocked(notifySuccess)).toHaveBeenCalledWith(message)
+    expect(screen.queryByRole("alert")).toBeNull()
+  })
 
   it("reports a link that did not finish and clears the outcome", async () => {
     vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(ok([orcidLogin]))

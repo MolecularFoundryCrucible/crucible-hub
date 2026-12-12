@@ -44,15 +44,6 @@ import {
 } from "@/components/crucible/security-section"
 import { Button } from "@/components/ui/button"
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -70,19 +61,16 @@ import {
 } from "@/components/ui/table"
 import {
   cancelWorkspaceAccountLinkFn,
-  confirmWorkspaceAccountLinkFn,
   removeWorkspaceAccountIdentityFn,
   removeWorkspaceUserIdentityFn,
   startWorkspaceAccountLinkFn,
 } from "@/data/crucible/account-identities.functions"
 import {
   accountIdentitiesQueryOptions,
-  accountPendingLinkQueryOptions,
   signInMethodsQueryOptions,
   userIdentitiesQueryOptions,
 } from "@/data/crucible/account-identities.queries"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
-import type { HubConflictCode } from "@/data/crucible/errors"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { crucibleKeys } from "@/data/crucible/query-keys"
 import {
@@ -112,7 +100,7 @@ function hasPasswordFrom(signInMethods: readonly string[] | null | undefined) {
 }
 
 const linkOutcomeMessages: Record<
-  Exclude<AccountLinkOutcome, "pending">,
+  Exclude<AccountLinkOutcome, "linked" | "verified">,
   string
 > = {
   retry:
@@ -122,18 +110,10 @@ const linkOutcomeMessages: Record<
   failed: "The sign-in method could not be added. Try again.",
   limited:
     "You've started too many sign-in links. Try again in about 10 minutes.",
-}
-
-const refusals: Partial<Record<HubConflictCode | "unknown", string>> = {
-  linked_elsewhere:
-    "This login already belongs to another Crucible account, so it can't be added to yours.",
-  second_orcid:
-    "Your account already has an ORCID, and an account can have only one.",
-  orcid_of_another:
-    "This ORCID is the ID of another Crucible account, so it can't be added to yours. If both accounts are yours, ask an administrator.",
-  link_expired:
-    "This request expired or was already used. Add the sign-in method again.",
-  unknown: "This login can't be added to your account.",
+  "linked-to-another-account":
+    "This login already belongs to another Crucible account, so it can't be added to yours. If both accounts are yours, ask an administrator.",
+  "provider-already-linked":
+    "Your account already has a login from this provider. Remove it before adding a different one.",
 }
 
 function conflictCode(error: unknown) {
@@ -183,6 +163,7 @@ export function AccountSignInMethodsSection({
   const identities = useQuery(accountIdentitiesQueryOptions(scope))
   const methods = useQuery(signInMethodsQueryOptions(scope))
   const account = useQuery(accountQueryOptions(scope)).data
+  const queryClient = useQueryClient()
   const announced = useRef(false)
   const [linkFailure, setLinkFailure] = useState<string>()
   const [settingPassword, setSettingPassword] = useState(false)
@@ -191,20 +172,22 @@ export function AccountSignInMethodsSection({
 
   useEffect(() => {
     if (!linkOutcome) announced.current = false
-    if (!linkOutcome || linkOutcome === "pending" || announced.current) return
+    if (!linkOutcome || announced.current) return
     announced.current = true
-    setLinkFailure(linkOutcomeMessages[linkOutcome])
+    if (linkOutcome === "linked" || linkOutcome === "verified") {
+      notifySuccess(
+        linkOutcome === "linked"
+          ? "Sign-in method added"
+          : "Sign-in method verified"
+      )
+      void queryClient.invalidateQueries({
+        queryKey: accountIdentitiesQueryOptions(scope).queryKey,
+      })
+    } else {
+      setLinkFailure(linkOutcomeMessages[linkOutcome])
+    }
     onLinkOutcomeHandled()
-  }, [linkOutcome, onLinkOutcomeHandled])
-
-  const lookupOff = conflictCode(identities.error) === "identity_lookup_off"
-  useEffect(() => {
-    if (!lookupOff || linkOutcome !== "pending") return
-    void cancelWorkspaceAccountLinkFn().catch(() => undefined)
-    onLinkOutcomeHandled()
-  }, [linkOutcome, lookupOff, onLinkOutcomeHandled])
-
-  if (lookupOff) return null
+  }, [linkOutcome, onLinkOutcomeHandled, queryClient, scope])
 
   const list = identities.data ?? []
   const addable = identities.data
@@ -285,9 +268,6 @@ export function AccountSignInMethodsSection({
         />
       )}
     >
-      {linkOutcome === "pending" ? (
-        <PendingLinkDialog onDone={onLinkOutcomeHandled} scope={scope} />
-      ) : null}
       <SetPasswordDialog
         hasPassword={hasPassword}
         key={String(hasPassword)}
@@ -333,7 +313,6 @@ export function PersonSignInMethodsSection({
   const link = useIssuePasswordLink(scope, userId)
   const [removingPassword, setRemovingPassword] = useState(false)
   const passwordsEnabled = useFeatureEnabled("passwords")
-  if (conflictCode(identities.error) === "identity_lookup_off") return null
   const hasPassword = hasPasswordFrom(password?.signInMethods)
   const count = (identities.data?.length ?? 0) + (hasPassword ? 1 : 0)
   const own = userId === scope[2]
@@ -660,15 +639,17 @@ function RemoveSignInMethodAction({
       setError(
         conflictCode(cause) === "last_sign_in_method"
           ? copy.last
-          : hubActionError(
-              cause,
-              "The sign-in method could not be removed.",
-              "Removing a sign-in method needs a recent sign-in.",
-              () => {
-                setError(undefined)
-                mutation.mutate()
-              }
-            )
+          : conflictCode(cause) === "last_step_up_method"
+            ? "This is your only sign-in method that can confirm a recent sign-in, so it can't be removed."
+            : hubActionError(
+                cause,
+                "The sign-in method could not be removed.",
+                "Removing a sign-in method needs a recent sign-in.",
+                () => {
+                  setError(undefined)
+                  mutation.mutate()
+                }
+              )
       ),
     onSuccess: () => {
       setConfirming(false)
@@ -744,12 +725,6 @@ function AddSignInMethodMenu({
     channel.onmessage = (event: MessageEvent) => {
       if (!isAccountLinkMessage(event.data, waiting.attempt)) return
       setWaiting(undefined)
-      queryClient.removeQueries({
-        queryKey: accountPendingLinkQueryOptions(scope).queryKey,
-      })
-      void queryClient.invalidateQueries({
-        queryKey: accountIdentitiesQueryOptions(scope).queryKey,
-      })
       onLinkOutcome(event.data.outcome)
     }
     const expiry = window.setTimeout(
@@ -848,100 +823,5 @@ function AddSignInMethodMenu({
         <InlineError className="max-w-xs text-right">{error}</InlineError>
       ) : null}
     </div>
-  )
-}
-
-function PendingLinkDialog({
-  onDone,
-  scope,
-}: {
-  onDone: () => void
-  scope: IdentityScope
-}) {
-  const queryClient = useQueryClient()
-  const preview = useQuery(accountPendingLinkQueryOptions(scope))
-  const [open, setOpen] = useState(true)
-  const [refusal, setRefusal] = useState<string>()
-
-  function close(cancel: boolean) {
-    setOpen(false)
-    if (cancel) void cancelWorkspaceAccountLinkFn().catch(() => undefined)
-    queryClient.removeQueries({
-      queryKey: accountPendingLinkQueryOptions(scope).queryKey,
-    })
-    onDone()
-  }
-
-  const confirm = useMutation({
-    mutationFn: async () =>
-      unwrapHubResult(await confirmWorkspaceAccountLinkFn()),
-    onError: (cause) => {
-      const code = conflictCode(cause)
-      setRefusal(
-        (code && refusals[code]) ??
-          hubErrorMessage(cause, "The sign-in method could not be added.")
-      )
-    },
-    onSuccess: () => {
-      notifySuccess("Sign-in method added")
-      void queryClient.invalidateQueries({
-        queryKey: accountIdentitiesQueryOptions(scope).queryKey,
-      })
-      close(false)
-    },
-  })
-
-  if (preview.isPending) return null
-  const data = preview.data
-  const loadRefusal = preview.isError
-    ? ((conflictCode(preview.error) &&
-        refusals[conflictCode(preview.error)!]) ??
-      hubErrorMessage(preview.error, "The sign-in method could not be added."))
-    : !data
-      ? refusals.link_expired
-      : data.status === "available" || data.status === "already_yours"
-        ? undefined
-        : refusals[data.status]
-  const message = refusal ?? loadRefusal
-
-  if (message || !data) {
-    return (
-      <Dialog onOpenChange={(next) => !next && close(true)} open={open}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Sign-in method not added</DialogTitle>
-            <DialogDescription>{message}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>
-              Close
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    )
-  }
-
-  const name = identityName(data)
-  const alreadyYours = data.status === "already_yours"
-  return (
-    <ConfirmationDialog
-      confirmLabel={alreadyYours ? "Mark as verified" : "Add sign-in method"}
-      description={
-        alreadyYours
-          ? `${name} is already one of your sign-in methods. Confirm to mark it verified.`
-          : `Add ${name} as a way to sign in to your Crucible account?`
-      }
-      onConfirm={() => confirm.mutate()}
-      onOpenChange={(next) => {
-        if (!next) close(true)
-      }}
-      open={open}
-      pending={confirm.isPending}
-      pendingLabel={alreadyYours ? "Marking as verified" : "Adding"}
-      title={alreadyYours ? "Mark this login verified?" : "Add sign-in method?"}
-    >
-      {data.orcid ? <OrcidValue orcid={data.orcid} verified /> : null}
-    </ConfirmationDialog>
   )
 }

@@ -2,13 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { beginHubLogin, finishHubLogin } from "./hub-auth.server"
 import {
-  confirmHubLink,
   createHubLink,
   finishHubLinkCallback,
   hubLinkOpenedInPopup,
-  previewHubLink,
 } from "./hub-link.server"
-import { CrucibleResponseError } from "./request-error.server"
 import { oauthTokenAnswer } from "@/test/oauth"
 import { startRequestScope } from "@/test/start-request"
 
@@ -71,6 +68,17 @@ async function startLink(session: string) {
   return inSession(session, () => createHubLink("orcid"))
 }
 
+function answerLink(session: string, state: string) {
+  return inSession(session, () =>
+    finishHubLinkCallback({
+      code: "link-code",
+      error: null,
+      iss: "https://api.example.test",
+      state,
+    })
+  )
+}
+
 function stubApi(respond: (path: string, body: unknown) => Response) {
   const calls: { path: string; body: unknown; authorization: string }[] = []
   vi.stubGlobal(
@@ -122,43 +130,20 @@ describe("linking another way to sign in", () => {
     await expect(inSession(session, hubLinkOpenedInPopup)).resolves.toBe(true)
   })
 
-  it("keeps the code on the server and previews it with the session token", async () => {
+  it("confirms the code with the session token and forgets the link", async () => {
     const session = await signIn()
     const { state } = await startLink(session)
-    await expect(
-      inSession(session, () =>
-        finishHubLinkCallback({
-          code: "link-code",
-          error: null,
-          iss: "https://api.example.test",
-          state,
-        })
-      )
-    ).resolves.toBe("pending")
-
-    const calls = stubApi(() =>
-      Response.json({
-        label: null,
-        orcid: "0000-0002-1825-0097",
-        provider_key: "orcid",
-        provider_name: "ORCID",
-        status: "available",
-      })
-    )
-    await expect(inSession(session, () => previewHubLink())).resolves.toEqual({
-      label: null,
-      orcid: "0000-0002-1825-0097",
-      providerName: "ORCID",
-      status: "available",
-    })
+    const calls = stubApi(() => Response.json({ id: 2 }, { status: 201 }))
+    await expect(answerLink(session, state)).resolves.toBe("linked")
     expect(calls).toHaveLength(1)
-    expect(calls[0]?.path).toBe("/oauth/link/preview")
+    expect(calls[0]?.path).toBe("/oauth/link/confirm")
     expect(calls[0]?.authorization).toMatch(/^Basic /)
     expect(calls[0]?.body).toMatchObject({
       code: "link-code",
       redirect_uri: "http://127.0.0.1:3000/hub/auth/link/callback",
       session_token: "access-1",
     })
+    await expect(answerLink(session, state)).resolves.toBe("expired")
   })
 
   it("refuses a callback for another session", async () => {
@@ -200,7 +185,6 @@ describe("linking another way to sign in", () => {
         })
       )
     ).resolves.toBe("failed")
-    await expect(inSession(session, () => previewHubLink())).resolves.toBeNull()
   })
 
   it.each([["https://evil.example.test"], [null]])(
@@ -226,7 +210,10 @@ describe("linking another way to sign in", () => {
     }
   )
 
-  it.each([["access_denied", "cancelled"]] as const)(
+  it.each([
+    ["access_denied", "cancelled"],
+    ["provider_already_linked", "provider-already-linked"],
+  ] as const)(
     "ends the link when the provider returns %s",
     async (error, outcome) => {
       const session = await signIn()
@@ -270,106 +257,25 @@ describe("linking another way to sign in", () => {
     ).resolves.toBe("expired")
   })
 
-  it("confirms once and then forgets the link", async () => {
-    const session = await signIn()
-    const { state } = await startLink(session)
-    await inSession(session, () =>
-      finishHubLinkCallback({
-        code: "link-code",
-        error: null,
-        iss: "https://api.example.test",
-        state,
-      })
-    )
-    const calls = stubApi(() => Response.json({ id: 2 }))
-    await inSession(session, () => confirmHubLink())
-    expect(calls.map((call) => call.path)).toEqual(["/oauth/link/confirm"])
-    await expect(inSession(session, () => previewHubLink())).resolves.toBeNull()
-  })
-
   it.each([
-    [401, undefined, "link_expired"],
-    [409, { detail: { code: "linked_elsewhere" } }, "linked_elsewhere"],
-  ])(
-    "reports a refused confirmation (%i) and forgets the link",
-    async (status, body, code) => {
+    [200, undefined, "verified"],
+    [401, undefined, "expired"],
+    [
+      409,
+      { detail: { code: "linked_to_another_account" } },
+      "linked-to-another-account",
+    ],
+  ] as const)(
+    "reports a confirmation answered %i as %s",
+    async (status, body, outcome) => {
       const session = await signIn()
       const { state } = await startLink(session)
-      await inSession(session, () =>
-        finishHubLinkCallback({
-          code: "link-code",
-          error: null,
-          iss: "https://api.example.test",
-          state,
-        })
-      )
       stubApi(() =>
-        body ? Response.json(body, { status }) : new Response(null, { status })
+        body ? Response.json(body, { status }) : Response.json({}, { status })
       )
-      const failure: unknown = await inSession(session, () =>
-        confirmHubLink()
-      ).catch((error: unknown) => error)
-      expect(failure).toBeInstanceOf(CrucibleResponseError)
-      expect((failure as CrucibleResponseError).conflictCode).toBe(code)
-      await expect(
-        inSession(session, () => previewHubLink())
-      ).resolves.toBeNull()
+      await expect(answerLink(session, state)).resolves.toBe(outcome)
+      const next = await startLink(session)
+      expect(next.state).toBeTruthy()
     }
   )
-
-  it("does not sign the person out when the link code is rejected", async () => {
-    const session = await signIn()
-    const { state } = await startLink(session)
-    await inSession(session, () =>
-      finishHubLinkCallback({
-        code: "link-code",
-        error: null,
-        iss: "https://api.example.test",
-        state,
-      })
-    )
-    stubApi(() => new Response(null, { status: 401 }))
-    await inSession(session, () => confirmHubLink()).catch(() => undefined)
-    const next = await startLink(session)
-    expect(next.state).toBeTruthy()
-  })
-
-  it("keeps the pending link when the API asks for a fresh sign-in", async () => {
-    const session = await signIn()
-    const { state } = await startLink(session)
-    await inSession(session, () =>
-      finishHubLinkCallback({
-        code: "link-code",
-        error: null,
-        iss: "https://api.example.test",
-        state,
-      })
-    )
-    stubApi(
-      () =>
-        new Response(null, {
-          status: 401,
-          headers: {
-            "WWW-Authenticate":
-              'Bearer error="insufficient_user_authentication"',
-          },
-        })
-    )
-    const failure: unknown = await inSession(session, () =>
-      confirmHubLink()
-    ).catch((error: unknown) => error)
-    expect(failure).toMatchObject({ reauthenticationRequired: true })
-    stubApi(() =>
-      Response.json({
-        label: null,
-        orcid: "0000-0002-1825-0097",
-        provider_key: "orcid",
-        provider_name: "ORCID",
-        status: "available",
-      })
-    )
-    await expect(
-      inSession(session, () => previewHubLink())
-    ).resolves.not.toBeNull()
-  })
 })

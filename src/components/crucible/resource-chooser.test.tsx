@@ -134,9 +134,7 @@ describe("ResourceChooser", () => {
     fireEvent.click(input)
 
     expect(
-      await screen.findByText(
-        "Available instruments (enter at least 3 characters to search all)"
-      )
+      await screen.findByText("Available instruments (type to search all)")
     ).toBeTruthy()
     expect(await screen.findByText("Synchrotron beamline")).toBeTruthy()
 

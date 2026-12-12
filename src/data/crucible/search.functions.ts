@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 
+import { searchMinQueryLength } from "@/lib/search"
 import { safeCrucibleCall } from "@/server/crucible/safe-call.server"
 
 import { fixtureScenarioSchema } from "./fixture-scenarios"
@@ -42,7 +43,7 @@ export const getWorkspaceMetadataSearch = createServerFn({ method: "GET" })
     z.object({
       affiliation: z.enum(["member", "owner"]).optional(),
       limit: z.number().int().min(1).max(50),
-      query: z.string().trim().min(3).max(200),
+      query: z.string().trim().min(searchMinQueryLength).max(200),
       scenario: fixtureScenarioSchema.optional(),
     })
   )

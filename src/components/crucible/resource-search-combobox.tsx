@@ -153,7 +153,7 @@ export function ResourceComboboxContent({
       className={filter ? "sm:w-max sm:max-w-md" : "sm:min-w-md"}
     >
       {!allowBrowse && normalizedQuery.length < searchMinQueryLength ? (
-        <ComboboxStatus>Enter at least 3 characters.</ComboboxStatus>
+        <ComboboxStatus>Type to search {labels.plural}.</ComboboxStatus>
       ) : isBrowseMode && normalizedQuery.length === 0 ? (
         browse.isPending ? (
           <ComboboxStatus role="status">
@@ -169,8 +169,7 @@ export function ResourceComboboxContent({
           <>
             {filter ? null : (
               <ComboboxStatus className="border-b text-supporting">
-                Available {labels.plural} (enter at least 3 characters to search
-                all)
+                Available {labels.plural} (type to search all)
               </ComboboxStatus>
             )}
             <ComboboxList aria-label={`${labels.singular} search results`}>
@@ -182,7 +181,7 @@ export function ResourceComboboxContent({
             </ComboboxList>
             {filter ? (
               <ComboboxStatus className="border-t text-supporting">
-                Type 3 or more characters to search all {labels.plural}.
+                Type to search all {labels.plural}.
               </ComboboxStatus>
             ) : null}
           </>
@@ -190,8 +189,7 @@ export function ResourceComboboxContent({
       ) : isBrowseMode && normalizedQuery.length > 0 ? (
         items.length === 0 ? (
           <ComboboxStatus>
-            No available {labels.plural} matched. Enter at least 3 characters to
-            search all.
+            No available {labels.plural} matched. Keep typing to search all.
           </ComboboxStatus>
         ) : (
           <>
@@ -203,7 +201,7 @@ export function ResourceComboboxContent({
               )}
             </ComboboxList>
             <ComboboxStatus className="border-t text-supporting">
-              Enter at least 3 characters to search all {labels.plural}.
+              Keep typing to search all {labels.plural}.
             </ComboboxStatus>
           </>
         )

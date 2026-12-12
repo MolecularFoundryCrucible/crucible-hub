@@ -186,7 +186,7 @@ describe("workspace user source", () => {
           email: "ada@example.invalid",
           first_name: "Ada",
           last_name: "Lovelace",
-          unique_id: null,
+          orcid: null,
           username: "ada",
         },
       })

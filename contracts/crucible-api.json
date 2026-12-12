@@ -1218,6 +1218,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "logo_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's icon: an https address or a data:image/ URI",
+            "title": "Logo Uri"
+          },
           "registration_url": {
             "anyOf": [
               {
@@ -1377,6 +1389,27 @@
           "decision"
         ],
         "title": "Body_device_decided_oauth_device_approve_post",
+        "type": "object"
+      },
+      "Body_link_review_answer_oauth_link_review_post": {
+        "properties": {
+          "decision": {
+            "pattern": "^(add|cancel)$",
+            "title": "Decision",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "decision"
+        ],
+        "title": "Body_link_review_answer_oauth_link_review_post",
         "type": "object"
       },
       "Body_password_link_submitted_oauth_password_link_post": {
@@ -1544,6 +1577,45 @@
           }
         },
         "title": "Body_resolve_users_users_resolve_post",
+        "type": "object"
+      },
+      "Body_review_profile_submit_oauth_review_profile_post": {
+        "properties": {
+          "decision": {
+            "pattern": "^(create|cancel)$",
+            "title": "Decision",
+            "type": "string"
+          },
+          "first_name": {
+            "default": "",
+            "maxLength": 100,
+            "title": "First Name",
+            "type": "string"
+          },
+          "last_name": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Last Name",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          },
+          "username": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "decision"
+        ],
+        "title": "Body_review_profile_submit_oauth_review_profile_post",
         "type": "object"
       },
       "BuildInfoResponse": {
@@ -5079,65 +5151,6 @@
         "title": "LinkCode",
         "type": "object"
       },
-      "LinkPreviewRead": {
-        "properties": {
-          "label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Label"
-          },
-          "orcid": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Orcid"
-          },
-          "provider_key": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provider Key"
-          },
-          "provider_name": {
-            "title": "Provider Name",
-            "type": "string"
-          },
-          "status": {
-            "description": "available and already_yours can be confirmed; already_yours marks the login verified. The others are refused.",
-            "enum": [
-              "available",
-              "already_yours",
-              "linked_elsewhere",
-              "second_orcid",
-              "orcid_of_another"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "provider_name",
-          "status"
-        ],
-        "title": "LinkPreviewRead",
-        "type": "object"
-      },
       "LinkRelationshipType": {
         "enum": [
           "is_derived_from",
@@ -6633,11 +6646,11 @@
         "title": "PaginatedResponse[Union[UserRead, UserPublicRead]]",
         "type": "object"
       },
-      "PaginatedResponse_UserPublicRead_": {
+      "PaginatedResponse_UserSearchResult_": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/UserPublicRead"
+              "$ref": "#/components/schemas/UserSearchResult"
             },
             "title": "Items",
             "type": "array"
@@ -6684,7 +6697,7 @@
           "limit",
           "items"
         ],
-        "title": "PaginatedResponse[UserPublicRead]",
+        "title": "PaginatedResponse[UserSearchResult]",
         "type": "object"
       },
       "PasswordChange": {
@@ -9501,7 +9514,7 @@
             "title": "Last Name",
             "type": "string"
           },
-          "unique_id": {
+          "orcid": {
             "anyOf": [
               {
                 "type": "string"
@@ -9510,8 +9523,8 @@
                 "type": "null"
               }
             ],
-            "description": "Human ORCID. When omitted, the server assigns an MFID.",
-            "title": "Unique Id"
+            "description": "The person's ORCID, linked as their ORCID login. The server assigns every new user an MFID as `unique_id`; `unique_id` is accepted here as an older name for this field.",
+            "title": "Orcid"
           },
           "username": {
             "title": "Username",
@@ -9794,6 +9807,92 @@
         ],
         "title": "UserSearchField",
         "type": "string"
+      },
+      "UserSearchResult": {
+        "properties": {
+          "disabled_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an administrator switched this account off. Only administrators in elevated mode find disabled accounts.",
+            "title": "Disabled At"
+          },
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "is_service_account": {
+            "default": false,
+            "title": "Is Service Account",
+            "type": "boolean"
+          },
+          "last_name": {
+            "title": "Last Name",
+            "type": "string"
+          },
+          "orcid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The person's linked ORCID, when they have one.",
+            "title": "Orcid"
+          },
+          "orcid_verified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Whether the ORCID was confirmed by signing in with it; null without an ORCID.",
+            "title": "Orcid Verified"
+          },
+          "unique_id": {
+            "title": "Unique Id",
+            "type": "string"
+          },
+          "user_capabilities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserCapabilities"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "unique_id",
+          "first_name",
+          "last_name"
+        ],
+        "title": "UserSearchResult",
+        "type": "object"
       },
       "UserSort": {
         "enum": [
@@ -10294,7 +10393,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.3.0"
+    "version": "4.3.2"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -10932,7 +11031,7 @@
     },
     "/account/identities/{identity_id}": {
       "delete": {
-        "description": "Remove one of your ways to sign in. Your other sessions end; this one stays. Your last\nway to sign in cannot be removed. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
+        "description": "Remove one of your ways to sign in. Your other sessions end; this one stays. Your last\nway to sign in cannot be removed, nor your last login that can confirm a recent sign-in. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
         "operationId": "unlink_account_identity_account_identities__identity_id__delete",
         "parameters": [
           {
@@ -10991,7 +11090,7 @@
             "description": "Not one of your logins"
           },
           "409": {
-            "description": "`last_sign_in_method`, or `identity_lookup_off`"
+            "description": "`last_sign_in_method`, or `last_step_up_method` for your last login that can confirm a recent sign-in"
           },
           "422": {
             "content": {
@@ -11017,7 +11116,7 @@
     },
     "/account/identities/{provider_key}/link": {
       "post": {
-        "description": "Start adding another way to sign in. Returns a one-time address on the API to send the\nperson's browser to; the provider asks them to sign in, and the Hub then previews and confirms\nthe link with POST /oauth/link/preview and /oauth/link/confirm.",
+        "description": "Start adding another way to sign in. Returns a one-time address on the API to send the\nperson's browser to; the provider asks them to sign in, the API's page asks them to confirm, and\nthe Hub then writes the link with POST /oauth/link/confirm.",
         "operationId": "start_account_link_account_identities__provider_key__link_post",
         "parameters": [
           {
@@ -11092,9 +11191,6 @@
           },
           "403": {
             "description": "`hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code"
-          },
-          "409": {
-            "description": "`identity_lookup_off`"
           },
           "422": {
             "content": {
@@ -12230,7 +12326,7 @@
     },
     "/auth/methods": {
       "get": {
-        "description": "The ways to sign in on this deployment, each a `provider` value for the sign-in routes; empty\nwhen sign-in is off. With passwords on, the last entry is `password`, which carries\n`registration_url` while people can ask for an account.",
+        "description": "The ways to sign in on this deployment from the caller's network, each a `provider` value for the\nsign-in routes; empty when sign-in is off. Methods limited to trusted networks are left out elsewhere.\nWith passwords usable, the last entry is `password`, which carries `registration_url` while people\ncan ask for an account.",
         "operationId": "list_sign_in_methods_auth_methods_get",
         "responses": {
           "200": {
@@ -13940,7 +14036,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -19840,7 +19936,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -23081,7 +23177,7 @@
     },
     "/oauth/link/confirm": {
       "post": {
-        "description": "Add the login to the account of the person who started the link and is confirming it now.",
+        "description": "Add the login to the account of the person who started the link and is confirming it now:\n201 when it is added, 200 when it was already on the account and is now verified.",
         "operationId": "link_confirm_oauth_link_confirm_post",
         "requestBody": {
           "content": {
@@ -23109,11 +23205,19 @@
               }
             }
           },
+          "201": {
+            "description": "The login was added",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
           "401": {
             "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
           },
           "409": {
-            "description": "`identity_lookup_off`, or the preview status that refuses the link: `linked_elsewhere`, `second_orcid`, `orcid_of_another`"
+            "description": "The status that refuses the link: `linked_to_another_account`, `provider_already_linked`"
           },
           "422": {
             "content": {
@@ -23140,26 +23244,29 @@
         ]
       }
     },
-    "/oauth/link/preview": {
-      "post": {
-        "description": "Name the login a link code would add, for the confirmation page. Changes nothing.",
-        "operationId": "link_preview_oauth_link_preview_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LinkCode"
-              }
+    "/oauth/link/review": {
+      "get": {
+        "description": "After the provider: the login, the account it would join, and Add or Cancel.",
+        "operationId": "link_review_page_oauth_link_review_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Token",
+              "type": "string"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/LinkPreviewRead"
+                  "type": "string"
                 }
               }
             },
@@ -23170,11 +23277,11 @@
               }
             }
           },
-          "401": {
-            "description": "Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes"
-          },
-          "409": {
-            "description": "`identity_lookup_off`: linking waits for the identity lookup setting"
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired link, or another browser"
           },
           "422": {
             "content": {
@@ -23185,17 +23292,48 @@
               }
             },
             "description": "Validation Error"
-          },
-          "503": {
-            "description": "Hub sign-in unavailable"
           }
         },
-        "security": [
-          {
-            "HTTPBasic": []
+        "summary": "Link Review Page",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "The person's answer. Add gives the Hub a code, which it confirms with the session that started the link.",
+        "operationId": "link_review_answer_oauth_link_review_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_link_review_answer_oauth_link_review_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Back to the Hub's link callback with code and state after Add, or with error and state: access_denied after Cancel, or the refusing status"
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired link, or another browser"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
-        ],
-        "summary": "Link Preview",
+        },
+        "summary": "Link Review Answer",
         "tags": [
           "auth"
         ]
@@ -23351,7 +23489,7 @@
             "content": {
               "text/html": {}
             },
-            "description": "The account waits for approval"
+            "description": "The account waits for approval, or passwords cannot be used from this network"
           },
           "404": {
             "description": "Passwords are off"
@@ -23590,6 +23728,115 @@
           }
         },
         "summary": "Registration Submitted",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/oauth/review-profile": {
+      "get": {
+        "description": "After a first sign-in through a provider: the name and username of the account to create.",
+        "operationId": "review_profile_form_oauth_review_profile_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-up, or another browser"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Profile Form",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Create the account and finish the sign-in, or cancel it. Nothing exists until Create.",
+        "operationId": "review_profile_submit_oauth_review_profile_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_review_profile_submit_oauth_review_profile_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Back to the client with code, state and iss, or with error=access_denied after Cancel"
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-up, or another browser"
+          },
+          "403": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "The account was created and waits for approval"
+          },
+          "409": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "The username is taken"
+          },
+          "422": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "A field is not valid"
+          },
+          "503": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Account requests are paused"
+          }
+        },
+        "summary": "Review Profile Submit",
         "tags": [
           "auth"
         ]
@@ -24821,7 +25068,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -25931,13 +26178,14 @@
         "operationId": "search_resource_metadata_v2_resources_metadata_search_get",
         "parameters": [
           {
-            "description": "Full-text search against scientific metadata content.",
+            "description": "Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms.",
             "in": "query",
             "name": "q",
             "required": true,
             "schema": {
-              "description": "Full-text search against scientific metadata content.",
-              "minLength": 3,
+              "description": "Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms.",
+              "maxLength": 200,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -28950,7 +29198,7 @@
             "schema": {
               "description": "Search text. Whitespace is normalized and at most 10 terms are accepted.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -29867,7 +30115,7 @@
               "anyOf": [
                 {
                   "maxLength": 200,
-                  "minLength": 3,
+                  "minLength": 1,
                   "type": "string"
                 },
                 {
@@ -30975,7 +31223,7 @@
     },
     "/users/search": {
       "get": {
-        "description": "Search users by username, first name, or last name, ordered by match quality.\nReturns public profiles only (no email) in the shared paginated envelope.\nMinimum query length: 3 characters. Maximum results: 50.",
+        "description": "Search users by username, first name, or last name, ordered by match quality.\nReturns public profiles only (no email) in the shared paginated envelope.\nDisabled accounts are found only by administrators in elevated mode. Maximum results: 50.",
         "operationId": "search_users_users_search_get",
         "parameters": [
           {
@@ -30986,7 +31234,7 @@
             "schema": {
               "description": "Search term matched against username, first name, and last name. Queries may contain at most 200 characters and 10 terms.",
               "maxLength": 200,
-              "minLength": 3,
+              "minLength": 1,
               "title": "Q",
               "type": "string"
             }
@@ -31045,7 +31293,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponse_UserPublicRead_"
+                  "$ref": "#/components/schemas/PaginatedResponse_UserSearchResult_"
                 }
               }
             },
@@ -32359,7 +32607,7 @@
             "description": "Not one of this person's logins"
           },
           "409": {
-            "description": "`last_sign_in_method`, `service_account`, or `identity_lookup_off`"
+            "description": "`last_sign_in_method` or `service_account`"
           },
           "422": {
             "content": {

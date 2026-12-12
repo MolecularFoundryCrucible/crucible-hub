@@ -4,6 +4,7 @@ import {
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
 import { userActivityFilters } from "@/data/crucible/user-activity"
+import { searchMinQueryLength } from "@/lib/search"
 
 const userSortFieldSchema = z.enum([
   "account",
@@ -24,6 +25,12 @@ export const userSearchSchema = z.object({
   create: z.boolean().optional().catch(undefined),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional().catch(undefined),
-  q: z.string().trim().min(3).max(200).optional().catch(undefined),
+  q: z
+    .string()
+    .trim()
+    .min(searchMinQueryLength)
+    .max(200)
+    .optional()
+    .catch(undefined),
   sort: userSortFieldSchema.optional().catch(undefined),
 })

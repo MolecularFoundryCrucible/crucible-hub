@@ -484,7 +484,10 @@ export async function finishHubLogin(
       throw new Error("The sign-in response came from another server.")
     }
     if (providerError !== null || code === null) {
-      throw new HubSignInRefusedError(providerError ?? "")
+      throw new HubSignInRefusedError(
+        providerError ?? "",
+        transaction.expectedAccount ? null : transaction.returnTo
+      )
     }
     const tokens = await tokenRequest({
       grant_type: "authorization_code",
@@ -552,7 +555,10 @@ export async function finishHubLogin(
       throw new Error("The sign-in response came from another server.")
     }
     if (providerError !== null || code === null) {
-      throw new HubSignInRefusedError(providerError ?? "")
+      throw new HubSignInRefusedError(
+        providerError ?? "",
+        transaction.expectedAccount ? null : transaction.returnTo
+      )
     }
     const tokens = await tokenRequest({
       grant_type: "authorization_code",

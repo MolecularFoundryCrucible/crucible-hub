@@ -60,6 +60,12 @@ export default [
         },
         {
           selector:
+            "BinaryExpression[operator=/^[<>]=?$/][left.property.name='length'][right.type='Literal'][right.value!=0]:matches([left.object.name=/[qQ]uery$/], [left.object.callee.object.property.name='query']), Property[key.name=/^(q|query)$/] CallExpression[callee.property.name='min'][arguments.0.type='Literal']",
+          message:
+            "Search queries share one minimum length; use searchMinQueryLength from @/lib/search.",
+        },
+        {
+          selector:
             "JSXAttribute[name.name='viewTransition'], Property[key.name=/^(defaultViewTransition|viewTransition)$/]",
           message:
             "Navigation is instant; use withViewTransition only for in-page changes.",

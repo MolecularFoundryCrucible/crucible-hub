@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
+import { searchMinQueryLength } from "@/lib/search"
 
 import { usernameSchema } from "./slugs"
 import { userActivityFilters } from "./user-activity"
@@ -34,7 +35,7 @@ const serviceAccountListInputSchema = z
     direction: z.enum(["asc", "desc"]).optional(),
     includeTotal: z.boolean().optional(),
     limit: z.number().int().min(1).max(1000),
-    query: z.string().trim().min(1).max(200).optional(),
+    query: z.string().trim().min(searchMinQueryLength).max(200).optional(),
     scenario: fixtureScenarioSchema.optional(),
     sort: z.enum(["username", "unique_id", "last_active"]).optional(),
   })

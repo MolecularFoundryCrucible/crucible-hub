@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { searchMinQueryLength } from "@/lib/search"
 import {
   collectionCursorSchema,
   sortDirectionSchema,
@@ -27,6 +28,12 @@ export const serviceAccountSearchSchema = z.object({
   create: z.boolean().optional().catch(undefined),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional().catch(undefined),
-  q: z.string().trim().min(1).max(200).optional().catch(undefined),
+  q: z
+    .string()
+    .trim()
+    .min(searchMinQueryLength)
+    .max(200)
+    .optional()
+    .catch(undefined),
   sort: serviceAccountSortFieldSchema.optional().catch(undefined),
 })

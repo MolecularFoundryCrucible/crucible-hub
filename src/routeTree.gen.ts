@@ -21,7 +21,6 @@ import { Route as AppDeletionRequestsRouteImport } from './routes/_app.deletion-
 import { Route as AppJoinRequestsRouteImport } from './routes/_app.join-requests'
 import { Route as AppPreferencesRouteImport } from './routes/_app.preferences'
 import { Route as AppSearchRouteImport } from './routes/_app.search'
-import { Route as AccountSetupRouteImport } from './routes/account.setup'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthErrorRouteImport } from './routes/auth.error'
 import { Route as AuthLoginRouteImport } from './routes/auth.login'
@@ -144,11 +143,6 @@ const AppSearchRoute = AppSearchRouteImport.update({
   id: '/search',
   path: '/search',
   getParentRoute: () => AppRoute,
-} as any)
-const AccountSetupRoute = AccountSetupRouteImport.update({
-  id: '/account/setup',
-  path: '/account/setup',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
   id: '/auth/callback',
@@ -506,7 +500,6 @@ export interface FileRoutesByFullPath {
   '/join-requests': typeof AppJoinRequestsRoute
   '/preferences': typeof AppPreferencesRouteWithChildren
   '/search': typeof AppSearchRoute
-  '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/error': typeof AuthErrorRoute
   '/auth/login': typeof AuthLoginRoute
@@ -580,7 +573,6 @@ export interface FileRoutesByTo {
   '/deletion-requests': typeof AppDeletionRequestsRoute
   '/join-requests': typeof AppJoinRequestsRoute
   '/search': typeof AppSearchRoute
-  '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/error': typeof AuthErrorRoute
   '/auth/login': typeof AuthLoginRoute
@@ -651,7 +643,6 @@ export interface FileRoutesById {
   '/_app/join-requests': typeof AppJoinRequestsRoute
   '/_app/preferences': typeof AppPreferencesRouteWithChildren
   '/_app/search': typeof AppSearchRoute
-  '/account/setup': typeof AccountSetupRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/error': typeof AuthErrorRoute
   '/auth/login': typeof AuthLoginRoute
@@ -731,7 +722,6 @@ export interface FileRouteTypes {
     | '/join-requests'
     | '/preferences'
     | '/search'
-    | '/account/setup'
     | '/auth/callback'
     | '/auth/error'
     | '/auth/login'
@@ -805,7 +795,6 @@ export interface FileRouteTypes {
     | '/deletion-requests'
     | '/join-requests'
     | '/search'
-    | '/account/setup'
     | '/auth/callback'
     | '/auth/error'
     | '/auth/login'
@@ -875,7 +864,6 @@ export interface FileRouteTypes {
     | '/_app/join-requests'
     | '/_app/preferences'
     | '/_app/search'
-    | '/account/setup'
     | '/auth/callback'
     | '/auth/error'
     | '/auth/login'
@@ -948,7 +936,6 @@ export interface RootRouteChildren {
   FixtureUploadsRoute: typeof FixtureUploadsRoute
   HealthRoute: typeof HealthRoute
   ReauthenticatedRoute: typeof ReauthenticatedRoute
-  AccountSetupRoute: typeof AccountSetupRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthErrorRoute: typeof AuthErrorRoute
   AuthLoginRoute: typeof AuthLoginRoute
@@ -1046,13 +1033,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/search'
       preLoaderRoute: typeof AppSearchRouteImport
       parentRoute: typeof AppRoute
-    }
-    '/account/setup': {
-      id: '/account/setup'
-      path: '/account/setup'
-      fullPath: '/account/setup'
-      preLoaderRoute: typeof AccountSetupRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
       id: '/auth/callback'
@@ -1757,7 +1737,6 @@ const rootRouteChildren: RootRouteChildren = {
   FixtureUploadsRoute: FixtureUploadsRoute,
   HealthRoute: HealthRoute,
   ReauthenticatedRoute: ReauthenticatedRoute,
-  AccountSetupRoute: AccountSetupRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthErrorRoute: AuthErrorRoute,
   AuthLoginRoute: AuthLoginRoute,

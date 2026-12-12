@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { finishHubLogin } from "@/server/crucible/hub-auth.server"
 import { hubAuthPublicOrigin } from "@/server/crucible/hub-auth-config.server"
 import {
+  hubSignInCancelledDestination,
   hubSignInErrorReason,
   hubSignInFailureDetails,
 } from "@/server/crucible/hub-auth-errors.server"
@@ -45,16 +46,19 @@ export const Route = createFileRoute("/auth/callback")({
             },
           })
         } catch (error) {
-          const details = hubSignInFailureDetails(error)
-          console.error("[Crucible Hub] Sign-in callback failed", details)
-          const reason = hubSignInErrorReason(details)
-          const errorPage = reason
-            ? `/hub/auth/error?reason=${reason}`
-            : "/hub/auth/error"
+          let destination = hubSignInCancelledDestination(error)
+          if (!destination) {
+            const details = hubSignInFailureDetails(error)
+            console.error("[Crucible Hub] Sign-in callback failed", details)
+            const reason = hubSignInErrorReason(details)
+            destination = reason
+              ? `/hub/auth/error?reason=${reason}`
+              : "/hub/auth/error"
+          }
           return new Response(null, {
             status: 303,
             headers: {
-              Location: new URL(errorPage, publicOrigin).toString(),
+              Location: new URL(destination, publicOrigin).toString(),
               "Cache-Control": "no-store",
               "Referrer-Policy": "no-referrer",
             },

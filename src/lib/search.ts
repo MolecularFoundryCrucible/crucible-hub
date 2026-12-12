@@ -1,1 +1,1 @@
-export const searchMinQueryLength = 3
+export const searchMinQueryLength = 1

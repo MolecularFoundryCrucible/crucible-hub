@@ -148,7 +148,7 @@ export interface paths {
         /**
          * Unlink Account Identity
          * @description Remove one of your ways to sign in. Your other sessions end; this one stays. Your last
-         *     way to sign in cannot be removed. Signing in again with a removed login from a provider that
+         *     way to sign in cannot be removed, nor your last login that can confirm a recent sign-in. Signing in again with a removed login from a provider that
          *     lets anyone register creates a new, separate account.
          */
         delete: operations["unlink_account_identity_account_identities__identity_id__delete"];
@@ -169,8 +169,8 @@ export interface paths {
         /**
          * Start Account Link
          * @description Start adding another way to sign in. Returns a one-time address on the API to send the
-         *     person's browser to; the provider asks them to sign in, and the Hub then previews and confirms
-         *     the link with POST /oauth/link/preview and /oauth/link/confirm.
+         *     person's browser to; the provider asks them to sign in, the API's page asks them to confirm, and
+         *     the Hub then writes the link with POST /oauth/link/confirm.
          */
         post: operations["start_account_link_account_identities__provider_key__link_post"];
         delete?: never;
@@ -393,9 +393,10 @@ export interface paths {
         };
         /**
          * List Sign In Methods
-         * @description The ways to sign in on this deployment, each a `provider` value for the sign-in routes; empty
-         *     when sign-in is off. With passwords on, the last entry is `password`, which carries
-         *     `registration_url` while people can ask for an account.
+         * @description The ways to sign in on this deployment from the caller's network, each a `provider` value for the
+         *     sign-in routes; empty when sign-in is off. Methods limited to trusted networks are left out elsewhere.
+         *     With passwords usable, the last entry is `password`, which carries `registration_url` while people
+         *     can ask for an account.
          */
         get: operations["list_sign_in_methods_auth_methods_get"];
         put?: never;
@@ -1927,7 +1928,8 @@ export interface paths {
         put?: never;
         /**
          * Link Confirm
-         * @description Add the login to the account of the person who started the link and is confirming it now.
+         * @description Add the login to the account of the person who started the link and is confirming it now:
+         *     201 when it is added, 200 when it was already on the account and is now verified.
          */
         post: operations["link_confirm_oauth_link_confirm_post"];
         delete?: never;
@@ -1936,20 +1938,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/oauth/link/preview": {
+    "/oauth/link/review": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Link Review Page
+         * @description After the provider: the login, the account it would join, and Add or Cancel.
+         */
+        get: operations["link_review_page_oauth_link_review_get"];
         put?: never;
         /**
-         * Link Preview
-         * @description Name the login a link code would add, for the confirmation page. Changes nothing.
+         * Link Review Answer
+         * @description The person's answer. Add gives the Hub a code, which it confirms with the session that started the link.
          */
-        post: operations["link_preview_oauth_link_preview_post"];
+        post: operations["link_review_answer_oauth_link_review_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2046,6 +2052,30 @@ export interface paths {
          *     the address's limit, so one source cannot fill the approval list. It signs nobody in.
          */
         post: operations["registration_submitted_oauth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/oauth/review-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Profile Form
+         * @description After a first sign-in through a provider: the name and username of the account to create.
+         */
+        get: operations["review_profile_form_oauth_review_profile_get"];
+        put?: never;
+        /**
+         * Review Profile Submit
+         * @description Create the account and finish the sign-in, or cancel it. Nothing exists until Create.
+         */
+        post: operations["review_profile_submit_oauth_review_profile_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3068,7 +3098,7 @@ export interface paths {
          * Search Users
          * @description Search users by username, first name, or last name, ordered by match quality.
          *     Returns public profiles only (no email) in the shared paginated envelope.
-         *     Minimum query length: 3 characters. Maximum results: 50.
+         *     Disabled accounts are found only by administrators in elevated mode. Maximum results: 50.
          */
         get: operations["search_users_users_search_get"];
         put?: never;
@@ -4022,6 +4052,11 @@ export interface components {
              */
             kind: "oidc" | "password";
             /**
+             * Logo Uri
+             * @description The provider's icon: an https address or a data:image/ URI
+             */
+            logo_uri?: string | null;
+            /**
              * Registration Url
              * @description On the password entry only: where people ask for an account, present while registration is open
              */
@@ -4083,6 +4118,13 @@ export interface components {
             /** Decision Token */
             decision_token: string;
         };
+        /** Body_link_review_answer_oauth_link_review_post */
+        Body_link_review_answer_oauth_link_review_post: {
+            /** Decision */
+            decision: string;
+            /** Token */
+            token: string;
+        };
         /** Body_password_link_submitted_oauth_password_link_post */
         Body_password_link_submitted_oauth_password_link_post: {
             /** Confirm */
@@ -4128,6 +4170,28 @@ export interface components {
             orcids?: string[] | null;
             /** Usernames */
             usernames?: string[] | null;
+        };
+        /** Body_review_profile_submit_oauth_review_profile_post */
+        Body_review_profile_submit_oauth_review_profile_post: {
+            /** Decision */
+            decision: string;
+            /**
+             * First Name
+             * @default
+             */
+            first_name: string;
+            /**
+             * Last Name
+             * @default
+             */
+            last_name: string;
+            /** Token */
+            token: string;
+            /**
+             * Username
+             * @default
+             */
+            username: string;
         };
         /** BuildInfoResponse */
         BuildInfoResponse: {
@@ -5354,23 +5418,6 @@ export interface components {
              */
             session_token: string;
         };
-        /** LinkPreviewRead */
-        LinkPreviewRead: {
-            /** Label */
-            label?: string | null;
-            /** Orcid */
-            orcid?: string | null;
-            /** Provider Key */
-            provider_key?: string | null;
-            /** Provider Name */
-            provider_name: string;
-            /**
-             * Status
-             * @description available and already_yours can be confirmed; already_yours marks the login verified. The others are refused.
-             * @enum {string}
-             */
-            status: "available" | "already_yours" | "linked_elsewhere" | "second_orcid" | "orcid_of_another";
-        };
         /**
          * LinkRelationshipType
          * @enum {string}
@@ -5765,10 +5812,10 @@ export interface components {
             /** Total */
             total?: number | null;
         };
-        /** PaginatedResponse[UserPublicRead] */
-        PaginatedResponse_UserPublicRead_: {
+        /** PaginatedResponse[UserSearchResult] */
+        PaginatedResponse_UserSearchResult_: {
             /** Items */
-            items: components["schemas"]["UserPublicRead"][];
+            items: components["schemas"]["UserSearchResult"][];
             /** Limit */
             limit: number;
             /** Next Cursor */
@@ -6895,10 +6942,10 @@ export interface components {
             /** Last Name */
             last_name: string;
             /**
-             * Unique Id
-             * @description Human ORCID. When omitted, the server assigns an MFID.
+             * Orcid
+             * @description The person's ORCID, linked as their ORCID login. The server assigns every new user an MFID as `unique_id`; `unique_id` is accepted here as an older name for this field.
              */
-            unique_id?: string | null;
+            orcid?: string | null;
             /** Username */
             username: string;
         };
@@ -6997,6 +7044,38 @@ export interface components {
          * @enum {string}
          */
         UserSearchField: "first_name" | "last_name" | "username" | "unique_id" | "email";
+        /** UserSearchResult */
+        UserSearchResult: {
+            /**
+             * Disabled At
+             * @description When an administrator switched this account off. Only administrators in elevated mode find disabled accounts.
+             */
+            disabled_at?: string | null;
+            /** First Name */
+            first_name: string;
+            /**
+             * Is Service Account
+             * @default false
+             */
+            is_service_account: boolean;
+            /** Last Name */
+            last_name: string;
+            /**
+             * Orcid
+             * @description The person's linked ORCID, when they have one.
+             */
+            orcid?: string | null;
+            /**
+             * Orcid Verified
+             * @description Whether the ORCID was confirmed by signing in with it; null without an ORCID.
+             */
+            orcid_verified?: boolean | null;
+            /** Unique Id */
+            unique_id: string;
+            user_capabilities?: components["schemas"]["UserCapabilities"] | null;
+            /** Username */
+            username?: string | null;
+        };
         /**
          * UserSort
          * @enum {string}
@@ -7597,7 +7676,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `last_sign_in_method`, or `identity_lookup_off` */
+            /** @description `last_sign_in_method`, or `last_step_up_method` for your last login that can confirm a recent sign-in */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -7662,13 +7741,6 @@ export interface operations {
             };
             /** @description `hub_session_required`: API keys cannot change how you sign in; `browser_sign_in_required`: nor can a session approved with a device code */
             403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description `identity_lookup_off` */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12413,6 +12485,14 @@ export interface operations {
                     "application/json": components["schemas"]["IdentityRead"];
                 };
             };
+            /** @description The login was added */
+            201: {
+                headers: {
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes */
             401: {
                 headers: {
@@ -12420,7 +12500,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `identity_lookup_off`, or the preview status that refuses the link: `linked_elsewhere`, `second_orcid`, `orcid_of_another` */
+            /** @description The status that refuses the link: `linked_to_another_account`, `provider_already_linked` */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12445,18 +12525,16 @@ export interface operations {
             };
         };
     };
-    link_preview_oauth_link_preview_post: {
+    link_review_page_oauth_link_review_get: {
         parameters: {
-            query?: never;
+            query: {
+                token: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LinkCode"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -12465,22 +12543,17 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LinkPreviewRead"];
+                    "text/html": string;
                 };
             };
-            /** @description Invalid client, link code or session, or `insufficient_user_authentication` when the session that started the link has no sign-in within 10 minutes */
-            401: {
+            /** @description Unknown, used or expired link, or another browser */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-            /** @description `identity_lookup_off`: linking waits for the identity lookup setting */
-            409: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "text/html": unknown;
                 };
-                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -12491,12 +12564,45 @@ export interface operations {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
-            /** @description Hub sign-in unavailable */
-            503: {
+        };
+    };
+    link_review_answer_oauth_link_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_link_review_answer_oauth_link_review_post"];
+            };
+        };
+        responses: {
+            /** @description Back to the Hub's link callback with code and state after Add, or with error and state: access_denied after Cancel, or the refusing status */
+            303: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unknown, used or expired link, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -12623,7 +12729,7 @@ export interface operations {
                     "text/html": unknown;
                 };
             };
-            /** @description The account waits for approval */
+            /** @description The account waits for approval, or passwords cannot be used from this network */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -12859,6 +12965,114 @@ export interface operations {
                 };
             };
             /** @description The server is busy checking passwords */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+        };
+    };
+    review_profile_form_oauth_review_profile_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Unknown, used or expired sign-up, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_profile_submit_oauth_review_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_review_profile_submit_oauth_review_profile_post"];
+            };
+        };
+        responses: {
+            /** @description Back to the client with code, state and iss, or with error=access_denied after Cancel */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, used or expired sign-up, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description The account was created and waits for approval */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description The username is taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description A field is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Account requests are paused */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -13837,7 +14051,7 @@ export interface operations {
     search_resource_metadata_v2_resources_metadata_search_get: {
         parameters: {
             query: {
-                /** @description Full-text search against scientific metadata content. */
+                /** @description Full-text search against scientific metadata content. Queries may contain at most 200 characters and 10 terms. */
                 q: string;
                 limit?: number;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches records the caller owns. member matches records the caller reaches through one of their own grants (personal, project, explicit share or group, and the operator group of an instrument a service account is bound to), so records visible only because they are public are excluded; combine with visibility to narrow further. For platform administrators, member counts only their own grants, not their global access. Applies to dataset and sample results; project and instrument results are not narrowed. */
@@ -15557,7 +15771,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedResponse_UserPublicRead_"];
+                    "application/json": components["schemas"]["PaginatedResponse_UserSearchResult_"];
                 };
             };
             /** @description Validation Error */
@@ -16228,7 +16442,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `last_sign_in_method`, `service_account`, or `identity_lookup_off` */
+            /** @description `last_sign_in_method` or `service_account` */
             409: {
                 headers: {
                     [name: string]: unknown;

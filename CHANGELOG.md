@@ -6,6 +6,15 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- The Hub is built against unreleased Crucible API `main` (`7442bd1`) and needs the API release that follows 4.3.2.
+- Adding a sign-in method is confirmed on the API's own page, and the Hub's confirmation dialog is removed.
+- `/account/setup` is removed; the API reviews a new account's profile before its first sign-in.
+- Search runs from the first character typed, including metadata search and the Users and Service accounts filters.
+- Adding a sign-in method from a provider the account already has a login from explains that the existing login must be removed first.
+- Adding a login that belongs to another account suggests asking an administrator when both accounts are yours.
+- Creating a user sends the optional ORCID as `orcid`, and Crucible assigns the new account's MFID.
+- Cancelling a sign-in at the provider, or leaving the API's new-account review, returns to the sign-in page instead of an error.
+- Removing your last sign-in method that can confirm a recent sign-in explains why it is refused.
 - Profile cards give the Crucible ID its own row, so an MFID stays on one line.
 - Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
 - The sign-in pages use a narrower card, and the API status details open centered above their link.

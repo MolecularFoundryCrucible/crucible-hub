@@ -51,7 +51,6 @@ const linkSchema = z.object({
   verifier: z.string(),
   providerKey: z.string(),
   expiresAt: z.number().int(),
-  code: z.string().optional(),
   popup: z.boolean().optional(),
 })
 

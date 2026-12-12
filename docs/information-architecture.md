@@ -76,7 +76,6 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `/auth/sign-in`, `/auth/error`                                         | Sign-in page and sign-in error page                                                                                       |
 | `/auth/login`, `/auth/callback`, `/auth/link/callback`, `/auth/logout` | Server routes for sign-in, linking a sign-in method, and sign-out ([authentication](authentication.md))                   |
-| `/account/setup`                                                       | Completes a new account before it enters the workspace                                                                    |
 | `/reauthenticated`                                                     | Closes the window opened to confirm a sign-in and tells the original tab                                                  |
 | `/files/:fileMfid/open`                                                | Redirects to a short-lived inline link for a stored file ([decision 0034](../decisions/0034-open-stored-files-inline.md)) |
 | `/files/unavailable`                                                   | Explains why a file could not be opened                                                                                   |

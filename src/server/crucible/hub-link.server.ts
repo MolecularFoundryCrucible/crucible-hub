@@ -1,7 +1,6 @@
 import "@tanstack/react-start/server-only"
 
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
-import { z } from "zod"
 
 import {
   hubIssuerMatches,
@@ -13,10 +12,7 @@ import {
 } from "./hub-auth.server"
 import { readLink, saveLink, takeLink } from "./hub-session-store.server"
 import type { SharedLink } from "./hub-session-store.server"
-import {
-  CrucibleResponseError,
-  isStepUpChallenge,
-} from "./request-error.server"
+import { CrucibleResponseError } from "./request-error.server"
 
 const linkLifetime = 10 * 60 * 1000
 
@@ -26,33 +22,16 @@ const globals = globalThis as typeof globalThis & {
 }
 const localLinks = (globals[linksKey] ??= new Map())
 
-const linkStatuses = [
-  "available",
-  "already_yours",
-  "linked_elsewhere",
-  "second_orcid",
-  "orcid_of_another",
-] as const
-
-type HubLinkStatus = (typeof linkStatuses)[number] | "unknown"
-
-const previewSchema = z.object({
-  label: z.string().nullable().optional(),
-  orcid: z.string().nullable().optional(),
-  provider_key: z.string().nullable().optional(),
-  provider_name: z.string(),
-  status: z.string(),
-})
-
-export type HubLinkPreview = {
-  label: string | null
-  orcid: string | null
-  providerName: string
-  status: HubLinkStatus
-}
-
 export type HubLinkCallbackOutcome =
-  "pending" | "retry" | "cancelled" | "expired" | "failed" | "signed-out"
+  | "linked"
+  | "verified"
+  | "retry"
+  | "cancelled"
+  | "expired"
+  | "failed"
+  | "linked-to-another-account"
+  | "provider-already-linked"
+  | "signed-out"
 
 function randomValue() {
   return randomBytes(32).toString("base64url")
@@ -80,10 +59,10 @@ async function endLink(sessionId: string) {
   else localLinks.delete(sessionId)
 }
 
-function linkExpired() {
-  return new CrucibleResponseError(new Response(null, { status: 409 }), {
-    detail: { code: "link_expired" },
-  })
+function refusalOutcome(code: string | undefined) {
+  if (code === "linked_to_another_account") return "linked-to-another-account"
+  if (code === "provider_already_linked") return "provider-already-linked"
+  return null
 }
 
 function stateMatches(expected: string, actual: string) {
@@ -136,66 +115,28 @@ export async function finishHubLinkCallback(input: {
   const link = await pendingLink(sessionId)
   if (!link) return "expired"
   if (!input.state || !stateMatches(link.state, input.state)) return "failed"
-  if (!hubIssuerMatches(input.iss)) {
-    await endLink(sessionId)
-    return "failed"
-  }
+  await endLink(sessionId)
+  if (!hubIssuerMatches(input.iss)) return "failed"
   if (input.error !== null) {
-    await endLink(sessionId)
     if (input.error === "login_required") return "retry"
-    return input.error === "access_denied" ? "cancelled" : "failed"
+    if (input.error === "access_denied") return "cancelled"
+    return refusalOutcome(input.error) ?? "failed"
   }
-  if (!input.code) {
-    await endLink(sessionId)
-    return "failed"
-  }
-  await storeLink(sessionId, { ...link, code: input.code })
-  return "pending"
-}
-
-async function linkRequest(path: string, signal?: AbortSignal) {
-  const sessionId = hubSessionId()
-  const link = await pendingLink(sessionId)
-  if (!link?.code) return null
-  const response = await hubClientPost(
-    path,
-    {
-      code: link.code,
-      code_verifier: link.verifier,
-      redirect_uri: hubLinkCallbackUri(),
-      session_token: await hubSessionAccessToken(),
-    },
-    signal
-  )
-  if (response.ok) return { response, sessionId }
+  if (!input.code) return "failed"
+  const response = await hubClientPost("/oauth/link/confirm", {
+    code: input.code,
+    code_verifier: link.verifier,
+    redirect_uri: hubLinkCallbackUri(),
+    session_token: await hubSessionAccessToken(),
+  })
+  if (response.status === 201) return "linked"
+  if (response.ok) return "verified"
+  if (response.status === 401) return "expired"
   const body: unknown = await response.json().catch(() => undefined)
-  if (response.status === 401 && !isStepUpChallenge(response)) {
-    await endLink(sessionId)
-    throw linkExpired()
-  }
-  if (response.status === 409) await endLink(sessionId)
-  throw new CrucibleResponseError(response, body)
-}
-
-export async function previewHubLink(
-  signal?: AbortSignal
-): Promise<HubLinkPreview | null> {
-  const result = await linkRequest("/oauth/link/preview", signal)
-  if (!result) return null
-  const preview = previewSchema.parse(await result.response.json())
-  return {
-    label: preview.label ?? null,
-    orcid: preview.orcid ?? null,
-    providerName: preview.provider_name,
-    status:
-      linkStatuses.find((status) => status === preview.status) ?? "unknown",
-  }
-}
-
-export async function confirmHubLink(signal?: AbortSignal) {
-  const result = await linkRequest("/oauth/link/confirm", signal)
-  if (!result) throw linkExpired()
-  await endLink(result.sessionId)
+  return (
+    refusalOutcome(new CrucibleResponseError(response, body).conflictCode) ??
+    "failed"
+  )
 }
 
 export async function cancelHubLink() {
