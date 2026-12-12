@@ -60,7 +60,7 @@ export function AuthPage({
           ) : null}
         </Card>
         <div className="flex justify-center text-supporting text-muted-foreground">
-          <SystemStatusPopover />
+          <SystemStatusPopover align="center" />
         </div>
       </div>
     </main>
