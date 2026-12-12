@@ -2,12 +2,12 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useEffect } from "react"
 import { z } from "zod"
 
-import orcidIdUrl from "@/assets/orcid-id.svg"
 import { AuthPage } from "@/components/crucible/auth-page"
 import {
   SignOutSuccessIcon,
   SignOutWarningIcon,
 } from "@/components/crucible/icons"
+import { SignInMethodMark } from "@/components/crucible/sign-in-method-mark"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { hubSignInChoices } from "@/data/crucible/hub-login-link"
@@ -105,12 +105,10 @@ function SignInPage() {
               size="lg"
               variant="outline"
             >
-              {choice.isOrcid ? (
-                <img
-                  alt=""
-                  aria-hidden="true"
+              {choice.method ? (
+                <SignInMethodMark
                   className="size-orcid-id-icon"
-                  src={orcidIdUrl}
+                  method={choice.method}
                 />
               ) : null}
               {choice.label}

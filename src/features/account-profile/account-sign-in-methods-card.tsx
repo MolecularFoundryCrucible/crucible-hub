@@ -31,6 +31,8 @@ import type { AccountLinkOutcome } from "@/features/account-profile/account-link
 import { accountLinkWaitMs } from "@/lib/timing"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { OrcidValue } from "@/components/crucible/orcid-value"
+import { SignInMethodMark } from "@/components/crucible/sign-in-method-mark"
+import type { SignInMethodMarkSource } from "@/data/crucible/hub-login-link"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
 import {
   hubActionError,
@@ -99,12 +101,7 @@ import {
 } from "./password-actions"
 import { IconButton } from "@/components/ui/icon-button"
 
-type SignInMethod = {
-  display_name: string
-  is_orcid: boolean
-  key: string
-  kind?: "oidc" | "password"
-}
+type SignInMethod = SignInMethodMarkSource & { key: string }
 
 function passwordsOffered(methods: readonly SignInMethod[] | null | undefined) {
   return methods?.some((method) => method.kind === "password") ?? false
@@ -819,11 +816,7 @@ function AddSignInMethodMenu({
             <DropdownMenuLabel>Sign in with</DropdownMenuLabel>
             {methods.map((method) => (
               <DropdownMenuItem key={method.key} onClick={() => add(method)}>
-                {method.is_orcid ? (
-                  <img alt="" className="size-4" src={orcidIdUrl} />
-                ) : (
-                  <SignInMethodIcon aria-hidden="true" />
-                )}
+                <SignInMethodMark className="size-4" method={method} />
                 {method.display_name}
               </DropdownMenuItem>
             ))}
