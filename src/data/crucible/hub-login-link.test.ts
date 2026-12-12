@@ -32,25 +32,25 @@ describe("hubSignInChoices", () => {
 
   it("offers a neutral button, a single named method or each method by its key", () => {
     expect(hubSignInChoices(null, null)).toEqual([
-      { href: "/hub/auth/login", isOrcid: false, label: "Sign in" },
+      { href: "/hub/auth/login", label: "Sign in", method: null },
     ])
     expect(hubSignInChoices([orcid], null, "/hub/data")).toEqual([
       {
         href: "/hub/auth/login?returnTo=%2Fhub%2Fdata",
-        isOrcid: true,
         label: "Sign in with ORCID",
+        method: orcid,
       },
     ])
     expect(hubSignInChoices([orcid, lab], "https://hub.example.test")).toEqual([
       {
         href: "https://hub.example.test/hub/auth/login?provider=orcid",
-        isOrcid: true,
         label: "Sign in with ORCID",
+        method: orcid,
       },
       {
         href: "https://hub.example.test/hub/auth/login?provider=lbl",
-        isOrcid: false,
         label: "Sign in with Berkeley Lab",
+        method: lab,
       },
     ])
   })

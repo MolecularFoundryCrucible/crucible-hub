@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Sign-in buttons and the Add sign-in method menu show each provider's logo when the API supplies one, and its initial otherwise.
+
 ## 1.10.1 - 2026-12-10
 
 - Projects and Instruments list alphabetically by name unless a default sort is set in Preferences.

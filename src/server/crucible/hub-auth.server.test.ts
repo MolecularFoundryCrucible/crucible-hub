@@ -410,7 +410,18 @@ describe("hub login exchange", () => {
       const fetch = vi.fn(async () =>
         Response.json([
           { key: "orcid", display_name: "ORCID", is_orcid: true, kind: "oidc" },
-          { key: "lbl", display_name: "Berkeley Lab", is_orcid: false },
+          {
+            key: "lbl",
+            display_name: "Berkeley Lab",
+            is_orcid: false,
+            logo_uri: "https://idp.example.test/logo.svg",
+          },
+          {
+            key: "foundry",
+            display_name: "Foundry",
+            is_orcid: false,
+            logo_uri: "http://idp.example.test/logo.svg",
+          },
         ])
       )
       vi.stubGlobal("fetch", fetch)
@@ -421,6 +432,7 @@ describe("hub login exchange", () => {
           is_orcid: true,
           kind: "oidc",
           registration_url: null,
+          logo_uri: null,
         },
         {
           key: "lbl",
@@ -428,6 +440,15 @@ describe("hub login exchange", () => {
           is_orcid: false,
           kind: "oidc",
           registration_url: null,
+          logo_uri: "https://idp.example.test/logo.svg",
+        },
+        {
+          key: "foundry",
+          display_name: "Foundry",
+          is_orcid: false,
+          kind: "oidc",
+          registration_url: null,
+          logo_uri: null,
         },
       ])
       expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
@@ -459,8 +480,9 @@ describe("hub login exchange", () => {
         {
           ...password,
           registration_url: "https://api.example.test/oauth/register",
+          logo_uri: null,
         },
-        { ...password, key: "other", registration_url: null },
+        { ...password, key: "other", registration_url: null, logo_uri: null },
       ])
     })
 

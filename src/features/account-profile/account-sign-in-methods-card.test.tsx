@@ -87,6 +87,7 @@ const orcidMethod = {
   key: "orcid",
   kind: "oidc" as const,
   registration_url: null,
+  logo_uri: null,
 }
 const labMethod = {
   ...orcidMethod,
