@@ -88,6 +88,7 @@ export const startWorkspaceAccountLinkFn = createServerFn({ method: "POST" })
   .validator(
     z
       .object({
+        popup: z.boolean().optional(),
         providerKey: z.string().regex(/^[A-Za-z0-9_.-]{1,64}$/),
       })
       .strict()
@@ -95,7 +96,11 @@ export const startWorkspaceAccountLinkFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     setResponseHeader("Cache-Control", "no-store")
     return safeCrucibleCall(context.correlationId, () =>
-      startWorkspaceAccountLink(data.providerKey, context.requestSignal)
+      startWorkspaceAccountLink(
+        data.providerKey,
+        data.popup === true,
+        context.requestSignal
+      )
     )
   })
 

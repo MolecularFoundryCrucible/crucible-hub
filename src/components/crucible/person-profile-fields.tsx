@@ -94,7 +94,7 @@ export function PersonProfileFields({
           <ActivityTime fallback="Never" value={lastActiveAt} />
         </ProfileField>
       ) : null}
-      <ProfileField label="Crucible ID">
+      <ProfileField className="@md:col-span-2" label="Crucible ID">
         <MfidValue value={person.unique_id} />
       </ProfileField>
       {showOrcid && person.orcid ? (

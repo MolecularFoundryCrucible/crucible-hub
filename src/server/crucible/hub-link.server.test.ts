@@ -5,6 +5,7 @@ import {
   confirmHubLink,
   createHubLink,
   finishHubLinkCallback,
+  hubLinkOpenedInPopup,
   previewHubLink,
 } from "./hub-link.server"
 import { CrucibleResponseError } from "./request-error.server"
@@ -111,6 +112,14 @@ describe("linking another way to sign in", () => {
     )
     expect(link.state).toMatch(/^[\w-]{43}$/)
     expect(link.challenge).toMatch(/^[\w-]{43}$/)
+  })
+
+  it("remembers whether the link was started in a popup", async () => {
+    const session = await signIn()
+    await startLink(session)
+    await expect(inSession(session, hubLinkOpenedInPopup)).resolves.toBe(false)
+    await inSession(session, () => createHubLink("orcid", true))
+    await expect(inSession(session, hubLinkOpenedInPopup)).resolves.toBe(true)
   })
 
   it("keeps the code on the server and previews it with the session token", async () => {
