@@ -151,6 +151,7 @@ export async function removeWorkspaceUserIdentity(
 
 export async function startWorkspaceAccountLink(
   providerKey: string,
+  popup: boolean,
   requestSignal?: AbortSignal
 ): Promise<{ authorizationUrl: string }> {
   const configuration = apiConfiguration()
@@ -160,7 +161,7 @@ export async function startWorkspaceAccountLink(
   ) {
     throw new CrucibleResponseError(403)
   }
-  const link = await createHubLink(providerKey)
+  const link = await createHubLink(providerKey, popup)
   const result = await createCrucibleClient(configuration).POST(
     "/account/identities/{provider_key}/link",
     {

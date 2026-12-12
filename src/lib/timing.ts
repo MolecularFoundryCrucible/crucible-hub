@@ -29,5 +29,7 @@ export const recentViewRecordIntervalMs = 60_000
 export const graphLayoutTimeoutMs = 6_000
 /** How often the sign-in popup is checked for closing. */
 export const reauthenticationPollMs = 250
+/** How long the account page waits for a sign-in method added in a popup, the API's link lifetime. */
+export const accountLinkWaitMs = 10 * 60_000
 /** How long the sign-in popup must stay closed to count as cancelled. */
 export const reauthenticationClosedGraceMs = 500
