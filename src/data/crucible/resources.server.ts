@@ -206,10 +206,9 @@ export function toWorkspaceResourceDetail(
       deletion_request: workspaceDeletionRequest(resource.deletion_request),
       public: resource.public,
       project: resource.project ?? null,
-      project_id: resource.project?.project_id ?? resource.project_id ?? null,
+      project_id: resource.project?.project_id ?? null,
       instrument: resource.instrument ?? null,
-      instrument_id:
-        resource.instrument?.instrument_id ?? resource.instrument_id ?? null,
+      instrument_id: resource.instrument?.instrument_id ?? null,
       measurement: resource.measurement ?? null,
       data_format: resource.data_format ?? null,
       data_type: resource.data_type ?? null,
@@ -231,7 +230,7 @@ export function toWorkspaceResourceDetail(
       deletion_request: workspaceDeletionRequest(resource.deletion_request),
       public: resource.public,
       project: resource.project ?? null,
-      project_id: resource.project?.project_id ?? resource.project_id ?? null,
+      project_id: resource.project?.project_id ?? null,
       description: resource.description ?? null,
       sample_type: resource.sample_type ?? null,
       timestamp: resource.timestamp ?? null,
@@ -344,7 +343,6 @@ export async function readWorkspaceResource(
     params: {
       path: { mfid: resourceMfid },
       query: {
-        include_datasets: false,
         include_links: projection === "overview",
         include_metadata: projection === "overview",
         include_owner: true,

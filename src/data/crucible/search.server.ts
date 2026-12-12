@@ -420,7 +420,7 @@ function sampleResult(sample: Schema<"SampleResponse">): WorkspaceSearchResult {
     context: sample.sample_type ?? null,
     kind: "sample",
     name: resourceDisplayName("sample", sample.sample_name),
-    projectId: sample.project?.project_id ?? sample.project_id ?? null,
+    projectId: sample.project?.project_id ?? null,
     unique_id: sample.unique_id,
   }
 }
@@ -432,7 +432,7 @@ function datasetResult(
     context: dataset.measurement ?? null,
     kind: "dataset",
     name: resourceDisplayName("dataset", dataset.dataset_name),
-    projectId: dataset.project?.project_id ?? dataset.project_id ?? null,
+    projectId: dataset.project?.project_id ?? null,
     unique_id: dataset.unique_id,
   }
 }
