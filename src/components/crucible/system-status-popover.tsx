@@ -96,11 +96,13 @@ function StatusRow({
 }
 
 interface SystemStatusPopoverProps {
+  align?: "center" | "end"
   build?: HubBuild
   className?: string
 }
 
 export function SystemStatusPopover({
+  align = "end",
   build = hubBuild,
   className,
 }: SystemStatusPopoverProps) {
@@ -150,7 +152,7 @@ export function SystemStatusPopover({
       </PopoverTrigger>
 
       <PopoverContent
-        align="end"
+        align={align}
         side="top"
         className="flex w-80 flex-col gap-3 p-4 text-body sm:w-96"
       >

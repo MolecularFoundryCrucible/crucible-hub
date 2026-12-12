@@ -5,7 +5,7 @@ import { SecurityPanel } from "@/components/crucible/security-section"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 
 import { AccountSignInMethodsSection } from "./account-sign-in-methods-card"
-import type { AccountLinkOutcome } from "./account-sign-in-methods-card"
+import type { AccountLinkOutcome } from "./account-link-popup"
 import { ApiKeysSection } from "./api-keys-section"
 import { SessionsSection } from "./sessions-section"
 import { SignInHistorySection } from "./sign-in-history-section"
@@ -59,9 +59,11 @@ export function AccountApiKeysPage() {
 
 export function AccountSignInPage({
   linkOutcome,
+  onLinkOutcome,
   onLinkOutcomeHandled,
 }: {
   linkOutcome?: AccountLinkOutcome
+  onLinkOutcome: (outcome: AccountLinkOutcome) => void
   onLinkOutcomeHandled: () => void
 }) {
   const scope = useWorkspaceScope()
@@ -69,6 +71,7 @@ export function AccountSignInPage({
     <SecurityPanel>
       <AccountSignInMethodsSection
         linkOutcome={linkOutcome}
+        onLinkOutcome={onLinkOutcome}
         onLinkOutcomeHandled={onLinkOutcomeHandled}
         scope={scope}
       />

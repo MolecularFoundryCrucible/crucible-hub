@@ -7,3 +7,10 @@ configure({ asyncUtilTimeout: 3000 })
 // jsdom logs "Not implemented" for these instead of providing them.
 window.scrollTo = () => {}
 window.open = () => null
+window.matchMedia = (query) =>
+  ({
+    addEventListener: () => {},
+    matches: false,
+    media: query,
+    removeEventListener: () => {},
+  }) as unknown as MediaQueryList
