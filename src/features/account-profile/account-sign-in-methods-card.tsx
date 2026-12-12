@@ -648,15 +648,17 @@ function RemoveSignInMethodAction({
       setError(
         conflictCode(cause) === "last_sign_in_method"
           ? copy.last
-          : hubActionError(
-              cause,
-              "The sign-in method could not be removed.",
-              "Removing a sign-in method needs a recent sign-in.",
-              () => {
-                setError(undefined)
-                mutation.mutate()
-              }
-            )
+          : conflictCode(cause) === "last_step_up_method"
+            ? "This is your only sign-in method that can confirm a recent sign-in, so it can't be removed."
+            : hubActionError(
+                cause,
+                "The sign-in method could not be removed.",
+                "Removing a sign-in method needs a recent sign-in.",
+                () => {
+                  setError(undefined)
+                  mutation.mutate()
+                }
+              )
       ),
     onSuccess: () => {
       setConfirming(false)

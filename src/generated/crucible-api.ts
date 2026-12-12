@@ -148,7 +148,7 @@ export interface paths {
         /**
          * Unlink Account Identity
          * @description Remove one of your ways to sign in. Your other sessions end; this one stays. Your last
-         *     way to sign in cannot be removed. Signing in again with a removed login from a provider that
+         *     way to sign in cannot be removed, nor your last login that can confirm a recent sign-in. Signing in again with a removed login from a provider that
          *     lets anyone register creates a new, separate account.
          */
         delete: operations["unlink_account_identity_account_identities__identity_id__delete"];
@@ -2047,6 +2047,30 @@ export interface paths {
          *     the address's limit, so one source cannot fill the approval list. It signs nobody in.
          */
         post: operations["registration_submitted_oauth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/oauth/review-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Review Profile Form
+         * @description After a first sign-in through a provider: the name and username of the account to create.
+         */
+        get: operations["review_profile_form_oauth_review_profile_get"];
+        put?: never;
+        /**
+         * Review Profile Submit
+         * @description Create the account and finish the sign-in, or cancel it. Nothing exists until Create.
+         */
+        post: operations["review_profile_submit_oauth_review_profile_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4023,6 +4047,11 @@ export interface components {
              */
             kind: "oidc" | "password";
             /**
+             * Logo Uri
+             * @description The provider's icon: an https address or a data:image/ URI
+             */
+            logo_uri?: string | null;
+            /**
              * Registration Url
              * @description On the password entry only: where people ask for an account, present while registration is open
              */
@@ -4129,6 +4158,28 @@ export interface components {
             orcids?: string[] | null;
             /** Usernames */
             usernames?: string[] | null;
+        };
+        /** Body_review_profile_submit_oauth_review_profile_post */
+        Body_review_profile_submit_oauth_review_profile_post: {
+            /** Decision */
+            decision: string;
+            /**
+             * First Name
+             * @default
+             */
+            first_name: string;
+            /**
+             * Last Name
+             * @default
+             */
+            last_name: string;
+            /** Token */
+            token: string;
+            /**
+             * Username
+             * @default
+             */
+            username: string;
         };
         /** BuildInfoResponse */
         BuildInfoResponse: {
@@ -7630,7 +7681,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `last_sign_in_method` */
+            /** @description `last_sign_in_method`, or `last_step_up_method` for your last login that can confirm a recent sign-in */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -12878,6 +12929,114 @@ export interface operations {
                 };
             };
             /** @description The server is busy checking passwords */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+        };
+    };
+    review_profile_form_oauth_review_profile_get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Unknown, used or expired sign-up, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_profile_submit_oauth_review_profile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_review_profile_submit_oauth_review_profile_post"];
+            };
+        };
+        responses: {
+            /** @description Back to the client with code, state and iss, or with error=access_denied after Cancel */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, used or expired sign-up, or another browser */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description The account was created and waits for approval */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description The username is taken */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description A field is not valid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Account requests are paused */
             503: {
                 headers: {
                     [name: string]: unknown;

@@ -20,7 +20,7 @@ The `npm run dev:<scenario>` scripts (`scripts/dev-scenario.mjs`) load nonsecret
 
 ### API-key mode
 
-API-key mode is the supported way to run a dev server against a live API without setting up sign-in. The `dev:api-*` scripts set `HUB_DATA_SOURCE=api` and read the developer's own `CRUCIBLE_API_KEY`. The key is read only by server-only code, is applied only by the generated server client, and never reaches HTML, server-function responses, hydration, storage, URLs, logs, errors, or telemetry. The Hub acts as that person and can change real data, so prefer staging and use `dev:api-main` only deliberately. This mode does not exercise sign-in, session cookies, logout, or account setup, and it is refused when `NODE_ENV=production`. It must not grow refresh, rotation, persistence, impersonation, or browser-login behavior.
+API-key mode is the supported way to run a dev server against a live API without setting up sign-in. The `dev:api-*` scripts set `HUB_DATA_SOURCE=api` and read the developer's own `CRUCIBLE_API_KEY`. The key is read only by server-only code, is applied only by the generated server client, and never reaches HTML, server-function responses, hydration, storage, URLs, logs, errors, or telemetry. The Hub acts as that person and can change real data, so prefer staging and use `dev:api-main` only deliberately. This mode does not exercise sign-in, session cookies, or logout, and it is refused when `NODE_ENV=production`. It must not grow refresh, rotation, persistence, impersonation, or browser-login behavior.
 
 Without the Postgres store (API-key mode, fixtures, and development sign-in without a database), the Administrator view is a browser-session `HttpOnly`, `SameSite=Lax` intent cookie. It holds no credential and grants nothing: the API checks the caller's own authority on every elevated request. With the Postgres store the intent lives in the server session.
 
@@ -67,7 +67,7 @@ The Postgres store keeps every record in `hub.session_entries` in the Hub-owned 
 - The callback checks `state`, then requires `iss` to equal the public API URL (RFC 9207), consumes the transaction, exchanges the code at `/oauth/token` with HTTP Basic client authentication, replaces any previous session, and redirects to the validated `/hub/` destination on the public Hub origin so the code never appears in the final URL.
 - A callback carrying `error` ends the transaction without an exchange: `login_required` shows the different-account page, `temporarily_unavailable` and `server_error` show an unavailable page, and anything else offers Try again. Logs record only allowlisted error values and categorized reasons, never codes, state, cookies, or tokens.
 - The browser keeps only an opaque session cookie scoped to `/hub`. The server sends bearer authority and an explicit privilege mode, refreshes with the `refresh_token` grant once per session at a time, and revokes the refresh token on sign-out. Changing the Administrator view rotates the session ID.
-- A signed-in account without a username goes to `/account/setup` first. Email is self-asserted, so Hub identifies people only by unique ID.
+- A first sign-in through a provider reviews the profile on the API before the account exists; leaving that page returns to the Hub sign-in page. Email is self-asserted, so Hub identifies people only by unique ID.
 
 ### Reauthentication
 

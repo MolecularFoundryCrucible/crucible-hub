@@ -1218,6 +1218,18 @@
             "title": "Kind",
             "type": "string"
           },
+          "logo_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The provider's icon: an https address or a data:image/ URI",
+            "title": "Logo Uri"
+          },
           "registration_url": {
             "anyOf": [
               {
@@ -1544,6 +1556,45 @@
           }
         },
         "title": "Body_resolve_users_users_resolve_post",
+        "type": "object"
+      },
+      "Body_review_profile_submit_oauth_review_profile_post": {
+        "properties": {
+          "decision": {
+            "pattern": "^(create|cancel)$",
+            "title": "Decision",
+            "type": "string"
+          },
+          "first_name": {
+            "default": "",
+            "maxLength": 100,
+            "title": "First Name",
+            "type": "string"
+          },
+          "last_name": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Last Name",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Token",
+            "type": "string"
+          },
+          "username": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "decision"
+        ],
+        "title": "Body_review_profile_submit_oauth_review_profile_post",
         "type": "object"
       },
       "BuildInfoResponse": {
@@ -11017,7 +11068,7 @@
     },
     "/account/identities/{identity_id}": {
       "delete": {
-        "description": "Remove one of your ways to sign in. Your other sessions end; this one stays. Your last\nway to sign in cannot be removed. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
+        "description": "Remove one of your ways to sign in. Your other sessions end; this one stays. Your last\nway to sign in cannot be removed, nor your last login that can confirm a recent sign-in. Signing in again with a removed login from a provider that\nlets anyone register creates a new, separate account.",
         "operationId": "unlink_account_identity_account_identities__identity_id__delete",
         "parameters": [
           {
@@ -11076,7 +11127,7 @@
             "description": "Not one of your logins"
           },
           "409": {
-            "description": "`last_sign_in_method`"
+            "description": "`last_sign_in_method`, or `last_step_up_method` for your last login that can confirm a recent sign-in"
           },
           "422": {
             "content": {
@@ -23669,6 +23720,115 @@
           }
         },
         "summary": "Registration Submitted",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/oauth/review-profile": {
+      "get": {
+        "description": "After a first sign-in through a provider: the name and username of the account to create.",
+        "operationId": "review_profile_form_oauth_review_profile_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-up, or another browser"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Review Profile Form",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Create the account and finish the sign-in, or cancel it. Nothing exists until Create.",
+        "operationId": "review_profile_submit_oauth_review_profile_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_review_profile_submit_oauth_review_profile_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Back to the client with code, state and iss, or with error=access_denied after Cancel"
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-up, or another browser"
+          },
+          "403": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "The account was created and waits for approval"
+          },
+          "409": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "The username is taken"
+          },
+          "422": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "A field is not valid"
+          },
+          "503": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Account requests are paused"
+          }
+        },
+        "summary": "Review Profile Submit",
         "tags": [
           "auth"
         ]

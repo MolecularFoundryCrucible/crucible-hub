@@ -45,11 +45,24 @@ const providerErrors = new Set([
 
 export class HubSignInRefusedError extends Error {
   readonly error: string
+  readonly returnTo: string | null
 
-  constructor(error: string) {
+  constructor(error: string, returnTo: string | null = null) {
     super("The sign-in provider returned an error.")
     this.error = providerErrors.has(error) ? error : "other"
+    this.returnTo = returnTo
   }
+}
+
+export function hubSignInCancelledDestination(error: unknown) {
+  if (
+    !(error instanceof HubSignInRefusedError) ||
+    error.error !== "access_denied" ||
+    error.returnTo === null
+  ) {
+    return null
+  }
+  return `/hub/auth/sign-in?${new URLSearchParams({ returnTo: error.returnTo })}`
 }
 
 export function hubSignInFailureDetails(error: unknown) {

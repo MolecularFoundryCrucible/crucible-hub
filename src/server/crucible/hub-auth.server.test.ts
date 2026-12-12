@@ -15,6 +15,7 @@ import {
   hubSignInOrigin,
 } from "./hub-auth-config.server"
 import {
+  hubSignInCancelledDestination,
   hubSignInErrorReason,
   hubSignInFailureDetails,
 } from "./hub-auth-errors.server"
@@ -254,6 +255,9 @@ describe("hub login exchange", () => {
         reason: "provider-error",
         error: "access_denied",
       })
+      expect(hubSignInCancelledDestination(failure)).toBe(
+        "/hub/auth/sign-in?returnTo=%2Fhub%2Fdata"
+      )
       expect(fetch).not.toHaveBeenCalled()
     })
 

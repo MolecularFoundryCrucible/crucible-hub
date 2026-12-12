@@ -69,6 +69,7 @@ const hubConflictCodes = new Set<string>([
   "replace_in_progress",
   "file_changed",
   "last_sign_in_method",
+  "last_step_up_method",
   "link_expired",
   "linked_to_your_account",
   "linked_to_another_account",
