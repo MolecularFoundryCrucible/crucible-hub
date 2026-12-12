@@ -199,6 +199,27 @@ describe("AccountSignInMethodsCard", () => {
     expect(screen.queryByRole("menuitem", { name: "ORCID" })).toBeNull()
   })
 
+  it("shows a linked login with its provider's logo", async () => {
+    vi.mocked(getHubSignInOptions).mockResolvedValue({
+      methods: [
+        orcidMethod,
+        { ...labMethod, logo_uri: "https://idp.example.test/logo.svg" },
+      ],
+      origin: null,
+    })
+    vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(
+      ok([orcidLogin, labLogin])
+    )
+    renderCard()
+
+    await screen.findByText("Berkeley Lab")
+    await waitFor(() =>
+      expect(
+        document.querySelector('img[src="https://idp.example.test/logo.svg"]')
+      ).toBeTruthy()
+    )
+  })
+
   it("warns before removing a login", async () => {
     vi.mocked(getWorkspaceAccountIdentities).mockResolvedValue(
       ok([orcidLogin, labLogin])

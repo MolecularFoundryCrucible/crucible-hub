@@ -203,6 +203,7 @@ export function AccountSignInMethodsSection({
 
   return (
     <SignInMethodsSection
+      methods={methods.data}
       action={
         addable.length > 0 || canSetPassword || linkFailure ? (
           <div className="flex flex-col items-end gap-2">
@@ -322,6 +323,7 @@ export function PersonSignInMethodsSection({
     passwordsOffered(methods.data)
   return (
     <SignInMethodsSection
+      methods={methods.data}
       action={
         managesPasswords && hasPassword === false ? (
           <div className="flex flex-col items-end gap-2">
@@ -467,6 +469,7 @@ function SignInMethodsSection({
   children,
   emptyText,
   errorText,
+  methods,
   passwordRow,
   query,
   renderActions,
@@ -475,6 +478,7 @@ function SignInMethodsSection({
   children?: React.ReactNode
   emptyText: string
   errorText: string
+  methods: readonly SignInMethod[] | null | undefined
   passwordRow?: React.ReactNode
   query: UseQueryResult<WorkspaceAccountIdentity[]>
   renderActions: (identity: WorkspaceAccountIdentity) => React.ReactNode
@@ -523,6 +527,9 @@ function SignInMethodsSection({
                 actions={renderActions(identity)}
                 identity={identity}
                 key={identity.id}
+                method={methods?.find(
+                  (method) => method.key === identity.provider_key
+                )}
               />
             ))}
           </TableBody>
@@ -536,9 +543,11 @@ function SignInMethodsSection({
 function SignInMethodRow({
   actions,
   identity,
+  method,
 }: {
   actions: React.ReactNode
   identity: WorkspaceAccountIdentity
+  method?: SignInMethod
 }) {
   const verified = identity.verified_at !== null
   return (
@@ -546,7 +555,9 @@ function SignInMethodRow({
       <TableCell className="w-full max-w-0 pl-(--card-spacing)">
         <CredentialName
           icon={
-            identity.orcid && verified ? (
+            method && (verified || !method.is_orcid) ? (
+              <SignInMethodMark className="size-icon-label" method={method} />
+            ) : identity.orcid && verified ? (
               <img alt="" className="size-icon-label" src={orcidIdUrl} />
             ) : (
               <SignInMethodIcon aria-hidden="true" />
