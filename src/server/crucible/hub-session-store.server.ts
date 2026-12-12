@@ -52,6 +52,7 @@ const linkSchema = z.object({
   providerKey: z.string(),
   expiresAt: z.number().int(),
   code: z.string().optional(),
+  popup: z.boolean().optional(),
 })
 
 export type SharedSession = z.infer<typeof sessionSchema>

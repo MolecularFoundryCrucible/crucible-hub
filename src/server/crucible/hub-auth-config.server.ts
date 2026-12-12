@@ -70,6 +70,13 @@ const signInMethodsSchema = z
         .nullish()
         .catch(null)
         .transform((value) => value ?? null),
+      logo_uri: z
+        .string()
+        .max(65536)
+        .refine(isLogoUri)
+        .nullish()
+        .catch(null)
+        .transform((value) => value ?? null),
     })
   )
   .max(10)
@@ -77,6 +84,15 @@ const signInMethodsSchema = z
 function isWebUrl(value: string) {
   try {
     return ["http:", "https:"].includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
+}
+
+function isLogoUri(value: string) {
+  if (value.startsWith("data:image/")) return true
+  try {
+    return new URL(value).protocol === "https:"
   } catch {
     return false
   }

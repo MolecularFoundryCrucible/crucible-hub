@@ -557,6 +557,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --container-group-directory-min: 14rem;
   --container-group-directory: 18rem;
   --container-state: 36rem;
+  --container-sign-in: 24rem;
   --spacing-page-gutter: 1rem;
   --spacing-page-gutter-medium: 1.5rem;
   --spacing-page-gutter-wide: 2rem;
@@ -731,6 +732,10 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   max-width: var(--container-state);
   gap: var(--spacing-page-section);
   position: relative;
+}
+
+.auth-page-sign-in .auth-page-frame {
+  max-width: var(--container-sign-in);
 }
 
 .auth-page-brand {

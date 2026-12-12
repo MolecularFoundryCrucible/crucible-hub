@@ -11,6 +11,10 @@ The public surface that versions protect is shareable URLs and their search para
 - Adding a sign-in method from a provider the account already has a login from explains that the existing login must be removed first.
 - Adding a login that belongs to another account suggests asking an administrator when both accounts are yours.
 - Creating a user sends the optional ORCID as `orcid`, and Crucible assigns the new account's MFID.
+- Profile cards give the Crucible ID its own row, so an MFID stays on one line.
+- Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
+- The sign-in pages use a narrower card, and the API status details open centered above their link.
+- Sign-in buttons and the Add sign-in method menu show each provider's logo when the API supplies one, and its initial otherwise.
 
 ## 1.10.1 - 2026-12-10
 

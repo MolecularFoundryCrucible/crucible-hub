@@ -1,3 +1,10 @@
+export type SignInMethodMarkSource = {
+  display_name: string
+  is_orcid: boolean
+  kind?: "oidc" | "password"
+  logo_uri?: string | null
+}
+
 export function hubLoginHref(
   origin: string | null,
   returnTo?: string,
@@ -13,29 +20,28 @@ export function hubLoginHref(
 
 export type HubSignInChoice = {
   href: string
-  isOrcid: boolean
   label: string
+  method: SignInMethodMarkSource | null
 }
 
 export function hubSignInChoices(
-  methods:
-    readonly { display_name: string; is_orcid: boolean; key: string }[] | null,
+  methods: readonly (SignInMethodMarkSource & { key: string })[] | null,
   origin: string | null,
   returnTo?: string
 ): HubSignInChoice[] {
   if (methods && methods.length > 1) {
     return methods.map((method) => ({
       href: hubLoginHref(origin, returnTo, method.key),
-      isOrcid: method.is_orcid,
       label: `Sign in with ${method.display_name}`,
+      method,
     }))
   }
   const only = methods?.[0]
   return [
     {
       href: hubLoginHref(origin, returnTo),
-      isOrcid: only?.is_orcid ?? false,
       label: only ? `Sign in with ${only.display_name}` : "Sign in",
+      method: only ?? null,
     },
   ]
 }

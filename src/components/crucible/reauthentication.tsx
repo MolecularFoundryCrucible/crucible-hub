@@ -19,7 +19,7 @@ function reauthenticationRequired(error: unknown) {
   )
 }
 
-function reauthenticationHref(returnTo: string) {
+export function reauthenticationHref(returnTo: string) {
   return `/hub/auth/login?${new URLSearchParams({ max_age: "0", returnTo })}`
 }
 
