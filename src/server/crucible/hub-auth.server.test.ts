@@ -256,7 +256,7 @@ describe("hub login exchange", () => {
         error: "access_denied",
       })
       expect(hubSignInCancelledDestination(failure)).toBe(
-        "/hub/auth/sign-in?returnTo=%2Fhub%2Fdata&cancelled=true"
+        "/hub/auth/sign-in?returnTo=%2Fhub%2Fdata&incomplete=true"
       )
       expect(fetch).not.toHaveBeenCalled()
     })

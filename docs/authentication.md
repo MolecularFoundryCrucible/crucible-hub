@@ -62,7 +62,7 @@ The Postgres store keeps every record in `hub.session_entries` in the Hub-owned 
 
 ## Sign-in
 
-- The API's `/oauth/authorize` page is the only place to choose a sign-in method. The Hub's `/auth/sign-in` page has a single Sign in button and is shown only after signing out, after a cancelled sign-in, or when a session ends in another tab; after signing out it notes that an ORCID session may still be active.
+- The API's `/oauth/authorize` page is the only place to choose a sign-in method. The Hub's `/auth/sign-in` page has a single Sign in button and is shown only after signing out, after a sign-in that ended with `access_denied` (cancelled, or refused by the API) with "You weren't signed in.", or when a session ends in another tab; after signing out it notes that an ORCID session may still be active.
 - The Hub stores random state and an S256 PKCE verifier for ten minutes, sets a short-lived host-only `HttpOnly`, `SameSite=Lax` transaction cookie, and redirects to the API's `/oauth/authorize`. Sign-in is always a full-page redirect.
 - The callback checks `state`, then requires `iss` to equal the public API URL (RFC 9207), consumes the transaction, exchanges the code at `/oauth/token` with HTTP Basic client authentication, replaces any previous session, and redirects to the validated `/hub/` destination on the public Hub origin so the code never appears in the final URL.
 - A callback carrying `error` ends the transaction without an exchange: `login_required` shows the different-account page, `temporarily_unavailable` and `server_error` show an unavailable page, and anything else offers Try again. Logs record only allowlisted error values and categorized reasons, never codes, state, cookies, or tokens.
