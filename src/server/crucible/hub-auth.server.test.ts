@@ -256,7 +256,7 @@ describe("hub login exchange", () => {
         error: "access_denied",
       })
       expect(hubSignInCancelledDestination(failure)).toBe(
-        "/hub/auth/sign-in?returnTo=%2Fhub%2Fdata"
+        "/hub/auth/sign-in?returnTo=%2Fhub%2Fdata&cancelled=true"
       )
       expect(fetch).not.toHaveBeenCalled()
     })
@@ -435,7 +435,6 @@ describe("hub login exchange", () => {
           display_name: "ORCID",
           is_orcid: true,
           kind: "oidc",
-          registration_url: null,
           logo_uri: null,
         },
         {
@@ -443,7 +442,6 @@ describe("hub login exchange", () => {
           display_name: "Berkeley Lab",
           is_orcid: false,
           kind: "oidc",
-          registration_url: null,
           logo_uri: "https://idp.example.test/logo.svg",
         },
         {
@@ -451,43 +449,12 @@ describe("hub login exchange", () => {
           display_name: "Foundry",
           is_orcid: false,
           kind: "oidc",
-          registration_url: null,
           logo_uri: null,
         },
       ])
       expect(String((fetch.mock.calls[0] as unknown[])[0])).toBe(
         "https://api.example.test/auth/methods"
       )
-    })
-
-    it("keeps the password entry and only a web registration address", async () => {
-      stubHubAuthEnv()
-      const password = {
-        key: "password",
-        display_name: "Password",
-        is_orcid: false,
-        kind: "password",
-      }
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(async () =>
-          Response.json([
-            {
-              ...password,
-              registration_url: "https://api.example.test/oauth/register",
-            },
-            { ...password, key: "other", registration_url: "javascript:x" },
-          ])
-        )
-      )
-      await expect(hubSignInMethods()).resolves.toEqual([
-        {
-          ...password,
-          registration_url: "https://api.example.test/oauth/register",
-          logo_uri: null,
-        },
-        { ...password, key: "other", registration_url: null, logo_uri: null },
-      ])
     })
 
     it.each([

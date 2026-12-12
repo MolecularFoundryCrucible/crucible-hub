@@ -783,6 +783,7 @@ export type WorkspaceSource =
       status: "unavailable"
       reason: string
       authRequired?: boolean
+      signInOrigin?: string | null
     }
 
 export type WorkspaceProjectSyncResult = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { hubLoginHref, hubSignInChoices } from "./hub-login-link"
+import { hubLoginHref } from "./hub-login-link"
 
 describe("hubLoginHref", () => {
   it("stays relative without a sign-in address and starts on the configured one so the login cookie reaches the callback", () => {
@@ -14,44 +14,5 @@ describe("hubLoginHref", () => {
     expect(hubLoginHref("https://hub.example.test", "/hub/data?a=1")).toBe(
       "https://hub.example.test/hub/auth/login?returnTo=%2Fhub%2Fdata%3Fa%3D1"
     )
-  })
-
-  it("names the chosen sign-in provider", () => {
-    expect(hubLoginHref(null, "/hub/data", "orcid")).toBe(
-      "/hub/auth/login?returnTo=%2Fhub%2Fdata&provider=orcid"
-    )
-    expect(hubLoginHref(null, undefined, "orcid")).toBe(
-      "/hub/auth/login?provider=orcid"
-    )
-  })
-})
-
-describe("hubSignInChoices", () => {
-  const orcid = { display_name: "ORCID", is_orcid: true, key: "orcid" }
-  const lab = { display_name: "Berkeley Lab", is_orcid: false, key: "lbl" }
-
-  it("offers a neutral button, a single named method or each method by its key", () => {
-    expect(hubSignInChoices(null, null)).toEqual([
-      { href: "/hub/auth/login", label: "Sign in", method: null },
-    ])
-    expect(hubSignInChoices([orcid], null, "/hub/data")).toEqual([
-      {
-        href: "/hub/auth/login?returnTo=%2Fhub%2Fdata",
-        label: "Sign in with ORCID",
-        method: orcid,
-      },
-    ])
-    expect(hubSignInChoices([orcid, lab], "https://hub.example.test")).toEqual([
-      {
-        href: "https://hub.example.test/hub/auth/login?provider=orcid",
-        label: "Sign in with ORCID",
-        method: orcid,
-      },
-      {
-        href: "https://hub.example.test/hub/auth/login?provider=lbl",
-        label: "Sign in with Berkeley Lab",
-        method: lab,
-      },
-    ])
   })
 })

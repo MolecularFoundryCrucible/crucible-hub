@@ -20,6 +20,7 @@ import {
   fixtureServerId,
 } from "@/data/crucible/fixture-scenarios"
 import { crucibleKeys, identityScope } from "@/data/crucible/query-keys"
+import { hubLoginHref } from "@/data/crucible/hub-login-link"
 import { getWorkspace } from "@/data/crucible/workspace.functions"
 import { AccountThemeSync } from "@/hooks/theme-preference"
 
@@ -44,8 +45,11 @@ export const Route = createFileRoute("/_app")({
           ? current.pathname
           : `/hub${current.pathname}`
         throw redirect({
-          to: "/auth/sign-in",
-          search: { returnTo: `${pathname}${current.search}${current.hash}` },
+          href: hubLoginHref(
+            source.signInOrigin ?? null,
+            `${pathname}${current.search}${current.hash}`
+          ),
+          reloadDocument: true,
           replace: true,
           headers: { "Cache-Control": "private, no-store" },
         })
