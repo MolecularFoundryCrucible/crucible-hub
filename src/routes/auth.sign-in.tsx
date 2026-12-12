@@ -18,7 +18,7 @@ import { announceHubSignOut } from "@/data/crucible/session-tabs"
 
 export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: z.object({
-    cancelled: z.boolean().optional().catch(undefined),
+    incomplete: z.boolean().optional().catch(undefined),
     returnTo: z.string().max(1024).optional().catch(undefined),
     signedOut: z
       .enum(["complete", "revocation-unconfirmed"])
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/auth/sign-in")({
 })
 
 function SignInPage() {
-  const { cancelled, returnTo, signedOut } = Route.useSearch()
+  const { incomplete, returnTo, signedOut } = Route.useSearch()
   const { methods, origin } = Route.useLoaderData()
   useEffect(() => {
     if (!signedOut) return
@@ -87,13 +87,13 @@ function SignInPage() {
             <SignOutWarningIcon aria-hidden="true" />
             Signed out here. API revocation could not be confirmed.
           </Badge>
-        ) : cancelled ? (
+        ) : incomplete ? (
           <Badge
             className="max-w-full whitespace-normal"
             role="status"
             variant="secondary"
           >
-            Sign-in was cancelled.
+            You weren't signed in.
           </Badge>
         ) : null}
         <Button
