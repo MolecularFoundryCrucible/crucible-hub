@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Profile cards give the Crucible ID its own row, so an MFID stays on one line.
 - Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
 
 ## 1.10.1 - 2026-12-10
