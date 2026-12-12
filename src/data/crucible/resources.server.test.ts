@@ -332,7 +332,6 @@ describe("workspace resource sources", () => {
     const url = new URL(requests[0]!.url)
     expect(url.pathname).toBe("/resources/01J6Y8N4Q2R7M9K3T5V0W1X2Z4")
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      include_datasets: "false",
       include_links: "true",
       include_metadata: "true",
       include_owner: "true",
@@ -422,7 +421,6 @@ describe("workspace resource sources", () => {
       const url = new URL(requests[0]!.url)
       expect(url.pathname).toBe("/resources/selected-dataset")
       expect(Object.fromEntries(url.searchParams)).toEqual({
-        include_datasets: "false",
         include_links: "true",
         include_metadata: "true",
         include_owner: "true",
