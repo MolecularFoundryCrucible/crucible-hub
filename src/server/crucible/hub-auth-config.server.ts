@@ -63,13 +63,6 @@ const signInMethodsSchema = z
       display_name: z.string().min(1).max(80),
       is_orcid: z.boolean(),
       kind: z.enum(["oidc", "password"]).catch("oidc").default("oidc"),
-      registration_url: z
-        .string()
-        .max(2048)
-        .refine(isWebUrl)
-        .nullish()
-        .catch(null)
-        .transform((value) => value ?? null),
       logo_uri: z
         .string()
         .max(65536)
@@ -80,14 +73,6 @@ const signInMethodsSchema = z
     })
   )
   .max(10)
-
-function isWebUrl(value: string) {
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol)
-  } catch {
-    return false
-  }
-}
 
 function isLogoUri(value: string) {
   if (value.startsWith("data:image/")) return true

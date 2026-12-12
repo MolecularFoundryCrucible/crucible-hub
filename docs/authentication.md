@@ -62,7 +62,7 @@ The Postgres store keeps every record in `hub.session_entries` in the Hub-owned 
 
 ## Sign-in
 
-- The sign-in page lists `GET /auth/methods`: one button per method, with the ORCID mark only for a method flagged `is_orcid`. An empty or unreadable list shows a neutral Sign in button and lets the API choose.
+- The API's `/oauth/authorize` page is the only place to choose a sign-in method. The Hub's `/auth/sign-in` page has a single Sign in button and is shown only after signing out, after a cancelled sign-in, or when a session ends in another tab; after signing out it notes that an ORCID session may still be active.
 - The Hub stores random state and an S256 PKCE verifier for ten minutes, sets a short-lived host-only `HttpOnly`, `SameSite=Lax` transaction cookie, and redirects to the API's `/oauth/authorize`. Sign-in is always a full-page redirect.
 - The callback checks `state`, then requires `iss` to equal the public API URL (RFC 9207), consumes the transaction, exchanges the code at `/oauth/token` with HTTP Basic client authentication, replaces any previous session, and redirects to the validated `/hub/` destination on the public Hub origin so the code never appears in the final URL.
 - A callback carrying `error` ends the transaction without an exchange: `login_required` shows the different-account page, `temporarily_unavailable` and `server_error` show an unavailable page, and anything else offers Try again. Logs record only allowlisted error values and categorized reasons, never codes, state, cookies, or tokens.
@@ -88,7 +88,7 @@ Sign-out requires an exact `Origin` match with the public Hub origin and rejects
 - TanStack Start's CSRF middleware covers every non-safe request method, including server routes, and compares the browser origin with the public Hub origin in sign-in mode.
 - Authenticated HTML uses `Cache-Control: private, no-store`, and private server functions set `no-store` independently.
 - Request middleware in `src/start.ts` sets `Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: same-origin`. OAuth redirects use `Referrer-Policy: no-referrer` and `no-store`.
-- Protected routes redirect to the standalone sign-in page when no session exists; the attempted path is validated as a same-origin `/hub/` destination and restored after sign-in.
+- Protected routes redirect to `/hub/auth/login` on the public Hub origin when no session exists, so the browser goes straight to the API's sign-in page; the attempted path is validated as a same-origin `/hub/` destination and restored after sign-in.
 
 A stricter script policy would need report-only validation against TanStack's SSR scripts and the theme initializer first.
 

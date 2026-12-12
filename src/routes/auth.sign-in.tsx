@@ -7,10 +7,9 @@ import {
   SignOutSuccessIcon,
   SignOutWarningIcon,
 } from "@/components/crucible/icons"
-import { SignInMethodMark } from "@/components/crucible/sign-in-method-mark"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { hubSignInChoices } from "@/data/crucible/hub-login-link"
+import { hubLoginHref } from "@/data/crucible/hub-login-link"
 import {
   getHubSessionSnapshot,
   getHubSignInOptions,
@@ -19,6 +18,7 @@ import { announceHubSignOut } from "@/data/crucible/session-tabs"
 
 export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: z.object({
+    cancelled: z.boolean().optional().catch(undefined),
     returnTo: z.string().max(1024).optional().catch(undefined),
     signedOut: z
       .enum(["complete", "revocation-unconfirmed"])
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/auth/sign-in")({
 })
 
 function SignInPage() {
-  const { returnTo, signedOut } = Route.useSearch()
+  const { cancelled, returnTo, signedOut } = Route.useSearch()
   const { methods, origin } = Route.useLoaderData()
   useEffect(() => {
     if (!signedOut) return
@@ -41,22 +41,15 @@ function SignInPage() {
       .catch(() => undefined)
   }, [signedOut])
 
-  const choices = hubSignInChoices(methods, origin, returnTo)
   const offersOrcid = methods?.some((method) => method.is_orcid) ?? false
-  const registrationUrl =
-    methods?.find((method) => method.registration_url)?.registration_url ?? null
 
   return (
     <AuthPage
       title="Sign in to Crucible"
       footer={
-        offersOrcid ? (
+        signedOut && offersOrcid ? (
           <>
-            <span>
-              {signedOut
-                ? "Your ORCID session may still be active."
-                : "New to ORCID?"}
-            </span>
+            <span>Your ORCID session may still be active.</span>
             <Button
               nativeButton={false}
               render={
@@ -69,7 +62,7 @@ function SignInPage() {
               size="sm"
               variant="ghost"
             >
-              {signedOut ? "Open ORCID" : "Learn more"}
+              Open ORCID
             </Button>
           </>
         ) : null
@@ -94,40 +87,23 @@ function SignInPage() {
             <SignOutWarningIcon aria-hidden="true" />
             Signed out here. API revocation could not be confirmed.
           </Badge>
+        ) : cancelled ? (
+          <Badge
+            className="max-w-full whitespace-normal"
+            role="status"
+            variant="secondary"
+          >
+            Sign-in was cancelled.
+          </Badge>
         ) : null}
-        <div className="flex flex-col items-center gap-2">
-          {choices.map((choice) => (
-            <Button
-              className={choices.length > 1 ? "w-full" : undefined}
-              key={choice.href}
-              nativeButton={false}
-              render={<a href={choice.href} />}
-              size="lg"
-              variant="outline"
-            >
-              {choice.method ? (
-                <SignInMethodMark
-                  className="size-orcid-id-icon"
-                  method={choice.method}
-                />
-              ) : null}
-              {choice.label}
-            </Button>
-          ))}
-        </div>
-        {registrationUrl ? (
-          <p className="flex flex-wrap items-center justify-center gap-x-1 text-supporting text-muted-foreground">
-            No account yet?
-            <Button
-              nativeButton={false}
-              render={<a href={registrationUrl} />}
-              size="sm"
-              variant="ghost"
-            >
-              Ask for one
-            </Button>
-          </p>
-        ) : null}
+        <Button
+          nativeButton={false}
+          render={<a href={hubLoginHref(origin, returnTo)} />}
+          size="lg"
+          variant="outline"
+        >
+          Sign in
+        </Button>
       </div>
     </AuthPage>
   )

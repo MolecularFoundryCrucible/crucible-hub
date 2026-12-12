@@ -62,7 +62,7 @@ export function hubSignInCancelledDestination(error: unknown) {
   ) {
     return null
   }
-  return `/hub/auth/sign-in?${new URLSearchParams({ returnTo: error.returnTo })}`
+  return `/hub/auth/sign-in?${new URLSearchParams({ returnTo: error.returnTo, cancelled: "true" })}`
 }
 
 export function hubSignInFailureDetails(error: unknown) {
