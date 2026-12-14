@@ -490,13 +490,50 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
     grid-template-columns:
       clamp(var(--container-group-directory-min), var(--group-list-width), 50%)
       var(--spacing-group-divider) minmax(0, 1fr);
-    /* The results span both rows, so the first row, and the divider in it,
-       is as tall as the list. */
-    grid-template-rows: auto 1fr;
+    --group-pane-top: calc(
+      var(--spacing-app-header) + var(--collection-toolbar-height)
+    );
   }
 
-  .collection-browser > .group-directory-results {
-    grid-row: span 2;
+  /* Side by side, the list is a flush pane whose right edge is the divider. */
+  .collection-browser > .group-directory-card {
+    padding-bottom: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .group-directory-card > [data-slot="card-header"] {
+    border-radius: var(--radius-lg);
+  }
+
+  .group-directory-divider::before {
+    background-color: var(--border);
+  }
+
+  /* Tall enough, the pane stays under the toolbar and runs to the bottom of
+     the window, scrolling its groups on its own. */
+  @media (height >= --theme(--window-height-group-pane)) {
+    .collection-browser > :is(.group-directory-card, .group-directory-divider) {
+      position: sticky;
+      top: var(--group-pane-top);
+      align-self: start;
+      height: calc(100dvh - var(--group-pane-top));
+    }
+
+    .collection-browser > .group-directory-card > [data-slot="card-content"] {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .group-directory-headers {
+      position: sticky;
+      top: 0;
+      z-index: var(--layer-raised);
+      background-color: var(--background);
+    }
   }
 
   /* The hit area overhangs its gap column. */
@@ -528,6 +565,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
     inset-block: 0;
     left: 0;
     display: flex;
+    height: auto;
     transform: translateX(-50%);
   }
 }
@@ -543,6 +581,8 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --breakpoint-md: 48rem;
   --breakpoint-lg: 64rem;
   --breakpoint-wide: 90rem;
+  /* The shortest window in which the group list stays pinned as a pane. */
+  --window-height-group-pane: 36rem;
   /* Content thresholds, queried on the nearest surface container: content,
      card, sheet, dialog, field group, or table. */
   --container-fields: 22rem;
@@ -959,6 +999,9 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --graph-grid-dot: 1.25px;
   --graph-grid-size: 20px;
   --cursor-splitter: col-resize;
+  /* CollectionToolbar measures its height onto its section, over this
+     one-line default. */
+  --collection-toolbar-height: 3.3125rem;
   --sidebar-width-min: 14rem;
   --sidebar-width-max: 24rem;
   /* The sidebar's splitter saves its width inline on html, over this default. */
