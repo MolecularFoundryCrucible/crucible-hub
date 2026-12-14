@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- After signing out, the sign-in page notes that you may still be signed in with the deployment's outside sign-in providers, instead of naming ORCID for every sign-in method.
+
 ## 1.10.2 - 2026-12-14
 
 - Requires Crucible API 4.4.0 or later; deploy the API first, then the Hub, in the same maintenance window. Pinned the contract to crucible-api `v4.4.0` (`6bc4294`).

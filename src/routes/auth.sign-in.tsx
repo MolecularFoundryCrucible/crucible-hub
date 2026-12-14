@@ -41,30 +41,20 @@ function SignInPage() {
       .catch(() => undefined)
   }, [signedOut])
 
-  const offersOrcid = methods?.some((method) => method.is_orcid) ?? false
+  const providers = new Intl.ListFormat("en", { type: "disjunction" }).format(
+    methods
+      ?.filter((method) => method.kind === "oidc")
+      .map((method) => method.display_name) ?? []
+  )
 
   return (
     <AuthPage
       title="Sign in to Crucible"
       footer={
-        signedOut && offersOrcid ? (
-          <>
-            <span>Your ORCID session may still be active.</span>
-            <Button
-              nativeButton={false}
-              render={
-                <a
-                  href="https://orcid.org"
-                  referrerPolicy="no-referrer"
-                  rel="noopener noreferrer"
-                />
-              }
-              size="sm"
-              variant="ghost"
-            >
-              Open ORCID
-            </Button>
-          </>
+        signedOut && providers ? (
+          <span>
+            If you signed in with {providers}, you may still be signed in there.
+          </span>
         ) : null
       }
     >
