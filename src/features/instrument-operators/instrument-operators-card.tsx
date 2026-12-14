@@ -678,10 +678,8 @@ function AddOperatorDialog({
           serviceAccountsOnly
           value={candidate}
         />
-        {submitError ? (
-          <InlineError className="mt-4">{submitError}</InlineError>
-        ) : null}
-        <DialogFooter className="mt-6">
+        {submitError ? <InlineError>{submitError}</InlineError> : null}
+        <DialogFooter>
           <Button
             disabled={disabled}
             pending={submitting}

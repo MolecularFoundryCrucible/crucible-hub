@@ -206,6 +206,13 @@ const buttonStyleUtility =
 const tableCellTags = new Set(["TableHead", "TableCell", "SortableTableHead"])
 const tableAlignmentUtility =
   /^(?:[a-z0-9-]+:)*(?:text-(?:left|right|center|start|end)|tabular-nums)$/
+const dialogSectionTags = new Set([
+  "AlertDialogFooter",
+  "AlertDialogHeader",
+  "DialogFooter",
+  "DialogHeader",
+])
+const marginUtility = /^(?:[a-z0-9-]+:)*-?m[trblxyse]?-/
 
 function classNames(node) {
   const values = []
@@ -562,6 +569,21 @@ function scanButtonUsage(path, localPath, content) {
         if (alignment)
           violations.push(
             `${localPath}: ${tag} className sets ${alignment}; use the kind prop`
+          )
+      }
+      if (dialogSectionTags.has(tag)) {
+        const className = node.attributes.properties.find(
+          (property) =>
+            ts.isJsxAttribute(property) && property.name.text === "className"
+        )
+        const margin = className?.initializer
+          ? classNames(className.initializer).find((name) =>
+              marginUtility.test(name)
+            )
+          : undefined
+        if (margin)
+          violations.push(
+            `${localPath}: ${tag} className sets ${margin}; the dialog's gap spaces its sections`
           )
       }
       if (tag === "Button") {
