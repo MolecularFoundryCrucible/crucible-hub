@@ -18,6 +18,7 @@ export type AccountLinkOutcome = (typeof accountLinkOutcomes)[number]
 export const accountLinkChannel = "crucible-hub-account-link"
 
 const attemptKey = "crucible-hub:account-link-attempt"
+const popupKey = "crucible-hub:account-link-popup"
 
 type AccountLinkAttempt = { id: string; providerKey: string; startedAt: number }
 
@@ -86,6 +87,16 @@ export function openAccountLinkPopup(providerKey: string) {
   if (popup) return attempt.id
   endAccountLinkAttempt()
   return null
+}
+
+export function markAccountLinkPopup() {
+  window.sessionStorage.setItem(popupKey, "true")
+}
+
+export function finishAccountLinkInPopup(outcome: AccountLinkOutcome) {
+  const popup = window.sessionStorage.getItem(popupKey) === "true"
+  window.sessionStorage.removeItem(popupKey)
+  return postAccountLinkOutcome(outcome) || popup
 }
 
 export function postAccountLinkOutcome(outcome: AccountLinkOutcome) {

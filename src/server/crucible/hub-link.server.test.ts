@@ -1,11 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { beginHubLogin, finishHubLogin } from "./hub-auth.server"
-import {
-  createHubLink,
-  finishHubLinkCallback,
-  hubLinkOpenedInPopup,
-} from "./hub-link.server"
+import { createHubLink, finishHubLinkCallback } from "./hub-link.server"
 import { oauthTokenAnswer } from "@/test/oauth"
 import { startRequestScope } from "@/test/start-request"
 
@@ -120,14 +116,6 @@ describe("linking another way to sign in", () => {
     )
     expect(link.state).toMatch(/^[\w-]{43}$/)
     expect(link.challenge).toMatch(/^[\w-]{43}$/)
-  })
-
-  it("remembers whether the link was started in a popup", async () => {
-    const session = await signIn()
-    await startLink(session)
-    await expect(inSession(session, hubLinkOpenedInPopup)).resolves.toBe(false)
-    await inSession(session, () => createHubLink("orcid", true))
-    await expect(inSession(session, hubLinkOpenedInPopup)).resolves.toBe(true)
   })
 
   it("confirms the code with the session token and forgets the link", async () => {
