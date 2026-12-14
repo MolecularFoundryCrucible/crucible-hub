@@ -343,13 +343,20 @@ function CollectionBrowser({
     onSelect(next)
   }
 
-  function showList(show: boolean, reset?: () => void) {
+  function showList(show: boolean) {
     pendingFocus.current = show ? "list" : "show"
     writePresentationCookie(groupsCookie, show ? "shown" : "hidden")
     withViewTransition(browser.current, () => {
-      reset?.()
       setHidden(!show)
       setReopened(show)
+    })
+  }
+
+  function snapList(closed: boolean) {
+    writePresentationCookie(groupsCookie, closed ? "hidden" : "shown")
+    withViewTransition(browser.current, () => {
+      setHidden(closed)
+      setReopened(!closed)
     })
   }
 
@@ -558,13 +565,9 @@ function CollectionBrowser({
           maxPx={(grid) => grid.clientWidth / 2}
           minToken="--container-group-directory-min"
           name="group-list"
-          onHide={(drag) =>
-            showList(false, () => {
-              drag?.end()
-              drag?.restore()
-            })
-          }
+          onHide={() => showList(false)}
           onResize={resizeList}
+          onSnap={snapList}
           pane={() => list.current}
           side="start"
           target={() => browser.current}

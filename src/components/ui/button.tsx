@@ -5,14 +5,14 @@ import type { VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariantClasses = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding font-sans text-label whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-safe:active:not-aria-[haspopup]:translate-y-px dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding font-sans text-label whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 motion-safe:active:not-aria-[haspopup]:not-in-data-[slot=button-group]:translate-y-px dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
           "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover",
         outline:
-          "border-action-border bg-action-surface text-foreground shadow-xs hover:bg-action-hover in-data-[slot=button-group]:border-border-strong aria-expanded:bg-action-hover aria-pressed:bg-action-pressed aria-pressed:hover:bg-action-pressed",
+          "border-action-border bg-action-surface text-foreground shadow-xs hover:bg-action-hover in-data-[slot=button-group]:border-border-strong in-data-[slot=button-group]:active:bg-action-pressed aria-expanded:bg-action-hover aria-pressed:bg-action-pressed aria-pressed:hover:bg-action-pressed",
         ghost:
           "border-transparent hover:bg-action-hover hover:text-foreground aria-expanded:bg-action-hover aria-expanded:text-foreground aria-pressed:bg-action-pressed aria-pressed:text-foreground aria-[current=page]:selection-marker aria-[current=page]:bg-secondary aria-[current=page]:text-secondary-foreground data-active:bg-action-pressed data-active:text-foreground",
         destructive:

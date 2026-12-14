@@ -65,6 +65,34 @@ test("hides stacked groups once a group is chosen and shows them again", async (
   ).toBeFocused()
 })
 
+test("snaps the group list into the toolbar while its divider is dragged closed", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 800, width: 1280 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&groupBy=session&view=grouped"
+  )
+  await page.waitForLoadState("networkidle")
+  const groups = page.locator(".group-directory-card")
+  const show = page.getByRole("button", { name: "Show sessions" })
+  const box = (await page
+    .getByRole("separator", { name: "Resize sessions list" })
+    .boundingBox())!
+  const y = box.y + box.height / 2
+  await page.mouse.move(box.x + box.width / 2, y)
+  await page.mouse.down()
+  await page.mouse.move(box.x - 250, y, { steps: 6 })
+  await expect(show).toBeVisible()
+  await expect(groups).toBeHidden()
+
+  await page.mouse.move(box.x, y, { steps: 6 })
+  await expect(groups).toBeVisible()
+  await page.mouse.move(box.x - 250, y, { steps: 6 })
+  await page.mouse.up()
+  await expect(groups).toBeHidden()
+  await expect(show).toBeVisible()
+})
+
 test("resizes and hides the side-by-side group list from its divider", async ({
   page,
 }) => {

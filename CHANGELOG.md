@@ -23,6 +23,9 @@ The public surface that versions protect is shareable URLs and their search para
 - You can create your own API keys that never expire, with a warning when you choose Never.
 - When an action needs a recent sign-in, a dialog's main button becomes Sign in again and repeats the action after signing in; the notice shows only the reason.
 - Warnings and failure messages inside panels and dialogs share one Alert style, including the never-expiring API key warning, the upload default store warning, and the system status error.
+- Dragging the group list's divider closed snaps the list into the Show button and group switcher during the drag, and dragging back out restores it.
+- Splitters use the standard column-resize cursor, and the group list's divider is as tall as the list.
+- Pressing a button inside a joined group, such as the previous and next group buttons, darkens it instead of moving it down.
 - Dialog footers sit at the bottom edge with the same gap above as between other dialog sections, and the Add operator dialog drops its extra spacing.
 - The sign-in popup for adding a sign-in method closes and reports to the account page when the link fails or expires, instead of showing the Hub inside the popup.
 
