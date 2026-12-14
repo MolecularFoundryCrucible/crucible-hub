@@ -490,6 +490,13 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
     grid-template-columns:
       clamp(var(--container-group-directory-min), var(--group-list-width), 50%)
       var(--spacing-group-divider) minmax(0, 1fr);
+    /* The results span both rows, so the first row, and the divider in it,
+       is as tall as the list. */
+    grid-template-rows: auto 1fr;
+  }
+
+  .collection-browser > .group-directory-results {
+    grid-row: span 2;
   }
 
   /* The hit area overhangs its gap column. */
