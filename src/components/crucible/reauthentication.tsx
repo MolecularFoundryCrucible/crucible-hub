@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import type { MouseEvent } from "react"
 
+import { ReauthenticationIcon } from "@/components/crucible/icons"
 import { notifySuccess } from "@/components/crucible/notifications"
 import { Button } from "@/components/ui/button"
 import { HubApiClientError, hubErrorMessage } from "@/data/crucible/result"
@@ -111,24 +112,27 @@ function ReauthenticationPrompt({
   }
 
   return (
-    <span className="flex flex-col items-start gap-2 text-foreground">
-      <span>
-        {reason} Confirm it's you in a new window; what you entered here stays
-        as it is.
+    <span className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3 text-foreground">
+      <ReauthenticationIcon
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+      />
+      <span className="flex min-w-0 flex-col items-start gap-2">
+        <span>{reason} What you entered stays here.</span>
+        <Button
+          nativeButton={false}
+          render={
+            <a
+              href={reauthenticationHref(redirectReturnTo())}
+              onClick={openPopup}
+            />
+          }
+          size="sm"
+          variant="outline"
+        >
+          Sign in again
+        </Button>
       </span>
-      <Button
-        nativeButton={false}
-        render={
-          <a
-            href={reauthenticationHref(redirectReturnTo())}
-            onClick={openPopup}
-          />
-        }
-        size="sm"
-        variant="outline"
-      >
-        Sign in again
-      </Button>
     </span>
   )
 }

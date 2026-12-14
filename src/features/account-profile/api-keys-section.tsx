@@ -40,7 +40,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -92,6 +97,7 @@ const expiryOptions = [
   { days: 90, label: "90 days" },
   { days: 180, label: "180 days" },
   { days: 365, label: "1 year" },
+  { days: NEVER, label: "Never" },
 ] as const
 
 function conflictCode(error: unknown) {
@@ -623,10 +629,7 @@ function NewApiKeyAction({
                 onChange={(event) => setDays(Number(event.target.value))}
                 value={String(days)}
               >
-                {(person
-                  ? [...expiryOptions, { days: NEVER, label: "Never" }]
-                  : expiryOptions
-                ).map((option) => (
+                {expiryOptions.map((option) => (
                   <NativeSelectOption
                     key={option.days}
                     value={String(option.days)}
@@ -635,6 +638,12 @@ function NewApiKeyAction({
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
+              {days === NEVER ? (
+                <FieldDescription className="text-warning-text">
+                  The key keeps working until it is revoked. Revoke it when you
+                  no longer need it.
+                </FieldDescription>
+              ) : null}
             </Field>
           </FieldGroup>
         </form>

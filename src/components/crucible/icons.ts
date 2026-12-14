@@ -169,6 +169,7 @@ export {
   X as CloseIcon,
   Minus as IndeterminateSelectionIcon,
   LogIn as SignInMethodIcon,
+  LogIn as ReauthenticationIcon,
   Ellipsis as CredentialActionsIcon,
   Ellipsis as IngestionActionsIcon,
   Plus as AddSignInMethodIcon,
