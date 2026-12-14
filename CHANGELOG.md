@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.10.2 - 2026-12-14
+
 - Requires Crucible API 4.4.0 or later; deploy the API first, then the Hub, in the same maintenance window. Pinned the contract to crucible-api `v4.4.0` (`6bc4294`).
 - `/account/setup` is removed; the API reviews a new account's profile before its first sign-in.
 - Signing in goes to the API's sign-in page; the Hub sign-in page keeps one Sign in button for after signing out or a cancelled sign-in.
