@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router"
-import { useEnteringKeys } from "@/hooks/use-entering-keys"
+import {
+  useEnteringClassName,
+  useEnteringKeys,
+} from "@/hooks/use-entering-keys"
 import { enterMotionClassName } from "@/lib/motion"
 import { RecentResourcesIcon } from "@/components/crucible/icons"
 import { ResourceTypeIcon } from "@/components/crucible/resource-type-icon"
@@ -32,13 +35,16 @@ export function SidebarRecentResources() {
     items.map((item) => `${item.kind}:${item.uniqueId}`)
   )
   const { isMobile, state } = useSidebar()
+  const collapsed = !isMobile && state === "collapsed"
+  const modeClassName = useEnteringClassName([
+    collapsed ? "collapsed" : "expanded",
+  ])
 
   if (items.length === 0) return null
 
-  const collapsed = !isMobile && state === "collapsed"
   if (collapsed) {
     return (
-      <SidebarGroup>
+      <SidebarGroup className={modeClassName("collapsed")}>
         <SidebarGroupContent>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -85,7 +91,7 @@ export function SidebarRecentResources() {
   }
 
   return (
-    <SidebarGroup>
+    <SidebarGroup className={modeClassName("expanded")}>
       <SidebarGroupLabel>Recent</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>

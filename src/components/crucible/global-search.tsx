@@ -1,4 +1,5 @@
 import { privilegeModeFromScope } from "@/data/crucible/query-keys"
+import { enterMotionClassName } from "@/lib/motion"
 import { resolveCollectionAffiliation } from "@/data/crucible/public-data"
 import { useIncludePublicByDefault } from "@/hooks/public-data"
 import { useEffect, useRef, useState } from "react"
@@ -412,7 +413,10 @@ function QuickSearchControl({
           ) : items.length === 0 ? (
             <QuickSearchStatus>No matching resources.</QuickSearchStatus>
           ) : (
-            <ComboboxList aria-label="Quick search results">
+            <ComboboxList
+              aria-label="Quick search results"
+              className={enterMotionClassName}
+            >
               {groups.map((group, index) => (
                 <QuickSearchGroup
                   group={group}
