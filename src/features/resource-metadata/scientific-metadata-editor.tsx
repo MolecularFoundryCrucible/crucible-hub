@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react"
+import { useState } from "react"
 import { lazyNamed } from "@/lib/lazy-named"
 import { EditableCardTrigger } from "@/components/crucible/editable-card-actions"
 import {
@@ -69,15 +69,14 @@ export function ScientificMetadataEditor({
   )
   if (!editing) return readView
   return (
-    <Suspense fallback={readView}>
-      <ScientificMetadataForm
-        fallback={readView}
-        mode={mode}
-        onCancel={() => setEditing(false)}
-        onSaved={() => setEditing(false)}
-        resource={resource}
-        scope={scope}
-      />
-    </Suspense>
+    <ScientificMetadataForm
+      fallback={readView}
+      loadingFallback={readView}
+      mode={mode}
+      onCancel={() => setEditing(false)}
+      onSaved={() => setEditing(false)}
+      resource={resource}
+      scope={scope}
+    />
   )
 }

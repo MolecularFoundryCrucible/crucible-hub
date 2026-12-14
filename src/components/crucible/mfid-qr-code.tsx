@@ -1,4 +1,3 @@
-import { Suspense } from "react"
 import { lazyNamed } from "@/lib/lazy-named"
 
 import { MfidValue } from "@/components/crucible/mfid-value"
@@ -46,15 +45,13 @@ export function MfidQrCode({
             />
           }
         >
-          <Suspense fallback={null}>
-            <QRCodeSVG
-              aria-hidden="true"
-              className="size-full"
-              level="M"
-              marginSize={4}
-              value={value}
-            />
-          </Suspense>
+          <QRCodeSVG
+            aria-hidden="true"
+            className="size-full"
+            level="M"
+            marginSize={4}
+            value={value}
+          />
         </TooltipTrigger>
         <TooltipContent>{label}</TooltipContent>
       </Tooltip>
@@ -63,15 +60,13 @@ export function MfidQrCode({
           <DialogTitle>MFID QR code</DialogTitle>
         </DialogHeader>
         <div className="flex justify-center">
-          <Suspense fallback={null}>
-            <QRCodeSVG
-              className="h-auto w-full max-w-64"
-              level="M"
-              marginSize={4}
-              title={`QR code for ${value}`}
-              value={value}
-            />
-          </Suspense>
+          <QRCodeSVG
+            className="h-auto w-full max-w-64"
+            level="M"
+            marginSize={4}
+            title={`QR code for ${value}`}
+            value={value}
+          />
         </div>
         <MfidValue className="justify-center" value={value} />
         {dialogActions ? (

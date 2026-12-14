@@ -8,6 +8,7 @@ import type { ComponentProps } from "react"
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { lazyNamed } from "@/lib/lazy-named"
+import { intentPreloadProps } from "@/lib/intent-preload"
 
 import {
   AddFilesIcon,
@@ -89,6 +90,7 @@ export function DatasetFiles({
           <CardAction>
             <Button
               onClick={() => setUploadOpen(true)}
+              {...intentPreloadProps(() => void UploadFilesDialog.preload())}
               size="sm"
               type="button"
               variant="outline"

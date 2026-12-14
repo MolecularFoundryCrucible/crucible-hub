@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import type { UseQueryResult } from "@tanstack/react-query"
 import { lazyNamed } from "@/lib/lazy-named"
+import { intentPreloadProps } from "@/lib/intent-preload"
 
 import { Disclosure, DisclosureSummary } from "@/components/crucible/disclosure"
 import {
@@ -168,6 +169,7 @@ function IngestionCard({
             {uploadAvailable ? (
               <Button
                 onClick={() => setUploadOpen(true)}
+                {...intentPreloadProps(() => void UploadFilesDialog.preload())}
                 size="sm"
                 type="button"
                 variant="outline"
