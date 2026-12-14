@@ -508,6 +508,21 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   .collection-browser[data-groups-hidden] > .group-directory-divider {
     display: none;
   }
+
+  /* Snapped closed mid-drag, the divider stays at the browser's edge so the
+     drag can pull the list out again. */
+  .collection-browser[data-groups-hidden][data-splitter-dragging] {
+    position: relative;
+  }
+
+  .collection-browser[data-groups-hidden][data-splitter-dragging]
+    > .group-directory-divider {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    display: flex;
+    transform: translateX(-50%);
+  }
 }
 
 .group-directory-columns {
@@ -936,8 +951,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --graph-grid: color-mix(in srgb, var(--foreground) 16%, transparent);
   --graph-grid-dot: 1.25px;
   --graph-grid-size: 20px;
-  /* Two separate arrowheads in common Linux cursor themes, unlike col-resize. */
-  --cursor-splitter: e-resize;
+  --cursor-splitter: col-resize;
   --sidebar-width-min: 14rem;
   --sidebar-width-max: 24rem;
   /* The sidebar's splitter saves its width inline on html, over this default. */
