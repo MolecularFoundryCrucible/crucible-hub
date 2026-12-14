@@ -1,5 +1,5 @@
 import { InlineError } from "@/components/crucible/form-error"
-import { Suspense, useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useQueries, useQuery } from "@tanstack/react-query"
 
 import { ResourceGraphIcon } from "@/components/crucible/icons"
@@ -408,28 +408,27 @@ export function ResourceGraphPage({
           </EmptyHeader>
         </Empty>
       ) : (
-        <Suspense fallback={<ResourceGraphCanvasSkeleton />}>
-          <ResourceGraphCanvas
-            onReset={resetExpansions}
-            display={display}
-            hiddenCount={filtered.hiddenCount}
-            expansionStates={expansionStates}
-            expansionModesByNode={expansionModesByNode}
-            graph={canvasGraph ?? displayedGraph}
-            inspectedMfid={navigation.preview ?? null}
-            loading={
-              query.isFetching ||
-              descendantQuery.isFetching ||
-              associationQuery.isFetching ||
-              isExpanding
-            }
-            onDisplayChange={onDisplayChange}
-            onExpand={expandNode}
-            rootContext={rootContext}
-            onInspect={inspectNode}
-            thumbnails={graphThumbnails}
-          />
-        </Suspense>
+        <ResourceGraphCanvas
+          loadingFallback={<ResourceGraphCanvasSkeleton />}
+          onReset={resetExpansions}
+          display={display}
+          hiddenCount={filtered.hiddenCount}
+          expansionStates={expansionStates}
+          expansionModesByNode={expansionModesByNode}
+          graph={canvasGraph ?? displayedGraph}
+          inspectedMfid={navigation.preview ?? null}
+          loading={
+            query.isFetching ||
+            descendantQuery.isFetching ||
+            associationQuery.isFetching ||
+            isExpanding
+          }
+          onDisplayChange={onDisplayChange}
+          onExpand={expandNode}
+          rootContext={rootContext}
+          onInspect={inspectNode}
+          thumbnails={graphThumbnails}
+        />
       )}
 
       {expansions.states.some((state) => state.isError) ? (

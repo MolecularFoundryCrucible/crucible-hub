@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react"
+import { useState } from "react"
 import type { ReactNode } from "react"
 import { lazyNamed } from "@/lib/lazy-named"
 import { EditableCardTrigger } from "@/components/crucible/editable-card-actions"
@@ -69,15 +69,14 @@ function SampleSummaryCard({
   const [editing, setEditing] = useState(false)
   if (editing) {
     return (
-      <Suspense fallback={<SummaryCard fields={summaryFields(resource)} />}>
-        <SampleSummaryForm
-          mode={mode}
-          onCancel={() => setEditing(false)}
-          onSaved={() => setEditing(false)}
-          resource={resource}
-          scope={scope}
-        />
-      </Suspense>
+      <SampleSummaryForm
+        loadingFallback={<SummaryCard fields={summaryFields(resource)} />}
+        mode={mode}
+        onCancel={() => setEditing(false)}
+        onSaved={() => setEditing(false)}
+        resource={resource}
+        scope={scope}
+      />
     )
   }
   return (
@@ -108,15 +107,14 @@ function DatasetSummaryCard({
   const [editing, setEditing] = useState(false)
   if (editing) {
     return (
-      <Suspense fallback={<SummaryCard fields={summaryFields(resource)} />}>
-        <DatasetSummaryForm
-          mode={mode}
-          onCancel={() => setEditing(false)}
-          onSaved={() => setEditing(false)}
-          resource={resource}
-          scope={scope}
-        />
-      </Suspense>
+      <DatasetSummaryForm
+        loadingFallback={<SummaryCard fields={summaryFields(resource)} />}
+        mode={mode}
+        onCancel={() => setEditing(false)}
+        onSaved={() => setEditing(false)}
+        resource={resource}
+        scope={scope}
+      />
     )
   }
   return (

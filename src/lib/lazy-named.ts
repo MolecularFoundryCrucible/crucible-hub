@@ -1,5 +1,6 @@
-import { lazy } from "react"
-import type { ComponentType, LazyExoticComponent } from "react"
+// eslint-disable-next-line no-restricted-syntax -- the one place lazy is wrapped
+import { Suspense, createElement, lazy } from "react"
+import type { ComponentType, ReactNode } from "react"
 
 type PropsOf<TComponent> =
   TComponent extends ComponentType<infer TProps> ? TProps : never
@@ -10,10 +11,15 @@ type NamedComponents<TModule> = {
     : TName
 }[keyof TModule]
 
-type LazyNamed<TComponent> = LazyExoticComponent<
-  ComponentType<PropsOf<TComponent>>
+type LazyNamed<TComponent> = ComponentType<
+  PropsOf<TComponent> & { loadingFallback?: ReactNode }
 > & { preload: () => Promise<unknown> }
 
+/**
+ * Loads a named export on first render inside its own Suspense boundary, so
+ * loading it never suspends the page around it; `loadingFallback` shows
+ * meanwhile.
+ */
 export function lazyNamed<TModule, TName extends NamedComponents<TModule>>(
   importer: () => Promise<TModule>,
   name: TName
@@ -28,7 +34,18 @@ export function lazyNamed<TModule, TName extends NamedComponents<TModule>>(
         throw error
       }
     ))
-  return Object.assign(lazy(load), { preload: load }) as LazyNamed<
+  const Component = lazy(load)
+  function LazyNamedComponent({
+    loadingFallback = null,
+    ...props
+  }: { loadingFallback?: ReactNode } & object) {
+    return createElement(
+      Suspense,
+      { fallback: loadingFallback },
+      createElement(Component, props)
+    )
+  }
+  return Object.assign(LazyNamedComponent, { preload: load }) as LazyNamed<
     TModule[TName]
   >
 }

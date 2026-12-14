@@ -36,6 +36,22 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
+test("opens Add files over the dataset page while the dialog loads", async ({
+  page,
+}) => {
+  await page.goto(datasetPath)
+  await page.waitForLoadState("networkidle")
+  await page.route("**/assets/upload-dialog-*.js", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await page.getByRole("button", { name: "Add files" }).click()
+  await page.waitForTimeout(300)
+  await expect(page.getByLabel("Loading resource overview")).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Add files" })).toBeVisible()
+  await expect(dialog(page)).toBeVisible()
+})
+
 test("uploads files, requests ingestion, and starts empty when reopened", async ({
   page,
 }) => {

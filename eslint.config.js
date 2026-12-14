@@ -71,6 +71,12 @@ export default [
             "Navigation is instant; use withViewTransition only for in-page changes.",
         },
         {
+          selector:
+            "ImportDeclaration[source.value='react'] > ImportSpecifier[imported.name='lazy'], MemberExpression[object.name='React'][property.name='lazy']",
+          message:
+            "Load components on demand with lazyNamed, which gives each its own Suspense boundary.",
+        },
+        {
           selector: "CallExpression[callee.name='notifyError']",
           message:
             "Errors stay inline next to the action; notifyError is only for a failure nothing on screen owns.",
