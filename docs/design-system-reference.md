@@ -88,7 +88,7 @@ Shared pieces, each with one home:
 - In-page view transitions, such as hiding the group list, go through `withViewTransition` in `src/lib/view-transitions.ts`.
 - Pressed buttons move down 1 px, except inside a `ButtonGroup`, where the pressed button darkens instead so the joined edges stay aligned.
 
-One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, raw timing numbers in client code outside `src/lib/timing.ts`, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
+One reduced-motion block in `src/styles.css` removes movement: overlay scale and slide, `Reveal` height, graph motion, view transitions, and smooth scrolling. `npm run design:check` rejects raw durations and curves, `transition-all`, raw timing numbers in client code outside `src/lib/timing.ts`, arbitrary or numeric timing utilities, keyframe animation classes outside `src/lib/motion.ts`, and numeric `z-*` layers everywhere under `src`.
 
 ## Identity
 

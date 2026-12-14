@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react"
+import { Reveal } from "@/components/crucible/reveal"
 import { useQuery } from "@tanstack/react-query"
 
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
@@ -91,7 +92,12 @@ export function UploadFilesDialog({
               disabled={batch.uploading}
               onAdd={batch.add}
             />
-            <UploadFileList batch={batch} datasetMfid={datasetMfid} />
+            <Reveal
+              className="flex min-h-0 flex-col"
+              open={batch.items.length > 0}
+            >
+              <UploadFileList batch={batch} datasetMfid={datasetMfid} />
+            </Reveal>
           </div>
           <DialogFooter>
             {batch.uploading ? (

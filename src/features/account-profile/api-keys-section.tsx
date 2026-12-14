@@ -33,6 +33,7 @@ import {
   SecuritySectionMessage,
 } from "@/components/crucible/security-section"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
+import { Reveal } from "@/components/crucible/reveal"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -635,7 +636,7 @@ function NewApiKeyAction({
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
-              {days === NEVER ? (
+              <Reveal open={days === NEVER}>
                 <Alert role="status" variant="warning">
                   <WarningIcon aria-hidden="true" />
                   <AlertDescription>
@@ -643,7 +644,7 @@ function NewApiKeyAction({
                     you no longer need it.
                   </AlertDescription>
                 </Alert>
-              ) : null}
+              </Reveal>
             </Field>
           </FieldGroup>
         </form>
