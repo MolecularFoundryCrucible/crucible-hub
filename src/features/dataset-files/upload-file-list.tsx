@@ -1,4 +1,5 @@
 import { InlineError } from "@/components/crucible/form-error"
+import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import { memo, useCallback, useId, useRef, useState } from "react"
 
 import {
@@ -312,6 +313,9 @@ export function UploadFileList({
   )
   const pendingFilenames = pendingItems.map((item) => item.filename)
   const finished = batch.items.length - pendingItems.length
+  const enteringClassName = useEnteringClassName(
+    batch.items.map((item) => item.id)
+  )
 
   if (!batch.items.length) return null
 
@@ -385,6 +389,7 @@ export function UploadFileList({
       >
         {batch.items.map((item) => (
           <UploadFileRow
+            className={enteringClassName(item.id)}
             ingestors={ingestors}
             datasetMfid={datasetMfid}
             ingestionEnabled={batch.ingestionEnabled}
@@ -437,6 +442,7 @@ const UploadFileRow = memo(function UploadFileRowItem({
   datasetMfid,
   ingestionEnabled,
   issues,
+  className,
   item,
   onCancelReplace,
   onConfirmReplace,
@@ -449,6 +455,7 @@ const UploadFileRow = memo(function UploadFileRowItem({
   replaceTarget,
   uploading,
 }: {
+  className?: string
   datasetMfid?: string
   ingestionEnabled: boolean
   ingestors: readonly WorkspaceIngestor[]
@@ -472,7 +479,7 @@ const UploadFileRow = memo(function UploadFileRowItem({
   const editing = !locked && (renaming || issues.length > 0)
 
   return (
-    <li className="flex items-start gap-3 px-3 py-2.5">
+    <li className={cn("flex items-start gap-3 px-3 py-2.5", className)}>
       <span className="flex h-8 w-5 shrink-0 items-center justify-center">
         <RowIcon invalid={issues.length > 0} item={item} />
       </span>

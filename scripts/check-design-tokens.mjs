@@ -93,6 +93,11 @@ const patterns = [
     expression: /@(?:max-)?(?:3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)\/content:/,
   },
   {
+    label:
+      "primitive transition-all (list the properties that change, such as transition-[color,background-color])",
+    expression: /(?:^|[\s"'`:])transition-all\b/m,
+  },
+  {
     label: "primitive layer (use z-(--layer-*) from src/styles.css)",
     expression: /(?:^|[\s"'`:])-?z-(?:\d+|\[)|\[z-index:|zIndex:\s*\d/m,
   },

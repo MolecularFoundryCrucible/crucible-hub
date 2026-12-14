@@ -24,6 +24,8 @@ The public surface that versions protect is shareable URLs and their search para
 - When an action needs a recent sign-in, a dialog's main button becomes Sign in again and repeats the action after signing in; the notice shows only the reason.
 - Warnings and failure messages inside panels and dialogs share one Alert style, including the never-expiring API key warning, the upload default store warning, and the system status error.
 - Opening Add files keeps the dataset page in place while the dialog loads.
+- The never-expiring API key warning and the chosen upload files open smoothly, and new upload rows and uploaded files fade in.
+- Buttons, badges and switches animate only their colours, shadow and press offset.
 - Dragging the group list's divider closed snaps the list into the Show button and group switcher during the drag, and dragging back out restores it.
 - Splitters use the standard column-resize cursor.
 - Side by side, the group list is a full-height pane that stays under the toolbar while the results scroll, with a full-height divider.

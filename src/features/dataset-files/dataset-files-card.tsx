@@ -1,4 +1,6 @@
 import { InlineError } from "@/components/crucible/form-error"
+import { cn } from "@/lib/utils"
+import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import {
   TablePending,
   PanelState,
@@ -207,6 +209,7 @@ export function FilesTable({
   const visibleFiles = expanded
     ? sortedFiles
     : sortedFiles.slice(0, COLLAPSED_LIST_LIMIT)
+  const enteringClassName = useEnteringClassName(files.map((file) => file.mfid))
   const onSortChange = (field: FileSortField, direction: SortDirection) =>
     setSort({ direction, field })
   return (
@@ -238,7 +241,10 @@ export function FilesTable({
         <TableBody>
           {visibleFiles.map((file, index) => (
             <DatasetFileRow
-              className={revealedRowClassName(index)}
+              className={cn(
+                revealedRowClassName(index),
+                enteringClassName(file.mfid)
+              )}
               file={file}
               identity={identity}
               key={file.mfid}
