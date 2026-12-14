@@ -394,9 +394,21 @@ describe("UserDetailView API keys", () => {
     const signIn = await within(dialog).findByRole("button", {
       name: "Sign in again",
     })
-    const href = new URL(signIn.getAttribute("href") ?? "", "https://hub.test")
+    expect(
+      within(dialog).getAllByRole("button", { name: "Sign in again" })
+    ).toHaveLength(1)
+    expect(within(dialog).queryByRole("button", { name: "Revoke" })).toBeNull()
+    const open = vi.spyOn(window, "open").mockReturnValue(null)
+    const assign = vi.fn()
+    vi.stubGlobal("location", { ...window.location, assign })
+    fireEvent.click(signIn)
+    expect(open).toHaveBeenCalledOnce()
+    const href = new URL(String(open.mock.calls[0]![0]), "https://hub.test")
     expect(href.pathname).toBe("/hub/auth/login")
     expect(href.searchParams.get("max_age")).toBe("0")
+    expect(assign).toHaveBeenCalledOnce()
+    open.mockRestore()
+    vi.unstubAllGlobals()
     expect(vi.mocked(revokeWorkspaceApiKeyFn)).toHaveBeenCalledWith({
       data: { keyId: 7, userId: expect.any(String) },
     })

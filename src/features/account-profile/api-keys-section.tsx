@@ -17,6 +17,7 @@ import {
 import {
   ApiKeyIcon,
   CreateApiKeyIcon,
+  WarningIcon,
   CredentialActionsIcon,
   RenameApiKeyIcon,
   RevokeApiKeyIcon,
@@ -32,6 +33,7 @@ import {
   SecuritySectionMessage,
 } from "@/components/crucible/security-section"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -40,12 +42,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
@@ -639,10 +636,13 @@ function NewApiKeyAction({
                 ))}
               </NativeSelect>
               {days === NEVER ? (
-                <FieldDescription className="text-warning-text">
-                  The key keeps working until it is revoked. Revoke it when you
-                  no longer need it.
-                </FieldDescription>
+                <Alert role="status" variant="warning">
+                  <WarningIcon aria-hidden="true" />
+                  <AlertDescription>
+                    The key keeps working until it is revoked. Revoke it when
+                    you no longer need it.
+                  </AlertDescription>
+                </Alert>
               ) : null}
             </Field>
           </FieldGroup>

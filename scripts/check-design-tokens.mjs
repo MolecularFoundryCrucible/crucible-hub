@@ -21,6 +21,11 @@ const windowLayoutFiles = new Set([
 const violations = []
 const patterns = [
   {
+    label:
+      "tinted warning or destructive surface (use Alert or Badge from components/ui)",
+    expression: /(?:^|[\s"'`:])bg-(?:warning|destructive)\/\d+/m,
+  },
+  {
     label: "raw color",
     expression: /(?:#[0-9a-f]{3,8}|\b(?:rgb|hsl|oklch)\()/i,
   },

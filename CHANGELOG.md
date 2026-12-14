@@ -21,7 +21,8 @@ The public surface that versions protect is shareable URLs and their search para
 - The sign-in pages use a narrower card, and the API status details open centered above their link.
 - The Add sign-in method menu and the list of linked logins show each provider's logo when the API supplies one, and its initial otherwise.
 - You can create your own API keys that never expire, with a warning when you choose Never.
-- Asking to sign in again shows its reason and Sign in again button together in a bordered notice.
+- When an action needs a recent sign-in, a dialog's main button becomes Sign in again and repeats the action after signing in; the notice shows only the reason.
+- Warnings and failure messages inside panels and dialogs share one Alert style, including the never-expiring API key warning, the upload default store warning, and the system status error.
 - Dialog footers sit at the bottom edge with the same gap above as between other dialog sections, and the Add operator dialog drops its extra spacing.
 - The sign-in popup for adding a sign-in method closes and reports to the account page when the link fails or expires, instead of showing the Hub inside the popup.
 

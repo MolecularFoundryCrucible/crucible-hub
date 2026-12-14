@@ -170,6 +170,7 @@ Tables use semantic markup without a headless table package. Column alignment co
 - Identifier inputs with a live availability check use `src/components/forms/identifier-fields.tsx` and `useSlugConflict`.
 - Facet-backed sample and dataset fields use `FacetCombobox`, which lists existing values with counts and offers `Create "<value>"`.
 - Confirmations use `ConfirmationDialog`: `kind="dialog"` for reversible changes, `kind="alert"` for consequential or destructive ones.
+- A message inside a panel or dialog uses `Alert` with a leading icon: the default variant for what an action needs, `warning` (with `WarningIcon`) for a consequence to weigh, and `destructive` for a failure. `npm run design:check` rejects hand-tinted warning or destructive surfaces.
 - Overlays avoid stacking. A dialog over a modal sheet keeps a transparent backdrop, and the sheet dims through `data-nested-dialog-open`.
 - Dialogs stay within the viewport, scroll internally, and keep their footer visible. The dialog's gap spaces its header, content and footer, so those sections take no margin of their own (`npm run design:check` enforces this for headers and footers).
 - A dialog or sheet opens with focus on its first focusable content; when its corner Close button is the only one, the popup itself takes focus so the Close tooltip does not open with it.

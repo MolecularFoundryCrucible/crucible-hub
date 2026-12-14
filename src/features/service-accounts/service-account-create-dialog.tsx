@@ -35,6 +35,7 @@ import { hubConflictFields, unwrapHubResult } from "@/data/crucible/result"
 import type { WorkspaceServiceAccountCredential } from "@/data/crucible/workspace-source"
 import {
   hubActionError,
+  signInAgainAction,
   withReauthentication,
 } from "@/components/crucible/reauthentication"
 import { useAppForm } from "@/components/forms/app-form"
@@ -105,6 +106,7 @@ export function ServiceAccountCreateDialog({
     },
   })
   const pending = useStore(form.store, (state) => state.isSubmitting)
+  const signInAgain = signInAgainAction(error)
 
   function setOpen(nextOpen: boolean) {
     if (!nextOpen && pending) return
@@ -177,7 +179,11 @@ export function ServiceAccountCreateDialog({
               </form.Field>
             </FieldGroup>
           </fieldset>
-          {error ? <InlineError className="mt-4">{error}</InlineError> : null}
+          {error ? (
+            <InlineError className="mt-4">
+              {signInAgain?.notice ?? error}
+            </InlineError>
+          ) : null}
         </form>
         <form.Subscribe
           selector={(state) => usernameConflict.isTaken(state.values.username)}
@@ -192,21 +198,27 @@ export function ServiceAccountCreateDialog({
               >
                 Cancel
               </Button>
-              <Button
-                disabled={usernameTaken}
-                pending={pending}
-                form="service-account-create"
-                type="submit"
-              >
-                {pending ? (
-                  <>
-                    <PendingIcon data-icon="inline-start" />
-                    Creating
-                  </>
-                ) : (
-                  "Create"
-                )}
-              </Button>
+              {signInAgain ? (
+                <Button onClick={signInAgain.onClick} type="button">
+                  {signInAgain.label}
+                </Button>
+              ) : (
+                <Button
+                  disabled={usernameTaken}
+                  pending={pending}
+                  form="service-account-create"
+                  type="submit"
+                >
+                  {pending ? (
+                    <>
+                      <PendingIcon data-icon="inline-start" />
+                      Creating
+                    </>
+                  ) : (
+                    "Create"
+                  )}
+                </Button>
+              )}
             </DialogFooter>
           )}
         </form.Subscribe>

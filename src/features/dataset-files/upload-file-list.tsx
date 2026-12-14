@@ -11,13 +11,14 @@ import {
   RenameUploadIcon,
   ReplaceFileIcon,
   RetryIngestionIcon,
-  StoreWarningIcon,
+  WarningIcon,
   UploadCompleteIcon,
   UploadFailureIcon,
 } from "@/components/crucible/icons"
 import { MfidText } from "@/components/crucible/mfid-text"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { ResourceTypeIcon } from "@/components/crucible/resource-type-icon"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { IconButton } from "@/components/ui/icon-button"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
@@ -363,16 +364,12 @@ export function UploadFileList({
         </div>
       )}
       {batch.unavailableDefaultStores.length ? (
-        <p
-          className="flex items-start gap-2 text-supporting text-warning-text"
-          role="status"
-        >
-          <StoreWarningIcon
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0"
-          />
-          <span>{defaultStoreNotice(batch.unavailableDefaultStores)}</span>
-        </p>
+        <Alert role="status" variant="warning">
+          <WarningIcon aria-hidden="true" />
+          <AlertDescription>
+            {defaultStoreNotice(batch.unavailableDefaultStores)}
+          </AlertDescription>
+        </Alert>
       ) : null}
       {batch.ingestionEnabled &&
       pendingItems.length > 0 &&
