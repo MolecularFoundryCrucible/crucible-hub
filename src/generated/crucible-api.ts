@@ -1982,31 +1982,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/oauth/password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Password Form
-         * @description The password form for a sign-in started at /oauth/authorize, with the listed providers offered below it.
-         */
-        get: operations["password_form_oauth_password_get"];
-        put?: never;
-        /**
-         * Password Sign In
-         * @description Check a password within the attempt limits. Every failure, for whatever reason, gives the same
-         *     page, status and time. A typo keeps the sign-in; only a success uses it up.
-         */
-        post: operations["password_sign_in_oauth_password_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/oauth/password-link": {
         parameters: {
             query?: never;
@@ -2097,6 +2072,31 @@ export interface paths {
          *     the token belongs to. Clients authenticate with HTTP Basic.
          */
         post: operations["revoke_oauth_revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/oauth/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sign In Page
+         * @description The sign-in page for a sign-in started at /oauth/authorize.
+         */
+        get: operations["sign_in_page_oauth_sign_in_get"];
+        put?: never;
+        /**
+         * Password Sign In
+         * @description Check a password within the attempt limits. Every failure, for whatever reason, gives the same
+         *     page, status and time. A typo keeps the sign-in; only a success uses it up.
+         */
+        post: operations["password_sign_in_oauth_sign_in_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4134,8 +4134,8 @@ export interface components {
             /** Password */
             password: string;
         };
-        /** Body_password_sign_in_oauth_password_post */
-        Body_password_sign_in_oauth_password_post: {
+        /** Body_password_sign_in_oauth_sign_in_post */
+        Body_password_sign_in_oauth_sign_in_post: {
             /** Max Age */
             max_age?: number | null;
             /** Password */
@@ -12642,120 +12642,6 @@ export interface operations {
             };
         };
     };
-    password_form_oauth_password_get: {
-        parameters: {
-            query: {
-                state: string;
-                max_age?: number | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": string;
-                };
-            };
-            /** @description Unknown, used or expired sign-in */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": unknown;
-                };
-            };
-            /** @description Passwords are off */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    password_sign_in_oauth_password_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/x-www-form-urlencoded": components["schemas"]["Body_password_sign_in_oauth_password_post"];
-            };
-        };
-        responses: {
-            /** @description Back to the client with code, state and iss */
-            303: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown, used or expired sign-in */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": unknown;
-                };
-            };
-            /** @description Sign-in failed; the same answer for every reason */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": unknown;
-                };
-            };
-            /** @description The account waits for approval, or passwords cannot be used from this network */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/html": unknown;
-                };
-            };
-            /** @description Passwords are off */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     password_link_page_oauth_password_link_get: {
         parameters: {
             query?: {
@@ -13121,6 +13007,122 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sign_in_page_oauth_sign_in_get: {
+        parameters: {
+            query: {
+                state: string;
+                max_age?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
+                };
+            };
+            /** @description Unknown, used or expired sign-in */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description None of the named person's logins can be used here */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    password_sign_in_oauth_sign_in_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["Body_password_sign_in_oauth_sign_in_post"];
+            };
+        };
+        responses: {
+            /** @description Back to the client with code, state and iss */
+            303: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown, used or expired sign-in */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Sign-in failed; the same answer for every reason */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description The account waits for approval, or passwords cannot be used from this network */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": unknown;
+                };
+            };
+            /** @description Passwords are off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

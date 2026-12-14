@@ -1438,7 +1438,7 @@
         "title": "Body_password_link_submitted_oauth_password_link_post",
         "type": "object"
       },
-      "Body_password_sign_in_oauth_password_post": {
+      "Body_password_sign_in_oauth_sign_in_post": {
         "properties": {
           "max_age": {
             "anyOf": [
@@ -1475,7 +1475,7 @@
           "password",
           "state"
         ],
-        "title": "Body_password_sign_in_oauth_password_post",
+        "title": "Body_password_sign_in_oauth_sign_in_post",
         "type": "object"
       },
       "Body_registration_submitted_oauth_register_post": {
@@ -10393,7 +10393,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.3.2"
+    "version": "4.4.0"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23380,137 +23380,6 @@
         ]
       }
     },
-    "/oauth/password": {
-      "get": {
-        "description": "The password form for a sign-in started at /oauth/authorize, with the listed providers offered below it.",
-        "operationId": "password_form_oauth_password_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "state",
-            "required": true,
-            "schema": {
-              "maxLength": 128,
-              "minLength": 1,
-              "title": "State",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "max_age",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maximum": 86400,
-                  "minimum": 0,
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Max Age"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "text/html": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            },
-            "description": "Successful Response",
-            "headers": {
-              "X-Request-ID": {
-                "$ref": "#/components/headers/CrucibleRequestId"
-              }
-            }
-          },
-          "400": {
-            "content": {
-              "text/html": {}
-            },
-            "description": "Unknown, used or expired sign-in"
-          },
-          "404": {
-            "description": "Passwords are off"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Password Form",
-        "tags": [
-          "auth"
-        ]
-      },
-      "post": {
-        "description": "Check a password within the attempt limits. Every failure, for whatever reason, gives the same\npage, status and time. A typo keeps the sign-in; only a success uses it up.",
-        "operationId": "password_sign_in_oauth_password_post",
-        "requestBody": {
-          "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_password_sign_in_oauth_password_post"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "303": {
-            "description": "Back to the client with code, state and iss"
-          },
-          "400": {
-            "content": {
-              "text/html": {}
-            },
-            "description": "Unknown, used or expired sign-in"
-          },
-          "401": {
-            "content": {
-              "text/html": {}
-            },
-            "description": "Sign-in failed; the same answer for every reason"
-          },
-          "403": {
-            "content": {
-              "text/html": {}
-            },
-            "description": "The account waits for approval, or passwords cannot be used from this network"
-          },
-          "404": {
-            "description": "Passwords are off"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Password Sign In",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
     "/oauth/password-link": {
       "get": {
         "description": "Where a password link leads. Opening it does not use it up, so a mail scanner that follows\nthe link changes nothing.",
@@ -23883,6 +23752,140 @@
           }
         },
         "summary": "Revoke",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/oauth/sign-in": {
+      "get": {
+        "description": "The sign-in page for a sign-in started at /oauth/authorize.",
+        "operationId": "sign_in_page_oauth_sign_in_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": true,
+            "schema": {
+              "maxLength": 128,
+              "minLength": 1,
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_age",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 86400,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Age"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-in"
+          },
+          "403": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "None of the named person's logins can be used here"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sign In Page",
+        "tags": [
+          "auth"
+        ]
+      },
+      "post": {
+        "description": "Check a password within the attempt limits. Every failure, for whatever reason, gives the same\npage, status and time. A typo keeps the sign-in; only a success uses it up.",
+        "operationId": "password_sign_in_oauth_sign_in_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_password_sign_in_oauth_sign_in_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "303": {
+            "description": "Back to the client with code, state and iss"
+          },
+          "400": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Unknown, used or expired sign-in"
+          },
+          "401": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "Sign-in failed; the same answer for every reason"
+          },
+          "403": {
+            "content": {
+              "text/html": {}
+            },
+            "description": "The account waits for approval, or passwords cannot be used from this network"
+          },
+          "404": {
+            "description": "Passwords are off"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Password Sign In",
         "tags": [
           "auth"
         ]

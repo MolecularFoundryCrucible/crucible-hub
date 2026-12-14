@@ -6,33 +6,27 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- The Hub is built against unreleased Crucible API `main` (`7442bd1`) and needs the API release that follows 4.3.2.
-- Adding a sign-in method is confirmed on the API's own page, and the Hub's confirmation dialog is removed.
-- Signing in goes straight to the API's sign-in page; the Hub sign-in page keeps one Sign in button for after signing out or a cancelled sign-in, without the provider list or account request link.
+- Requires Crucible API 4.4.0 or later; deploy the API first, then the Hub, in the same maintenance window. Pinned the contract to crucible-api `v4.4.0` (`6bc4294`).
 - `/account/setup` is removed; the API reviews a new account's profile before its first sign-in.
-- Search runs from the first character typed, including metadata search and the Users and Service accounts filters.
-- Adding a sign-in method from a provider the account already has a login from explains that the existing login must be removed first.
-- Adding a login that belongs to another account suggests asking an administrator when both accounts are yours.
-- Creating a user sends the optional ORCID as `orcid`, and Crucible assigns the new account's MFID.
-- A sign-in that is cancelled or refused, including leaving the API's new-account review, returns to the sign-in page with "You weren't signed in." instead of an error.
+- Signing in goes to the API's sign-in page; the Hub sign-in page keeps one Sign in button for after signing out or a cancelled sign-in.
+- A cancelled or refused sign-in, including leaving the API's new-account review, returns to the sign-in page with "You weren't signed in." instead of an error.
+- Adding a sign-in method signs in with the provider in a popup and is confirmed on the API's own page; narrow and touch screens and blocked popups use the full page.
+- The sign-in method popup closes and reports to the account page when the link fails or expires.
+- Adding a login from a provider the account already uses explains that the existing login must be removed first, and a login that belongs to another account suggests asking an administrator.
 - Removing your last sign-in method that can confirm a recent sign-in explains why it is refused.
-- Profile cards give the Crucible ID its own row, so an MFID stays on one line.
-- Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
-- The sign-in pages use a narrower card, and the API status details open centered above their link.
-- The Add sign-in method menu and the list of linked logins show each provider's logo when the API supplies one, and its initial otherwise.
+- The Add sign-in method menu and the linked logins show each provider's logo when the API supplies one, and its initial otherwise.
+- When an action needs a recent sign-in, the dialog's main button becomes Sign in again and repeats the action afterwards.
 - You can create your own API keys that never expire, with a warning when you choose Never.
-- When an action needs a recent sign-in, a dialog's main button becomes Sign in again and repeats the action after signing in; the notice shows only the reason.
-- Warnings and failure messages inside panels and dialogs share one Alert style, including the never-expiring API key warning, the upload default store warning, and the system status error.
-- Opening Add files keeps the dataset page in place while the dialog loads.
-- The never-expiring API key warning and the chosen upload files open smoothly, and new upload rows and uploaded files fade in.
-- Buttons, badges and switches animate only their colours, shadow and press offset.
-- Quick search results fade in, and the sidebar's Recent list and Administrator view control fade into their collapsed and expanded forms.
-- Dragging the group list's divider closed snaps the list into the Show button and group switcher during the drag, and dragging back out restores it.
+- Creating a user sends the optional ORCID as `orcid`, and Crucible assigns the new account's MFID.
+- Search runs from the first character typed, including metadata search and the Users and Service accounts filters.
+- Side by side, the group list is a full-height pane that stays under the toolbar while the results scroll, and dragging its divider closed snaps it into the toolbar.
 - Splitters use the standard column-resize cursor.
-- Side by side, the group list is a full-height pane that stays under the toolbar while the results scroll, with a full-height divider.
-- Pressing a button inside a joined group, such as the previous and next group buttons, darkens it instead of moving it down.
-- Dialog footers sit at the bottom edge with the same gap above as between other dialog sections, and the Add operator dialog drops its extra spacing.
-- The sign-in popup for adding a sign-in method closes and reports to the account page when the link fails or expires, instead of showing the Hub inside the popup.
+- Opening Add files keeps the dataset page in place while the dialog loads.
+- Warnings and failure messages in panels and dialogs share one Alert style.
+- Warnings, upload rows, uploaded files, quick search results and the sidebar's collapsed controls open or fade in smoothly.
+- Buttons in a joined group darken when pressed instead of moving down.
+- Dialog footers sit at the bottom edge with even spacing above them.
+- Profile cards give the Crucible ID its own row, the sign-in pages use a narrower card, and the API status details open centered above their link.
 
 ## 1.10.1 - 2026-12-10
 
