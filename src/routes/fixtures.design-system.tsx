@@ -5,6 +5,7 @@ import {
   AccessRoleBadge,
   accessRoles,
 } from "@/components/crucible/access-role-badge"
+import { WarningIcon, ReauthenticationIcon } from "@/components/crucible/icons"
 import { PersonIdentity } from "@/components/crucible/person-identity"
 import {
   DataCollectionIcon,
@@ -14,6 +15,7 @@ import {
 import { SegmentedControl } from "@/components/crucible/segmented-control"
 import { VisibilityBadge } from "@/components/crucible/visibility-badge"
 import { ThemeSelect } from "@/components/theme-select"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -353,6 +355,34 @@ function DesignSystemFixtures() {
           <Badge variant="warning">Retrying</Badge>
           <Badge variant="outline">Limited details</Badge>
           <Badge variant="destructive">Failed</Badge>
+        </div>
+      </section>
+
+      <section aria-labelledby="alert-title">
+        <SectionHeading
+          description="Alerts are messages inside a panel or dialog: neutral for what an action needs, warning for a consequence to weigh, destructive for a failure."
+          id="alert-title"
+          title="Alerts"
+        />
+        <div className="grid gap-3 lg:grid-cols-3">
+          <Alert role="status">
+            <ReauthenticationIcon aria-hidden="true" />
+            <AlertDescription>
+              Creating an API key needs a recent sign-in.
+            </AlertDescription>
+          </Alert>
+          <Alert role="status" variant="warning">
+            <WarningIcon aria-hidden="true" />
+            <AlertTitle>Never expires</AlertTitle>
+            <AlertDescription>
+              The key keeps working until it is revoked.
+            </AlertDescription>
+          </Alert>
+          <Alert role="status" variant="destructive">
+            <AlertDescription>
+              The system status could not be checked.
+            </AlertDescription>
+          </Alert>
         </div>
       </section>
 

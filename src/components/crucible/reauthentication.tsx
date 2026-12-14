@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react"
-import type { MouseEvent } from "react"
+import { isValidElement, useEffect, useRef, useState } from "react"
+import type { MouseEvent, ReactNode } from "react"
 
 import { ReauthenticationIcon } from "@/components/crucible/icons"
 import { notifySuccess } from "@/components/crucible/notifications"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { HubApiClientError, hubErrorMessage } from "@/data/crucible/result"
 import {
@@ -41,6 +42,10 @@ function openReauthenticationPopup() {
 function confirmInPopup(): Promise<boolean> {
   const popup = openReauthenticationPopup()
   if (!popup) return Promise.resolve(false)
+  return reauthenticationFinished(popup)
+}
+
+function reauthenticationFinished(popup: Window): Promise<boolean> {
   return new Promise((resolve) => {
     const channel = new BroadcastChannel(REAUTHENTICATION_CHANNEL)
     let closedAt: number | null = null
@@ -71,13 +76,17 @@ export async function withReauthentication<T>(
   }
 }
 
-function ReauthenticationPrompt({
-  reason,
-  retry,
-}: {
+type ReauthenticationPromptProps = {
+  action?: boolean
   reason: string
   retry?: () => void
-}) {
+}
+
+function ReauthenticationPrompt({
+  action = true,
+  reason,
+  retry,
+}: ReauthenticationPromptProps) {
   const [confirmed, setConfirmed] = useState(false)
   const opened = useRef(false)
 
@@ -106,35 +115,60 @@ function ReauthenticationPrompt({
   if (confirmed) {
     return (
       <span className="text-foreground" role="status">
-        Signed in again. Try the action again; what you entered is unchanged.
+        Signed in again. Try the action again.
       </span>
     )
   }
 
   return (
-    <span className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3 text-foreground">
-      <ReauthenticationIcon
-        aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-      />
-      <span className="flex min-w-0 flex-col items-start gap-2">
-        <span>{reason} What you entered stays here.</span>
-        <Button
-          nativeButton={false}
-          render={
-            <a
-              href={reauthenticationHref(redirectReturnTo())}
-              onClick={openPopup}
-            />
-          }
-          size="sm"
-          variant="outline"
-        >
-          Sign in again
-        </Button>
-      </span>
-    </span>
+    <Alert role={undefined}>
+      <ReauthenticationIcon aria-hidden="true" />
+      <AlertDescription>
+        <span>{reason}</span>
+        {action ? (
+          <Button
+            nativeButton={false}
+            render={
+              <a
+                href={reauthenticationHref(redirectReturnTo())}
+                onClick={openPopup}
+              />
+            }
+            size="sm"
+            variant="outline"
+          >
+            Sign in again
+          </Button>
+        ) : null}
+      </AlertDescription>
+    </Alert>
   )
+}
+
+/**
+ * When an error asks for a recent sign-in, the dialog's main button becomes
+ * Sign in again and the notice keeps only the reason.
+ */
+export function signInAgainAction(error: ReactNode) {
+  if (!isValidElement<ReauthenticationPromptProps>(error)) return null
+  if (error.type !== ReauthenticationPrompt) return null
+  const { reason, retry } = error.props
+  return {
+    label: "Sign in again",
+    notice: <ReauthenticationPrompt action={false} reason={reason} />,
+    onClick: () => {
+      const popup = openReauthenticationPopup()
+      if (!popup) {
+        window.location.assign(reauthenticationHref(redirectReturnTo()))
+        return
+      }
+      void reauthenticationFinished(popup).then((confirmed) => {
+        if (!confirmed) return
+        if (retry) retry()
+        else notifySuccess("Signed in again", "You can retry the action now.")
+      })
+    },
+  }
 }
 
 export function hubActionError(

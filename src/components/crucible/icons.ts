@@ -81,7 +81,7 @@ export {
   Undo2 as KeepExistingFileIcon,
   RotateCcw as RetryDownloadIcon,
   CircleAlert as UploadFailureIcon,
-  TriangleAlert as StoreWarningIcon,
+  TriangleAlert as WarningIcon,
   ArrowRight as WorkerDetailsIcon,
   Save as SaveChangesIcon,
   LoaderCircle as SavingChangesIcon,

@@ -43,10 +43,10 @@ export function InlineError({
   render,
   size = "body",
   ...props
-}: useRender.ComponentProps<"p"> & { size?: "body" | "supporting" }) {
+}: useRender.ComponentProps<"div"> & { size?: "body" | "supporting" }) {
   return useRender({
-    defaultTagName: "p",
-    props: mergeProps<"p">(
+    defaultTagName: "div",
+    props: mergeProps<"div">(
       {
         className: cn(
           size === "body" ? "text-body" : "text-supporting",

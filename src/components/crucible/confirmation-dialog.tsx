@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { DelayedPendingIcon } from "@/components/crucible/pending-icon"
+import { signInAgainAction } from "@/components/crucible/reauthentication"
 
 type ConfirmationProps = {
   cancelLabel?: string
@@ -67,9 +68,12 @@ export function ConfirmationDialog({
   variant = "default",
 }: ConfirmationProps) {
   const confirmLabelId = useId()
+  const signInAgain = signInAgainAction(error)
+  const shownError = signInAgain ? signInAgain.notice : error
+  const confirm = signInAgain ? signInAgain.onClick : onConfirm
   const activeConfirmLabel = pending
     ? (pendingLabel ?? confirmLabel)
-    : confirmLabel
+    : (signInAgain?.label ?? confirmLabel)
   const confirmVariant =
     variant === "destructive" ? "destructive-solid" : variant
   const secondary = secondaryAction ? (
@@ -100,7 +104,7 @@ export function ConfirmationDialog({
             <AlertDialogDescription>{description}</AlertDialogDescription>
           </AlertDialogHeader>
           {children}
-          <ConfirmationError>{error}</ConfirmationError>
+          <ConfirmationError>{shownError}</ConfirmationError>
           <AlertDialogFooter>
             <AlertDialogCancel
               disabled={cancelDisabled}
@@ -115,11 +119,11 @@ export function ConfirmationDialog({
             {secondary}
             <AlertDialogAction
               aria-labelledby={confirmLabelId}
-              disabled={confirmDisabled}
+              disabled={confirmDisabled && !signInAgain}
               pending={pending}
               onClick={(event) => {
                 event.preventDefault()
-                onConfirm()
+                confirm()
               }}
               variant={confirmVariant}
             >
@@ -148,7 +152,7 @@ export function ConfirmationDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {children}
-        <ConfirmationError>{error}</ConfirmationError>
+        <ConfirmationError>{shownError}</ConfirmationError>
         <DialogFooter>
           <Button
             disabled={cancelDisabled}
@@ -164,9 +168,9 @@ export function ConfirmationDialog({
           {secondary}
           <Button
             aria-labelledby={confirmLabelId}
-            disabled={confirmDisabled}
+            disabled={confirmDisabled && !signInAgain}
             pending={pending}
-            onClick={onConfirm}
+            onClick={confirm}
             type="button"
             variant={confirmVariant}
           >

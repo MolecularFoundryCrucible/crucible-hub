@@ -12,6 +12,7 @@ import {
 } from "@/components/crucible/icons"
 import { Disclosure, DisclosureSummary } from "@/components/crucible/disclosure"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Popover,
@@ -175,9 +176,9 @@ export function SystemStatusPopover({
         ) : null}
 
         {statusQuery.isError && !statusQuery.data ? (
-          <div className="flex flex-col gap-2 rounded-md border border-destructive/20 bg-destructive/10 p-3 text-supporting text-destructive">
-            <p>The system status could not be checked.</p>
-            <div>
+          <Alert variant="destructive">
+            <AlertDescription>
+              <p>The system status could not be checked.</p>
               <Button
                 pending={isFetching}
                 size="xs"
@@ -186,8 +187,8 @@ export function SystemStatusPopover({
               >
                 Retry
               </Button>
-            </div>
-          </div>
+            </AlertDescription>
+          </Alert>
         ) : null}
 
         {statusQuery.data ? (

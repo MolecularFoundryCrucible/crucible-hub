@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import {
   hubActionError,
+  signInAgainAction,
   withReauthentication,
 } from "@/components/crucible/reauthentication"
 import { Button } from "@/components/ui/button"
@@ -83,6 +84,8 @@ export function PlatformRoleDialog({
     }
   }
 
+  const signInAgain = signInAgainAction(error)
+
   return (
     <Dialog
       onOpenChange={(nextOpen) => {
@@ -133,7 +136,9 @@ export function PlatformRoleDialog({
             </p>
           ) : null}
         </FieldGroup>
-        {error ? <InlineError>{error}</InlineError> : null}
+        {error ? (
+          <InlineError>{signInAgain?.notice ?? error}</InlineError>
+        ) : null}
         <DialogFooter>
           <Button
             pending={pending}
@@ -144,13 +149,15 @@ export function PlatformRoleDialog({
             Cancel
           </Button>
           <Button
-            disabled={!selectedRole || selectedRole === currentRole}
+            disabled={
+              !signInAgain && (!selectedRole || selectedRole === currentRole)
+            }
             pending={pending}
-            onClick={() => void confirm()}
+            onClick={signInAgain?.onClick ?? (() => void confirm())}
             type="button"
           >
             {pending ? <PendingIcon data-icon="inline-start" /> : null}
-            {pending ? "Changing role" : "Change role"}
+            {pending ? "Changing role" : (signInAgain?.label ?? "Change role")}
           </Button>
         </DialogFooter>
       </DialogContent>
