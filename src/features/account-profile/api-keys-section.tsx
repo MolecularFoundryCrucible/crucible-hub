@@ -483,7 +483,7 @@ function RevokeApiKeyDialog({
       confirmLabel="Revoke"
       description={
         owner.kind === "self"
-          ? `Scripts and tools that use the key ending ${apiKey.last4}, such as nano-crucible, stop working within a minute.`
+          ? `Scripts and tools that use the key ending ${apiKey.last4} stop working within a minute.`
           : `Scripts and tools that ${owner.name} runs with the key ending ${apiKey.last4} stop working within a minute.`
       }
       error={error}
