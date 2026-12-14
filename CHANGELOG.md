@@ -26,6 +26,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Opening Add files keeps the dataset page in place while the dialog loads.
 - The never-expiring API key warning and the chosen upload files open smoothly, and new upload rows and uploaded files fade in.
 - Buttons, badges and switches animate only their colours, shadow and press offset.
+- Quick search results fade in, and the sidebar's Recent list and Administrator view control fade into their collapsed and expanded forms.
 - Dragging the group list's divider closed snaps the list into the Show button and group switcher during the drag, and dragging back out restores it.
 - Splitters use the standard column-resize cursor.
 - Side by side, the group list is a full-height pane that stays under the toolbar while the results scroll, with a full-height divider.

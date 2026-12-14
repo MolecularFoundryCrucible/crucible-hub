@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router"
+import { cn } from "@/lib/utils"
+import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import { BrandMark } from "@/components/crucible/brand-mark"
 import {
   AdministratorViewStatus,
@@ -212,6 +214,9 @@ export function SidebarAdministratorViewControl() {
   const { isMobile, state } = useSidebar()
   const { active, pending, setActive } = useAdministratorViewControl()
   const expanded = isMobile || state === "expanded"
+  const enteringClassName = useEnteringClassName([
+    expanded ? "expanded" : "collapsed",
+  ])
   const Icon = active
     ? AdministratorViewEnabledIcon
     : AdministratorViewDisabledIcon
@@ -222,6 +227,7 @@ export function SidebarAdministratorViewControl() {
         aria-label="Administrator view"
         aria-disabled={pending || undefined}
         aria-pressed={active}
+        className={enteringClassName("collapsed")}
         onClick={() => setActive(!active)}
         tooltip={active ? "Administrator view on" : "Administrator view off"}
         variant={active ? "warning" : "default"}
@@ -233,7 +239,12 @@ export function SidebarAdministratorViewControl() {
   }
 
   return (
-    <label className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-body">
+    <label
+      className={cn(
+        "flex h-8 cursor-pointer items-center gap-2 rounded-md px-2 text-body",
+        enteringClassName("expanded")
+      )}
+    >
       <Icon aria-hidden="true" className="size-4 shrink-0" />
       <span className="min-w-0 flex-1 truncate">Administrator view</span>
       <Switch
