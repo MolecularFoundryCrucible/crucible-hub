@@ -110,3 +110,24 @@ test("sends an old Security link to the matching profile section", async ({
     page.getByRole("heading", { level: 2, name: "API keys" })
   ).toBeVisible()
 })
+
+test("keeps a dialog footer at the bottom edge, one gap below the content", async ({
+  page,
+}) => {
+  await page.goto("/hub/account/api-keys")
+  await page
+    .getByRole("button", { name: "Actions for Analysis workstation" })
+    .click()
+  await page.getByRole("menuitem", { name: /Revoke/ }).click()
+  const dialog = page.getByRole("alertdialog")
+  await expect(dialog).toBeVisible()
+  const box = async (selector: string) =>
+    (await dialog.locator(selector).first().boundingBox())!
+  const dialogBox = (await dialog.boundingBox())!
+  const header = await box('[data-slot="alert-dialog-header"]')
+  const footer = await box('[data-slot="alert-dialog-footer"]')
+  expect(footer.y - (header.y + header.height)).toBeCloseTo(16, 0)
+  expect(
+    dialogBox.y + dialogBox.height - (footer.y + footer.height)
+  ).toBeCloseTo(0, 0)
+})
