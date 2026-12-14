@@ -65,6 +65,34 @@ test("hides stacked groups once a group is chosen and shows them again", async (
   ).toBeFocused()
 })
 
+test("keeps the side-by-side group list in view as a full-height pane", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 720, width: 1280 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&groupBy=session&view=grouped"
+  )
+  await page.waitForLoadState("networkidle")
+  await page.addStyleTag({
+    content: ".group-directory-results { min-height: 200rem }",
+  })
+  const pane = page.locator(".group-directory-card")
+  const divider = page.getByRole("separator", { name: "Resize sessions list" })
+  await page.mouse.move(900, 500)
+  await page.mouse.wheel(0, 1500)
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(1000)
+  const toolbar = (await page
+    .locator('[data-slot="collection-toolbar"]')
+    .boundingBox())!
+  const box = (await pane.boundingBox())!
+  expect(box.y).toBeCloseTo(toolbar.y + toolbar.height, 0)
+  expect(box.y + box.height).toBeCloseTo(720, 0)
+  expect((await divider.boundingBox())!.height).toBeCloseTo(box.height, 0)
+
+  await page.setViewportSize({ height: 500, width: 1280 })
+  await expect.poll(async () => (await pane.boundingBox())!.y).toBeLessThan(0)
+})
+
 test("snaps the group list into the toolbar while its divider is dragged closed", async ({
   page,
 }) => {

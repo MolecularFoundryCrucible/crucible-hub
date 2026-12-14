@@ -102,6 +102,23 @@ export function CollectionToolbar({
   primary?: React.ReactNode
   sticky?: boolean
 }) {
+  const toolbar = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = toolbar.current
+    const section = element?.parentElement
+    if (!sticky || !element || !section) return
+    const observer = new ResizeObserver(() =>
+      section.style.setProperty(
+        "--collection-toolbar-height",
+        `${element.getBoundingClientRect().height}px`
+      )
+    )
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      section.style.removeProperty("--collection-toolbar-height")
+    }
+  }, [sticky])
   return (
     <div
       className={cn(
@@ -110,6 +127,7 @@ export function CollectionToolbar({
           "sm:sticky sm:top-app-header sm:z-(--layer-sticky) sm:-mx-2 sm:border-b sm:bg-background/95 sm:px-2 sm:py-2 sm:backdrop-blur"
       )}
       data-slot="collection-toolbar"
+      ref={toolbar}
     >
       {primary || filters ? (
         <div className="flex min-h-9 min-w-0 grow flex-wrap items-center gap-2">
@@ -337,6 +355,21 @@ function CollectionBrowser({
       )?.focus()
     }
   }, [hidden, reopened, selectionKey])
+
+  useEffect(() => {
+    if (hidden || query.isPending) return
+    const scroller = list.current?.querySelector<HTMLElement>(
+      '[data-slot="card-content"]'
+    )
+    const item = scroller?.querySelector<HTMLElement>(
+      'nav [aria-current="page"]'
+    )
+    if (!scroller || !item) return
+    const pane = scroller.getBoundingClientRect()
+    const box = item.getBoundingClientRect()
+    if (box.top >= pane.top && box.bottom <= pane.bottom) return
+    scroller.scrollTop += box.top - pane.top - (pane.height - box.height) / 2
+  }, [hidden, query.isPending])
 
   function choose(next: FacetSelection) {
     pendingFocus.current = "show"
@@ -809,7 +842,7 @@ function CollectionGroupHeaders({
   order: CollectionGroupOrder
 }) {
   return (
-    <div className="group-directory-columns grid items-center pb-1">
+    <div className="group-directory-columns group-directory-headers grid items-center pb-1">
       <SortableHeaderButton
         active={order === "name"}
         className="justify-self-start"
