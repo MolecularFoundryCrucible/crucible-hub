@@ -9,6 +9,8 @@ import { startWorkspaceAccountLinkFn } from "@/data/crucible/account-identities.
 import {
   accountLinkAttempt,
   accountLinkOutcomes,
+  finishAccountLinkInPopup,
+  markAccountLinkPopup,
   postAccountLinkOutcome,
 } from "@/features/account-profile/account-link-popup"
 import type { AccountLinkOutcome } from "@/features/account-profile/account-link-popup"
@@ -41,16 +43,20 @@ function AccountLink() {
       if (postAccountLinkOutcome(next)) window.close()
     }
     if (link) {
-      finish(link)
+      if (finishAccountLinkInPopup(link)) {
+        setOutcome(link)
+        window.close()
+      } else {
+        window.location.replace(`/hub/account/sign-in?link=${link}`)
+      }
       return
     }
     if (!provider || accountLinkAttempt()?.providerKey !== provider) {
       setOutcome("unrecognized")
       return
     }
-    startWorkspaceAccountLinkFn({
-      data: { popup: true, providerKey: provider },
-    })
+    markAccountLinkPopup()
+    startWorkspaceAccountLinkFn({ data: { providerKey: provider } })
       .then((result) => {
         if (result.status === "ok") {
           window.location.replace(result.data.authorizationUrl)
@@ -77,7 +83,9 @@ function AccountLink() {
   if (!outcome) {
     return (
       <AuthPage
-        description="Taking you to the provider to sign in."
+        description={
+          link ? undefined : "Taking you to the provider to sign in."
+        }
         title="Add sign-in method"
       >
         {null}

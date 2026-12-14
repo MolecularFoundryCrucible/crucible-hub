@@ -1,10 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
 import { hubAuthPublicOrigin } from "@/server/crucible/hub-auth-config.server"
-import {
-  finishHubLinkCallback,
-  hubLinkOpenedInPopup,
-} from "@/server/crucible/hub-link.server"
+import { finishHubLinkCallback } from "@/server/crucible/hub-link.server"
 import type { HubLinkCallbackOutcome } from "@/server/crucible/hub-link.server"
 
 function bounded(value: string | null, limit: number) {
@@ -16,7 +13,6 @@ export const Route = createFileRoute("/auth/link/callback")({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url)
-        const popup = await hubLinkOpenedInPopup()
         let outcome: HubLinkCallbackOutcome
         try {
           outcome = await finishHubLinkCallback({
@@ -41,9 +37,7 @@ export const Route = createFileRoute("/auth/link/callback")({
         const destination =
           outcome === "signed-out"
             ? "/hub/auth/sign-in?returnTo=%2Fhub%2Faccount%2Fsign-in"
-            : popup
-              ? `/hub/account-link?link=${outcome}`
-              : `/hub/account/sign-in?link=${outcome}`
+            : `/hub/account-link?link=${outcome}`
         return new Response(null, {
           status: 303,
           headers: {

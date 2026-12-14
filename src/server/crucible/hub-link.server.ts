@@ -71,7 +71,7 @@ function stateMatches(expected: string, actual: string) {
   return left.length === right.length && timingSafeEqual(left, right)
 }
 
-export async function createHubLink(providerKey: string, popup = false) {
+export async function createHubLink(providerKey: string) {
   const sessionId = hubSessionId()
   for (const [id, link] of localLinks) {
     if (link.expiresAt <= Date.now()) localLinks.delete(id)
@@ -83,20 +83,11 @@ export async function createHubLink(providerKey: string, popup = false) {
     verifier,
     providerKey,
     expiresAt: Date.now() + linkLifetime,
-    ...(popup ? { popup } : {}),
   })
   return {
     callbackUri: hubLinkCallbackUri(),
     challenge: createHash("sha256").update(verifier).digest("base64url"),
     state,
-  }
-}
-
-export async function hubLinkOpenedInPopup() {
-  try {
-    return (await pendingLink(hubSessionId()))?.popup === true
-  } catch {
-    return false
   }
 }
 

@@ -16,6 +16,8 @@ import {
 } from "./account-sign-in-methods-card"
 import {
   accountLinkChannel,
+  finishAccountLinkInPopup,
+  markAccountLinkPopup,
   postAccountLinkOutcome,
 } from "./account-link-popup"
 import type { AccountLinkOutcome } from "./account-link-popup"
@@ -287,6 +289,13 @@ describe("AccountSignInMethodsCard", () => {
     expect(onLinkOutcome).toHaveBeenCalledTimes(1)
     expect(vi.mocked(startWorkspaceAccountLinkFn)).not.toHaveBeenCalled()
     open.mockRestore()
+  })
+
+  it("closes a popup whose attempt is gone and keeps a full-page link open", () => {
+    expect(finishAccountLinkInPopup("expired")).toBe(false)
+    markAccountLinkPopup()
+    expect(finishAccountLinkInPopup("expired")).toBe(true)
+    expect(finishAccountLinkInPopup("expired")).toBe(false)
   })
 
   it("asks for a recent sign-in when adding a login needs one", async () => {
