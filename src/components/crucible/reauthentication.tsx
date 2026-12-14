@@ -106,7 +106,7 @@ function ReauthenticationPrompt({
   if (confirmed) {
     return (
       <span className="text-foreground" role="status">
-        Signed in again. Try the action again; what you entered is unchanged.
+        Signed in again. Try the action again.
       </span>
     )
   }
@@ -118,7 +118,7 @@ function ReauthenticationPrompt({
         className="mt-0.5 size-4 shrink-0 text-muted-foreground"
       />
       <span className="flex min-w-0 flex-col items-start gap-2">
-        <span>{reason} What you entered stays here.</span>
+        <span>{reason}</span>
         <Button
           nativeButton={false}
           render={
