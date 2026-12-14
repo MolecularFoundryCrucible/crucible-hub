@@ -155,6 +155,34 @@ describe("ApiKeysSection", () => {
     expect(days).toBeLessThanOrEqual(30)
   })
 
+  it("warns about a key that never expires and creates it", async () => {
+    vi.mocked(createWorkspaceApiKeyFn).mockResolvedValue({
+      data: { ...workstation, api_key: "crucible_secret", id: 4 },
+      status: "ok",
+    })
+    renderSection()
+
+    const dialog = await openNewKeyDialog("Pipeline")
+    fireEvent.change(within(dialog).getByLabelText("Expires after"), {
+      target: { value: "0" },
+    })
+    expect(
+      within(dialog).getByText(/keeps working until it is revoked/)
+    ).toBeTruthy()
+    fireEvent.click(within(dialog).getByRole("button", { name: "Create key" }))
+
+    await waitFor(() =>
+      expect(vi.mocked(createWorkspaceApiKeyFn)).toHaveBeenCalledWith({
+        data: {
+          expiresAt: null,
+          name: "Pipeline",
+          neverExpires: true,
+          scenario: undefined,
+        },
+      })
+    )
+  })
+
   it("explains the active key limit", async () => {
     vi.mocked(createWorkspaceApiKeyFn).mockResolvedValue({
       error: {

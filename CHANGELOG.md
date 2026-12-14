@@ -20,6 +20,8 @@ The public surface that versions protect is shareable URLs and their search para
 - Adding a sign-in method signs in with the provider in a popup, and the account page stays open; narrow and touch screens and blocked popups still go through the full page.
 - The sign-in pages use a narrower card, and the API status details open centered above their link.
 - The Add sign-in method menu and the list of linked logins show each provider's logo when the API supplies one, and its initial otherwise.
+- You can create your own API keys that never expire, with a warning when you choose Never.
+- Asking to sign in again shows its reason and Sign in again button together in a bordered notice.
 - Dialog footers sit at the bottom edge with the same gap above as between other dialog sections, and the Add operator dialog drops its extra spacing.
 - The sign-in popup for adding a sign-in method closes and reports to the account page when the link fails or expires, instead of showing the Hub inside the popup.
 
