@@ -1,0 +1,80 @@
+# Shared data table with saved column layouts
+
+## Intent
+
+Every table in the Hub is built from one shared table definition. People can choose which columns a table shows, put them in the order they want and adjust their widths, the way a file explorer works, and those choices follow them across devices. Everyone who changes nothing gets clean, balanced defaults. The trigger was the Ingestion table, where the name column takes all spare width and the other columns are packed against the right edge, with different positions in the two Ingestion tables.
+
+## Goals
+
+- One shared table definition for every Hub table; a table that turns out not to fit moves back to a simpler table model.
+- Column visibility, order and width, saved per person and per table in account preferences, synced across devices.
+- Better defaults for everyone: widths set by column type, a single flexible name column, and related tables (Ingestion and its request history) sharing one column layout.
+- No noticeable performance cost: resizing does not re-render rows, and first-load size stays within the existing budget test.
+- Saved layouts adapt to the window: only deliberate actions are saved, never window resizes.
+
+## Non-goals
+
+- Client-side sorting, filtering or pagination; these stay server-side and in the address as today.
+- Virtual scrolling; tables are paged and short.
+- Reordering columns by dragging headers (the column menu covers ordering in the first version).
+- Shared or per-view layouts (layouts are personal).
+- New API endpoints; preferences already store arbitrary Hub keys.
+
+## Anti-goals
+
+- Tables that are slower to load or to resize than today.
+- Layout jumps on page load because saved layouts arrive late.
+- Preferences written by window resizes or by columns dropping for space.
+- Losing semantic `<table>` markup, keyboard access or screen reader behavior.
+- Phones getting a worse table than today.
+
+## Constraints
+
+- Stack: TanStack Start, Router and Query, React 19, Base UI, shadcn base-nova, Tailwind 4. Tables render with `src/components/ui/table.tsx`.
+- Account preferences are one document from the API (`src/data/crucible/preferences.ts`, `accountPreferencesSchema`), cached for 5 minutes, saved with an ETag. Since PR #110 the `_app` loader fetches them with the page, so the server can render saved layouts.
+- Design checks (`npm run design:check`) reject raw lengths and undefined CSS variables; widths use theme tokens (`--spacing-column-*`) or rem values.
+- Motion follows decision 0036 (tokens, nothing animates on load).
+- First-load budget in `tests/e2e/first-paint.spec.ts`: 460 kB gzip for `/hub/`.
+
+## Approaches
+
+- **A. TanStack Table behind our own `DataTable` component (chosen).** TanStack Table (v9) manages column visibility, order and sizing state; we keep rendering our own `Table` primitives. Established, same family as Router and Query, headless so markup and styles stay ours, and its documented resizing pattern (widths as CSS variables, memoized rows) matches the performance goal. Costs a new dependency and converting about 20 tables.
+- **B. Our own column layer.** Same column definitions without the dependency, but hand-rolls state handling TanStack provides and tests.
+- **C. A full data grid (AG Grid, MUI X).** Everything built in, but its own markup and styles fight the design system, it is much heavier, and virtualization is not needed.
+
+The user chose A.
+
+## Decisions
+
+Decided with the user:
+
+- One shared definition for all tables; incompatible tables fall back to a simpler model.
+- Layouts (visibility, order, widths) live in account preferences and sync across devices; no cookies for layouts.
+- Only deliberate actions are saved; the rendered layout adapts to the window without saving.
+- Preferences load with the page (done in PR #110) instead of behind a loading screen.
+
+My calls, for review:
+
+- **Column definition.** Each table declares a stable `tableId` and a list of columns: `id`, header label, `kind` (`name`, `text`, `person`, `date`, `status`, `numeric`, `action`), cell renderer, default visibility, default width (a `--spacing-column-*` token by kind, overridable), minimum width, drop priority, and whether it can be hidden, resized or sorted. Exactly one column is the flexible primary column (usually the name); it takes the remaining width and cannot be hidden.
+- **Widths.** `table-layout: fixed` with a `<colgroup>`; each non-primary column's width is a CSS variable on the table (`--col-<id>`), in rem. Dragging updates the variable only; rows are memoized and do not re-render.
+- **Resizing.** A handle on each resizable header's trailing edge, with the standard column-resize cursor; pointer drag, arrow keys when focused (as `role="separator"` with `aria-valuenow`), double-click resets that column to its default, matching the existing splitters. Saved once when the drag or key sequence ends. Disabled on touch-only and compact windows.
+- **Column menu.** A Columns button in the last header cell (the action column, or an added narrow cell) opens a menu with a checkbox per hideable column, Move up and Move down for order, and Reset columns. Right-clicking a header opens the same menu, as in file explorers.
+- **Saved shape.** `preferences.hub.tables[tableId] = { columns: [{ id, hidden?, width? }] }`, in display order. `hidden: false` on a column that is hidden by default marks it as turned on by the person, which ranks it after default columns when dropping for space. Unknown ids are ignored, new columns appear at their default position and visibility, and a reset removes the entry. Values are validated with zod like the other Hub preferences.
+- **What a `tableId` covers.** One layout per table definition, shared by every page that renders it: the datasets layout applies on Data, in project data and on instrument pages. A column a page leaves out (Project inside a project, a grouped-by column) is not shown or offered in that page's menu but keeps its saved place. Tables with different columns, such as Ingestion and its request history, have their own `tableId`; they line up because shared column ids get the same default widths, not through a shared saved layout.
+- **Fitting the window.** Which columns fit is decided by container queries generated from the merged layout, not measured in JavaScript. Columns are ranked by drop priority (default-visible columns before ones the person turned on); each column gets a threshold equal to the primary column's minimum plus the widths of every column ranked above it and itself, and `DataTable` renders a scoped `<style>` with one `@container (width >= <threshold>rem)` rule per column. Because widths are in rem and known on the server, the first paint is already right, a window or sidebar resize costs no JavaScript and saves nothing, and there is nothing to correct after load. The rules are regenerated when the layout changes (a drag, the menu, a reset). This replaces the hand-written per-table container-query CSS (for example the `.resource-collection-table` rules in `src/styles.css`).
+- **Overflow while resizing.** A drag is clamped so the dragged column cannot push the columns the person can currently see out of the table; the container keeps `overflow-x-auto` as a fallback only.
+- **Narrow containers.** The stacked card layout below `--container-table` (and `--container-table-wide`) stays, generated by `DataTable` from the column definitions: labels from the header text (`data-label`), the primary column as the card title, the action column in its slot, and the person's hidden columns left out. Column fitting and resizing apply only above the card threshold.
+- **Sorting.** Server-driven tables stay URL-driven; TanStack runs in manual sorting mode and `SortableTableHead` behavior is kept. Tables that sort locally today (the dataset Files table) use TanStack's client-side sorting, so `DataTable` supports both.
+- **Pending states.** Skeleton tables (`PendingTableColumn` in `collection-state.tsx`) derive their columns from the same definitions.
+- **New optional columns.** Data and Samples offer fields their rows already carry, hidden by default: size, instrument, data format, session, measured time (`timestamp`), public and MFID.
+- **Customizable tables.** Data and Samples collections (including project data), Projects, Instruments, Users, Service accounts, Deletion requests, Join requests, the approved-deletion audit queue, dataset Files, Ingestion and its history, Post-processing, Workers and worker deployments, and Deleted files. Small tables (sign-in methods, sessions, API keys, sign-in history, a user's projects) use the shared definition for defaults but offer no column menu or resizing.
+- **Rollout, one PR per phase.** 1) `DataTable` with TanStack, width tokens by kind, and Data and Samples converted with no visible behavior change except better defaults. 2) Resizing, column menu, saved layouts and window fitting on Data and Samples. 3) The remaining tables, Ingestion first, with shared layouts where tables belong together.
+- **Docs.** `docs/design-system-reference.md` says tables use no headless table package; phase 1 updates it, and `docs/architecture.md` describes `DataTable` and the saved layout.
+- **Checks.** Unit tests for layout merging (saved, defaults, new and removed columns) and the fitting calculation; e2e for resizing saving once on drag end, a window resize not saving, a saved layout rendering on the server with the right columns, and the column menu by keyboard. The first-load budget test must keep passing.
+
+## Left to the builder
+
+- TanStack Table v9 API details (feature registration, state wiring) and where `DataTable` lives (`src/components/crucible/` alongside the current table pieces).
+- Exact default widths per kind and drop priorities per table, within the existing tokens.
+- The Columns button icon and menu layout, using existing menu components.
+- How each table's existing cell components map onto column renderers.
