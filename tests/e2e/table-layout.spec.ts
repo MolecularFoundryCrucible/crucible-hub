@@ -84,6 +84,19 @@ test("saves a resized column once after release and never overflows the table", 
   expect(await overflow()).toBeLessThanOrEqual(0)
 })
 
+test("keeps a column visible after dragging it to its maximum width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1443 })
+  await page.goto(dataUrl)
+  await page.waitForLoadState("networkidle")
+  await drag(page, "Resize Project column", -2000)
+  await page.waitForLoadState("networkidle")
+  await expect(
+    page.getByRole("main").locator('th[data-column="project"]')
+  ).toBeVisible()
+})
+
 test("saves nothing when the window width changes", async ({ page }) => {
   await openData(page)
   const saves = watchSaves(page)
@@ -99,10 +112,18 @@ test("renders the saved columns on the server after a menu change", async ({
 }) => {
   await openData(page)
   const saves = watchSaves(page)
-  await page.getByRole("button", { name: "Choose columns" }).click()
-  for (const name of ["Size", "Owner"]) {
+  await page.getByRole("button", { name: "Choose columns" }).focus()
+  await page.keyboard.press("Enter")
+  for (const name of ["Owner", "Size"]) {
     const checkbox = page.getByRole("checkbox", { name })
-    await checkbox.focus()
+    for (let step = 0; step < 20; step++) {
+      if (
+        await checkbox.evaluate((element) => element === document.activeElement)
+      )
+        break
+      await page.keyboard.press("Tab")
+    }
+    await expect(checkbox).toBeFocused()
     await page.keyboard.press("Space")
   }
   await expect.poll(() => saves.length).toBe(2)

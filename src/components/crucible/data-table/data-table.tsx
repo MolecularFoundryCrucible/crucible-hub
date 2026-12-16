@@ -333,7 +333,10 @@ function ColumnResizeHandle<TData>({
             (cell.current?.getBoundingClientRect().width ?? 0) +
             (primaryCell?.getBoundingClientRect().width ?? 0) -
             resize.primaryMinWidth * rem
-          return Math.min(MAX_COLUMN_WIDTH * rem, room)
+          return Math.min(
+            MAX_COLUMN_WIDTH * rem,
+            (Math.floor((room / rem) * 100) / 100) * rem
+          )
         }}
         minToken="--spacing-column-min"
         name="data-table-column"
