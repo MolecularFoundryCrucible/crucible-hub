@@ -112,4 +112,10 @@ test("renders the saved columns on the server after a menu change", async ({
   const head = /<thead[\s\S]*?<\/thead>/.exec(html)?.[0] ?? ""
   expect(head).toMatch(/>Size</)
   expect(head).not.toMatch(/>Owner</)
+
+  await page.reload()
+  await page.waitForLoadState("networkidle")
+  const table = page.getByRole("main").getByRole("table")
+  await expect(table.locator('th[data-column="size"]')).toHaveCount(1)
+  await expect(table.locator('th[data-column="owner"]')).toHaveCount(0)
 })
