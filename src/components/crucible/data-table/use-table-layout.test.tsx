@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { act, renderHook } from "@testing-library/react"
+import { act, renderHook, waitFor } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -83,6 +83,21 @@ describe("useTableLayout", () => {
       { id: "type", hidden: true },
       { id: "project", hidden: true },
     ])
+  })
+
+  it("restores the cached document when saving fails", async () => {
+    vi.mocked(updateAccountPreferences).mockRejectedValue(new Error("down"))
+    const { client, key, result } = setup({})
+    await act(async () => {
+      result.current.save((current) =>
+        current.map((column) =>
+          column.id === "type" ? { ...column, hidden: true } : column
+        )
+      )
+    })
+    await waitFor(() =>
+      expect(client.getQueryData(key)).toEqual({ preferences: {} })
+    )
   })
 
   it("clears the saved layout when the update returns null", async () => {

@@ -16,6 +16,11 @@ import { hubErrorMessage, unwrapHubResult } from "@/data/crucible/result"
 
 const noPreferences: AccountPreferences = {}
 
+type PreferenceUpdate = {
+  patch: AccountPreferencesPatch
+  previous: AccountPreferencesDocument | undefined
+}
+
 export function useAccountPreferences() {
   const workspaceScope = useOptionalWorkspaceScope()
   const enabled = Boolean(workspaceScope)
@@ -27,7 +32,7 @@ export function useAccountPreferences() {
 
   const mutation = useMutation({
     scope: { id: "account-preferences" },
-    mutationFn: async (patch: AccountPreferencesPatch) => {
+    mutationFn: async ({ patch }: PreferenceUpdate) => {
       const current = await queryClient.ensureQueryData(options)
       return unwrapHubResult(
         await updateAccountPreferences({
@@ -39,22 +44,10 @@ export function useAccountPreferences() {
         })
       )
     },
-    onMutate: async (patch) => {
+    onMutate: async () => {
       await queryClient.cancelQueries({ queryKey: options.queryKey })
-      const previous = queryClient.getQueryData(options.queryKey)
-      if (previous) {
-        queryClient.setQueryData(options.queryKey, {
-          ...previous,
-          preferences: applyMergePatch(
-            previous.preferences,
-            patch
-          ) as AccountPreferences,
-        } satisfies AccountPreferencesDocument)
-      }
-      return { previous }
     },
-    onError: (error, _patch, context) => {
-      const previous = context?.previous
+    onError: (error, { previous }) => {
       if (previous) {
         queryClient.setQueryData(options.queryKey, (current) => ({
           ...(current ?? previous),
@@ -88,7 +81,18 @@ export function useAccountPreferences() {
     preferences: query.data?.preferences ?? noPreferences,
     saving: mutation.isPending,
     update: (patch: AccountPreferencesPatch) => {
-      if (enabled) mutation.mutate(patch)
+      if (!enabled) return
+      const previous = queryClient.getQueryData(options.queryKey)
+      if (previous) {
+        queryClient.setQueryData(options.queryKey, {
+          ...previous,
+          preferences: applyMergePatch(
+            previous.preferences,
+            patch
+          ) as AccountPreferences,
+        } satisfies AccountPreferencesDocument)
+      }
+      mutation.mutate({ patch, previous })
     },
     updatedAt: query.data?.updatedAt ?? null,
   }

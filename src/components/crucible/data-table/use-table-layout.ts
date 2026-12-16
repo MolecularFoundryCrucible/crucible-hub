@@ -2,8 +2,6 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useMemo } from "react"
 
 import { useOptionalWorkspaceScope } from "@/components/crucible/workspace-provider"
-import { applyMergePatch } from "@/data/crucible/preferences"
-import type { AccountPreferencesDocument } from "@/data/crucible/preferences"
 import { accountPreferencesQueryOptions } from "@/data/crucible/preferences.queries"
 import { identityScope } from "@/data/crucible/query-keys"
 import { useAccountPreferences } from "@/hooks/use-account-preferences"
@@ -41,17 +39,7 @@ export function useTableLayout<TColumn extends DataTableColumnLayout>(
     )
     const next = updater(current)
     const layout = next ? savedLayout(columns, next) : null
-    const patch = { hub: { tables: { [tableId]: layout } } }
-    if (document) {
-      queryClient.setQueryData(queryKey, {
-        ...document,
-        preferences: applyMergePatch(
-          document.preferences,
-          patch
-        ) as AccountPreferencesDocument["preferences"],
-      })
-    }
-    update(patch)
+    update({ hub: { tables: { [tableId]: layout } } })
   }
 
   return { columns: resolved, save }
