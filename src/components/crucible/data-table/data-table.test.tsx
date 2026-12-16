@@ -104,6 +104,38 @@ describe("DataTable", () => {
     expect(css).toMatch(/width < 36\.5rem\) \{[^}]*data-column="created"\]/)
   })
 
+  it("does not re-render rows when the parent re-renders with the same inputs", () => {
+    const cellCalls = vi.fn()
+    const counted: DataTableColumn<Row>[] = [
+      {
+        id: "name",
+        header: "Name",
+        kind: "name",
+        primary: true,
+        cell: (row) => {
+          cellCalls()
+          return row.name
+        },
+      },
+    ]
+    const hidden: string[] = []
+    const element = (className: string) => (
+      <DataTable
+        ariaLabel="Things"
+        className={className}
+        columns={counted}
+        data={rows}
+        getRowId={(row) => row.id}
+        hiddenColumns={hidden}
+        primaryMinWidth={12.5}
+      />
+    )
+    const { rerender } = render(element("a"))
+    const initial = cellCalls.mock.calls.length
+    rerender(element("b"))
+    expect(cellCalls).toHaveBeenCalledTimes(initial)
+  })
+
   it("labels cells and sizes columns", () => {
     const { container } = renderTable()
     const row = screen.getAllByRole("row")[1] as HTMLElement

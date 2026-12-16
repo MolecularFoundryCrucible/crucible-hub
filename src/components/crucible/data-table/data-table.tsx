@@ -99,11 +99,8 @@ export function DataTable<TData extends RowData>({
   })
 
   const visible = useMemo(
-    () =>
-      table
-        .getVisibleLeafColumns()
-        .map((column) => column.columnDef.meta as DataTableColumn<TData>),
-    [table, columnDefs, columnVisibility]
+    () => columns.filter((column) => columnVisibility[column.id] !== false),
+    [columns, columnVisibility]
   )
 
   const css = fitStyles(scope, columnThresholds(visible, primaryMinWidth))
