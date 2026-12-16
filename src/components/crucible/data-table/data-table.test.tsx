@@ -160,6 +160,25 @@ describe("DataTable", () => {
     expect(cellCalls).toHaveBeenCalledTimes(initial)
   })
 
+  it("shows and hides page-omitted columns when only hiddenColumns changes", () => {
+    const layout = resolveLayout(columns, undefined)
+    const element = (hiddenColumns: string[]) => (
+      <DataTable
+        ariaLabel="Things"
+        data={rows}
+        getRowId={(row) => row.id}
+        hiddenColumns={hiddenColumns}
+        layout={layout}
+        primaryMinWidth={12.5}
+      />
+    )
+    const { rerender } = render(element([]))
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6)
+    rerender(element(["owner"]))
+    expect(screen.queryByText("Owner")).toBeNull()
+    expect(screen.getAllByRole("columnheader")).toHaveLength(5)
+  })
+
   it("labels a separator on each resizable column and none without onLayoutChange", () => {
     const { rerender } = renderTable()
     expect(screen.queryAllByRole("separator")).toHaveLength(0)

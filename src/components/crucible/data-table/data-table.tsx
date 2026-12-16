@@ -107,12 +107,10 @@ export function DataTable<TData extends RowData>({
     state: { columnOrder, columnVisibility },
   })
 
-  const visible = useMemo(() => {
-    const byId = new Map(layout.map((column) => [column.id, column]))
-    return table
-      .getVisibleLeafColumns()
-      .flatMap((column) => byId.get(column.id) ?? [])
-  }, [layout, table])
+  const visible = useMemo(
+    () => layout.filter((column) => columnVisibility[column.id]),
+    [layout, columnVisibility]
+  )
 
   const widthCss = tableWidthCss(scope, visible)
   const css = [
