@@ -44,9 +44,11 @@ export function WindowSplitter({
   controls,
   label,
   maxPx,
+  minRem,
   minToken,
   name,
   onBlur,
+  onDragStart,
   onHide,
   onKeyUp,
   onResize,
@@ -62,10 +64,14 @@ export function WindowSplitter({
   label: string
   /** The largest width in pixels, given the element holding the variable. */
   maxPx: (target: HTMLElement) => number
+  /** The smallest width in rem, overriding `minToken`. */
+  minRem?: number
   /** The CSS custom property holding the smallest width. */
   minToken: string
   name: string
   onBlur?: (() => void) | undefined
+  /** Called once per drag, before the first width is written. */
+  onDragStart?: (() => void) | undefined
   /**
    * Hides the pane. After a drag, `drag.end` clears the drag state and
    * `drag.restore` puts back the width the drag started from.
@@ -119,7 +125,10 @@ export function WindowSplitter({
       startX: 0,
       edge: side === "start" ? box.left : box.right,
       maxPx: maxPx(holder),
-      minPx: parseFloat(root.getPropertyValue(minToken)) * rem,
+      minPx:
+        minRem === undefined
+          ? parseFloat(root.getPropertyValue(minToken)) * rem
+          : minRem * rem,
       pane: element,
       rem,
       sizePx: box.width,
@@ -248,6 +257,7 @@ export function WindowSplitter({
         if (!current.moved && Math.abs(event.clientX - current.startX) < 3)
           return
         current.moved = true
+        onDragStart?.()
         if (!onSnap) onShow?.()
         const size =
           side === "start"

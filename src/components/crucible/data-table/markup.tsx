@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 import type { ResolvedColumn } from "./layout"
-import { tableScope } from "./columns"
+import { CARD_BREAKPOINT, tableScope } from "./columns"
 import type { DataTableColumnLayout } from "./columns"
 
 type LayoutColumn = ResolvedColumn<DataTableColumnLayout>
@@ -14,13 +14,32 @@ function visibleColumns<TColumn extends Pick<LayoutColumn, "hidden">>(
 
 export function tableWidthCss(
   scope: string,
-  columns: readonly LayoutColumn[]
+  columns: readonly LayoutColumn[],
+  {
+    customized = false,
+    primaryMinWidth = 0,
+  }: { customized?: boolean; primaryMinWidth?: number } = {}
 ): string {
-  const declarations = visibleColumns(columns)
-    .filter((column) => !column.primary && column.width !== undefined)
+  const selector = `[data-table-scope="${tableScope(scope)}"]`
+  const visible = visibleColumns(columns)
+  const rules: string[] = []
+  const declarations = visible
+    .filter((column) => column.width !== undefined)
     .map((column) => `--col-${column.id}: ${column.width}rem;`)
-  if (declarations.length === 0) return ""
-  return `[data-table-scope="${tableScope(scope)}"] { ${declarations.join(" ")} }`
+  if (declarations.length > 0) {
+    rules.push(`${selector} { ${declarations.join(" ")} }`)
+  }
+  if (customized) {
+    const terms = visible.map((column) => {
+      if (column.kind === "action") return `${column.width ?? 0}rem`
+      const fallback = column.primary ? primaryMinWidth : (column.width ?? 0)
+      return `var(--col-${column.id}, ${fallback}rem)`
+    })
+    rules.push(
+      `@container (width >= ${CARD_BREAKPOINT}rem) { ${selector} { min-width: calc(${terms.join(" + ")}) } }`
+    )
+  }
+  return rules.join("\n")
 }
 
 export function DataTableColgroup({
@@ -28,19 +47,23 @@ export function DataTableColgroup({
 }: {
   columns: readonly LayoutColumn[]
 }) {
+  const visible = visibleColumns(columns)
+  const primaryFixed = visible.some(
+    (column) => column.primary && column.width !== undefined
+  )
+  const widthOf = (column: LayoutColumn) => {
+    if (column.primary) return `var(--col-${column.id}, auto)`
+    if (column.kind === "action" && primaryFixed) return "auto"
+    return column.width === undefined ? undefined : `var(--col-${column.id})`
+  }
   return (
     <colgroup>
-      {visibleColumns(columns).map((column) => (
+      {visible.map((column) => (
         <col
           data-column={column.id}
           key={column.id}
           style={
-            {
-              "--data-table-column-width":
-                column.primary || column.width === undefined
-                  ? undefined
-                  : `var(--col-${column.id})`,
-            } as CSSProperties
+            { "--data-table-column-width": widthOf(column) } as CSSProperties
           }
         />
       ))}

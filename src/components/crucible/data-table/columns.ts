@@ -22,6 +22,12 @@ export type DataTableColumn<TData> = DataTableColumnLayout & {
   cell: (row: TData) => ReactNode
 }
 
+export const CARD_BREAKPOINT = 26
+
+export function isResizable(column: DataTableColumnLayout): boolean {
+  return column.kind !== "action"
+}
+
 export function isHideable(column: DataTableColumnLayout): boolean {
   return !column.primary && column.kind !== "action"
 }
@@ -60,23 +66,15 @@ export function columnWidth(column: DataTableColumnLayout): number | undefined {
 }
 
 export function columnThresholds(
-  columns: readonly (DataTableColumnLayout & { optIn?: boolean })[],
+  columns: readonly DataTableColumnLayout[],
   primaryMinWidth: number
 ): Record<string, number> {
   const ranked = columns
     .filter(
-      (
-        column
-      ): column is DataTableColumnLayout & {
-        priority: number
-        optIn?: boolean
-      } => !column.primary
+      (column): column is DataTableColumnLayout & { priority: number } =>
+        !column.primary
     )
-    .sort(
-      (a, b) =>
-        Number(a.optIn ?? false) - Number(b.optIn ?? false) ||
-        a.priority - b.priority
-    )
+    .sort((a, b) => a.priority - b.priority)
   const thresholds: Record<string, number> = {}
   let total = primaryMinWidth
   for (const column of ranked) {
@@ -89,7 +87,7 @@ export function columnThresholds(
 export function fitStyles(
   scope: string,
   thresholds: Record<string, number>,
-  cardBreakpoint = 26
+  cardBreakpoint = CARD_BREAKPOINT
 ): string {
   const safeScope = tableScope(scope)
   return Object.entries(thresholds)

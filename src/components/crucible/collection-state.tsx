@@ -385,7 +385,7 @@ function ResourceCollectionPendingTable({
   subtypeLabel?: string
 }) {
   const scope = tableScope(useId())
-  const { columns: resolved } = useTableLayout(
+  const { columns: resolved, customized } = useTableLayout(
     resourceKind === "dataset" ? "datasets" : "samples",
     resourceCollectionLayout(resourceKind)
   )
@@ -395,18 +395,25 @@ function ResourceCollectionPendingTable({
       !(omitInstrumentColumn && column.id === "instrument")
   )
   const columns = layout.filter((column) => !column.hidden)
-  const css = [
-    fitStyles(
-      scope,
-      columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
-    ),
-    tableWidthCss(scope, layout),
-  ].join("\n")
+  const widthCss = tableWidthCss(scope, layout, {
+    customized,
+    primaryMinWidth: RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  })
+  const css = customized
+    ? widthCss
+    : [
+        fitStyles(
+          scope,
+          columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
+        ),
+        widthCss,
+      ].join("\n")
   return (
     <Table
       aria-label={label}
       before={<style>{css}</style>}
       className="data-table table-fixed"
+      data-customized={customized || undefined}
       data-table-scope={scope}
     >
       <DataTableColgroup columns={layout} />
@@ -418,6 +425,7 @@ function ResourceCollectionPendingTable({
               <TableHead
                 className={"className" in column ? column.className : undefined}
                 data-column={column.id}
+                data-primary={column.primary || undefined}
                 key={column.id}
                 kind={cellKind(column.kind)}
               >
@@ -439,6 +447,7 @@ function ResourceCollectionPendingTable({
                 className={"className" in column ? column.className : undefined}
                 data-column={column.id}
                 data-label={column.id === "type" ? subtypeLabel : column.header}
+                data-primary={column.primary || undefined}
                 key={column.id}
                 kind={cellKind(column.kind)}
               >

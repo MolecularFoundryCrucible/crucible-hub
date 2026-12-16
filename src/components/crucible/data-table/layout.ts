@@ -1,4 +1,4 @@
-import { columnWidth, isHideable } from "./columns"
+import { columnWidth, isHideable, isResizable } from "./columns"
 import type { DataTableColumnLayout } from "./columns"
 import type { TableLayoutPreference } from "@/data/crucible/preferences"
 
@@ -8,7 +8,6 @@ export const MAX_COLUMN_WIDTH = 60
 export type ResolvedColumn<TColumn extends DataTableColumnLayout> = TColumn & {
   hidden: boolean
   width: number | undefined
-  optIn: boolean
 }
 
 function clampWidth(width: number): number {
@@ -56,14 +55,15 @@ export function resolveLayout<TColumn extends DataTableColumnLayout>(
       ? (entry?.hidden ?? column.defaultHidden === true)
       : false
     const savedWidth =
-      hideable && entry?.width !== undefined && Number.isFinite(entry.width)
+      isResizable(column) &&
+      entry?.width !== undefined &&
+      Number.isFinite(entry.width)
         ? clampWidth(entry.width)
         : undefined
     return {
       ...column,
       hidden,
       width: savedWidth ?? columnWidth(column),
-      optIn: column.defaultHidden === true && !hidden,
     }
   })
 }

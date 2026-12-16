@@ -42,5 +42,5 @@ export function useTableLayout<TColumn extends DataTableColumnLayout>(
     update({ hub: { tables: { [tableId]: layout } } })
   }
 
-  return { columns: resolved, save }
+  return { columns: resolved, customized: saved !== undefined, save }
 }

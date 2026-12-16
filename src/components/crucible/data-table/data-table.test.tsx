@@ -197,6 +197,7 @@ describe("DataTable", () => {
         .getAllByRole("separator")
         .map((el) => el.getAttribute("aria-label"))
     ).toEqual([
+      "Resize Name column",
       "Resize Type column",
       "Resize Created column",
       "Resize Owner column",
@@ -247,13 +248,124 @@ describe("DataTable", () => {
     expect(cell.getAttribute("data-column")).toBe("owner")
     expect(cell.getAttribute("data-label")).toBe("Owner")
     const cols = container.querySelectorAll("col")
-    expect(cols[0]?.getAttribute("style") ?? "").not.toContain("width")
+    expect(cols[0]?.style.getPropertyValue("--data-table-column-width")).toBe(
+      "var(--col-name, auto)"
+    )
     expect(cols[3]?.style.getPropertyValue("--data-table-column-width")).toBe(
       "var(--col-owner)"
     )
     expect(container.querySelector("style")?.textContent).toContain(
       "--col-owner: 10rem;"
     )
+  })
+
+  it("keeps the fit rules by default and replaces them with a min-width when customized", () => {
+    const { container, rerender } = renderTable()
+    const css = () => container.querySelector("style")?.textContent ?? ""
+    expect(css()).toContain("@container (26rem <= width <")
+    expect(css()).not.toContain("min-width")
+    expect(
+      container.querySelector("table")?.hasAttribute("data-customized")
+    ).toBe(false)
+    rerender(
+      <DataTable
+        ariaLabel="Things"
+        customized
+        data={rows}
+        getRowId={(row) => row.id}
+        layout={resolveLayout(columns, { columns: [{ id: "owner" }] })}
+        primaryMinWidth={12.5}
+      />
+    )
+    expect(css()).not.toContain("display: none")
+    expect(css()).toContain(
+      "min-width: calc(var(--col-name, 12.5rem) + var(--col-type, 9rem) + var(--col-created, 10.5rem) + var(--col-owner, 10rem) + var(--col-updated, 10.5rem) + 3rem)"
+    )
+    expect(
+      container.querySelector("table")?.hasAttribute("data-customized")
+    ).toBe(true)
+    expect(
+      container
+        .querySelector("th[data-column='name']")
+        ?.hasAttribute("data-primary")
+    ).toBe(true)
+  })
+
+  it("lets the action column take the leftover space once the primary column has a width", () => {
+    const { container } = renderTable({
+      layout: resolveLayout(columns, { columns: [{ id: "name", width: 20 }] }),
+    })
+    const cols = container.querySelectorAll("col")
+    expect(cols[0]?.style.getPropertyValue("--data-table-column-width")).toBe(
+      "var(--col-name, auto)"
+    )
+    expect(cols[5]?.style.getPropertyValue("--data-table-column-width")).toBe(
+      "auto"
+    )
+    expect(container.querySelector("style")?.textContent).toContain(
+      "--col-name: 20rem;"
+    )
+  })
+
+  it("freezes rendered widths and hides fit-dropped columns on the first key press, saving once on key up", () => {
+    document.documentElement.style.fontSize = "16px"
+    document.documentElement.style.setProperty("--spacing-column-min", "4rem")
+    const widths: Record<string, number> = {
+      name: 320,
+      type: 144,
+      created: 168,
+      owner: 160,
+      updated: 0,
+      open: 48,
+    }
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        const width = widths[this.getAttribute("data-column") ?? ""] ?? 0
+        return { width, left: 0, right: width } as DOMRect
+      })
+    try {
+      const onLayoutChange = vi.fn()
+      const layout = resolveLayout(columns, undefined)
+      const { container } = renderTable({ layout, onLayoutChange })
+      const separator = screen.getByRole("separator", {
+        name: "Resize Owner column",
+      })
+      fireEvent.keyDown(separator, { key: "ArrowRight" })
+      const table = container.querySelector("table") as HTMLTableElement
+      expect(table.style.getPropertyValue("--col-name")).toBe("20rem")
+      expect(table.style.getPropertyValue("--col-owner")).toBe("11rem")
+      expect(table.style.getPropertyValue("--col-open")).toBe("auto")
+      expect(onLayoutChange).not.toHaveBeenCalled()
+      fireEvent.keyUp(separator, { key: "ArrowRight" })
+      expect(onLayoutChange).toHaveBeenCalledTimes(1)
+      const next = onLayoutChange.mock.calls[0]?.[0](layout)
+      expect(
+        next.map((column: { id: string; width?: number }) => [
+          column.id,
+          column.width,
+        ])
+      ).toEqual([
+        ["name", 20],
+        ["type", 9],
+        ["created", 10.5],
+        ["owner", 11],
+        ["updated", 10.5],
+        ["open", 3],
+      ])
+      expect(savedLayout(columns, next)).toEqual({
+        columns: [
+          { id: "name", width: 20 },
+          { id: "type" },
+          { id: "created" },
+          { id: "owner", width: 11 },
+          { id: "updated", hidden: true },
+          { id: "open" },
+        ],
+      })
+    } finally {
+      rect.mockRestore()
+    }
   })
 
   it("sorts through the header of a sortable column", () => {

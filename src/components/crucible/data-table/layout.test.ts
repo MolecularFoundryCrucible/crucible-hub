@@ -57,7 +57,6 @@ describe("resolveLayout", () => {
       false,
     ])
     expect(resolved.map((c) => c.width)).toEqual([undefined, 9, 16, 6, 3])
-    expect(resolved.some((c) => c.optIn)).toBe(false)
   })
 
   it("applies saved order, drops unknown and duplicate ids, keeps actions last", () => {
@@ -79,10 +78,10 @@ describe("resolveLayout", () => {
       "open",
     ])
     expect(resolved[0]?.width).toBe(20)
-    expect(resolved[3]).toMatchObject({ hidden: false, optIn: true })
+    expect(resolved[3]?.hidden).toBe(false)
   })
 
-  it("clamps saved widths and never hides the primary column", () => {
+  it("clamps saved widths, lets the primary column have one and never hides it", () => {
     const resolved = resolveLayout(def, {
       columns: [
         { id: "name", hidden: true, width: 30 },
@@ -90,7 +89,7 @@ describe("resolveLayout", () => {
         { id: "project", width: 99 },
       ],
     })
-    expect(resolved[0]).toMatchObject({ hidden: false, width: undefined })
+    expect(resolved[0]).toMatchObject({ hidden: false, width: 30 })
     expect(resolved[1]?.width).toBe(4)
     expect(resolved[2]?.width).toBe(60)
   })

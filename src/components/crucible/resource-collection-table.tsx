@@ -95,10 +95,11 @@ export function ResourceCollectionTable({
     [fromProject, kind, subtypeLabel, subtypeVisibility]
   )
 
-  const { columns: layout, save } = useTableLayout(
-    kind === "dataset" ? "datasets" : "samples",
-    columns
-  )
+  const {
+    columns: layout,
+    customized,
+    save,
+  } = useTableLayout(kind === "dataset" ? "datasets" : "samples", columns)
 
   const hiddenColumns = useMemo(
     () => [
@@ -160,6 +161,7 @@ export function ResourceCollectionTable({
         </>
       }
       className={scope}
+      customized={customized}
       data={items}
       getRowId={resourceRowId}
       hiddenColumns={hiddenColumns}

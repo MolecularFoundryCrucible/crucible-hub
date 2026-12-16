@@ -25,7 +25,7 @@ import {
   cellKind,
   columnThresholds,
   fitStyles,
-  isHideable,
+  isResizable,
   tableScope,
 } from "./columns"
 import type { DataTableColumn } from "./columns"
@@ -50,6 +50,7 @@ type DataTableProps<TData> = {
   ) => void
   data: readonly TData[]
   getRowId: (row: TData) => string
+  customized?: boolean
   hiddenColumns?: readonly string[]
   primaryMinWidth: number
   rowClassName?: (row: TData) => string | undefined
@@ -69,6 +70,7 @@ export function DataTable<TData extends RowData>({
   onLayoutChange,
   data,
   getRowId,
+  customized = false,
   hiddenColumns,
   primaryMinWidth,
   rowClassName,
@@ -114,25 +116,56 @@ export function DataTable<TData extends RowData>({
     [layout, columnVisibility]
   )
 
-  const widthCss = tableWidthCss(scope, visible)
-  const css = [
-    fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
-    widthCss,
-  ].join("\n")
+  const widthCss = tableWidthCss(scope, visible, {
+    customized,
+    primaryMinWidth,
+  })
+  const css = customized
+    ? widthCss
+    : [
+        fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
+        widthCss,
+      ].join("\n")
 
-  useLayoutEffect(() => {
+  function clearInlineWidths() {
     const element = tableRef.current
     if (!element) return
     for (const name of Array.from(element.style)) {
       if (name.startsWith("--col-")) element.style.removeProperty(name)
     }
-  }, [widthCss])
+  }
+
+  useLayoutEffect(clearInlineWidths, [widthCss])
 
   const menuChange = visible.some((column) => column.kind === "action")
     ? onLayoutChange
     : undefined
-  const primaryIndex = visible.findIndex((column) => column.primary)
-  const primary = visible[primaryIndex]
+  const primary = visible.find((column) => column.primary)
+
+  function freezeWidths(): FrozenWidths | undefined {
+    const element = tableRef.current
+    if (!element || !primary || primary.width !== undefined) return undefined
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const widths: Record<string, number> = {}
+    const unfitted: string[] = []
+    for (const column of visible) {
+      if (!isResizable(column)) {
+        element.style.setProperty(`--col-${column.id}`, "auto")
+        continue
+      }
+      const px = element
+        .querySelector(`th[data-column="${column.id}"]`)
+        ?.getBoundingClientRect().width
+      if (!px) {
+        unfitted.push(column.id)
+        continue
+      }
+      const width = Math.floor((px / rem) * 100 + 1e-6) / 100
+      widths[column.id] = width
+      element.style.setProperty(`--col-${column.id}`, `${width}rem`)
+    }
+    return { unfitted, widths }
+  }
 
   return (
     <Table
@@ -144,38 +177,45 @@ export function DataTable<TData extends RowData>({
         </>
       }
       className={cn("data-table table-fixed", className)}
+      data-customized={customized || undefined}
       data-table-scope={scope}
       ref={tableRef}
     >
       <DataTableColgroup columns={visible} />
       <TableHeader>
         <TableRow>
-          {visible.map((column, index) => (
+          {visible.map((column) => (
             <HeaderCell
               key={column.id}
               column={column}
               resize={
-                onLayoutChange && primary && isHideable(column)
+                onLayoutChange && primary && isResizable(column)
                   ? {
-                      edge: index > primaryIndex ? "start" : "end",
-                      onSave: (rem) =>
+                      freeze: freezeWidths,
+                      onCancel: clearInlineWidths,
+                      onSave: (rem, frozen) =>
                         onLayoutChange((current) =>
-                          current.map((item) =>
-                            item.id === column.id
-                              ? {
-                                  ...item,
-                                  width:
-                                    rem === undefined
-                                      ? undefined
-                                      : Math.min(
-                                          MAX_COLUMN_WIDTH,
-                                          Math.max(MIN_COLUMN_WIDTH, rem)
-                                        ),
-                                }
-                              : item
-                          )
+                          current.map((item) => {
+                            if (frozen?.unfitted.includes(item.id))
+                              return { ...item, hidden: true }
+                            const width =
+                              item.id === column.id
+                                ? rem
+                                : frozen?.widths[item.id]
+                            if (item.id !== column.id && width === undefined)
+                              return item
+                            return {
+                              ...item,
+                              width:
+                                width === undefined
+                                  ? undefined
+                                  : Math.min(
+                                      MAX_COLUMN_WIDTH,
+                                      Math.max(MIN_COLUMN_WIDTH, width)
+                                    ),
+                            }
+                          })
                         ),
-                      primaryId: primary.id,
                       primaryMinWidth,
                       scope,
                       table: tableRef,
@@ -220,10 +260,12 @@ export function DataTable<TData extends RowData>({
   )
 }
 
+type FrozenWidths = { unfitted: string[]; widths: Record<string, number> }
+
 type ResizeProps = {
-  edge: "start" | "end"
-  onSave: (rem: number | undefined) => void
-  primaryId: string
+  freeze: () => FrozenWidths | undefined
+  onCancel: () => void
+  onSave: (rem: number | undefined, frozen: FrozenWidths | undefined) => void
   primaryMinWidth: number
   scope: string
   table: RefObject<HTMLTableElement | null>
@@ -247,6 +289,7 @@ function HeaderCell<TData extends RowData>({
   const dataProps = {
     "data-column": column.id,
     "data-label": column.header,
+    "data-primary": column.primary || undefined,
     id: resize ? `${resize.scope}-${column.id}` : undefined,
     onContextMenu,
     ref: cell,
@@ -297,13 +340,22 @@ function ColumnResizeHandle<TData>({
 }) {
   const variable = `--col-${column.id}`
   const keyboard = useRef(false)
+  const committed = useRef(false)
+  const frozen = useRef<FrozenWidths>(undefined)
   const pending = useRef<{ rem: number | undefined }>(undefined)
+
+  function save(rem: number | undefined) {
+    committed.current = true
+    const widths = frozen.current
+    frozen.current = undefined
+    resize.onSave(rem, widths)
+  }
 
   function flush() {
     keyboard.current = false
     const next = pending.current
     pending.current = undefined
-    if (next) resize.onSave(next.rem)
+    if (next) save(next.rem)
   }
 
   return (
@@ -312,45 +364,42 @@ function ColumnResizeHandle<TData>({
       onKeyDownCapture={() => {
         keyboard.current = true
       }}
+      onLostPointerCapture={() => {
+        if (!committed.current) {
+          frozen.current = undefined
+          resize.onCancel()
+        }
+        committed.current = false
+      }}
     >
       <WindowSplitter
-        className={cn(
-          "data-table-splitter",
-          resize.edge === "start"
-            ? "data-table-splitter-start"
-            : "data-table-splitter-end"
-        )}
+        className="data-table-splitter"
         controls={`${resize.scope}-${column.id}`}
         label={`Resize ${column.header} column`}
-        maxPx={(holder) => {
-          const rem = parseFloat(
-            getComputedStyle(document.documentElement).fontSize
-          )
-          const primaryCell = holder.querySelector(
-            `th[data-column="${resize.primaryId}"]`
-          )
-          const room =
-            (cell.current?.getBoundingClientRect().width ?? 0) +
-            (primaryCell?.getBoundingClientRect().width ?? 0) -
-            resize.primaryMinWidth * rem
-          return Math.min(
-            MAX_COLUMN_WIDTH * rem,
-            (Math.floor((room / rem) * 100) / 100) * rem
-          )
-        }}
+        maxPx={() =>
+          MAX_COLUMN_WIDTH *
+          parseFloat(getComputedStyle(document.documentElement).fontSize)
+        }
+        minRem={column.primary ? resize.primaryMinWidth : undefined}
         minToken="--spacing-column-min"
         name="data-table-column"
         onBlur={flush}
+        onDragStart={() => {
+          frozen.current = resize.freeze()
+        }}
         onKeyUp={flush}
         onResize={(rem) => {
+          if (keyboard.current && frozen.current === undefined) {
+            frozen.current = resize.freeze()
+          }
           if (rem === undefined)
             resize.table.current?.style.removeProperty(variable)
           else resize.table.current?.style.setProperty(variable, `${rem}rem`)
           if (keyboard.current) pending.current = { rem }
-          else resize.onSave(rem)
+          else save(rem)
         }}
         pane={() => cell.current}
-        side={resize.edge === "start" ? "end" : "start"}
+        side="start"
         target={() => resize.table.current}
         variable={variable}
       />
@@ -395,6 +444,7 @@ const DataTableRow = memo(
             className={column.className}
             data-column={column.id}
             data-label={column.header}
+            data-primary={column.primary || undefined}
             kind={cellKind(column.kind)}
           >
             {column.cell(row)}

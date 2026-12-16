@@ -85,7 +85,6 @@ export function DataTableColumnMenu<TData>({
                           ? {
                               ...item,
                               hidden: !checked,
-                              optIn: item.defaultHidden === true && checked,
                             }
                           : item
                       )

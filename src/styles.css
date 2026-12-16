@@ -463,12 +463,7 @@ html {
   z-index: var(--layer-raised);
 }
 
-.data-table .data-table-splitter-start {
-  inset-inline-start: 0;
-  transform: translateX(-50%);
-}
-
-.data-table .data-table-splitter-end {
+.data-table .data-table-splitter {
   inset-inline-end: 0;
   transform: translateX(50%);
 }
@@ -1505,6 +1500,27 @@ body {
 .data-table > colgroup > col {
   --data-table-column-width: auto;
   width: var(--data-table-column-width);
+}
+
+@container (width >= --theme(--container-table)) {
+  .data-table[data-customized] [data-primary] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--layer-sticky);
+    background-color: var(--card);
+  }
+
+  .data-table[data-customized]
+    tr:is(:hover, :has([aria-expanded="true"]))
+    > [data-primary] {
+    background-color: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
+  .data-table[data-customized]
+    tr:is([data-state="selected"], :has([aria-current="true"]))
+    > [data-primary] {
+    background-color: var(--muted);
+  }
 }
 
 .identity-directory-table {

@@ -65,6 +65,12 @@ describe("useTableLayout", () => {
       "name",
       "type",
     ])
+    expect(result.current.customized).toBe(true)
+  })
+
+  it("is not customized without a saved entry", () => {
+    const { result } = setup({})
+    expect(result.current.customized).toBe(false)
   })
 
   it("composes updates queued in the same tick", async () => {
