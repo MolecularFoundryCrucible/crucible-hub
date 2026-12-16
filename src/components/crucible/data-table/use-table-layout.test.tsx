@@ -61,8 +61,8 @@ describe("useTableLayout", () => {
       },
     })
     expect(result.current.columns.map((column) => column.id)).toEqual([
-      "project",
       "name",
+      "project",
       "type",
     ])
     expect(result.current.customized).toBe(true)

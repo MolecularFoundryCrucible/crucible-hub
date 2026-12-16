@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/popover"
 
 import type { DataTableColumn } from "./columns"
+import { moveColumn } from "./layout"
 import type { ResolvedColumn } from "./layout"
 
 type TableLayout<TData> = readonly ResolvedColumn<DataTableColumn<TData>>[]
@@ -28,25 +29,19 @@ type DataTableColumnMenuProps<TData> = {
   onOpenChange: (open: boolean) => void
 }
 
-function swapListed<TData>(
+function moveListed<TData>(
   current: TableLayout<TData>,
   omitted: readonly string[],
   id: string,
   offset: -1 | 1
 ): TableLayout<TData> {
-  const listed = current
-    .map((column, index) => ({ column, index }))
-    .filter(
-      ({ column }) => column.kind !== "action" && !omitted.includes(column.id)
-    )
-  const from = listed.findIndex(({ column }) => column.id === id)
+  const listed = current.filter(
+    (column) => column.kind !== "action" && !omitted.includes(column.id)
+  )
+  const from = listed.findIndex((column) => column.id === id)
   const target = listed[from + offset]
-  const source = listed[from]
-  if (!source || !target) return current
-  const next = [...current]
-  next[source.index] = target.column
-  next[target.index] = source.column
-  return next
+  if (!target) return [...current]
+  return moveColumn(current, id, target.id, offset < 0 ? "before" : "after")
 }
 
 export function DataTableColumnMenu<TData>({
@@ -59,6 +54,7 @@ export function DataTableColumnMenu<TData>({
   const listed = layout.filter(
     (column) => column.kind !== "action" && !omitted.includes(column.id)
   )
+  const movable = listed.filter((column) => !column.primary)
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -72,7 +68,7 @@ export function DataTableColumnMenu<TData>({
       <PopoverContent align="end" className="flex w-64 flex-col gap-2 p-3">
         <PopoverTitle>Columns</PopoverTitle>
         <ul className="flex flex-col gap-1">
-          {listed.map((column, index) => (
+          {listed.map((column) => (
             <li key={column.id} className="flex items-center gap-2">
               <label className="flex min-w-0 flex-1 items-center gap-2 text-body">
                 <Checkbox
@@ -93,32 +89,36 @@ export function DataTableColumnMenu<TData>({
                 />
                 <span className="truncate">{column.header}</span>
               </label>
-              <IconButton
-                disabled={index === 0}
-                label={`Move ${column.header} up`}
-                onClick={() =>
-                  onChange((current) =>
-                    swapListed(current, omitted, column.id, -1)
-                  )
-                }
-                size="icon-xs"
-                variant="ghost"
-              >
-                <MoveColumnUpIcon />
-              </IconButton>
-              <IconButton
-                disabled={index === listed.length - 1}
-                label={`Move ${column.header} down`}
-                onClick={() =>
-                  onChange((current) =>
-                    swapListed(current, omitted, column.id, 1)
-                  )
-                }
-                size="icon-xs"
-                variant="ghost"
-              >
-                <MoveColumnDownIcon />
-              </IconButton>
+              {column.primary ? null : (
+                <>
+                  <IconButton
+                    disabled={column.id === movable[0]?.id}
+                    label={`Move ${column.header} up`}
+                    onClick={() =>
+                      onChange((current) =>
+                        moveListed(current, omitted, column.id, -1)
+                      )
+                    }
+                    size="icon-xs"
+                    variant="ghost"
+                  >
+                    <MoveColumnUpIcon />
+                  </IconButton>
+                  <IconButton
+                    disabled={column.id === movable.at(-1)?.id}
+                    label={`Move ${column.header} down`}
+                    onClick={() =>
+                      onChange((current) =>
+                        moveListed(current, omitted, column.id, 1)
+                      )
+                    }
+                    size="icon-xs"
+                    variant="ghost"
+                  >
+                    <MoveColumnDownIcon />
+                  </IconButton>
+                </>
+              )}
             </li>
           ))}
         </ul>

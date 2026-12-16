@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { accountPreferencesSchema } from "@/data/crucible/preferences"
 
 import type { DataTableColumnLayout } from "./columns"
-import { resolveLayout, savedLayout } from "./layout"
+import { moveColumn, resolveLayout, savedLayout } from "./layout"
 
 const name: DataTableColumnLayout = {
   id: "name",
@@ -71,14 +71,22 @@ describe("resolveLayout", () => {
       ],
     })
     expect(resolved.map((c) => c.id)).toEqual([
-      "project",
       "name",
+      "project",
       "type",
       "size",
       "open",
     ])
-    expect(resolved[0]?.width).toBe(20)
+    expect(resolved[1]?.width).toBe(20)
     expect(resolved[3]?.hidden).toBe(false)
+  })
+
+  it("keeps the primary column first whatever the saved order", () => {
+    const resolved = resolveLayout(def, {
+      columns: [{ id: "project" }, { id: "name" }, { id: "open" }],
+    })
+    expect(resolved[0]?.id).toBe("name")
+    expect(resolved.at(-1)?.id).toBe("open")
   })
 
   it("clamps saved widths, lets the primary column have one and never hides it", () => {
@@ -92,6 +100,49 @@ describe("resolveLayout", () => {
     expect(resolved[0]).toMatchObject({ hidden: false, width: 30 })
     expect(resolved[1]?.width).toBe(4)
     expect(resolved[2]?.width).toBe(60)
+  })
+})
+
+describe("moveColumn", () => {
+  const owner: DataTableColumnLayout = {
+    id: "owner",
+    header: "Owner",
+    kind: "person",
+    priority: 2,
+  }
+  const hiddenType = { ...type, hidden: true }
+  const layout = [name, hiddenType, project, owner, open]
+  const ids = (columns: readonly { id: string }[]) =>
+    columns.map((column) => column.id)
+
+  it("moves by id across hidden columns", () => {
+    expect(ids(moveColumn(layout, "owner", "project", "before"))).toEqual([
+      "name",
+      "type",
+      "owner",
+      "project",
+      "open",
+    ])
+  })
+
+  it("keeps the primary column first and the action column last", () => {
+    expect(ids(moveColumn(layout, "owner", "name", "before"))).toEqual([
+      "name",
+      "owner",
+      "type",
+      "project",
+      "open",
+    ])
+    expect(ids(moveColumn(layout, "type", "open", "after"))).toEqual([
+      "name",
+      "project",
+      "owner",
+      "type",
+      "open",
+    ])
+    expect(ids(moveColumn(layout, "name", "owner", "after"))).toEqual(
+      ids(layout)
+    )
   })
 })
 

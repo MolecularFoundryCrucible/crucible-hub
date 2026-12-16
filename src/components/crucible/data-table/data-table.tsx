@@ -5,8 +5,21 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import type { ColumnDef, RowData } from "@tanstack/react-table"
-import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
-import type { MouseEventHandler, ReactNode, RefObject } from "react"
+import {
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
+import type {
+  MouseEventHandler,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+  RefObject,
+} from "react"
 
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
 import { WindowSplitter } from "@/components/crucible/window-splitter"
@@ -29,7 +42,7 @@ import {
   tableScope,
 } from "./columns"
 import type { DataTableColumn } from "./columns"
-import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./layout"
+import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, moveColumn } from "./layout"
 import type { ResolvedColumn } from "./layout"
 import { DataTableColumnMenu } from "./column-menu"
 import { DataTableColgroup, tableWidthCss } from "./markup"
@@ -176,6 +189,10 @@ export function DataTable<TData extends RowData>({
     return { unfitted, widths }
   }
 
+  const reorderable = visible
+    .filter((column) => !column.primary && column.kind !== "action")
+    .map((column) => column.id)
+
   return (
     <Table
       aria-label={ariaLabel}
@@ -197,6 +214,17 @@ export function DataTable<TData extends RowData>({
             <HeaderCell
               key={column.id}
               column={column}
+              drag={
+                onLayoutChange && reorderable.includes(column.id)
+                  ? {
+                      ids: reorderable,
+                      onMove: (id, targetId, side) =>
+                        onLayoutChange((current) =>
+                          moveColumn(current, id, targetId, side)
+                        ),
+                    }
+                  : undefined
+              }
               resize={
                 onLayoutChange && primary && isResizable(column)
                   ? {
@@ -280,20 +308,155 @@ type ResizeProps = {
   table: RefObject<HTMLTableElement | null>
 }
 
+type DropSide = "before" | "after"
+
+type DragProps = {
+  ids: readonly string[]
+  onMove: (id: string, targetId: string, side: DropSide) => void
+}
+
+const DRAG_THRESHOLD = 4
+
+function beginHeaderDrag(
+  event: ReactPointerEvent<HTMLTableCellElement>,
+  th: HTMLTableCellElement,
+  id: string,
+  drag: DragProps
+): () => void {
+  const { pointerId, clientX: startX } = event
+  const bounds = new Map<string, { left: number; right: number }>()
+  const header = (columnId: string) =>
+    th.parentElement?.querySelector<HTMLElement>(
+      `th[data-column="${columnId}"]`
+    )
+  let active = false
+  let cancelled = false
+  let done = false
+  let target: { id: string; side: DropSide } | undefined
+
+  function mark(next: typeof target) {
+    if (next?.id === target?.id && next?.side === target?.side) return
+    if (target) header(target.id)?.removeAttribute("data-drop")
+    target = next
+    if (next) header(next.id)?.setAttribute("data-drop", next.side)
+  }
+
+  function clearVisuals() {
+    mark(undefined)
+    th.removeAttribute("data-column-dragging")
+    th.style.removeProperty("transform")
+  }
+
+  function locate(x: number): typeof target {
+    const others = drag.ids.filter((other) => other !== id)
+    const middle = (other: string) => {
+      const box = bounds.get(other)
+      return box ? (box.left + box.right) / 2 : 0
+    }
+    const next = others.find((other) => middle(other) > x)
+    const last = others.at(-1)
+    const candidate = next
+      ? { id: next, side: "before" as const }
+      : last
+        ? { id: last, side: "after" as const }
+        : undefined
+    if (!candidate) return undefined
+    const insertion =
+      drag.ids.indexOf(candidate.id) + (candidate.side === "after" ? 1 : 0)
+    const from = drag.ids.indexOf(id)
+    return insertion === from || insertion === from + 1 ? undefined : candidate
+  }
+
+  function move(moved: PointerEvent) {
+    if (moved.pointerId !== pointerId || cancelled) return
+    const delta = moved.clientX - startX
+    if (!active) {
+      if (Math.abs(delta) < DRAG_THRESHOLD) return
+      active = true
+      for (const columnId of drag.ids) {
+        const box = header(columnId)?.getBoundingClientRect()
+        if (box) bounds.set(columnId, { left: box.left, right: box.right })
+      }
+      th.setAttribute("data-column-dragging", "")
+      th.setPointerCapture(pointerId)
+      th.addEventListener("lostpointercapture", lost)
+    }
+    const own = bounds.get(id)
+    const boxes = [...bounds.values()]
+    const shift = own
+      ? Math.min(
+          Math.max(delta, Math.min(...boxes.map((box) => box.left)) - own.left),
+          Math.max(...boxes.map((box) => box.right)) - own.right
+        )
+      : delta
+    th.style.transform = `translateX(${shift}px)`
+    mark(locate(moved.clientX))
+  }
+
+  function swallowClick(click: MouseEvent) {
+    click.stopPropagation()
+    click.preventDefault()
+  }
+
+  function finish(commit: boolean) {
+    if (done) return
+    done = true
+    window.removeEventListener("pointermove", move)
+    window.removeEventListener("pointerup", up)
+    window.removeEventListener("pointercancel", cancel)
+    window.removeEventListener("keydown", key)
+    th.removeEventListener("lostpointercapture", lost)
+    const result = commit && !cancelled ? target : undefined
+    clearVisuals()
+    if (!active) return
+    window.addEventListener("click", swallowClick, true)
+    setTimeout(() => window.removeEventListener("click", swallowClick, true), 0)
+    if (result) drag.onMove(id, result.id, result.side)
+  }
+
+  function up(released: PointerEvent) {
+    if (released.pointerId === pointerId) finish(true)
+  }
+  function cancel(cancelledEvent: PointerEvent) {
+    if (cancelledEvent.pointerId === pointerId) finish(false)
+  }
+  function lost() {
+    finish(false)
+  }
+  function key(pressed: KeyboardEvent) {
+    if (pressed.key !== "Escape") return
+    if (!active) finish(false)
+    else {
+      cancelled = true
+      clearVisuals()
+    }
+  }
+
+  window.addEventListener("pointermove", move)
+  window.addEventListener("pointerup", up)
+  window.addEventListener("pointercancel", cancel)
+  window.addEventListener("keydown", key)
+  return () => finish(false)
+}
+
 function HeaderCell<TData extends RowData>({
   column,
+  drag,
   menu,
   onContextMenu,
   resize,
   sort,
 }: {
   column: DataTableColumn<TData>
+  drag?: DragProps | undefined
   menu?: ReactNode
   onContextMenu?: MouseEventHandler<HTMLTableCellElement> | undefined
   resize?: ResizeProps | undefined
   sort?: DataTableSort
 }) {
   const cell = useRef<HTMLTableCellElement>(null)
+  const stopDrag = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => () => stopDrag.current?.(), [])
   const kind = cellKind(column.kind)
   const dataProps = {
     "data-column": column.id,
@@ -301,6 +464,24 @@ function HeaderCell<TData extends RowData>({
     "data-primary": column.primary || undefined,
     id: resize ? `${resize.scope}-${column.id}` : undefined,
     onContextMenu,
+    onPointerDown: drag
+      ? (event: ReactPointerEvent<HTMLTableCellElement>) => {
+          if (
+            event.button !== 0 ||
+            event.pointerType === "touch" ||
+            (event.target as Element).closest(".window-splitter") ||
+            !cell.current
+          )
+            return
+          stopDrag.current?.()
+          stopDrag.current = beginHeaderDrag(
+            event,
+            cell.current,
+            column.id,
+            drag
+          )
+        }
+      : undefined,
     ref: cell,
   }
   const handle = resize ? (

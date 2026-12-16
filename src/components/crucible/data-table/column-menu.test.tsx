@@ -89,8 +89,9 @@ describe("DataTableColumnMenu", () => {
     expect(isDisabled(screen.getByRole("checkbox", { name: "Type" }))).toBe(
       false
     )
+    expect(screen.queryByRole("button", { name: /Move Name/ })).toBeNull()
     expect(
-      isDisabled(screen.getByRole("button", { name: "Move Name up" }))
+      isDisabled(screen.getByRole("button", { name: "Move Type up" }))
     ).toBe(true)
     expect(
       isDisabled(screen.getByRole("button", { name: "Move Project down" }))
@@ -104,7 +105,7 @@ describe("DataTableColumnMenu", () => {
     expect(next?.find((column) => column.id === "type")?.hidden).toBe(true)
   })
 
-  it("swaps with the next listed column and leaves an omitted column in place", () => {
+  it("moves past the next listed column and skips an omitted one", () => {
     const { onChange } = renderMenu(["owner"])
     fireEvent.click(screen.getByRole("button", { name: "Move Type down" }))
     expect(applied(onChange)?.map((column) => column.id)).toEqual([
@@ -131,8 +132,8 @@ describe("DataTableColumnMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Move Type down" }))
     expect(applied(skipping)?.map((column) => column.id)).toEqual([
       "name",
-      "owner",
       "project",
+      "owner",
       "type",
       "open",
     ])

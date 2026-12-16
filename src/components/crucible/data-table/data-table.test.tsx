@@ -5,7 +5,7 @@ import {
   screen,
   within,
 } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { DataTable } from "./data-table"
 import type { DataTableColumn } from "./columns"
@@ -88,6 +88,131 @@ vi.stubGlobal(
 )
 
 afterEach(cleanup)
+
+describe("DataTable header drag", () => {
+  const boxes: Record<string, number> = {
+    name: 0,
+    type: 200,
+    created: 300,
+    owner: 400,
+    updated: 500,
+    open: 600,
+  }
+
+  function setup(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
+    const onLayoutChange = vi.fn()
+    const onSort = vi.fn()
+    const layout = resolveLayout(columns, undefined)
+    renderTable({
+      layout,
+      onLayoutChange,
+      sort: { active: "name", direction: "asc", onChange: onSort },
+      ...extra,
+    })
+    const header = (id: string) =>
+      document.querySelector(`th[data-column="${id}"]`) as HTMLElement
+    return { header, layout, onLayoutChange, onSort }
+  }
+
+  function drag(header: HTMLElement, from: number, to: number) {
+    fireEvent.pointerDown(header, { button: 0, clientX: from, pointerId: 1 })
+    fireEvent.pointerMove(header, { clientX: to, pointerId: 1 })
+  }
+
+  const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
+  const capture = vi.fn()
+  Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+    configurable: true,
+    writable: true,
+    value: capture,
+  })
+
+  beforeEach(() => {
+    rect.mockImplementation(function (this: HTMLElement) {
+      const left = boxes[this.getAttribute("data-column") ?? ""] ?? 0
+      return { left, right: left + 100, width: 100 } as DOMRect
+    })
+  })
+  afterEach(async () => {
+    rect.mockReset()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+
+  it("reorders when released past another header's midpoint", () => {
+    const { header, layout, onLayoutChange } = setup()
+    drag(header("owner"), 450, 340)
+    expect(header("owner").hasAttribute("data-column-dragging")).toBe(true)
+    expect(header("owner").style.transform).toBe("translateX(-110px)")
+    expect(header("created").getAttribute("data-drop")).toBe("before")
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    const next = onLayoutChange.mock.calls[0]?.[0](layout)
+    expect(next.map((column: { id: string }) => column.id)).toEqual([
+      "name",
+      "type",
+      "owner",
+      "created",
+      "updated",
+      "open",
+    ])
+    expect(header("owner").hasAttribute("data-column-dragging")).toBe(false)
+    expect(header("created").hasAttribute("data-drop")).toBe(false)
+  })
+
+  it("treats a short movement as a click on the sort button", () => {
+    const { header, onLayoutChange, onSort } = setup()
+    drag(header("name"), 450, 452)
+    fireEvent.pointerUp(header("name"), { pointerId: 1 })
+    fireEvent.click(within(header("name")).getByRole("button"))
+    expect(onLayoutChange).not.toHaveBeenCalled()
+    expect(onSort).toHaveBeenCalledWith("name", "desc")
+  })
+
+  it("starts no drag from the pinned Name and Open headers", () => {
+    const { header, onLayoutChange } = setup()
+    drag(header("name"), 50, 450)
+    fireEvent.pointerUp(header("name"), { pointerId: 1 })
+    drag(header("open"), 650, 250)
+    fireEvent.pointerUp(header("open"), { pointerId: 1 })
+    expect(header("name").hasAttribute("data-column-dragging")).toBe(false)
+    expect(header("open").hasAttribute("data-column-dragging")).toBe(false)
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("swallows the click after a real drag", () => {
+    const { header, onSort } = setup()
+    drag(header("owner"), 450, 340)
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    fireEvent.click(within(header("name")).getByRole("button"))
+    expect(onSort).not.toHaveBeenCalled()
+  })
+
+  it("cancels on Escape", () => {
+    const { header, onLayoutChange } = setup()
+    drag(header("owner"), 450, 340)
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(header("owner").hasAttribute("data-column-dragging")).toBe(false)
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("ignores the resize handle and touch pointers", () => {
+    const { header, onLayoutChange } = setup()
+    const splitter = within(header("owner")).getByRole("separator")
+    fireEvent.pointerDown(splitter, { button: 0, clientX: 450, pointerId: 1 })
+    fireEvent.pointerMove(splitter, { clientX: 340, pointerId: 1 })
+    fireEvent.pointerUp(splitter, { pointerId: 1 })
+    fireEvent.pointerDown(header("owner"), {
+      button: 0,
+      clientX: 450,
+      pointerId: 2,
+      pointerType: "touch",
+    })
+    fireEvent.pointerMove(header("owner"), { clientX: 340, pointerId: 2 })
+    fireEvent.pointerUp(header("owner"), { pointerId: 2 })
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+})
 
 describe("DataTable", () => {
   it("renders headers in column order", () => {

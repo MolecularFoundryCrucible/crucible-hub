@@ -35,9 +35,34 @@ function orderColumns<TColumn extends DataTableColumnLayout>(
     placed.add(column.id)
   })
   return [
-    ...ordered.filter((column) => column.kind !== "action"),
+    ...ordered.filter((column) => column.primary),
+    ...ordered.filter((column) => !column.primary && column.kind !== "action"),
     ...ordered.filter((column) => column.kind === "action"),
   ]
+}
+
+type Movable = { id: string; kind?: string; primary?: boolean }
+
+export function moveColumn<T extends Movable>(
+  layout: readonly T[],
+  id: string,
+  targetId: string,
+  side: "before" | "after"
+): T[] {
+  const moving = layout.find((column) => column.id === id)
+  if (!moving || moving.primary || moving.kind === "action" || id === targetId)
+    return [...layout]
+  const rest = layout.filter((column) => column.id !== id)
+  const target = rest.findIndex((column) => column.id === targetId)
+  if (target < 0) return [...layout]
+  const first = rest.findIndex((column) => column.primary) + 1
+  const action = rest.findIndex((column) => column.kind === "action")
+  const last = action < 0 ? rest.length : action
+  const at = Math.min(
+    last,
+    Math.max(first, target + (side === "after" ? 1 : 0))
+  )
+  return [...rest.slice(0, at), moving, ...rest.slice(at)]
 }
 
 export function resolveLayout<TColumn extends DataTableColumnLayout>(

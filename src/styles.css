@@ -463,6 +463,26 @@ html {
   z-index: var(--layer-raised);
 }
 
+.data-table thead th {
+  user-select: none;
+}
+
+.data-table th[data-column-dragging] {
+  position: relative;
+  z-index: calc(var(--layer-raised) + 1);
+  background-color: var(--card);
+  opacity: 0.85;
+  cursor: grabbing;
+}
+
+.data-table th[data-drop="before"] {
+  box-shadow: inset 2px 0 0 var(--color-ring);
+}
+
+.data-table th[data-drop="after"] {
+  box-shadow: inset -2px 0 0 var(--color-ring);
+}
+
 .data-table .data-table-splitter {
   inset-inline-end: 0;
   transform: translateX(50%);
