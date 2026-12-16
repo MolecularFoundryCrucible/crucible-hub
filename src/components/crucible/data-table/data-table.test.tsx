@@ -144,7 +144,9 @@ describe("DataTable", () => {
     expect(cell.getAttribute("data-label")).toBe("Owner")
     const cols = container.querySelectorAll("col")
     expect(cols[0]?.getAttribute("style") ?? "").not.toContain("width")
-    expect(cols[3]?.style.width).toBe("10rem")
+    expect(cols[3]?.style.getPropertyValue("--data-table-column-width")).toBe(
+      "10rem"
+    )
   })
 
   it("sorts through the header of a sortable column", () => {

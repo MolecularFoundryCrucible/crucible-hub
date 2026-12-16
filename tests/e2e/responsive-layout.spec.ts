@@ -145,3 +145,50 @@ test("resizes and hides the side-by-side group list from its divider", async ({
   ).toBeFocused()
   await expect(groups).toBeHidden()
 })
+
+test("drops Data columns by priority as the window narrows and stacks them below the card width", async ({
+  page,
+}) => {
+  const response = await page.request.get("/hub/data")
+  const html = await response.text()
+  const scope = /data-table-scope="([^"]+)"/.exec(html)?.[1]
+  expect(scope).toBeTruthy()
+  expect(html).toMatch(
+    new RegExp(
+      `@container \\(26rem <= width < [\\d.]+rem\\) \\{ \\[data-table-scope="${scope}"\\]`
+    )
+  )
+
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto("/hub/data")
+  await page.waitForLoadState("networkidle")
+  await page.getByRole("button", { name: "Hide preview panel" }).click()
+  const table = page.getByRole("main").getByRole("table")
+  const header = (name: string) => table.getByRole("columnheader", { name })
+  for (const name of ["Name", "Project", "Owner", "Created", "Updated"]) {
+    await expect(header(name)).toBeVisible()
+  }
+
+  const container = page.locator('main [data-slot="table-container"]')
+  await container.evaluate((element: HTMLElement) => {
+    element.style.width = "32rem"
+  })
+  await expect(header("Owner")).toBeHidden()
+  await expect(header("Project")).toBeHidden()
+  await expect(header("Name")).toBeVisible()
+  await expect(header("Updated")).toBeVisible()
+
+  await container.evaluate((element: HTMLElement) => {
+    element.style.width = "24rem"
+  })
+  await expect(table.locator("thead")).toBeHidden()
+  const row = table.locator("tbody tr").first()
+  const label = (column: string) =>
+    row
+      .locator(`td[data-column="${column}"]`)
+      .evaluate((cell) => getComputedStyle(cell, "::before").content)
+  await expect(row.locator('td[data-column="owner"]')).toBeVisible()
+  expect(await label("owner")).toBe('"Owner: "')
+  await expect(row.locator('td[data-column="updated"]')).toBeVisible()
+  expect(await label("updated")).toBe('"Updated: "')
+})

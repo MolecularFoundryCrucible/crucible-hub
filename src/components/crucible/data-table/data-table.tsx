@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-table"
 import type { ColumnDef, RowData } from "@tanstack/react-table"
 import { memo, useId, useMemo } from "react"
-import type { ReactNode } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
 import {
@@ -122,8 +122,14 @@ export function DataTable<TData extends RowData>({
           const width = columnWidth(column)
           return (
             <col
+              data-column={column.id}
               key={column.id}
-              style={width === undefined ? undefined : { width: `${width}rem` }}
+              style={
+                {
+                  "--data-table-column-width":
+                    width === undefined ? undefined : `${width}rem`,
+                } as CSSProperties
+              }
             />
           )
         })}

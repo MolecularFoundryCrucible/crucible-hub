@@ -1,7 +1,10 @@
 import { useHydrated } from "@tanstack/react-router"
+import { useMemo } from "react"
 import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
+import { DataTable } from "@/components/crucible/data-table/data-table"
+import type { DataTableColumn } from "@/components/crucible/data-table/columns"
 import {
   ResourceList,
   ResourceListItem,
@@ -53,8 +56,10 @@ type PendingColumn = {
   name?: boolean
 }
 
+type ResourcePendingPresentation = "resources" | "resources-scoped"
+
 const pendingColumns: Record<
-  CollectionTablePendingPresentation,
+  Exclude<CollectionTablePendingPresentation, ResourcePendingPresentation>,
   readonly PendingColumn[]
 > = {
   instruments: [
@@ -127,81 +132,6 @@ const pendingColumns: Record<
     {
       className: "resource-directory-action",
       columnClassName: "resource-directory-action-column",
-      label: "Open",
-      kind: "action",
-    },
-  ],
-  resources: [
-    {
-      className: "resource-collection-name",
-      label: "Name",
-      name: true,
-    },
-    {
-      className: "resource-collection-type",
-      columnClassName: "resource-collection-type-column w-column-label",
-      label: "Type",
-    },
-    {
-      className: "resource-collection-project",
-      columnClassName: "resource-collection-project-column w-column-secondary",
-      label: "Project",
-    },
-    {
-      className: "resource-collection-owner",
-      columnClassName: "resource-collection-owner-column w-column-person",
-      label: "Owner",
-    },
-    {
-      className: "resource-collection-date resource-collection-created",
-      columnClassName: "resource-collection-created-column w-column-date",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-date",
-      columnClassName: "w-column-date",
-      label: "Updated",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-action",
-      columnClassName: "w-column-action",
-      label: "Open",
-      kind: "action",
-    },
-  ],
-  "resources-scoped": [
-    {
-      className: "resource-collection-name",
-      label: "Name",
-      name: true,
-    },
-    {
-      className: "resource-collection-type",
-      columnClassName: "resource-collection-type-column w-column-label",
-      label: "Type",
-    },
-    {
-      className: "resource-collection-owner",
-      columnClassName: "resource-collection-owner-column w-column-person",
-      label: "Owner",
-    },
-    {
-      className: "resource-collection-date resource-collection-created",
-      columnClassName: "resource-collection-created-column w-column-date",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-date",
-      columnClassName: "w-column-date",
-      label: "Updated",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-action",
-      columnClassName: "w-column-action",
       label: "Open",
       kind: "action",
     },
@@ -398,11 +328,133 @@ export function CollectionTablePending({
   presentation?: CollectionTablePendingPresentation
   subtypeLabel?: string
 }) {
-  const columns = pendingColumns[presentation].map((column) =>
-    column.label === "Type" && subtypeLabel
-      ? { ...column, label: subtypeLabel }
-      : column
+  const table =
+    presentation === "resources" || presentation === "resources-scoped" ? (
+      <ResourceCollectionPendingTable
+        label={label}
+        presentation={presentation}
+        subtypeLabel={subtypeLabel}
+      />
+    ) : (
+      <DirectoryPendingTable presentation={presentation} />
+    )
+  if (!framed) {
+    return (
+      <div aria-busy="true" aria-label={`Loading ${label}`} role="status">
+        {table}
+      </div>
+    )
+  }
+  return (
+    <Card aria-busy="true" aria-label={`Loading ${label}`} role="status">
+      <CardContent className="px-0">{table}</CardContent>
+    </Card>
   )
+}
+
+export const RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH = 12.5
+
+export type ResourceCollectionColumnId =
+  "name" | "type" | "project" | "owner" | "created" | "updated" | "open"
+
+export const resourceCollectionLayout = [
+  {
+    id: "name",
+    header: "Name",
+    kind: "name",
+    primary: true,
+    sortField: "name",
+    className: "resource-collection-name",
+  },
+  {
+    id: "type",
+    header: "Type",
+    kind: "text",
+    priority: 4,
+    className: "resource-collection-type",
+  },
+  { id: "project", header: "Project", kind: "text", width: 16, priority: 2 },
+  { id: "owner", header: "Owner", kind: "person", priority: 1 },
+  {
+    id: "created",
+    header: "Created",
+    kind: "date",
+    priority: 3,
+    sortField: "created",
+  },
+  {
+    id: "updated",
+    header: "Updated",
+    kind: "date",
+    priority: 0,
+    sortField: "updated",
+  },
+  {
+    id: "open",
+    header: "Open",
+    kind: "action",
+    priority: 0,
+    className: "resource-collection-action",
+  },
+] as const satisfies readonly (Omit<DataTableColumn<unknown>, "cell"> & {
+  id: ResourceCollectionColumnId
+})[]
+
+type PendingRow = { id: string }
+
+const pendingRows: readonly PendingRow[] = rowPlaceholders.map((id) => ({ id }))
+const scopedHiddenColumns = ["project"]
+
+function ResourceCollectionPendingTable({
+  label,
+  presentation,
+  subtypeLabel = "Type",
+}: {
+  label: string
+  presentation: ResourcePendingPresentation
+  subtypeLabel?: string
+}) {
+  const columns = useMemo(
+    () =>
+      resourceCollectionLayout.map((column): DataTableColumn<PendingRow> => ({
+        ...column,
+        header: column.id === "type" ? subtypeLabel : column.header,
+        cell:
+          column.id === "name"
+            ? () => <PendingName />
+            : column.kind === "action"
+              ? () => <Skeleton className="ml-auto size-7" />
+              : () => <Skeleton className="h-4 w-3/4" />,
+      })),
+    [subtypeLabel]
+  )
+  return (
+    <DataTable
+      ariaLabel={label}
+      columns={columns}
+      data={pendingRows}
+      getRowId={pendingRowId}
+      hiddenColumns={
+        presentation === "resources-scoped" ? scopedHiddenColumns : undefined
+      }
+      primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
+    />
+  )
+}
+
+function pendingRowId(row: PendingRow) {
+  return row.id
+}
+
+function DirectoryPendingTable({
+  presentation,
+}: {
+  presentation: Exclude<
+    CollectionTablePendingPresentation,
+    ResourcePendingPresentation
+  >
+}) {
+  const columns = pendingColumns[presentation]
   const tableClassName =
     presentation === "users"
       ? "identity-directory-table identity-users-table table-fixed"
@@ -410,18 +462,8 @@ export function CollectionTablePending({
         ? "identity-directory-table table-fixed"
         : presentation === "projects" || presentation === "user-projects"
           ? "resource-directory-table resource-directory-project-table table-fixed"
-          : presentation === "instruments"
-            ? "resource-directory-table resource-directory-instrument-table table-fixed"
-            : cn(
-                "resource-collection-table table-fixed",
-                columns.some(
-                  (column) => column.className === "resource-collection-project"
-                ) && "has-project",
-                columns.some(
-                  (column) => column.className === "resource-collection-type"
-                ) && "has-type"
-              )
-  const table = (
+          : "resource-directory-table resource-directory-instrument-table table-fixed"
+  return (
     <Table className={tableClassName}>
       <colgroup>
         {columns.map((column) => (
@@ -468,18 +510,6 @@ export function CollectionTablePending({
         ))}
       </TableBody>
     </Table>
-  )
-  if (!framed) {
-    return (
-      <div aria-busy="true" aria-label={`Loading ${label}`} role="status">
-        {table}
-      </div>
-    )
-  }
-  return (
-    <Card aria-busy="true" aria-label={`Loading ${label}`} role="status">
-      <CardContent className="px-0">{table}</CardContent>
-    </Card>
   )
 }
 

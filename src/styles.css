@@ -1475,8 +1475,13 @@ body {
   min-width: 26rem;
 }
 
-.resource-collection-table {
-  min-width: 26rem;
+.data-table {
+  min-width: var(--container-table);
+}
+
+.data-table > colgroup > col {
+  --data-table-column-width: auto;
+  width: var(--data-table-column-width);
 }
 
 .identity-directory-table {
@@ -1485,74 +1490,6 @@ body {
 
 .deletion-request-table {
   min-width: 38rem;
-}
-
-@container (--theme(--container-table) <= width < 72rem) {
-  .resource-collection-table.has-project .resource-collection-type,
-  .resource-collection-table.has-project .resource-collection-type-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 56rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-type,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-type-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 62rem) {
-  .resource-collection-table.has-project .resource-collection-created,
-  .resource-collection-table.has-project .resource-collection-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 46rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-created,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 48rem) {
-  .resource-collection-table.has-project .resource-collection-owner,
-  .resource-collection-table.has-project .resource-collection-owner-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 36rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-owner,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-owner-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 36rem) {
-  .resource-collection-table .resource-collection-project,
-  .resource-collection-table .resource-collection-project-column {
-    display: none;
-  }
-}
-
-@container (width >= 72rem) {
-  .resource-collection-table.has-type.has-project
-    .resource-collection-subtype-compact
-    [data-resource-context] {
-    display: none;
-  }
-}
-
-@container (width >= 56rem) {
-  .resource-collection-table.has-type:not(.has-project)
-    .resource-collection-subtype-compact
-    [data-resource-context] {
-    display: none;
-  }
 }
 
 @container (--theme(--container-table) <= width < 54rem) {
@@ -1653,31 +1590,31 @@ body {
 }
 
 @container (width < --theme(--container-table)) {
-  :is(.resource-collection-table, .resource-directory-table),
-  :is(.resource-collection-table, .resource-directory-table) > tbody {
+  :is(.data-table, .resource-directory-table),
+  :is(.data-table, .resource-directory-table) > tbody {
     display: block;
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) > thead,
-  :is(.resource-collection-table, .resource-directory-table) > colgroup {
+  :is(.data-table, .resource-directory-table) > thead,
+  :is(.data-table, .resource-directory-table) > colgroup {
     display: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) tr {
+  :is(.data-table, .resource-directory-table) tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     padding: calc(var(--spacing) * 3);
   }
 
-  :is(.resource-collection-table, .resource-directory-table) td {
+  :is(.data-table, .resource-directory-table) td {
     display: block;
     padding: 0;
     white-space: normal;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) td[data-label] {
+  :is(.data-table, .resource-directory-table) td[data-label] {
     align-items: center;
     column-gap: calc(var(--spacing) * 1);
     display: flex;
@@ -1685,20 +1622,17 @@ body {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
-    td[data-label]
-    > * {
+  :is(.data-table, .resource-directory-table) td[data-label] > * {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
-    td[data-label]::before {
+  :is(.data-table, .resource-directory-table) td[data-label]::before {
     color: var(--muted-foreground);
     content: attr(data-label) ": ";
     flex: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-name,
       .resource-directory-name,
@@ -1710,7 +1644,7 @@ body {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-name,
       .resource-directory-name,
@@ -1720,7 +1654,7 @@ body {
     content: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-action,
       .resource-directory-action,
@@ -1733,7 +1667,7 @@ body {
     grid-row: 1;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-action,
       .resource-directory-action,
@@ -1743,13 +1677,11 @@ body {
     content: none;
   }
 
-  .table-card-only:has(
-    ~ :is(.resource-collection-table, .resource-directory-table)
-  ) {
+  .table-card-only:has(~ :is(.data-table, .resource-directory-table)) {
     display: flex;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     :is(.resource-collection-name, .resource-directory-name)
     :is([data-directory-name], [data-directory-name] > *) {
     overflow: visible;
@@ -1757,7 +1689,7 @@ body {
     white-space: normal;
   }
 
-  .resource-collection-table td.resource-collection-type {
+  .data-table td.resource-collection-type {
     display: none;
   }
 }
