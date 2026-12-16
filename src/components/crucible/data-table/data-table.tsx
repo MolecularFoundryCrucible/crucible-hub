@@ -5,8 +5,8 @@ import {
   useTable,
 } from "@tanstack/react-table"
 import type { ColumnDef, RowData } from "@tanstack/react-table"
-import { memo, useId, useLayoutEffect, useMemo, useRef } from "react"
-import type { ReactNode, RefObject } from "react"
+import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from "react"
+import type { MouseEventHandler, ReactNode, RefObject } from "react"
 
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
 import { WindowSplitter } from "@/components/crucible/window-splitter"
@@ -31,6 +31,7 @@ import {
 import type { DataTableColumn } from "./columns"
 import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./layout"
 import type { ResolvedColumn } from "./layout"
+import { DataTableColumnMenu } from "./column-menu"
 import { DataTableColgroup, tableWidthCss } from "./markup"
 
 export type DataTableSort = {
@@ -76,6 +77,7 @@ export function DataTable<TData extends RowData>({
   sort,
 }: DataTableProps<TData>) {
   const scope = tableScope(useId())
+  const [menuOpen, setMenuOpen] = useState(false)
   const tableRef = useRef<HTMLTableElement>(null)
 
   const columnDefs = useMemo<ColumnDef<typeof features, TData>[]>(
@@ -177,6 +179,25 @@ export function DataTable<TData extends RowData>({
                     }
                   : undefined
               }
+              menu={
+                onLayoutChange && column.kind === "action" ? (
+                  <DataTableColumnMenu
+                    layout={layout}
+                    omitted={hiddenColumns}
+                    onChange={onLayoutChange}
+                    onOpenChange={setMenuOpen}
+                    open={menuOpen}
+                  />
+                ) : undefined
+              }
+              onContextMenu={
+                onLayoutChange
+                  ? (event) => {
+                      event.preventDefault()
+                      setMenuOpen(true)
+                    }
+                  : undefined
+              }
               sort={sort}
             />
           ))}
@@ -207,10 +228,14 @@ type ResizeProps = {
 
 function HeaderCell<TData extends RowData>({
   column,
+  menu,
+  onContextMenu,
   resize,
   sort,
 }: {
   column: DataTableColumn<TData>
+  menu?: ReactNode
+  onContextMenu?: MouseEventHandler<HTMLTableCellElement> | undefined
   resize?: ResizeProps | undefined
   sort?: DataTableSort
 }) {
@@ -220,6 +245,7 @@ function HeaderCell<TData extends RowData>({
     "data-column": column.id,
     "data-label": column.header,
     id: resize ? `${resize.scope}-${column.id}` : undefined,
+    onContextMenu,
     ref: cell,
   }
   const handle = resize ? (
@@ -245,7 +271,10 @@ function HeaderCell<TData extends RowData>({
   return (
     <TableHead className={className} kind={kind} {...dataProps}>
       {column.kind === "action" ? (
-        <span className="sr-only">{column.header}</span>
+        <>
+          <span className="sr-only">{column.header}</span>
+          {menu}
+        </>
       ) : (
         column.header
       )}
