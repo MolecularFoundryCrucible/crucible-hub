@@ -30,6 +30,25 @@ test("renders the viewer's theme, sidebar and local times on the server", async 
   expect(html).not.toContain("17:31 UTC")
 })
 
+test("renders the account's saved theme on the server on a new device", async ({
+  page,
+}) => {
+  const darkOnServer = async () => {
+    await page.context().clearCookies({ name: "crucible_hub_theme" })
+    const html = await (await page.request.get("/hub/")).text()
+    return /<html[^>]*class="[^"]*\bdark\b/.test(html)
+  }
+  await page.goto("/hub/")
+  await page.getByRole("button", { name: "Theme" }).click()
+  await page.getByRole("menuitemradio", { name: "Dark" }).click()
+  await page.keyboard.press("Escape")
+  await expect.poll(darkOnServer).toBe(true)
+
+  await page.getByRole("button", { name: "Theme" }).click()
+  await page.getByRole("menuitemradio", { name: "System" }).click()
+  await expect.poll(darkOnServer).toBe(false)
+})
+
 test("renders the rail on the server once the window class is known", async ({
   page,
 }) => {

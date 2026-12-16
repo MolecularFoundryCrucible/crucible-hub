@@ -21,8 +21,11 @@ import {
 } from "@/data/crucible/fixture-scenarios"
 import { crucibleKeys, identityScope } from "@/data/crucible/query-keys"
 import { hubLoginHref } from "@/data/crucible/hub-login-link"
+import { getAccountPreferences } from "@/data/crucible/preferences.functions"
 import { getWorkspace } from "@/data/crucible/workspace.functions"
 import { AccountThemeSync } from "@/hooks/theme-preference"
+
+const preferencesWaitMs = 1000
 
 export const Route = createFileRoute("/_app")({
   validateSearch: z.object({
@@ -34,6 +37,10 @@ export const Route = createFileRoute("/_app")({
   loaderDeps: ({ search }) => ({ scenario: search.scenario }),
   loader: async ({ abortController, context, deps, location }) => {
     const scenario = deps.scenario ?? defaultFixtureScenario
+    const preferencesRequest = getAccountPreferences({
+      data: { scenario: deps.scenario },
+      signal: abortController.signal,
+    }).catch(() => null)
     const source = await getWorkspace({
       data: { scenario: deps.scenario },
       signal: abortController.signal,
@@ -67,6 +74,18 @@ export const Route = createFileRoute("/_app")({
       crucibleKeys.accountProfile(scope),
       account
     )
+    const preferences = await Promise.race([
+      preferencesRequest,
+      new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), preferencesWaitMs)
+      ),
+    ])
+    if (preferences?.status === "ok") {
+      context.queryClient.setQueryData(
+        crucibleKeys.accountPreferences(scope),
+        preferences.data
+      )
+    }
 
     return {
       status: "ready" as const,
@@ -75,6 +94,10 @@ export const Route = createFileRoute("/_app")({
       privilegeMode: source.privilegeMode,
       sessionAuth: source.sessionAuth ?? false,
       scope,
+      theme:
+        preferences?.status === "ok"
+          ? preferences.data.preferences.theme
+          : undefined,
       uploadIngestionEnabled: source.uploadIngestionEnabled,
       uploadsEnabled: source.uploadsEnabled,
     }
