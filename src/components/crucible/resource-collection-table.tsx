@@ -104,9 +104,14 @@ export function ResourceCollectionTable({
       ...(showProjectColumn ? [] : ["project"]),
       ...(showOwnerColumn ? [] : ["owner"]),
       ...(showSubtypeColumn ? [] : ["type"]),
-      ...(omitInstrumentColumn ? ["instrument"] : []),
+      ...(omitInstrumentColumn || groupField === "instrument"
+        ? ["instrument"]
+        : []),
+      ...(groupField === "data_format" ? ["format"] : []),
+      ...(groupField === "session" ? ["session"] : []),
     ],
     [
+      groupField,
       omitInstrumentColumn,
       showOwnerColumn,
       showProjectColumn,

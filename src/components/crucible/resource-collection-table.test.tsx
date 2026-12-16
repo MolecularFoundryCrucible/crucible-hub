@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { CollectionGroupContext } from "@/components/crucible/collection-group-context"
 import { ResourceCollectionTable } from "@/components/crucible/resource-collection-table"
 import { WorkspaceProvider } from "@/components/crucible/workspace-provider"
 import type { AccountPreferencesDocument } from "@/data/crucible/preferences"
@@ -135,5 +136,20 @@ describe("ResourceCollectionTable optional columns", () => {
     expect(screen.queryByRole("checkbox", { name: "Project" })).toBeNull()
     expect(screen.queryByRole("checkbox", { name: "Instrument" })).toBeNull()
     expect(screen.getByRole("checkbox", { name: "Data format" })).toBeTruthy()
+  })
+
+  it.each([
+    ["instrument", "Instrument"],
+    ["data_format", "Data format"],
+    ["session", "Session"],
+  ] as const)("leaves the %s column out when grouped by it", (field, name) => {
+    renderTable(
+      <CollectionGroupContext.Provider value={field}>
+        <ResourceCollectionTable {...common} items={[dataset]} kind="dataset" />
+      </CollectionGroupContext.Provider>
+    )
+    openMenu()
+    expect(screen.queryByRole("checkbox", { name })).toBeNull()
+    expect(screen.queryByRole("columnheader", { name })).toBeNull()
   })
 })
