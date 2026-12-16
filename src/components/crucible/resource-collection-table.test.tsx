@@ -137,7 +137,7 @@ describe("ResourceCollectionTable optional columns", () => {
       <ResourceCollectionTable {...common} items={[sample]} kind="sample" />
     )
     openMenu()
-    for (const name of ["Measured", "Public", "MFID"]) {
+    for (const name of ["Timestamp", "Public", "MFID"]) {
       expect(screen.getByRole("checkbox", { name })).toBeTruthy()
     }
     expect(screen.queryByRole("checkbox", { name: "Size" })).toBeNull()

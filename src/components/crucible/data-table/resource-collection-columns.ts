@@ -13,7 +13,7 @@ export type ResourceCollectionColumnId =
   | "instrument"
   | "format"
   | "session"
-  | "measured"
+  | "timestamp"
   | "public"
   | "mfid"
   | "open"
@@ -66,8 +66,8 @@ const openColumn = {
 
 const sharedOptionalColumns = [
   {
-    id: "measured",
-    header: "Measured",
+    id: "timestamp",
+    header: "Timestamp",
     kind: "date",
     priority: 9,
     defaultHidden: true,

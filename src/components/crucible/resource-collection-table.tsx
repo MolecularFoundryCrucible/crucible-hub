@@ -244,7 +244,7 @@ function resourceCollectionColumns(
           {row.session_name ?? "-"}
         </TruncatedText>
       ) : null,
-    measured: (row) => <LocalDateTime fallback="-" value={row.timestamp} />,
+    timestamp: (row) => <LocalDateTime fallback="-" value={row.timestamp} />,
     public: (row) => (row.public ? "Public" : "-"),
     mfid: (row) => <MfidText value={row.unique_id} />,
     open: (row) => (
