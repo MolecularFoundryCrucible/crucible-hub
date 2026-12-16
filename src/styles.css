@@ -1555,12 +1555,6 @@ body {
     > :is([data-primary], [data-action]) {
     background-color: var(--muted);
   }
-}
-
-@supports (container-type: scroll-state) {
-  [data-slot="table-container"]:has(> .data-table[data-customized]) {
-    container-type: inline-size scroll-state;
-  }
 
   @container scroll-state(scrollable: inline-start) {
     .data-table[data-customized] [data-primary] {
@@ -1572,6 +1566,12 @@ body {
     .data-table[data-customized] [data-action] {
       box-shadow: inset 1px 0 0 var(--color-border);
     }
+  }
+}
+
+@supports (container-type: scroll-state) {
+  [data-slot="table-container"]:has(> .data-table[data-customized]) {
+    container-type: inline-size scroll-state;
   }
 }
 
