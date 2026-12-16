@@ -58,7 +58,7 @@ const tableLayoutColumnSchema = z
     width: z.number().finite().optional(),
   })
   .strict()
-export const tableLayoutPreferenceSchema = z
+const tableLayoutPreferenceSchema = z
   .object({ columns: z.array(tableLayoutColumnSchema).max(32) })
   .strict()
 const tablesPreferenceSchema = z.record(

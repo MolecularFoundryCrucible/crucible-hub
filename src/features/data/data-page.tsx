@@ -176,7 +176,11 @@ export function DataRoutePending() {
           filters={<DataFilters errors={[]} values={search} />}
           primary={<DataTypeFilters kind={kind} />}
         />
-        <CollectionTablePending label="data" presentation="resources" />
+        <CollectionTablePending
+          label="data"
+          presentation="resources"
+          resourceKind={kind === "samples" ? "sample" : "dataset"}
+        />
       </CollectionSection>
     </PageLayout>
   )
@@ -496,7 +500,11 @@ function DataResults({
         toolbarPrimary={<DataTypeFilters kind={kind} />}
       >
         {!hasReadableData && (samplePending || datasetPending) ? (
-          <CollectionTablePending label="data" presentation="resources" />
+          <CollectionTablePending
+            label="data"
+            presentation="resources"
+            resourceKind={kind === "samples" ? "sample" : "dataset"}
+          />
         ) : !hasReadableData ? (
           <CollectionLoadError label="Data" retry={retrySelected} />
         ) : (

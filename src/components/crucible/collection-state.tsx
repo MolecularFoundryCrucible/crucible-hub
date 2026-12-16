@@ -9,7 +9,6 @@ import {
   fitStyles,
   tableScope,
 } from "@/components/crucible/data-table/columns"
-import { resolveLayout } from "@/components/crucible/data-table/layout"
 import {
   DataTableColgroup,
   tableWidthCss,
@@ -18,6 +17,7 @@ import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
   resourceCollectionLayout,
 } from "@/components/crucible/data-table/resource-collection-columns"
+import { useTableLayout } from "@/components/crucible/data-table/use-table-layout"
 import {
   ResourceList,
   ResourceListItem,
@@ -333,19 +333,25 @@ export function TablePending({
 export function CollectionTablePending({
   framed = true,
   label,
+  omitInstrumentColumn,
   presentation = "resources",
+  resourceKind,
   subtypeLabel,
 }: {
   framed?: boolean
   label: string
+  omitInstrumentColumn?: boolean
   presentation?: CollectionTablePendingPresentation
+  resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
   const table =
     presentation === "resources" || presentation === "resources-scoped" ? (
       <ResourceCollectionPendingTable
         label={label}
+        omitInstrumentColumn={omitInstrumentColumn}
         presentation={presentation}
+        resourceKind={resourceKind}
         subtypeLabel={subtypeLabel}
       />
     ) : (
@@ -367,19 +373,26 @@ export function CollectionTablePending({
 
 function ResourceCollectionPendingTable({
   label,
+  omitInstrumentColumn = false,
   presentation,
+  resourceKind = "dataset",
   subtypeLabel = "Type",
 }: {
   label: string
+  omitInstrumentColumn?: boolean
   presentation: ResourcePendingPresentation
+  resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
   const scope = tableScope(useId())
-  const layout = resolveLayout(
-    resourceCollectionLayout.filter(
-      (column) => presentation !== "resources-scoped" || column.id !== "project"
-    ),
-    undefined
+  const { columns: resolved } = useTableLayout(
+    resourceKind === "dataset" ? "datasets" : "samples",
+    resourceCollectionLayout(resourceKind)
+  )
+  const layout = resolved.filter(
+    (column) =>
+      !(presentation === "resources-scoped" && column.id === "project") &&
+      !(omitInstrumentColumn && column.id === "instrument")
   )
   const columns = layout.filter((column) => !column.hidden)
   const css = [

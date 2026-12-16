@@ -12,7 +12,7 @@ import {
   tableScope,
 } from "@/components/crucible/data-table/columns"
 import type { DataTableColumn } from "@/components/crucible/data-table/columns"
-import { resolveLayout } from "@/components/crucible/data-table/layout"
+import { useTableLayout } from "@/components/crucible/data-table/use-table-layout"
 import { DataTable } from "@/components/crucible/data-table/data-table"
 import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
@@ -24,6 +24,7 @@ import { LocalDateTime } from "@/components/crucible/local-date-time"
 import { ResourceFullPageLink } from "@/components/crucible/resource-full-page-link"
 import { TableSortControl } from "@/components/crucible/table-sort-control"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
+import { MfidText } from "@/components/crucible/mfid-text"
 import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { resourceSortSchema } from "@/data/crucible/collection-query"
 import type {
@@ -35,6 +36,7 @@ import type {
   WorkspaceSample,
 } from "@/data/crucible/workspace-source"
 import { useEnteringClassName } from "@/hooks/use-entering-keys"
+import { formatBytes } from "@/lib/format"
 import { resourceDisplayName } from "@/lib/resource-name"
 
 type CollectionResource = WorkspaceDataset | WorkspaceSample
@@ -45,6 +47,7 @@ type SharedProps = {
   ariaLabel?: string
   direction: SortDirection
   fromProject?: string
+  omitInstrumentColumn?: boolean
   onSort: (sort: ResourceSort, direction: SortDirection) => void
   showProjectColumn?: boolean
   showSubtypeColumn?: boolean
@@ -65,6 +68,7 @@ export function ResourceCollectionTable({
   fromProject,
   items,
   kind,
+  omitInstrumentColumn = false,
   onSort,
   showProjectColumn: projectColumn = true,
   showSubtypeColumn = false,
@@ -90,24 +94,35 @@ export function ResourceCollectionTable({
     [fromProject, kind, subtypeLabel, subtypeVisibility]
   )
 
-  const layout = useMemo(() => resolveLayout(columns, undefined), [columns])
+  const { columns: layout, save } = useTableLayout(
+    kind === "dataset" ? "datasets" : "samples",
+    columns
+  )
 
   const hiddenColumns = useMemo(
     () => [
       ...(showProjectColumn ? [] : ["project"]),
       ...(showOwnerColumn ? [] : ["owner"]),
       ...(showSubtypeColumn ? [] : ["type"]),
+      ...(omitInstrumentColumn ? ["instrument"] : []),
     ],
-    [showOwnerColumn, showProjectColumn, showSubtypeColumn]
+    [
+      omitInstrumentColumn,
+      showOwnerColumn,
+      showProjectColumn,
+      showSubtypeColumn,
+    ]
   )
 
   const typeThreshold = useMemo(
     () =>
       columnThresholds(
-        columns.filter((column) => !hiddenColumns.includes(column.id)),
+        layout.filter(
+          (column) => !column.hidden && !hiddenColumns.includes(column.id)
+        ),
         RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH
       ).type,
-    [columns, hiddenColumns]
+    [hiddenColumns, layout]
   )
 
   const tableSort = useMemo<DataTableSort>(
@@ -143,6 +158,7 @@ export function ResourceCollectionTable({
       getRowId={resourceRowId}
       hiddenColumns={hiddenColumns}
       layout={layout}
+      onLayoutChange={save}
       primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
       rowClassName={(row) => enterClassName(row.unique_id)}
       sort={tableSort}
@@ -204,6 +220,31 @@ function resourceCollectionColumns(
     updated: (row) => (
       <LocalDateTime fallback="-" value={row.modification_time} />
     ),
+    size: (row) => ("size" in row ? formatBytes(row.size) : null),
+    instrument: (row) =>
+      "instrument" in row ? (
+        <TruncatedText
+          className="block truncate"
+          label={row.instrument?.instrument_name}
+        >
+          {row.instrument?.instrument_name ?? "-"}
+        </TruncatedText>
+      ) : null,
+    format: (row) =>
+      "data_format" in row ? (
+        <TruncatedText className="block truncate" label={row.data_format}>
+          {row.data_format ?? "-"}
+        </TruncatedText>
+      ) : null,
+    session: (row) =>
+      "session_name" in row ? (
+        <TruncatedText className="block truncate" label={row.session_name}>
+          {row.session_name ?? "-"}
+        </TruncatedText>
+      ) : null,
+    measured: (row) => <LocalDateTime fallback="-" value={row.timestamp} />,
+    public: (row) => (row.public ? "Public" : "-"),
+    mfid: (row) => <MfidText value={row.unique_id} />,
     open: (row) => (
       <ResourceFullPageLink
         fromProject={fromProject}
@@ -214,7 +255,7 @@ function resourceCollectionColumns(
       />
     ),
   }
-  return resourceCollectionLayout.map((column) => ({
+  return resourceCollectionLayout(kind).map((column) => ({
     ...column,
     header: column.id === "type" ? subtypeLabel : column.header,
     cell: cells[column.id],

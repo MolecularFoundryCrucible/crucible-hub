@@ -144,6 +144,7 @@ function pendingSectionContent(
     return (
       <CollectionTablePending
         label={`${kind} data`}
+        omitInstrumentColumn={kind === "instrument"}
         presentation={kind === "project" ? "resources-scoped" : "resources"}
         subtypeLabel={kind === "instrument" ? "Measurement" : "Sample type"}
       />

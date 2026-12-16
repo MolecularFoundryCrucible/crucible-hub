@@ -268,6 +268,7 @@ export function ProjectDataCollectionPending({
         <CollectionTablePending
           label={kind}
           presentation="resources-scoped"
+          resourceKind={kind === "samples" ? "sample" : "dataset"}
           subtypeLabel={kind === "samples" ? "Sample type" : "Measurement"}
         />
       </ProjectBrowseFrame>
@@ -483,6 +484,7 @@ function ProjectSamples({
       <CollectionTablePending
         label="samples"
         presentation="resources-scoped"
+        resourceKind="sample"
         subtypeLabel="Sample type"
       />
     )
