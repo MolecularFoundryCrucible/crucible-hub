@@ -101,8 +101,7 @@ describe("DataTable", () => {
     expect(screen.queryByText("Ann")).toBeNull()
     const css = container.querySelector("style")?.textContent ?? ""
     expect(css).not.toContain('data-column="owner"')
-    expect(css).toContain("width < 36.5rem")
-    expect(css).toContain('data-column="created"')
+    expect(css).toMatch(/width < 36\.5rem\) \{[^}]*data-column="created"\]/)
   })
 
   it("labels cells and sizes columns", () => {
