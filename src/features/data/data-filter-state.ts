@@ -31,6 +31,8 @@ import type {
 import {
   collectionBrowseSearchFields,
   collectionBrowseSearchState,
+  globalDatasetBrowseOptions,
+  globalSampleBrowseOptions,
 } from "@/data/crucible/collection-browse"
 import type { ProjectScope } from "@/data/crucible/data.queries"
 import type {
@@ -413,14 +415,29 @@ export function switchDataKind(
     instrumentMfidIsNull:
       kind === "datasets" ? previous.instrumentMfidIsNull : undefined,
     kind,
-    groupBy: undefined,
-    groupValue: undefined,
-    groupValueIsNull: undefined,
-    groupValueSet: undefined,
+    ...groupSearchForKind(previous, kind),
     preview: undefined,
     sampleCursor: undefined,
     sort: previous.sort,
     view: previous.view,
+  }
+}
+
+function groupSearchForKind(
+  previous: Readonly<Record<string, unknown> & DataSearch>,
+  kind: DataKindFilter
+) {
+  const options =
+    kind === "samples" ? globalSampleBrowseOptions : globalDatasetBrowseOptions
+  const groupBy = options.find(
+    (option) => option.value === previous.groupBy
+  )?.value
+  const keepsValue = groupBy !== undefined
+  return {
+    groupBy,
+    groupValue: keepsValue ? previous.groupValue : undefined,
+    groupValueIsNull: keepsValue ? previous.groupValueIsNull : undefined,
+    groupValueSet: keepsValue ? previous.groupValueSet : undefined,
   }
 }
 
