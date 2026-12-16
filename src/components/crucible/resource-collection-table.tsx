@@ -2,6 +2,7 @@ import { useId, useMemo } from "react"
 import type { ReactNode } from "react"
 
 import {
+  ResourceInstrumentCell,
   ResourceOwnerCell,
   ResourceProjectCell,
 } from "@/components/crucible/resource-collection-cells"
@@ -228,12 +229,7 @@ function resourceCollectionColumns(
     size: (row) => ("size" in row ? formatBytes(row.size) : null),
     instrument: (row) =>
       "instrument" in row ? (
-        <TruncatedText
-          className="block truncate"
-          label={row.instrument?.instrument_name}
-        >
-          {row.instrument?.instrument_name ?? "-"}
-        </TruncatedText>
+        <ResourceInstrumentCell instrument={row.instrument} />
       ) : null,
     format: (row) =>
       "data_format" in row ? (
