@@ -463,6 +463,20 @@ describe("DataTable", () => {
     ).toBe(true)
   })
 
+  it("marks the action header and cells for pinning and no others", () => {
+    const { container } = renderTable()
+    const marked = [...container.querySelectorAll("[data-action]")]
+    expect(marked.length).toBe(rows.length + 1)
+    expect(
+      marked.every((cell) => cell.getAttribute("data-column") === "open")
+    ).toBe(true)
+    expect(
+      container.querySelectorAll(
+        "th[data-column='open'], td[data-column='open']"
+      ).length
+    ).toBe(marked.length)
+  })
+
   it("lets the action column take the leftover space once the primary column has a width", () => {
     const { container } = renderTable({
       layout: resolveLayout(columns, { columns: [{ id: "name", width: 20 }] }),

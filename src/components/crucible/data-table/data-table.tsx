@@ -330,6 +330,7 @@ function HeaderCell<TData extends RowData>({
   useEffect(() => () => stopDrag.current?.(), [])
   const kind = cellKind(column.kind)
   const dataProps = {
+    "data-action": column.kind === "action" || undefined,
     "data-column": column.id,
     "data-label": column.header,
     "data-primary": column.primary || undefined,
@@ -498,6 +499,7 @@ const DataTableRow = memo(
           <TableCell
             key={column.id}
             className={column.className}
+            data-action={column.kind === "action" || undefined}
             data-column={column.id}
             data-label={column.header}
             data-primary={column.primary || undefined}
