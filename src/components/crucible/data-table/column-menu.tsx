@@ -40,7 +40,7 @@ function moveListed<TData>(
   )
   const from = listed.findIndex((column) => column.id === id)
   const target = listed[from + offset]
-  if (!target) return [...current]
+  if (!target) return current
   return moveColumn(current, id, target.id, offset < 0 ? "before" : "after")
 }
 

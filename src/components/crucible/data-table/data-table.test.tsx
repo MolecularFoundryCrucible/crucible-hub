@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import type { MockInstance } from "vitest"
 
 import { DataTable } from "./data-table"
 import type { DataTableColumn } from "./columns"
@@ -119,22 +120,37 @@ describe("DataTable header drag", () => {
     fireEvent.pointerMove(header, { clientX: to, pointerId: 1 })
   }
 
-  const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect")
-  const capture = vi.fn()
-  Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
-    configurable: true,
-    writable: true,
-    value: capture,
-  })
+  let rect: MockInstance
+  const original = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "setPointerCapture"
+  )
 
   beforeEach(() => {
-    rect.mockImplementation(function (this: HTMLElement) {
-      const left = boxes[this.getAttribute("data-column") ?? ""] ?? 0
-      return { left, right: left + 100, width: 100 } as DOMRect
+    rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.tagName === "TR") {
+          return { left: 0, right: 700, width: 700 } as DOMRect
+        }
+        const left = boxes[this.getAttribute("data-column") ?? ""] ?? 0
+        return { left, right: left + 100, width: 100 } as DOMRect
+      })
+    Object.defineProperty(HTMLElement.prototype, "setPointerCapture", {
+      configurable: true,
+      writable: true,
+      value: vi.fn(),
     })
   })
   afterEach(async () => {
-    rect.mockReset()
+    rect.mockRestore()
+    if (original)
+      Object.defineProperty(
+        HTMLElement.prototype,
+        "setPointerCapture",
+        original
+      )
+    else Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture")
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 
@@ -194,6 +210,37 @@ describe("DataTable header drag", () => {
     expect(header("owner").hasAttribute("data-column-dragging")).toBe(false)
     fireEvent.pointerUp(header("owner"), { pointerId: 1 })
     expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("saves nothing when released outside the header row", () => {
+    const { header, onLayoutChange } = setup()
+    drag(header("owner"), 450, 340)
+    fireEvent.pointerMove(header("owner"), { clientX: -50, pointerId: 1 })
+    expect(header("created").hasAttribute("data-drop")).toBe(false)
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("starts no drag where hover is unavailable", () => {
+    const { header, onLayoutChange } = setup()
+    const media = vi.spyOn(window, "matchMedia").mockReturnValue({
+      matches: true,
+    } as MediaQueryList)
+    drag(header("owner"), 450, 340)
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    media.mockRestore()
+    expect(header("owner").hasAttribute("data-column-dragging")).toBe(false)
+    expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  it("keeps the Escape that cancels a drag from reaching other listeners", () => {
+    const { header } = setup()
+    const other = vi.fn()
+    document.addEventListener("keydown", other)
+    drag(header("owner"), 450, 340)
+    fireEvent.keyDown(window, { key: "Escape" })
+    document.removeEventListener("keydown", other)
+    expect(other).not.toHaveBeenCalled()
   })
 
   it("ignores the resize handle and touch pointers", () => {
