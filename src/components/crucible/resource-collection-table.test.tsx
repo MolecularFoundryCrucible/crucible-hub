@@ -111,6 +111,27 @@ describe("ResourceCollectionTable optional columns", () => {
     expect(screen.getByText("284.9 MB")).toBeTruthy()
   })
 
+  it("hides the compact subtype whenever a customized table shows the Type column", () => {
+    const compact = { ...common, items: [dataset], kind: "dataset" } as const
+    const shown = renderTable(
+      <ResourceCollectionTable {...compact} subtypeVisibility="compact" />,
+      { hub: { tables: { datasets: { columns: [{ id: "type" }] } } } }
+    )
+    expect(shown.container.innerHTML).toContain("@container (width >= 0rem)")
+    cleanup()
+    const hidden = renderTable(
+      <ResourceCollectionTable {...compact} subtypeVisibility="compact" />,
+      {
+        hub: {
+          tables: { datasets: { columns: [{ id: "type", hidden: true }] } },
+        },
+      }
+    )
+    expect(hidden.container.innerHTML).not.toContain(
+      "resource-collection-subtype-compact"
+    )
+  })
+
   it("offers only the optional columns that apply to samples", () => {
     renderTable(
       <ResourceCollectionTable {...common} items={[sample]} kind="sample" />

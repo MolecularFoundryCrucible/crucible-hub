@@ -336,6 +336,7 @@ describe("DataTable", () => {
       expect(table.style.getPropertyValue("--col-name")).toBe("20rem")
       expect(table.style.getPropertyValue("--col-owner")).toBe("11rem")
       expect(table.style.getPropertyValue("--col-open")).toBe("auto")
+      expect(table.style.minWidth).toBe("52.5rem")
       expect(onLayoutChange).not.toHaveBeenCalled()
       fireEvent.keyUp(separator, { key: "ArrowRight" })
       expect(onLayoutChange).toHaveBeenCalledTimes(1)
@@ -363,6 +364,38 @@ describe("DataTable", () => {
           { id: "open" },
         ],
       })
+    } finally {
+      rect.mockRestore()
+    }
+  })
+
+  it("clears the frozen widths when a drag ends where it started, even after an earlier save", () => {
+    document.documentElement.style.fontSize = "16px"
+    document.documentElement.style.setProperty("--spacing-column-min", "4rem")
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(function (this: HTMLElement) {
+        return { width: 160, left: 0, right: 160 } as DOMRect
+      })
+    try {
+      const { container } = renderTable({ onLayoutChange: vi.fn() })
+      const table = container.querySelector("table") as HTMLTableElement
+      const separator = screen.getByRole("separator", {
+        name: "Resize Owner column",
+      })
+      separator.setPointerCapture = vi.fn()
+      fireEvent.doubleClick(separator)
+      fireEvent.pointerDown(separator, {
+        button: 0,
+        clientX: 100,
+        pointerId: 1,
+      })
+      fireEvent.pointerMove(separator, { clientX: 110, pointerId: 1 })
+      expect(table.style.getPropertyValue("--col-owner")).not.toBe("")
+      fireEvent.pointerMove(separator, { clientX: 100, pointerId: 1 })
+      fireEvent.lostPointerCapture(separator, { pointerId: 1 })
+      expect(table.style.getPropertyValue("--col-owner")).toBe("")
+      expect(table.style.minWidth).toBe("")
     } finally {
       rect.mockRestore()
     }

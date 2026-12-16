@@ -121,16 +121,15 @@ export function ResourceCollectionTable({
     ]
   )
 
-  const typeThreshold = useMemo(
-    () =>
-      columnThresholds(
-        layout.filter(
-          (column) => !column.hidden && !hiddenColumns.includes(column.id)
-        ),
-        RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH
-      ).type,
-    [hiddenColumns, layout]
-  )
+  const typeThreshold = useMemo(() => {
+    const shown = layout.filter(
+      (column) => !column.hidden && !hiddenColumns.includes(column.id)
+    )
+    if (customized) {
+      return shown.some((column) => column.id === "type") ? 0 : undefined
+    }
+    return columnThresholds(shown, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH).type
+  }, [customized, hiddenColumns, layout])
 
   const tableSort = useMemo<DataTableSort>(
     () => ({

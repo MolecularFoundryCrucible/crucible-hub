@@ -133,6 +133,7 @@ export function DataTable<TData extends RowData>({
     for (const name of Array.from(element.style)) {
       if (name.startsWith("--col-")) element.style.removeProperty(name)
     }
+    element.style.removeProperty("min-width")
   }
 
   useLayoutEffect(clearInlineWidths, [widthCss])
@@ -148,9 +149,14 @@ export function DataTable<TData extends RowData>({
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
     const widths: Record<string, number> = {}
     const unfitted: string[] = []
+    let total = 0
     for (const column of visible) {
       if (!isResizable(column)) {
         element.style.setProperty(`--col-${column.id}`, "auto")
+        const actionPx = element
+          .querySelector(`th[data-column="${column.id}"]`)
+          ?.getBoundingClientRect().width
+        total += (actionPx ?? 0) / rem
         continue
       }
       const px = element
@@ -162,8 +168,11 @@ export function DataTable<TData extends RowData>({
       }
       const width = Math.floor((px / rem) * 100 + 1e-6) / 100
       widths[column.id] = width
+      total += width
       element.style.setProperty(`--col-${column.id}`, `${width}rem`)
     }
+    if (!customized)
+      element.style.minWidth = `${Math.round(total * 100) / 100}rem`
     return { unfitted, widths }
   }
 
@@ -385,6 +394,7 @@ function ColumnResizeHandle<TData>({
         name="data-table-column"
         onBlur={flush}
         onDragStart={() => {
+          committed.current = false
           frozen.current = resize.freeze()
         }}
         onKeyUp={flush}
