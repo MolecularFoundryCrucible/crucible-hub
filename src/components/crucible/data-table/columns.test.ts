@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { columnThresholds, fitStyles } from "./columns"
-import type { DataTableColumn } from "./columns"
+import type { DataTableColumn, DataTableColumnLayout } from "./columns"
 
 const cell = () => null
 
@@ -15,6 +15,30 @@ const columns: DataTableColumn<unknown>[] = [
 ]
 
 describe("columnThresholds", () => {
+  it("ranks opted-in columns after the others", () => {
+    const size: DataTableColumnLayout = {
+      id: "size",
+      header: "Size",
+      kind: "numeric",
+      priority: 0,
+    }
+    const type: DataTableColumnLayout = {
+      id: "type",
+      header: "Type",
+      kind: "text",
+      priority: 4,
+    }
+    expect(
+      columnThresholds(
+        [
+          { ...size, optIn: true },
+          { ...type, optIn: false },
+        ],
+        12.5
+      )
+    ).toEqual({ type: 21.5, size: 27.5 })
+  })
+
   it("accumulates widths in priority order, stable for ties", () => {
     expect(columnThresholds(columns, 12.5)).toEqual({
       updated: 23,

@@ -51,6 +51,24 @@ const resourceSequencesPatchSchema = z
     samples: resourceSequencePreferenceSchema.nullable().optional(),
   })
   .strict()
+const tableLayoutColumnSchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    hidden: z.boolean().optional(),
+    width: z.number().finite().optional(),
+  })
+  .strict()
+export const tableLayoutPreferenceSchema = z
+  .object({ columns: z.array(tableLayoutColumnSchema).max(32) })
+  .strict()
+const tablesPreferenceSchema = z.record(
+  z.string(),
+  tableLayoutPreferenceSchema.optional().catch(undefined)
+)
+const tablesPatchSchema = z.record(
+  z.string(),
+  tableLayoutPreferenceSchema.nullable()
+)
 const dataGroupByPreferenceSchema = z.object({
   samples: sampleFacetFieldSchema.optional().catch(undefined),
   datasets: datasetFacetFieldSchema.optional().catch(undefined),
@@ -91,6 +109,7 @@ export const accountPreferencesSchema = z.object({
       resource_sequence: resourceSequencesPreferenceSchema
         .optional()
         .catch(undefined),
+      tables: tablesPreferenceSchema.optional().catch(undefined),
     })
     .optional()
     .catch(undefined),
@@ -112,6 +131,7 @@ export const accountPreferencesPatchSchema = z
         include_public_data: z.boolean().nullable().optional(),
         label_printer: labelPrinterPreferenceSchema.nullable().optional(),
         resource_sequence: resourceSequencesPatchSchema.nullable().optional(),
+        tables: tablesPatchSchema.nullable().optional(),
       })
       .strict()
       .optional(),
@@ -122,6 +142,7 @@ export const accountPreferencesPatchSchema = z
     "At least one preference change is required."
   )
 
+export type TableLayoutPreference = z.infer<typeof tableLayoutPreferenceSchema>
 export type ThemePreference = z.infer<typeof themePreferenceSchema>
 export type DirectorySortField = z.infer<typeof directorySortFieldSchema>
 export type ResourceSequencePreference = z.infer<

@@ -12,6 +12,7 @@ type DataTableColumnBase = {
   width?: number
   sortField?: string
   className?: string
+  defaultHidden?: true
 }
 
 export type DataTableColumnLayout = DataTableColumnBase &
@@ -19,6 +20,10 @@ export type DataTableColumnLayout = DataTableColumnBase &
 
 export type DataTableColumn<TData> = DataTableColumnLayout & {
   cell: (row: TData) => ReactNode
+}
+
+export function isHideable(column: DataTableColumnLayout): boolean {
+  return !column.primary && column.kind !== "action"
 }
 
 export function tableScope(id: string): string {
@@ -55,15 +60,23 @@ export function columnWidth(column: DataTableColumnLayout): number | undefined {
 }
 
 export function columnThresholds(
-  columns: readonly DataTableColumnLayout[],
+  columns: readonly (DataTableColumnLayout & { optIn?: boolean })[],
   primaryMinWidth: number
 ): Record<string, number> {
   const ranked = columns
     .filter(
-      (column): column is DataTableColumnLayout & { priority: number } =>
-        !column.primary
+      (
+        column
+      ): column is DataTableColumnLayout & {
+        priority: number
+        optIn?: boolean
+      } => !column.primary
     )
-    .sort((a, b) => a.priority - b.priority)
+    .sort(
+      (a, b) =>
+        Number(a.optIn ?? false) - Number(b.optIn ?? false) ||
+        a.priority - b.priority
+    )
   const thresholds: Record<string, number> = {}
   let total = primaryMinWidth
   for (const column of ranked) {

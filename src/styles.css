@@ -632,6 +632,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --spacing-breadcrumb-ancestor: 18rem;
   --spacing-identity-preview: 18rem;
   --spacing-column-action: 3rem;
+  --spacing-column-min: 4rem;
   --spacing-qr-compact: 4.25rem;
   --spacing-column-action-label: 5rem;
   --spacing-column-compact: 6rem;
