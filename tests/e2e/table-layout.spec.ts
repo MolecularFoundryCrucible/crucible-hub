@@ -26,6 +26,14 @@ async function openData(page: Page) {
   await page.getByRole("button", { name: "Hide preview panel" }).click()
 }
 
+function visibleColumns(headers: Locator) {
+  return headers.evaluateAll((elements) =>
+    elements
+      .filter((element) => element.getBoundingClientRect().width > 0)
+      .map((element) => element.getAttribute("data-column"))
+  )
+}
+
 async function settle(locator: Locator) {
   let previous = -1
   await expect
@@ -75,11 +83,7 @@ test("resizing one column leaves the others in place and scrolls the table sidew
   const name = page.locator('main th[data-column="name"]')
   const project = page.locator('main th[data-column="project"]')
   await settle(project)
-  const columns = await headers.evaluateAll((elements) =>
-    elements
-      .filter((element) => element.getBoundingClientRect().width > 0)
-      .map((element) => element.getAttribute("data-column"))
-  )
+  const columns = await visibleColumns(headers)
   const before = {
     name: (await name.boundingBox())!,
     project: (await project.boundingBox())!,
@@ -106,13 +110,7 @@ test("resizing one column leaves the others in place and scrolls the table sidew
       (element) => element.scrollWidth - element.clientWidth
     )
   ).toBeGreaterThan(0)
-  expect(
-    await headers.evaluateAll((elements) =>
-      elements
-        .filter((element) => element.getBoundingClientRect().width > 0)
-        .map((element) => element.getAttribute("data-column"))
-    )
-  ).toEqual(expect.arrayContaining(columns))
+  expect(await visibleColumns(headers)).toEqual(expect.arrayContaining(columns))
 
   await container.evaluate((element) => {
     element.scrollLeft = element.scrollWidth
@@ -130,12 +128,7 @@ test("shows a column turned on in the menu next to the default columns", async (
   await page.goto(dataUrl)
   await page.waitForLoadState("networkidle")
   const headers = page.locator("main thead th[data-column]")
-  const columns = () =>
-    headers.evaluateAll((elements) =>
-      elements
-        .filter((element) => element.getBoundingClientRect().width > 0)
-        .map((element) => element.getAttribute("data-column"))
-    )
+  const columns = () => visibleColumns(headers)
   const defaults = await columns()
 
   await page.getByRole("button", { name: "Choose columns" }).click()
