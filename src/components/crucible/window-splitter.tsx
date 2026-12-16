@@ -256,8 +256,9 @@ export function WindowSplitter({
         if (!current) return
         if (!current.moved && Math.abs(event.clientX - current.startX) < 3)
           return
+        const first = !current.moved
         current.moved = true
-        onDragStart?.()
+        if (first) onDragStart?.()
         if (!onSnap) onShow?.()
         const size =
           side === "start"
