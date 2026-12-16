@@ -128,6 +128,9 @@ export function DataTable<TData extends RowData>({
     }
   }, [widthCss])
 
+  const menuChange = visible.some((column) => column.kind === "action")
+    ? onLayoutChange
+    : undefined
   const primaryIndex = visible.findIndex((column) => column.primary)
   const primary = visible[primaryIndex]
 
@@ -180,18 +183,18 @@ export function DataTable<TData extends RowData>({
                   : undefined
               }
               menu={
-                onLayoutChange && column.kind === "action" ? (
+                menuChange && column.kind === "action" ? (
                   <DataTableColumnMenu
                     layout={layout}
                     omitted={hiddenColumns}
-                    onChange={onLayoutChange}
+                    onChange={menuChange}
                     onOpenChange={setMenuOpen}
                     open={menuOpen}
                   />
                 ) : undefined
               }
               onContextMenu={
-                onLayoutChange
+                menuChange
                   ? (event) => {
                       event.preventDefault()
                       setMenuOpen(true)

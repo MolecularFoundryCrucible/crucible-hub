@@ -152,14 +152,17 @@ describe("DataTableColumnMenu", () => {
 })
 
 describe("DataTable column menu", () => {
-  function renderTable(onLayoutChange?: () => void) {
+  function renderTable(
+    onLayoutChange?: () => void,
+    tableLayout: Layout = layout
+  ) {
     return render(
       <TooltipProvider>
         <DataTable
           ariaLabel="Things"
           data={[]}
           getRowId={(row: Row) => row.id}
-          layout={layout}
+          layout={tableLayout}
           onLayoutChange={onLayoutChange}
           primaryMinWidth={12.5}
         />
@@ -185,5 +188,16 @@ describe("DataTable column menu", () => {
     fireEvent(screen.getByRole("columnheader", { name: /^Type/ }), event)
     expect(event.defaultPrevented).toBe(true)
     screen.getByRole("checkbox", { name: "Type" })
+  })
+
+  it("leaves the browser menu alone when there is no action column", () => {
+    renderTable(
+      vi.fn(),
+      layout.filter((column) => column.kind !== "action")
+    )
+    const header = screen.getByRole("columnheader", { name: /^Type/ })
+    const event = createEvent.contextMenu(header)
+    fireEvent(header, event)
+    expect(event.defaultPrevented).toBe(false)
   })
 })
