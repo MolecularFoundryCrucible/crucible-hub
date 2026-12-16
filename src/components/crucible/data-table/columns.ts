@@ -1,5 +1,7 @@
 import type { ReactNode } from "react"
 
+import type { TableColumnKind } from "@/components/ui/table"
+
 export type DataTableColumnKind =
   "name" | "text" | "person" | "date" | "status" | "numeric" | "action"
 
@@ -15,6 +17,8 @@ export type DataTableColumn<TData> = {
   className?: string
 }
 
+export type DataTableColumnLayout = Omit<DataTableColumn<never>, "cell">
+
 const KIND_WIDTHS: Record<DataTableColumnKind, number> = {
   name: 15,
   text: 9,
@@ -25,15 +29,27 @@ const KIND_WIDTHS: Record<DataTableColumnKind, number> = {
   action: 3,
 }
 
-export function columnWidth<TData>(
-  column: DataTableColumn<TData>
-): number | undefined {
+const CELL_KINDS: Record<DataTableColumnKind, TableColumnKind> = {
+  name: "text",
+  text: "text",
+  person: "text",
+  status: "text",
+  date: "date",
+  numeric: "numeric",
+  action: "action",
+}
+
+export function cellKind(kind: DataTableColumnKind): TableColumnKind {
+  return CELL_KINDS[kind]
+}
+
+export function columnWidth(column: DataTableColumnLayout): number | undefined {
   if (column.primary) return undefined
   return column.width ?? KIND_WIDTHS[column.kind]
 }
 
-export function columnThresholds<TData>(
-  columns: readonly DataTableColumn<TData>[],
+export function columnThresholds(
+  columns: readonly DataTableColumnLayout[],
   primaryMinWidth: number
 ): Record<string, number> {
   const ranked = columns

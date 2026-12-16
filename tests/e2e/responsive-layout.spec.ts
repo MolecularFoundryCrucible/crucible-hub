@@ -171,10 +171,10 @@ test("drops Data columns by priority as the window narrows and stacks them below
 
   const container = page.locator('main [data-slot="table-container"]')
   await container.evaluate((element: HTMLElement) => {
-    element.style.width = "32rem"
+    element.style.width = "46rem"
   })
   await expect(header("Owner")).toBeHidden()
-  await expect(header("Project")).toBeHidden()
+  await expect(header("Project")).toBeVisible()
   await expect(header("Name")).toBeVisible()
   await expect(header("Updated")).toBeVisible()
 

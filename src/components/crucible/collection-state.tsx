@@ -1,10 +1,18 @@
 import { useHydrated } from "@tanstack/react-router"
-import { useMemo } from "react"
-import type { ReactNode } from "react"
+import { useId } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
-import { DataTable } from "@/components/crucible/data-table/data-table"
-import type { DataTableColumn } from "@/components/crucible/data-table/columns"
+import {
+  cellKind,
+  columnThresholds,
+  columnWidth,
+  fitStyles,
+} from "@/components/crucible/data-table/columns"
+import {
+  RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  resourceCollectionLayout,
+} from "@/components/crucible/data-table/resource-collection-columns"
 import {
   ResourceList,
   ResourceListItem,
@@ -352,59 +360,6 @@ export function CollectionTablePending({
   )
 }
 
-export const RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH = 12.5
-
-export type ResourceCollectionColumnId =
-  "name" | "type" | "project" | "owner" | "created" | "updated" | "open"
-
-export const resourceCollectionLayout = [
-  {
-    id: "name",
-    header: "Name",
-    kind: "name",
-    primary: true,
-    sortField: "name",
-    className: "resource-collection-name",
-  },
-  {
-    id: "type",
-    header: "Type",
-    kind: "text",
-    priority: 4,
-    className: "resource-collection-type",
-  },
-  { id: "project", header: "Project", kind: "text", width: 16, priority: 2 },
-  { id: "owner", header: "Owner", kind: "person", priority: 1 },
-  {
-    id: "created",
-    header: "Created",
-    kind: "date",
-    priority: 3,
-    sortField: "created",
-  },
-  {
-    id: "updated",
-    header: "Updated",
-    kind: "date",
-    priority: 0,
-    sortField: "updated",
-  },
-  {
-    id: "open",
-    header: "Open",
-    kind: "action",
-    priority: 0,
-    className: "resource-collection-action",
-  },
-] as const satisfies readonly (Omit<DataTableColumn<unknown>, "cell"> & {
-  id: ResourceCollectionColumnId
-})[]
-
-type PendingRow = { id: string }
-
-const pendingRows: readonly PendingRow[] = rowPlaceholders.map((id) => ({ id }))
-const scopedHiddenColumns = ["project"]
-
 function ResourceCollectionPendingTable({
   label,
   presentation,
@@ -414,36 +369,84 @@ function ResourceCollectionPendingTable({
   presentation: ResourcePendingPresentation
   subtypeLabel?: string
 }) {
-  const columns = useMemo(
-    () =>
-      resourceCollectionLayout.map((column): DataTableColumn<PendingRow> => ({
-        ...column,
-        header: column.id === "type" ? subtypeLabel : column.header,
-        cell:
-          column.id === "name"
-            ? () => <PendingName />
-            : column.kind === "action"
-              ? () => <Skeleton className="ml-auto size-7" />
-              : () => <Skeleton className="h-4 w-3/4" />,
-      })),
-    [subtypeLabel]
+  const scope = useId().replace(/[^A-Za-z0-9_-]/g, "-")
+  const columns = resourceCollectionLayout.filter(
+    (column) => presentation !== "resources-scoped" || column.id !== "project"
+  )
+  const css = fitStyles(
+    scope,
+    columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
   )
   return (
-    <DataTable
-      ariaLabel={label}
-      columns={columns}
-      data={pendingRows}
-      getRowId={pendingRowId}
-      hiddenColumns={
-        presentation === "resources-scoped" ? scopedHiddenColumns : undefined
-      }
-      primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
-    />
+    <Table
+      aria-label={label}
+      before={<style>{css}</style>}
+      className="data-table table-fixed"
+      data-table-scope={scope}
+    >
+      <colgroup>
+        {columns.map((column) => {
+          const width = columnWidth(column)
+          return (
+            <col
+              data-column={column.id}
+              key={column.id}
+              style={
+                {
+                  "--data-table-column-width":
+                    width === undefined ? undefined : `${width}rem`,
+                } as CSSProperties
+              }
+            />
+          )
+        })}
+      </colgroup>
+      <TableHeader>
+        <TableRow>
+          {columns.map((column) => {
+            const header = column.id === "type" ? subtypeLabel : column.header
+            return (
+              <TableHead
+                className={"className" in column ? column.className : undefined}
+                data-column={column.id}
+                key={column.id}
+                kind={cellKind(column.kind)}
+              >
+                {column.kind === "action" ? (
+                  <span className="sr-only">{header}</span>
+                ) : (
+                  header
+                )}
+              </TableHead>
+            )
+          })}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rowPlaceholders.map((placeholder) => (
+          <TableRow key={placeholder}>
+            {columns.map((column) => (
+              <TableCell
+                className={"className" in column ? column.className : undefined}
+                data-column={column.id}
+                data-label={column.id === "type" ? subtypeLabel : column.header}
+                key={column.id}
+                kind={cellKind(column.kind)}
+              >
+                {column.id === "name" ? (
+                  <PendingName />
+                ) : column.kind === "action" ? (
+                  <Skeleton className="ml-auto size-7" />
+                ) : (
+                  <Skeleton className="h-4 w-3/4" />
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
-}
-
-function pendingRowId(row: PendingRow) {
-  return row.id
 }
 
 function DirectoryPendingTable({

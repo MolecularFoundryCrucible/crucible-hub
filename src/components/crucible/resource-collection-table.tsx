@@ -7,14 +7,14 @@ import {
 } from "@/components/crucible/resource-collection-cells"
 import { ResourceCollectionNameCell } from "@/components/crucible/resource-collection-name-cell"
 import { useCollectionGroupField } from "@/components/crucible/collection-group-context"
-import {
-  RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
-  resourceCollectionLayout,
-} from "@/components/crucible/collection-state"
-import type { ResourceCollectionColumnId } from "@/components/crucible/collection-state"
 import { columnThresholds } from "@/components/crucible/data-table/columns"
 import type { DataTableColumn } from "@/components/crucible/data-table/columns"
 import { DataTable } from "@/components/crucible/data-table/data-table"
+import {
+  RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  resourceCollectionLayout,
+} from "@/components/crucible/data-table/resource-collection-columns"
+import type { ResourceCollectionColumnId } from "@/components/crucible/data-table/resource-collection-columns"
 import type { DataTableSort } from "@/components/crucible/data-table/data-table"
 import { LocalDateTime } from "@/components/crucible/local-date-time"
 import { ResourceFullPageLink } from "@/components/crucible/resource-full-page-link"

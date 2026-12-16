@@ -18,12 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { TableColumnKind } from "@/components/ui/table"
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 
-import { columnThresholds, columnWidth, fitStyles } from "./columns"
-import type { DataTableColumn, DataTableColumnKind } from "./columns"
+import { cellKind, columnThresholds, columnWidth, fitStyles } from "./columns"
+import type { DataTableColumn } from "./columns"
 
 export type DataTableSort = {
   active?: string
@@ -42,16 +41,6 @@ type DataTableProps<TData> = {
   before?: ReactNode
   className?: string
   sort?: DataTableSort
-}
-
-const CELL_KINDS: Record<DataTableColumnKind, TableColumnKind> = {
-  name: "text",
-  text: "text",
-  person: "text",
-  status: "text",
-  date: "date",
-  numeric: "numeric",
-  action: "action",
 }
 
 const features = tableFeatures({
@@ -162,7 +151,7 @@ function HeaderCell<TData extends RowData>({
   column: DataTableColumn<TData>
   sort?: DataTableSort
 }) {
-  const kind = CELL_KINDS[column.kind]
+  const kind = cellKind(column.kind)
   const dataProps = { "data-column": column.id, "data-label": column.header }
   if (column.sortField && sort) {
     return (
@@ -206,7 +195,7 @@ const DataTableRow = memo(function DataTableRowImpl<TData extends RowData>({
           className={column.className}
           data-column={column.id}
           data-label={column.header}
-          kind={CELL_KINDS[column.kind]}
+          kind={cellKind(column.kind)}
         >
           {column.cell(row)}
         </TableCell>
