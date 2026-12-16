@@ -1516,12 +1516,14 @@ body {
   }
 
   .data-table[data-customized]
+    tbody
     tr:is(:hover, :has([aria-expanded="true"]))
     > [data-primary] {
     background-color: color-mix(in oklab, var(--muted) 50%, var(--card));
   }
 
   .data-table[data-customized]
+    tbody
     tr:is([data-state="selected"], :has([aria-current="true"]))
     > [data-primary] {
     background-color: var(--muted);
