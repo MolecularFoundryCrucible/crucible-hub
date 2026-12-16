@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Pages load with your saved theme on a new device or after clearing cookies, instead of switching to it after loading.
 - After signing out, the sign-in page notes that you may still be signed in with the deployment's outside sign-in providers, instead of naming ORCID for every sign-in method.
 
 ## 1.10.2 - 2026-12-14

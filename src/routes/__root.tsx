@@ -4,6 +4,7 @@ import {
   Outlet,
   Scripts,
   createRootRouteWithContext,
+  useMatch,
 } from "@tanstack/react-router"
 
 import crucibleLogoHubUrl from "@/assets/crucible-logo-hub.svg?no-inline"
@@ -69,7 +70,14 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const { presentation } = Route.useRouteContext()
-  const theme = presentation.theme === "system" ? undefined : presentation.theme
+  const accountTheme = useMatch({
+    from: "/_app",
+    select: (match) =>
+      match.loaderData?.status === "ready" ? match.loaderData.theme : undefined,
+    shouldThrow: false,
+  })
+  const themeChoice = accountTheme ?? presentation.theme
+  const theme = themeChoice === "system" ? undefined : themeChoice
   return (
     <html
       className={theme}
@@ -94,7 +102,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <ViewerPresentationProvider value={presentation}>
           <RecentlyViewedProvider>
-            <ThemeProvider initialTheme={presentation.theme}>
+            <ThemeProvider initialTheme={themeChoice}>
               <TooltipProvider>
                 <RouteProgress />
                 {children}

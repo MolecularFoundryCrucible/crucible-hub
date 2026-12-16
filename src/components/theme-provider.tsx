@@ -30,10 +30,11 @@ function readLegacyTheme(): ThemeChoice | undefined {
   }
 }
 
-function themeScript() {
+function themeScript(initialTheme: ThemeChoice) {
   const cookie = JSON.stringify(themeCookie)
   const legacy = JSON.stringify(legacyStorageKey)
-  return `(function(){try{var m=document.cookie.match(new RegExp('(?:^|; )'+${cookie}+'=([^;]*)'));var t=m?decodeURIComponent(m[1]):localStorage.getItem(${legacy});var d=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(d)}catch(e){}})()`
+  const initial = JSON.stringify(initialTheme)
+  return `(function(){try{var t=${initial};if(t==='system'){var m=document.cookie.match(new RegExp('(?:^|; )'+${cookie}+'=([^;]*)'));t=m?decodeURIComponent(m[1]):localStorage.getItem(${legacy})}var d=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(d)}catch(e){}})()`
 }
 
 function resolveTheme(theme: ThemeChoice) {
@@ -59,12 +60,17 @@ export function ThemeProvider({
   const [theme, setThemeState] = useState<ThemeChoice>(initialTheme)
 
   useEffect(() => {
-    if (readDocumentCookies()[themeCookie]) return
+    const cookie = readDocumentCookies()[themeCookie]
+    if (cookie || initialTheme !== "system") {
+      if (cookie !== initialTheme)
+        writePresentationCookie(themeCookie, initialTheme)
+      return
+    }
     const legacy = readLegacyTheme()
     if (!legacy) return
     writePresentationCookie(themeCookie, legacy)
     setThemeState(legacy)
-  }, [])
+  }, [initialTheme])
 
   useEffect(() => {
     applyTheme(theme)
@@ -89,7 +95,7 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={value}>
-      <ScriptOnce>{themeScript()}</ScriptOnce>
+      <ScriptOnce>{themeScript(initialTheme)}</ScriptOnce>
       {children}
     </ThemeContext.Provider>
   )
