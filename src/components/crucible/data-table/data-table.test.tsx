@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DataTable } from "./data-table"
 import type { DataTableColumn } from "./columns"
+import { resolveLayout, savedLayout } from "./layout"
 
 type Row = { id: string; name: string; owner: string }
 
@@ -69,14 +70,22 @@ function renderTable(
   return render(
     <DataTable
       ariaLabel="Things"
-      columns={columns}
       data={rows}
       getRowId={(row) => row.id}
+      layout={resolveLayout(columns, undefined)}
       primaryMinWidth={12.5}
       {...props}
     />
   )
 }
+
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  }
+)
 
 afterEach(cleanup)
 
@@ -117,23 +126,99 @@ describe("DataTable", () => {
           return row.name
         },
       },
+      {
+        id: "owner",
+        header: "Owner",
+        kind: "person",
+        priority: 1,
+        cell: (row) => row.owner,
+      },
     ]
     const hidden: string[] = []
-    const element = (className: string) => (
+    const element = (className: string, width?: number) => (
       <DataTable
         ariaLabel="Things"
         className={className}
-        columns={counted}
         data={rows}
         getRowId={(row) => row.id}
         hiddenColumns={hidden}
+        layout={resolveLayout(
+          counted,
+          width ? { columns: [{ id: "owner", width }] } : undefined
+        )}
         primaryMinWidth={12.5}
       />
     )
-    const { rerender } = render(element("a"))
+    const { container, rerender } = render(element("a"))
     const initial = cellCalls.mock.calls.length
     rerender(element("b"))
     expect(cellCalls).toHaveBeenCalledTimes(initial)
+    rerender(element("b", 20))
+    expect(container.querySelector("style")?.textContent).toContain(
+      "--col-owner: 20rem;"
+    )
+    expect(cellCalls).toHaveBeenCalledTimes(initial)
+  })
+
+  it("labels a separator on each resizable column and none without onLayoutChange", () => {
+    const { rerender } = renderTable()
+    expect(screen.queryAllByRole("separator")).toHaveLength(0)
+    rerender(
+      <DataTable
+        ariaLabel="Things"
+        data={rows}
+        getRowId={(row) => row.id}
+        layout={resolveLayout(columns, undefined)}
+        onLayoutChange={vi.fn()}
+        primaryMinWidth={12.5}
+      />
+    )
+    expect(
+      screen
+        .getAllByRole("separator")
+        .map((el) => el.getAttribute("aria-label"))
+    ).toEqual([
+      "Resize Type column",
+      "Resize Created column",
+      "Resize Owner column",
+      "Resize Updated column",
+    ])
+  })
+
+  it("resets a column to its default width on double-click", () => {
+    const onLayoutChange = vi.fn()
+    const saved = resolveLayout(columns, {
+      columns: [{ id: "owner", width: 20 }],
+    })
+    renderTable({ layout: saved, onLayoutChange })
+    fireEvent.doubleClick(
+      screen.getByRole("separator", { name: "Resize Owner column" })
+    )
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    const update = onLayoutChange.mock.calls[0]?.[0]
+    const next = update(saved)
+    expect(savedLayout(columns, next)).toBeNull()
+  })
+
+  it("clears the inline width once a new layout commits", () => {
+    const { container, rerender } = renderTable({
+      onLayoutChange: vi.fn(),
+    })
+    const table = container.querySelector("table") as HTMLTableElement
+    table.style.setProperty("--col-owner", "30rem")
+    rerender(
+      <DataTable
+        ariaLabel="Things"
+        data={rows}
+        getRowId={(row) => row.id}
+        layout={resolveLayout(columns, {
+          columns: [{ id: "owner", width: 12 }],
+        })}
+        onLayoutChange={vi.fn()}
+        primaryMinWidth={12.5}
+      />
+    )
+    expect(table.style.getPropertyValue("--col-owner")).toBe("")
   })
 
   it("labels cells and sizes columns", () => {

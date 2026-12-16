@@ -1,13 +1,15 @@
 import {
+  columnOrderingFeature,
   columnVisibilityFeature,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table"
 import type { ColumnDef, RowData } from "@tanstack/react-table"
-import { memo, useId, useMemo } from "react"
-import type { ReactNode } from "react"
+import { memo, useId, useLayoutEffect, useMemo, useRef } from "react"
+import type { ReactNode, RefObject } from "react"
 
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
+import { WindowSplitter } from "@/components/crucible/window-splitter"
 import {
   Table,
   TableBody,
@@ -19,9 +21,16 @@ import {
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 
-import { cellKind, columnThresholds, fitStyles, tableScope } from "./columns"
+import {
+  cellKind,
+  columnThresholds,
+  fitStyles,
+  isHideable,
+  tableScope,
+} from "./columns"
 import type { DataTableColumn } from "./columns"
-import { resolveLayout } from "./layout"
+import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./layout"
+import type { ResolvedColumn } from "./layout"
 import { DataTableColgroup, tableWidthCss } from "./markup"
 
 export type DataTableSort = {
@@ -30,9 +39,14 @@ export type DataTableSort = {
   onChange: (field: string, direction: SortDirection) => void
 }
 
+type TableLayout<TData> = readonly ResolvedColumn<DataTableColumn<TData>>[]
+
 type DataTableProps<TData> = {
   ariaLabel: string
-  columns: readonly DataTableColumn<TData>[]
+  layout: TableLayout<TData>
+  onLayoutChange?: (
+    update: (current: TableLayout<TData>) => TableLayout<TData> | null
+  ) => void
   data: readonly TData[]
   getRowId: (row: TData) => string
   hiddenColumns?: readonly string[]
@@ -43,11 +57,15 @@ type DataTableProps<TData> = {
   sort?: DataTableSort
 }
 
-const features = tableFeatures({ columnVisibilityFeature })
+const features = tableFeatures({
+  columnOrderingFeature,
+  columnVisibilityFeature,
+})
 
 export function DataTable<TData extends RowData>({
   ariaLabel,
-  columns,
+  layout,
+  onLayoutChange,
   data,
   getRowId,
   hiddenColumns,
@@ -58,20 +76,27 @@ export function DataTable<TData extends RowData>({
   sort,
 }: DataTableProps<TData>) {
   const scope = tableScope(useId())
+  const tableRef = useRef<HTMLTableElement>(null)
 
   const columnDefs = useMemo<ColumnDef<typeof features, TData>[]>(
     () =>
-      columns.map((column) => ({
+      layout.map((column) => ({
         id: column.id,
         header: column.header,
-        meta: column,
       })),
-    [columns]
+    [layout]
   )
 
+  const columnOrder = useMemo(() => layout.map((column) => column.id), [layout])
   const columnVisibility = useMemo(
-    () => Object.fromEntries((hiddenColumns ?? []).map((id) => [id, false])),
-    [hiddenColumns]
+    () =>
+      Object.fromEntries(
+        layout.map((column) => [
+          column.id,
+          !column.hidden && !hiddenColumns?.includes(column.id),
+        ])
+      ),
+    [layout, hiddenColumns]
   )
 
   const table = useTable({
@@ -79,26 +104,32 @@ export function DataTable<TData extends RowData>({
     columns: columnDefs,
     data,
     getRowId,
-    state: { columnVisibility },
+    state: { columnOrder, columnVisibility },
   })
 
-  const layout = useMemo(
-    () =>
-      resolveLayout(columns, undefined).map((column) => ({
-        ...column,
-        hidden: columnVisibility[column.id] === false,
-      })),
-    [columns, columnVisibility]
-  )
-  const visible = useMemo(
-    () => layout.filter((column) => !column.hidden),
-    [layout]
-  )
+  const visible = useMemo(() => {
+    const byId = new Map(layout.map((column) => [column.id, column]))
+    return table
+      .getVisibleLeafColumns()
+      .flatMap((column) => byId.get(column.id) ?? [])
+  }, [layout, table])
 
+  const widthCss = tableWidthCss(scope, visible)
   const css = [
     fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
-    tableWidthCss(scope, layout),
+    widthCss,
   ].join("\n")
+
+  useLayoutEffect(() => {
+    const element = tableRef.current
+    if (!element) return
+    for (const name of Array.from(element.style)) {
+      if (name.startsWith("--col-")) element.style.removeProperty(name)
+    }
+  }, [widthCss])
+
+  const primaryIndex = visible.findIndex((column) => column.primary)
+  const primary = visible[primaryIndex]
 
   return (
     <Table
@@ -111,12 +142,45 @@ export function DataTable<TData extends RowData>({
       }
       className={cn("data-table table-fixed", className)}
       data-table-scope={scope}
+      ref={tableRef}
     >
-      <DataTableColgroup columns={layout} />
+      <DataTableColgroup columns={visible} />
       <TableHeader>
         <TableRow>
-          {visible.map((column) => (
-            <HeaderCell key={column.id} column={column} sort={sort} />
+          {visible.map((column, index) => (
+            <HeaderCell
+              key={column.id}
+              column={column}
+              resize={
+                onLayoutChange && primary && isHideable(column)
+                  ? {
+                      edge: index > primaryIndex ? "start" : "end",
+                      onSave: (rem) =>
+                        onLayoutChange((current) =>
+                          current.map((item) =>
+                            item.id === column.id
+                              ? {
+                                  ...item,
+                                  width:
+                                    rem === undefined
+                                      ? undefined
+                                      : Math.min(
+                                          MAX_COLUMN_WIDTH,
+                                          Math.max(MIN_COLUMN_WIDTH, rem)
+                                        ),
+                                }
+                              : item
+                          )
+                        ),
+                      primaryId: primary.id,
+                      primaryMinWidth,
+                      scope,
+                      table: tableRef,
+                    }
+                  : undefined
+              }
+              sort={sort}
+            />
           ))}
         </TableRow>
       </TableHeader>
@@ -134,66 +198,184 @@ export function DataTable<TData extends RowData>({
   )
 }
 
+type ResizeProps = {
+  edge: "start" | "end"
+  onSave: (rem: number | undefined) => void
+  primaryId: string
+  primaryMinWidth: number
+  scope: string
+  table: RefObject<HTMLTableElement | null>
+}
+
 function HeaderCell<TData extends RowData>({
   column,
+  resize,
   sort,
 }: {
   column: DataTableColumn<TData>
+  resize?: ResizeProps | undefined
   sort?: DataTableSort
 }) {
+  const cell = useRef<HTMLTableCellElement>(null)
   const kind = cellKind(column.kind)
-  const dataProps = { "data-column": column.id, "data-label": column.header }
+  const dataProps = {
+    "data-column": column.id,
+    "data-label": column.header,
+    id: resize ? `${resize.scope}-${column.id}` : undefined,
+    ref: cell,
+  }
+  const handle = resize ? (
+    <ColumnResizeHandle cell={cell} column={column} resize={resize} />
+  ) : null
+  const className = cn(resize && "relative", column.className)
   if (column.sortField && sort) {
     return (
       <SortableTableHead
         active={sort.active === column.sortField}
-        className={column.className}
+        className={className}
         direction={sort.direction}
         field={column.sortField}
         kind={kind}
         label={column.header}
         onChange={sort.onChange}
         {...dataProps}
-      />
+      >
+        {handle}
+      </SortableTableHead>
     )
   }
   return (
-    <TableHead className={column.className} kind={kind} {...dataProps}>
+    <TableHead className={className} kind={kind} {...dataProps}>
       {column.kind === "action" ? (
         <span className="sr-only">{column.header}</span>
       ) : (
         column.header
       )}
+      {handle}
     </TableHead>
   )
 }
 
-const DataTableRow = memo(function DataTableRowImpl<TData extends RowData>({
-  className,
-  columns,
-  row,
+function ColumnResizeHandle<TData>({
+  cell,
+  column,
+  resize,
 }: {
-  className?: string
-  columns: readonly DataTableColumn<TData>[]
-  row: TData
+  cell: RefObject<HTMLTableCellElement | null>
+  column: DataTableColumn<TData>
+  resize: ResizeProps
 }) {
+  const variable = `--col-${column.id}`
+  const keyboard = useRef(false)
+  const pending = useRef<{ rem: number | undefined }>(undefined)
+
+  function flush() {
+    keyboard.current = false
+    const next = pending.current
+    pending.current = undefined
+    if (next) resize.onSave(next.rem)
+  }
+
   return (
-    <TableRow className={className}>
-      {columns.map((column) => (
-        <TableCell
-          key={column.id}
-          className={column.className}
-          data-column={column.id}
-          data-label={column.header}
-          kind={cellKind(column.kind)}
-        >
-          {column.cell(row)}
-        </TableCell>
-      ))}
-    </TableRow>
+    <span
+      className="contents"
+      onKeyDownCapture={() => {
+        keyboard.current = true
+      }}
+    >
+      <WindowSplitter
+        className={cn(
+          "data-table-splitter",
+          resize.edge === "start"
+            ? "data-table-splitter-start"
+            : "data-table-splitter-end"
+        )}
+        controls={`${resize.scope}-${column.id}`}
+        label={`Resize ${column.header} column`}
+        maxPx={(holder) => {
+          const rem = parseFloat(
+            getComputedStyle(document.documentElement).fontSize
+          )
+          const primaryCell = holder.querySelector(
+            `th[data-column="${resize.primaryId}"]`
+          )
+          const room =
+            (cell.current?.getBoundingClientRect().width ?? 0) +
+            (primaryCell?.getBoundingClientRect().width ?? 0) -
+            resize.primaryMinWidth * rem
+          return Math.min(MAX_COLUMN_WIDTH * rem, room)
+        }}
+        minToken="--spacing-column-min"
+        name="data-table-column"
+        onBlur={flush}
+        onKeyUp={flush}
+        onResize={(rem) => {
+          if (rem === undefined)
+            resize.table.current?.style.removeProperty(variable)
+          else resize.table.current?.style.setProperty(variable, `${rem}rem`)
+          if (keyboard.current) pending.current = { rem }
+          else resize.onSave(rem)
+        }}
+        pane={() => cell.current}
+        side={resize.edge === "start" ? "end" : "start"}
+        target={() => resize.table.current}
+        variable={variable}
+      />
+    </span>
   )
-}) as <TData extends RowData>(props: {
+}
+
+type RowColumns<TData> = readonly DataTableColumn<TData>[]
+
+function sameColumns<TData>(a: RowColumns<TData>, b: RowColumns<TData>) {
+  return (
+    a.length === b.length &&
+    a.every((column, index) => {
+      const other = b[index]
+      return (
+        other !== undefined &&
+        column.id === other.id &&
+        column.cell === other.cell &&
+        column.className === other.className &&
+        column.header === other.header &&
+        column.kind === other.kind
+      )
+    })
+  )
+}
+
+const DataTableRow = memo(
+  function DataTableRowImpl<TData extends RowData>({
+    className,
+    columns,
+    row,
+  }: {
+    className?: string
+    columns: RowColumns<TData>
+    row: TData
+  }) {
+    return (
+      <TableRow className={className}>
+        {columns.map((column) => (
+          <TableCell
+            key={column.id}
+            className={column.className}
+            data-column={column.id}
+            data-label={column.header}
+            kind={cellKind(column.kind)}
+          >
+            {column.cell(row)}
+          </TableCell>
+        ))}
+      </TableRow>
+    )
+  },
+  (previous, next) =>
+    previous.className === next.className &&
+    previous.row === next.row &&
+    sameColumns(previous.columns, next.columns)
+) as <TData extends RowData>(props: {
   className?: string
-  columns: readonly DataTableColumn<TData>[]
+  columns: RowColumns<TData>
   row: TData
 }) => ReactNode

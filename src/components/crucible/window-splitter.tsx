@@ -46,7 +46,9 @@ export function WindowSplitter({
   maxPx,
   minToken,
   name,
+  onBlur,
   onHide,
+  onKeyUp,
   onResize,
   onShow,
   onSnap,
@@ -63,11 +65,13 @@ export function WindowSplitter({
   /** The CSS custom property holding the smallest width. */
   minToken: string
   name: string
+  onBlur?: (() => void) | undefined
   /**
    * Hides the pane. After a drag, `drag.end` clears the drag state and
    * `drag.restore` puts back the width the drag started from.
    */
   onHide?: ((drag?: HideDrag) => void) | undefined
+  onKeyUp?: (() => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
   /**
@@ -166,10 +170,12 @@ export function WindowSplitter({
       aria-valuenow={position?.now ?? 0}
       className={cn("window-splitter", className)}
       data-dragging={dragging || undefined}
+      onBlur={onBlur}
       onDoubleClick={() => {
         onShow?.()
         onResize(undefined)
       }}
+      onKeyUp={onKeyUp}
       onKeyDown={(event) => {
         const current = measure()
         if (!current) return

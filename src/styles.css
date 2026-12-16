@@ -457,6 +457,28 @@ html {
   background-color: var(--color-ring);
 }
 
+.data-table .window-splitter {
+  position: absolute;
+  inset-block: 0;
+  z-index: var(--layer-raised);
+}
+
+.data-table .data-table-splitter-start {
+  inset-inline-start: 0;
+  transform: translateX(-50%);
+}
+
+.data-table .data-table-splitter-end {
+  inset-inline-end: 0;
+  transform: translateX(50%);
+}
+
+@media (hover: none) {
+  .data-table .window-splitter {
+    display: none;
+  }
+}
+
 .window-splitter.sidebar-splitter {
   position: absolute;
   inset-block: 0;
@@ -1597,6 +1619,7 @@ body {
     min-width: 0;
   }
 
+  .data-table .window-splitter,
   :is(.data-table, .resource-directory-table) > thead,
   :is(.data-table, .resource-directory-table) > colgroup {
     display: none;

@@ -12,6 +12,7 @@ import {
   tableScope,
 } from "@/components/crucible/data-table/columns"
 import type { DataTableColumn } from "@/components/crucible/data-table/columns"
+import { resolveLayout } from "@/components/crucible/data-table/layout"
 import { DataTable } from "@/components/crucible/data-table/data-table"
 import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
@@ -89,6 +90,8 @@ export function ResourceCollectionTable({
     [fromProject, kind, subtypeLabel, subtypeVisibility]
   )
 
+  const layout = useMemo(() => resolveLayout(columns, undefined), [columns])
+
   const hiddenColumns = useMemo(
     () => [
       ...(showProjectColumn ? [] : ["project"]),
@@ -136,10 +139,10 @@ export function ResourceCollectionTable({
         </>
       }
       className={scope}
-      columns={columns}
       data={items}
       getRowId={resourceRowId}
       hiddenColumns={hiddenColumns}
+      layout={layout}
       primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
       rowClassName={(row) => enterClassName(row.unique_id)}
       sort={tableSort}
