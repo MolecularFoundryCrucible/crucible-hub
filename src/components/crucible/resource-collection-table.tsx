@@ -7,7 +7,10 @@ import {
 } from "@/components/crucible/resource-collection-cells"
 import { ResourceCollectionNameCell } from "@/components/crucible/resource-collection-name-cell"
 import { useCollectionGroupField } from "@/components/crucible/collection-group-context"
-import { columnThresholds } from "@/components/crucible/data-table/columns"
+import {
+  columnThresholds,
+  tableScope,
+} from "@/components/crucible/data-table/columns"
 import type { DataTableColumn } from "@/components/crucible/data-table/columns"
 import { DataTable } from "@/components/crucible/data-table/data-table"
 import {
@@ -74,7 +77,7 @@ export function ResourceCollectionTable({
   const enterClassName = useEnteringClassName(
     items.map((item) => item.unique_id)
   )
-  const scope = `resource-collection-${useId().replace(/[^A-Za-z0-9_-]/g, "-")}`
+  const scope = `resource-collection-${tableScope(useId())}`
 
   const columns = useMemo(
     () =>

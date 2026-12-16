@@ -146,7 +146,7 @@ Grids use DOM order and auto-placement, never CSS `order` or masonry, so omitted
 
 ## Tables and collections
 
-Tables render through `DataTable` (`src/components/crucible/data-table`), which uses TanStack Table as a headless layer under the `Table` primitives and keeps semantic table markup. Column definitions carry a header, `kind`, width in rem, drop priority, and content renderer; a scoped container-query style generated from the widths decides which columns fit, and containers narrower than `--container-table` keep the stacked card layout. Column alignment comes from the `kind` prop on `TableHead`, `TableCell`, and `SortableTableHead`:
+The Data and Samples collections render through `DataTable` (other tables move to it in later phases) (`src/components/crucible/data-table`), which uses TanStack Table as a headless layer under the `Table` primitives and keeps semantic table markup. Column definitions carry a header, `kind`, width in rem, drop priority, and content renderer; a scoped container-query style generated from the widths decides which columns fit, and containers narrower than `--container-table` keep the stacked card layout. Column alignment comes from the `kind` prop on `TableHead`, `TableCell`, and `SortableTableHead`:
 
 | Kind      | Content                            | Alignment               |
 | --------- | ---------------------------------- | ----------------------- |

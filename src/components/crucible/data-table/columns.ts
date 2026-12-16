@@ -5,19 +5,25 @@ import type { TableColumnKind } from "@/components/ui/table"
 export type DataTableColumnKind =
   "name" | "text" | "person" | "date" | "status" | "numeric" | "action"
 
-export type DataTableColumn<TData> = {
+type DataTableColumnBase = {
   id: string
   header: string
   kind: DataTableColumnKind
-  cell: (row: TData) => ReactNode
   width?: number
-  priority?: number
-  primary?: true
   sortField?: string
   className?: string
 }
 
-export type DataTableColumnLayout = Omit<DataTableColumn<never>, "cell">
+export type DataTableColumnLayout = DataTableColumnBase &
+  ({ primary: true; priority?: never } | { primary?: never; priority: number })
+
+export type DataTableColumn<TData> = DataTableColumnLayout & {
+  cell: (row: TData) => ReactNode
+}
+
+export function tableScope(id: string): string {
+  return id.replace(/[^A-Za-z0-9_-]/g, "-")
+}
 
 const KIND_WIDTHS: Record<DataTableColumnKind, number> = {
   name: 15,
@@ -53,8 +59,11 @@ export function columnThresholds(
   primaryMinWidth: number
 ): Record<string, number> {
   const ranked = columns
-    .filter((column) => !column.primary)
-    .sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0))
+    .filter(
+      (column): column is DataTableColumnLayout & { priority: number } =>
+        !column.primary
+    )
+    .sort((a, b) => a.priority - b.priority)
   const thresholds: Record<string, number> = {}
   let total = primaryMinWidth
   for (const column of ranked) {
@@ -69,7 +78,7 @@ export function fitStyles(
   thresholds: Record<string, number>,
   cardBreakpoint = 26
 ): string {
-  const safeScope = scope.replace(/[^A-Za-z0-9_-]/g, "-")
+  const safeScope = tableScope(scope)
   return Object.entries(thresholds)
     .filter(([, threshold]) => threshold > cardBreakpoint)
     .map(

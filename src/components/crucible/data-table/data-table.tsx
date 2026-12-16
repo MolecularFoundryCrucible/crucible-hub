@@ -1,7 +1,5 @@
 import {
-  columnOrderingFeature,
   columnVisibilityFeature,
-  rowSortingFeature,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table"
@@ -21,7 +19,13 @@ import {
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 
-import { cellKind, columnThresholds, columnWidth, fitStyles } from "./columns"
+import {
+  cellKind,
+  columnThresholds,
+  columnWidth,
+  fitStyles,
+  tableScope,
+} from "./columns"
 import type { DataTableColumn } from "./columns"
 
 export type DataTableSort = {
@@ -43,11 +47,7 @@ type DataTableProps<TData> = {
   sort?: DataTableSort
 }
 
-const features = tableFeatures({
-  columnVisibilityFeature,
-  columnOrderingFeature,
-  rowSortingFeature,
-})
+const features = tableFeatures({ columnVisibilityFeature })
 
 export function DataTable<TData extends RowData>({
   ariaLabel,
@@ -61,7 +61,7 @@ export function DataTable<TData extends RowData>({
   className,
   sort,
 }: DataTableProps<TData>) {
-  const scope = useId().replace(/[^A-Za-z0-9_-]/g, "-")
+  const scope = tableScope(useId())
 
   const columnDefs = useMemo<ColumnDef<typeof features, TData>[]>(
     () =>
@@ -83,7 +83,6 @@ export function DataTable<TData extends RowData>({
     columns: columnDefs,
     data,
     getRowId,
-    manualSorting: true,
     state: { columnVisibility },
   })
 

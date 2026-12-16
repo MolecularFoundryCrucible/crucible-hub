@@ -8,6 +8,7 @@ import {
   columnThresholds,
   columnWidth,
   fitStyles,
+  tableScope,
 } from "@/components/crucible/data-table/columns"
 import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
@@ -369,7 +370,7 @@ function ResourceCollectionPendingTable({
   presentation: ResourcePendingPresentation
   subtypeLabel?: string
 }) {
-  const scope = useId().replace(/[^A-Za-z0-9_-]/g, "-")
+  const scope = tableScope(useId())
   const columns = resourceCollectionLayout.filter(
     (column) => presentation !== "resources-scoped" || column.id !== "project"
   )
