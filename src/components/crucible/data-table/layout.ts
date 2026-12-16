@@ -68,9 +68,9 @@ export function resolveLayout<TColumn extends DataTableColumnLayout>(
   })
 }
 
-export function savedLayout(
-  columns: readonly DataTableColumnLayout[],
-  resolved: readonly ResolvedColumn<DataTableColumnLayout>[]
+export function savedLayout<TColumn extends DataTableColumnLayout>(
+  columns: readonly TColumn[],
+  resolved: readonly ResolvedColumn<TColumn>[]
 ): TableLayoutPreference | null {
   const defaults = resolveLayout(columns, undefined)
   const byId = new Map(defaults.map((column) => [column.id, column]))

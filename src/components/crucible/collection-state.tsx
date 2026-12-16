@@ -1,15 +1,19 @@
 import { useHydrated } from "@tanstack/react-router"
 import { useId } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
   cellKind,
   columnThresholds,
-  columnWidth,
   fitStyles,
   tableScope,
 } from "@/components/crucible/data-table/columns"
+import { resolveLayout } from "@/components/crucible/data-table/layout"
+import {
+  DataTableColgroup,
+  tableWidthCss,
+} from "@/components/crucible/data-table/markup"
 import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
   resourceCollectionLayout,
@@ -371,13 +375,20 @@ function ResourceCollectionPendingTable({
   subtypeLabel?: string
 }) {
   const scope = tableScope(useId())
-  const columns = resourceCollectionLayout.filter(
-    (column) => presentation !== "resources-scoped" || column.id !== "project"
+  const layout = resolveLayout(
+    resourceCollectionLayout.filter(
+      (column) => presentation !== "resources-scoped" || column.id !== "project"
+    ),
+    undefined
   )
-  const css = fitStyles(
-    scope,
-    columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
-  )
+  const columns = layout.filter((column) => !column.hidden)
+  const css = [
+    fitStyles(
+      scope,
+      columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
+    ),
+    tableWidthCss(scope, layout),
+  ].join("\n")
   return (
     <Table
       aria-label={label}
@@ -385,23 +396,7 @@ function ResourceCollectionPendingTable({
       className="data-table table-fixed"
       data-table-scope={scope}
     >
-      <colgroup>
-        {columns.map((column) => {
-          const width = columnWidth(column)
-          return (
-            <col
-              data-column={column.id}
-              key={column.id}
-              style={
-                {
-                  "--data-table-column-width":
-                    width === undefined ? undefined : `${width}rem`,
-                } as CSSProperties
-              }
-            />
-          )
-        })}
-      </colgroup>
+      <DataTableColgroup columns={layout} />
       <TableHeader>
         <TableRow>
           {columns.map((column) => {

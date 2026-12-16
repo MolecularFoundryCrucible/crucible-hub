@@ -145,7 +145,10 @@ describe("DataTable", () => {
     const cols = container.querySelectorAll("col")
     expect(cols[0]?.getAttribute("style") ?? "").not.toContain("width")
     expect(cols[3]?.style.getPropertyValue("--data-table-column-width")).toBe(
-      "10rem"
+      "var(--col-owner)"
+    )
+    expect(container.querySelector("style")?.textContent).toContain(
+      "--col-owner: 10rem;"
     )
   })
 

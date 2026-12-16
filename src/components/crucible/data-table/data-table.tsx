@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-table"
 import type { ColumnDef, RowData } from "@tanstack/react-table"
 import { memo, useId, useMemo } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { SortableTableHead } from "@/components/crucible/sortable-table-head"
 import {
@@ -19,14 +19,10 @@ import {
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 
-import {
-  cellKind,
-  columnThresholds,
-  columnWidth,
-  fitStyles,
-  tableScope,
-} from "./columns"
+import { cellKind, columnThresholds, fitStyles, tableScope } from "./columns"
 import type { DataTableColumn } from "./columns"
+import { resolveLayout } from "./layout"
+import { DataTableColgroup, tableWidthCss } from "./markup"
 
 export type DataTableSort = {
   active?: string
@@ -86,12 +82,23 @@ export function DataTable<TData extends RowData>({
     state: { columnVisibility },
   })
 
-  const visible = useMemo(
-    () => columns.filter((column) => columnVisibility[column.id] !== false),
+  const layout = useMemo(
+    () =>
+      resolveLayout(columns, undefined).map((column) => ({
+        ...column,
+        hidden: columnVisibility[column.id] === false,
+      })),
     [columns, columnVisibility]
   )
+  const visible = useMemo(
+    () => layout.filter((column) => !column.hidden),
+    [layout]
+  )
 
-  const css = fitStyles(scope, columnThresholds(visible, primaryMinWidth))
+  const css = [
+    fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
+    tableWidthCss(scope, layout),
+  ].join("\n")
 
   return (
     <Table
@@ -105,23 +112,7 @@ export function DataTable<TData extends RowData>({
       className={cn("data-table table-fixed", className)}
       data-table-scope={scope}
     >
-      <colgroup>
-        {visible.map((column) => {
-          const width = columnWidth(column)
-          return (
-            <col
-              data-column={column.id}
-              key={column.id}
-              style={
-                {
-                  "--data-table-column-width":
-                    width === undefined ? undefined : `${width}rem`,
-                } as CSSProperties
-              }
-            />
-          )
-        })}
-      </colgroup>
+      <DataTableColgroup columns={layout} />
       <TableHeader>
         <TableRow>
           {visible.map((column) => (
