@@ -42,6 +42,22 @@ export function tableWidthCss(
   return rules.join("\n")
 }
 
+export function viewTransitionCss(
+  scope: string,
+  columns: readonly LayoutColumn[]
+): string {
+  const safeScope = tableScope(scope)
+  const container = `[data-view-transition]:has(> [data-table-scope="${safeScope}"])`
+  const headers = visibleColumns(columns).map(
+    (column) =>
+      `${container} th[data-column="${column.id}"] { view-transition-name: ${safeScope}-${column.id}; view-transition-class: data-table-column; }`
+  )
+  return [
+    `${container} { view-transition-name: ${safeScope}-table; }`,
+    ...headers,
+  ].join("\n")
+}
+
 export function DataTableColgroup({
   columns,
 }: {

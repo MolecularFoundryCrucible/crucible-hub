@@ -483,6 +483,11 @@ html {
   box-shadow: inset -2px 0 0 var(--color-ring);
 }
 
+::view-transition-group(.data-table-column) {
+  animation-duration: var(--motion-standard);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
 .data-table .data-table-splitter {
   inset-inline-end: 0;
   transform: translateX(50%);

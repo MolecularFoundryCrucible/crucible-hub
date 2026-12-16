@@ -8,6 +8,8 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { MockInstance } from "vitest"
 
+import { TooltipProvider } from "@/components/ui/tooltip"
+
 import { DataTable } from "./data-table"
 import type { DataTableColumn } from "./columns"
 import { resolveLayout, savedLayout } from "./layout"
@@ -593,5 +595,76 @@ describe("DataTable", () => {
     const header = screen.getAllByRole("columnheader")[0] as HTMLElement
     fireEvent.click(within(header).getByRole("button"))
     expect(onChange).toHaveBeenCalledWith("name", "desc")
+  })
+})
+
+describe("DataTable layout motion", () => {
+  const startViewTransition = vi.fn((callback: () => void) => {
+    callback()
+    return {
+      finished: Promise.resolve(),
+      ready: Promise.resolve(),
+      skipTransition: vi.fn(),
+    }
+  })
+
+  beforeEach(() => {
+    startViewTransition.mockClear()
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true,
+      value: startViewTransition,
+    })
+  })
+  afterEach(() => {
+    Reflect.deleteProperty(document, "startViewTransition")
+    vi.unstubAllGlobals()
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      }
+    )
+  })
+
+  it("moves through a view transition when a column is toggled in the menu", () => {
+    const onLayoutChange = vi.fn()
+    render(
+      <TooltipProvider>
+        <DataTable
+          ariaLabel="Things"
+          data={rows}
+          getRowId={(row) => row.id}
+          layout={resolveLayout(columns, undefined)}
+          onLayoutChange={onLayoutChange}
+          primaryMinWidth={12.5}
+        />
+      </TooltipProvider>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Choose columns" }))
+    fireEvent.click(screen.getByRole("checkbox", { name: "Type" }))
+    expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+  })
+
+  it("saves a resize without a view transition", () => {
+    const onLayoutChange = vi.fn()
+    const saved = resolveLayout(columns, {
+      columns: [{ id: "owner", width: 20 }],
+    })
+    renderTable({ layout: saved, onLayoutChange })
+    fireEvent.doubleClick(
+      screen.getByRole("separator", { name: "Resize Owner column" })
+    )
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    expect(startViewTransition).not.toHaveBeenCalled()
+  })
+
+  it("names the visible headers for the transition", () => {
+    renderTable({ onLayoutChange: vi.fn() })
+    const css = document.querySelector("style")?.textContent ?? ""
+    expect(css).toContain("view-transition-class: data-table-column")
+    expect(css).toMatch(/th\[data-column="owner"\] \{ view-transition-name: /)
   })
 })

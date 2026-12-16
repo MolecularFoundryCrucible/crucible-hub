@@ -33,6 +33,8 @@ import {
 } from "@/components/ui/table"
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
+import { layoutCommitTimeoutMs } from "@/lib/timing"
+import { withViewTransition } from "@/lib/view-transitions"
 
 import {
   cellKind,
@@ -47,7 +49,7 @@ import type { ResolvedColumn } from "./layout"
 import { DataTableColumnMenu } from "./column-menu"
 import { beginHeaderDrag, canStartHeaderDrag } from "./header-drag"
 import type { DragProps } from "./header-drag"
-import { DataTableColgroup, tableWidthCss } from "./markup"
+import { DataTableColgroup, tableWidthCss, viewTransitionCss } from "./markup"
 
 export type DataTableSort = {
   active?: string
@@ -135,12 +137,15 @@ export function DataTable<TData extends RowData>({
     customized,
     primaryMinWidth,
   })
-  const css = customized
-    ? widthCss
-    : [
-        fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
-        widthCss,
-      ].join("\n")
+  const css = [
+    customized
+      ? widthCss
+      : [
+          fitStyles(scope, columnThresholds(visible, primaryMinWidth)),
+          widthCss,
+        ].join("\n"),
+    viewTransitionCss(scope, visible),
+  ].join("\n")
 
   function clearInlineWidths() {
     const element = tableRef.current
@@ -153,9 +158,36 @@ export function DataTable<TData extends RowData>({
 
   useLayoutEffect(clearInlineWidths, [widthCss])
 
-  const menuChange = visible.some((column) => column.kind === "action")
-    ? onLayoutChange
-    : undefined
+  const commit = useRef<(() => void) | undefined>(undefined)
+  useLayoutEffect(() => {
+    commit.current?.()
+  }, [layout])
+
+  function animateLayoutChange(
+    update: (current: TableLayout<TData>) => TableLayout<TData> | null
+  ) {
+    if (!onLayoutChange) return
+    const container = tableRef.current?.parentElement ?? null
+    const committed = new Promise<void>((resolve) => {
+      const timer = setTimeout(done, layoutCommitTimeoutMs)
+      function done() {
+        clearTimeout(timer)
+        if (commit.current === done) commit.current = undefined
+        resolve()
+      }
+      commit.current = done
+    })
+    withViewTransition(container, () => onLayoutChange(update), {
+      animate: () =>
+        !container || container.scrollWidth <= container.clientWidth,
+      committed: () => committed,
+    })
+  }
+
+  const menuChange =
+    onLayoutChange && visible.some((column) => column.kind === "action")
+      ? animateLayoutChange
+      : undefined
   const primary = visible.find((column) => column.primary)
 
   function freezeWidths(): FrozenWidths | undefined {
@@ -221,7 +253,7 @@ export function DataTable<TData extends RowData>({
                   ? {
                       ids: reorderable,
                       onMove: (id, targetId, side) =>
-                        onLayoutChange((current) =>
+                        animateLayoutChange((current) =>
                           moveColumn(current, id, targetId, side)
                         ),
                     }
