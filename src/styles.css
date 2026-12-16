@@ -470,8 +470,6 @@ html {
 
 .data-table
   .data-table-splitter:not(:hover, :focus-visible, [data-dragging])::before {
-  align-self: center;
-  height: 50%;
   background-color: var(--color-border);
 }
 
