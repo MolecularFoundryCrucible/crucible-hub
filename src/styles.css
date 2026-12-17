@@ -1675,27 +1675,6 @@ body {
   }
 }
 
-@container (--theme(--container-table) <= width < 62rem) {
-  .resource-directory-instrument-table .resource-directory-created,
-  .resource-directory-instrument-table .resource-directory-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 48rem) {
-  .resource-directory-instrument-table .resource-directory-person,
-  .resource-directory-instrument-table .resource-directory-person-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 34rem) {
-  .resource-directory-instrument-table .resource-directory-location,
-  .resource-directory-instrument-table .resource-directory-location-column {
-    display: none;
-  }
-}
-
 @container (--theme(--container-table-wide) <= width < 60rem) {
   .identity-directory-table .identity-directory-optional {
     display: none;
