@@ -6,6 +6,10 @@ import type { DataTableColumnLayout } from "./columns"
 
 type LayoutColumn = ResolvedColumn<DataTableColumnLayout>
 
+/** The largest share of the pane, in percent, a customized table's pinned
+    primary column takes, so a narrow pane leaves room to scroll the rest. */
+export const PINNED_PRIMARY_SHARE = 40
+
 function visibleColumns<TColumn extends Pick<LayoutColumn, "hidden">>(
   columns: readonly TColumn[]
 ) {
@@ -25,7 +29,11 @@ export function tableWidthCss(
   const rules: string[] = []
   const declarations = visible
     .filter((column) => column.width !== undefined)
-    .map((column) => `--col-${column.id}: ${column.width}rem;`)
+    .map((column) =>
+      customized && column.primary
+        ? `--col-${column.id}: min(${column.width}rem, max(${primaryMinWidth}rem, ${PINNED_PRIMARY_SHARE}cqi));`
+        : `--col-${column.id}: ${column.width}rem;`
+    )
   if (declarations.length > 0) {
     rules.push(`${selector} { ${declarations.join(" ")} }`)
   }

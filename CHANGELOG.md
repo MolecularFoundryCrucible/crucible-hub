@@ -9,6 +9,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.
 - Data and Samples tables let you drag column headers to reorder them.
 - Data and Samples tables keep the Open column pinned while scrolling sideways.
+- A widened Name column narrows to at most 40% of a narrow pane, such as the group view or a phone, so other columns stay readable.
 - Data and Samples tables keep their headers over empty results.
 - Data and Samples tables animate showing, hiding and moving columns.
 - Data and Samples tables give each column a set width by type, and drop columns in a fixed order as space narrows.

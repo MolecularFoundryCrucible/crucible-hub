@@ -52,7 +52,12 @@ import type { ResolvedColumn } from "./layout"
 import { DataTableColumnMenu } from "./column-menu"
 import { beginHeaderDrag, canStartHeaderDrag } from "./header-drag"
 import type { DragProps } from "./header-drag"
-import { DataTableColgroup, tableWidthCss, viewTransitionCss } from "./markup"
+import {
+  DataTableColgroup,
+  PINNED_PRIMARY_SHARE,
+  tableWidthCss,
+  viewTransitionCss,
+} from "./markup"
 
 export type DataTableSort = {
   active?: string
@@ -286,6 +291,7 @@ export function DataTable<TData extends RowData>({
               resize={
                 onLayoutChange && primary && isResizable(column)
                   ? {
+                      customized,
                       freeze: freezeWidths,
                       onCancel: clearInlineWidths,
                       onSave: (rem, frozen) =>
@@ -368,6 +374,7 @@ export function DataTable<TData extends RowData>({
 type FrozenWidths = { unfitted: string[]; widths: Record<string, number> }
 
 type ResizeProps = {
+  customized: boolean
   freeze: () => FrozenWidths | undefined
   onCancel: () => void
   onSave: (rem: number | undefined, frozen: FrozenWidths | undefined) => void
@@ -498,10 +505,21 @@ function ColumnResizeHandle<TData>({
         className="data-table-splitter"
         controls={`${resize.scope}-${column.id}`}
         label={`Resize ${column.header} column`}
-        maxPx={() =>
-          MAX_COLUMN_WIDTH *
-          parseFloat(getComputedStyle(document.documentElement).fontSize)
-        }
+        maxPx={() => {
+          const rem = parseFloat(
+            getComputedStyle(document.documentElement).fontSize
+          )
+          const max = MAX_COLUMN_WIDTH * rem
+          const pane = resize.table.current?.parentElement?.clientWidth
+          if (!column.primary || !resize.customized || !pane) return max
+          return Math.min(
+            max,
+            Math.max(
+              resize.primaryMinWidth * rem,
+              (pane * PINNED_PRIMARY_SHARE) / 100
+            )
+          )
+        }}
         minRem={column.primary ? resize.primaryMinWidth : undefined}
         minToken="--spacing-column-min"
         name="data-table-column"
