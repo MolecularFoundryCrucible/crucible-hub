@@ -6,7 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- Projects filter by lead, and the role filter offers Lead, both with counts from the API.
+- Projects filter by lead, including projects with no lead, and the role filter offers Lead and Not a member, both with counts from the API.
 - Instruments filters list every manager, type, location, and manufacturer with counts from the API, instead of values from the first 1,000 instruments, and can select instruments with no type or manufacturer.
 - Data, project Data, and instrument Datasets filter datasets by size, typed in decimal units such as 20 MB or 1.5 GB.
 - Data and Samples tables sort by type, project, owner, MFID, and, for datasets, instrument, data format, session, and size; Projects sort by lead and your role, and Instruments by location and manager.

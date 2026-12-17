@@ -24,7 +24,9 @@ export const Route = createFileRoute("/_app/projects/")({
     cursor: search.cursor,
     direction: search.direction,
     leadId: search.leadId,
+    leadIsNull: search.leadIsNull,
     role: search.role,
+    roleIsNull: search.roleIsNull,
     sort: search.sort,
   }),
   loader: async ({ cause, context, deps, parentMatchPromise }) => {

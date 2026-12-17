@@ -94,6 +94,7 @@ describe("workspace project source", () => {
       field: "lead",
       limit: 100,
       role: "editor",
+      roleIsNull: true,
     })
 
     const url = new URL(requests[0]!.url)
@@ -102,6 +103,7 @@ describe("workspace project source", () => {
       field: "lead",
       limit: "100",
       role: "editor",
+      role_is_null: "true",
     })
     expect(page.items[0]).toMatchObject({
       count: 3,

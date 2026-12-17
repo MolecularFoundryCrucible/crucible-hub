@@ -7,7 +7,9 @@ describe("project directory filters", () => {
     expect(projectDirectoryFilters({ affiliation: "owner" })).toEqual({
       activeSince: undefined,
       leadId: undefined,
+      leadIsNull: undefined,
       role: "owner",
+      roleIsNull: undefined,
     })
   })
 })

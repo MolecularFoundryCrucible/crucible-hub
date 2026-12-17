@@ -101,7 +101,6 @@ export function InstrumentFacetFilter({
   )
 }
 
-/** Projects have no unset lead or role filter, so unset values are not offered. */
 export function ProjectFacetFilter({
   enabled,
   field,
@@ -116,7 +115,7 @@ export function ProjectFacetFilter({
     ...projectFacetQueryOptions(scope, field, filters, facetFilterOrdering),
     enabled,
   })
-  return <FacetFilter field={field} omitNull query={query} {...props} />
+  return <FacetFilter field={field} query={query} {...props} />
 }
 
 /** A project role as people read it; the owner is the project lead. */
@@ -399,6 +398,8 @@ function facetValueLabel(value: string | null) {
 
 export function facetNullLabel(field: FacetField) {
   if (field === "owner") return "Unknown owner"
+  if (field === "lead") return "No lead"
+  if (field === "role") return "Not a member"
   if (field === "instrument") return "No registered instrument"
   if (field === "project") return "No primary project"
   return "Unspecified"

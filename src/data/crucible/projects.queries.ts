@@ -63,11 +63,13 @@ export function projectsQueryOptions(
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
     leadId?: string
+    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
     role?: WorkspaceAccessPermission
+    roleIsNull?: true
     sort?: WorkspaceProjectSort
   }
 ) {
@@ -113,11 +115,13 @@ export function projectsCursorQueryOptions(
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
     leadId?: string
+    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
     role?: WorkspaceAccessPermission
+    roleIsNull?: true
     sort?: WorkspaceProjectSort
   }
 ) {
@@ -131,10 +135,12 @@ export function projectsCursorQueryOptions(
       includeTotal: filters.includeTotal ?? true,
       initialCursor: filters.cursor ?? null,
       leadId: filters.leadId,
+      leadIsNull: filters.leadIsNull,
       limit: filters.limit,
       memberRef: filters.memberRef,
       memberRole: filters.memberRole,
       role: filters.role,
+      roleIsNull: filters.roleIsNull,
       sort: filters.sort,
     }),
     queryFn: async ({ pageParam, signal }) =>
@@ -147,6 +153,7 @@ export function projectsCursorQueryOptions(
             direction: filters.direction,
             includeTotal: filters.includeTotal,
             leadId: filters.leadId,
+            leadIsNull: filters.leadIsNull,
             limit: filters.limit,
             memberRef:
               typeof filters.memberRef === "string"
@@ -162,6 +169,7 @@ export function projectsCursorQueryOptions(
                   : undefined,
             privilegeMode: privilegeModeFromScope(scope),
             role: filters.role,
+            roleIsNull: filters.roleIsNull,
             scenario,
             sort: filters.sort,
           },
@@ -245,7 +253,9 @@ export type ProjectFacetFilters = {
   activeSince?: string
   affiliation?: OwnershipAffiliation
   leadId?: string
+  leadIsNull?: true
   role?: WorkspaceAccessPermission
+  roleIsNull?: true
 }
 
 export function projectFacetQueryOptions(

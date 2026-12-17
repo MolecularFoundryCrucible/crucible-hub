@@ -96,11 +96,13 @@ export async function readWorkspaceProjects(
     direction,
     includeTotal,
     leadId,
+    leadIsNull,
     limit,
     memberRef,
     memberRole,
     privilegeMode,
     role,
+    roleIsNull,
     scenario,
     sort,
   }: {
@@ -110,6 +112,7 @@ export async function readWorkspaceProjects(
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
     leadId?: string
+    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
@@ -117,6 +120,7 @@ export async function readWorkspaceProjects(
       | components["schemas"]["AccessPermission"][]
     privilegeMode?: WorkspacePrivilegeMode
     role?: components["schemas"]["AccessPermission"]
+    roleIsNull?: true
     scenario?: FixtureScenario
     sort?: WorkspaceProjectSort
   },
@@ -189,11 +193,14 @@ export async function readWorkspaceProjects(
         (project) => project.owner?.unique_id === leadId
       )
     }
-    if (role) {
+    if (leadIsNull) {
+      projects = projects.filter((project) => !project.owner)
+    }
+    if (role || roleIsNull) {
       projects = projects.filter(
         (project) =>
           fixtureCallerRole(project, source.workspace.account.unique_id) ===
-          role
+          (roleIsNull ? null : role)
       )
     }
     if (activeSinceTimestamp) {
@@ -259,11 +266,13 @@ export async function readWorkspaceProjects(
         cursor,
         direction: sort ? direction : undefined,
         include_total: includeTotal ?? true,
+        lead_is_null: leadIsNull,
         lead_ref: leadId ? [leadId] : undefined,
         limit,
         member_ref: memberRefs,
         member_role: memberRoles,
         role: role ? [role] : undefined,
+        role_is_null: roleIsNull,
         sort: sort ?? undefined,
       },
     },
@@ -660,9 +669,11 @@ export async function readWorkspaceProjectFacets(
     direction?: WorkspaceSortDirection
     field: ProjectFacetField
     leadId?: string
+    leadIsNull?: true
     limit: number
     privilegeMode?: WorkspacePrivilegeMode
     role?: components["schemas"]["AccessPermission"]
+    roleIsNull?: true
     scenario?: FixtureScenario
     sort?: FacetSort
   },
@@ -680,9 +691,11 @@ export async function readWorkspaceProjectFacets(
       affiliation: input.affiliation,
       includeTotal: false,
       leadId: input.field === "lead" ? undefined : input.leadId,
+      leadIsNull: input.field === "lead" ? undefined : input.leadIsNull,
       limit: source.workspace.projects.length || 1,
       privilegeMode: input.privilegeMode,
       role: input.field === "role" ? undefined : input.role,
+      roleIsNull: input.field === "role" ? undefined : input.roleIsNull,
       scenario: input.scenario,
     })
     const accountMfid = source.workspace.account.unique_id
@@ -713,9 +726,11 @@ export async function readWorkspaceProjectFacets(
         cursor: input.cursor,
         direction: input.direction,
         field: input.field,
+        lead_is_null: input.leadIsNull,
         lead_ref: input.leadId ? [input.leadId] : undefined,
         limit: input.limit,
         role: input.role ? [input.role] : undefined,
+        role_is_null: input.roleIsNull,
         sort: input.sort,
       },
     },

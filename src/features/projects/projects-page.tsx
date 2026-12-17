@@ -129,7 +129,12 @@ export function ProjectsPage() {
   const sort = effectiveSort
   const direction = queryDirection ?? "asc"
   const hasActiveFilters = Boolean(
-    search.activeSince || search.affiliation || search.leadId || search.role
+    search.activeSince ||
+    search.affiliation ||
+    search.leadId ||
+    search.leadIsNull ||
+    search.role ||
+    search.roleIsNull
   )
 
   function handleSortChange(
@@ -281,7 +286,9 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     affiliation: values.affiliation,
     direction: values.direction,
     leadId: values.leadId,
+    leadIsNull: values.leadIsNull,
     role: values.role,
+    roleIsNull: values.roleIsNull,
     sort: values.sort,
   })
 
@@ -335,11 +342,19 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   const active = collectionActiveFilters(
     collectionActiveFilter(
       "role",
-      applied.role ? `Role: ${projectRoleLabel(applied.role)}` : undefined
+      applied.roleIsNull
+        ? "Role: Not a member"
+        : applied.role
+          ? `Role: ${projectRoleLabel(applied.role)}`
+          : undefined
     ),
     collectionActiveFilter(
       "lead",
-      values.leadId ? `Lead: ${leadName ?? values.leadId}` : undefined
+      applied.leadIsNull
+        ? "Lead: No lead"
+        : applied.leadId
+          ? `Lead: ${leadName ?? applied.leadId}`
+          : undefined
     ),
     collectionActiveFilter(
       "active-since",
@@ -359,7 +374,9 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
         leadId: filters.leadId,
+        leadIsNull: filters.leadIsNull,
         role: filters.role,
+        roleIsNull: filters.roleIsNull,
         sort: next.sort,
       }),
       state: {},
@@ -385,9 +402,14 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
 
   function removeFilter(id: string) {
     if (id === "role") {
-      updateSearch({ ...values, affiliation: undefined, role: undefined })
+      updateSearch({
+        ...values,
+        affiliation: undefined,
+        role: undefined,
+        roleIsNull: undefined,
+      })
     } else if (id === "lead") {
-      updateSearch({ ...values, leadId: undefined })
+      updateSearch({ ...values, leadId: undefined, leadIsNull: undefined })
     } else if (id === "active-since") {
       updateSearch({ ...values, activeSince: undefined })
     }
@@ -425,6 +447,7 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
                   selection.kind === "value"
                     ? projectRoleFilterSchema.safeParse(selection.value).data
                     : undefined,
+                roleIsNull: selection.kind === "null" ? true : undefined,
               }))
             }
             selectedLabel={
@@ -433,9 +456,11 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
                 : undefined
             }
             selection={
-              draftFilters.role
-                ? { kind: "value", value: draftFilters.role }
-                : { kind: "all" }
+              draftFilters.roleIsNull
+                ? { kind: "null" }
+                : draftFilters.role
+                  ? { kind: "value", value: draftFilters.role }
+                  : { kind: "all" }
             }
           />
           <ProjectFacetFilter
@@ -449,15 +474,18 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
                 ...current,
                 leadId:
                   selection.kind === "value" ? selection.value : undefined,
+                leadIsNull: selection.kind === "null" ? true : undefined,
               }))
             }
             selectedLabel={
               draft.leadId === values.leadId ? leadName : undefined
             }
             selection={
-              draft.leadId
-                ? { kind: "value", value: draft.leadId }
-                : { kind: "all" }
+              draftFilters.leadIsNull
+                ? { kind: "null" }
+                : draftFilters.leadId
+                  ? { kind: "value", value: draftFilters.leadId }
+                  : { kind: "all" }
             }
           />
         </FilterSection>

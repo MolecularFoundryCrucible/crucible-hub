@@ -52,6 +52,7 @@ const projectListInputSchema = z.object({
   direction: sortDirectionSchema.optional(),
   includeTotal: z.boolean().optional(),
   leadId: z.string().trim().min(1).max(255).optional(),
+  leadIsNull: z.literal(true).optional(),
   limit: z.number().int().min(1).max(100),
   memberRef: z
     .union([z.string().trim().min(1), z.array(z.string().trim().min(1))])
@@ -64,6 +65,7 @@ const projectListInputSchema = z.object({
     .optional(),
   privilegeMode: privilegeModeSchema.optional(),
   role: projectMemberRoleFilterSchema.optional(),
+  roleIsNull: z.literal(true).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: projectSortSchema.optional(),
 })
@@ -75,8 +77,10 @@ const projectFacetInputSchema = projectListInputSchema
     cursor: true,
     direction: true,
     leadId: true,
+    leadIsNull: true,
     privilegeMode: true,
     role: true,
+    roleIsNull: true,
     scenario: true,
   })
   .extend({
