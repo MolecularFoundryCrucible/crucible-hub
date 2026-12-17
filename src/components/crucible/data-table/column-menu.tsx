@@ -1,8 +1,7 @@
-import {
-  ColumnMenuIcon,
-  MoveColumnDownIcon,
-  MoveColumnUpIcon,
-} from "@/components/crucible/icons"
+import { useEffect, useId, useRef, useState } from "react"
+import type { KeyboardEvent } from "react"
+
+import { ColumnMenuIcon, ReorderHandleIcon } from "@/components/crucible/icons"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { IconButton } from "@/components/ui/icon-button"
@@ -16,6 +15,7 @@ import {
 import type { DataTableColumn } from "./columns"
 import { moveColumn } from "./layout"
 import type { ResolvedColumn } from "./layout"
+import { beginListDrag } from "./list-drag"
 
 type TableLayout<TData> = readonly ResolvedColumn<DataTableColumn<TData>>[]
 
@@ -55,6 +55,28 @@ export function DataTableColumnMenu<TData>({
     (column) => column.kind !== "action" && !omitted.includes(column.id)
   )
   const movable = listed.filter((column) => !column.primary)
+  const hintId = useId()
+
+  const ids = movable.map((column) => column.id)
+  const stopDrag = useRef<(() => void) | undefined>(undefined)
+  useEffect(() => () => stopDrag.current?.(), [])
+  const [announcement, setAnnouncement] = useState("")
+
+  function moveByKey(
+    event: KeyboardEvent<HTMLButtonElement>,
+    column: (typeof listed)[number]
+  ) {
+    const offset =
+      event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0
+    if (!offset) return
+    event.preventDefault()
+    const index = ids.indexOf(column.id) + offset
+    if (index < 0 || index >= ids.length) return
+    onChange((current) => moveListed(current, omitted, column.id, offset))
+    setAnnouncement(
+      `${column.header} moved to position ${index + 2} of ${listed.length}`
+    )
+  }
 
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
@@ -67,13 +89,48 @@ export function DataTableColumnMenu<TData>({
       />
       <PopoverContent
         align="end"
-        className="data-table-menu flex w-64 flex-col gap-2 p-3"
+        className="data-table-menu flex w-56 flex-col gap-2 p-2"
       >
-        <PopoverTitle>Columns</PopoverTitle>
-        <ul className="flex flex-col gap-1">
+        <PopoverTitle className="px-2 pt-1">Columns</PopoverTitle>
+        <ul className="data-table-menu-list flex flex-col">
           {listed.map((column) => (
-            <li key={column.id} className="flex items-center gap-2">
-              <label className="flex min-w-0 flex-1 items-center gap-2 text-body">
+            <li
+              key={column.id}
+              className="data-table-menu-item flex h-8 items-center gap-1 rounded-md pr-2 hover:bg-muted/60"
+              data-list-item={column.id}
+            >
+              {column.primary ? (
+                <span aria-hidden="true" className="size-6 shrink-0" />
+              ) : (
+                <IconButton
+                  aria-describedby={hintId}
+                  label={`Reorder ${column.header}`}
+                  className="data-table-menu-handle shrink-0"
+                  onKeyDown={(event) => moveByKey(event, column)}
+                  onPointerDown={(event) => {
+                    if (event.button !== 0) return
+                    const item = event.currentTarget.closest("li")
+                    if (!item) return
+                    stopDrag.current?.()
+                    stopDrag.current = beginListDrag(
+                      event,
+                      item,
+                      column.id,
+                      ids,
+                      (id, targetId, side) =>
+                        onChange((current) =>
+                          moveColumn(current, id, targetId, side)
+                        )
+                    )
+                  }}
+                  size="icon-xs"
+                  tooltip="Drag to reorder"
+                  variant="ghost"
+                >
+                  <ReorderHandleIcon aria-hidden="true" />
+                </IconButton>
+              )}
+              <label className="flex h-full min-w-0 flex-1 items-center gap-2 text-body">
                 <Checkbox
                   checked={!column.hidden}
                   disabled={column.primary === true}
@@ -92,39 +149,15 @@ export function DataTableColumnMenu<TData>({
                 />
                 <span className="truncate">{column.header}</span>
               </label>
-              {column.primary ? null : (
-                <>
-                  <IconButton
-                    disabled={column.id === movable[0]?.id}
-                    label={`Move ${column.header} up`}
-                    onClick={() =>
-                      onChange((current) =>
-                        moveListed(current, omitted, column.id, -1)
-                      )
-                    }
-                    size="icon-xs"
-                    variant="ghost"
-                  >
-                    <MoveColumnUpIcon />
-                  </IconButton>
-                  <IconButton
-                    disabled={column.id === movable.at(-1)?.id}
-                    label={`Move ${column.header} down`}
-                    onClick={() =>
-                      onChange((current) =>
-                        moveListed(current, omitted, column.id, 1)
-                      )
-                    }
-                    size="icon-xs"
-                    variant="ghost"
-                  >
-                    <MoveColumnDownIcon />
-                  </IconButton>
-                </>
-              )}
             </li>
           ))}
         </ul>
+        <p className="sr-only" id={hintId}>
+          Drag, or press the up and down arrow keys, to move the column.
+        </p>
+        <p aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
         <Button
           onClick={() => onChange(() => null)}
           size="sm"

@@ -489,6 +489,32 @@ html {
   cursor: grabbing;
 }
 
+.data-table-menu-handle {
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.data-table-menu-list[data-list-reordering] > .data-table-menu-item {
+  transition: transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.data-table-menu-list[data-list-reordering]:not([data-list-settling])
+  > [data-list-dragging] {
+  transition: none;
+}
+
+.data-table-menu-item[data-list-dragging] {
+  position: relative;
+  z-index: var(--layer-raised);
+  background-color: color-mix(in oklab, var(--muted) 70%, var(--popover));
+  box-shadow: var(--shadow-sm);
+}
+
+.data-table-menu-list[data-list-reordering] .data-table-menu-handle {
+  cursor: grabbing;
+}
+
 ::view-transition-group(.data-table-column) {
   animation-duration: var(--motion-standard);
   animation-timing-function: var(--motion-ease-standard);

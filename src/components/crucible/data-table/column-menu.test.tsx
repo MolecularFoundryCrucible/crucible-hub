@@ -89,13 +89,18 @@ describe("DataTableColumnMenu", () => {
     expect(isDisabled(screen.getByRole("checkbox", { name: "Type" }))).toBe(
       false
     )
-    expect(screen.queryByRole("button", { name: /Move Name/ })).toBeNull()
-    expect(
-      isDisabled(screen.getByRole("button", { name: "Move Type up" }))
-    ).toBe(true)
-    expect(
-      isDisabled(screen.getByRole("button", { name: "Move Project down" }))
-    ).toBe(true)
+    expect(screen.queryByRole("button", { name: "Reorder Name" })).toBeNull()
+  })
+
+  it("moves nothing past the ends of the movable columns", () => {
+    const { onChange } = renderMenu(["owner"])
+    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Type" }), {
+      key: "ArrowUp",
+    })
+    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Project" }), {
+      key: "ArrowDown",
+    })
+    expect(onChange).not.toHaveBeenCalled()
   })
 
   it("hides a column when its checkbox is cleared", () => {
@@ -107,7 +112,9 @@ describe("DataTableColumnMenu", () => {
 
   it("moves past the next listed column and skips an omitted one", () => {
     const { onChange } = renderMenu(["owner"])
-    fireEvent.click(screen.getByRole("button", { name: "Move Type down" }))
+    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Type" }), {
+      key: "ArrowDown",
+    })
     expect(applied(onChange)?.map((column) => column.id)).toEqual([
       "name",
       "project",
@@ -129,7 +136,9 @@ describe("DataTableColumnMenu", () => {
         />
       </TooltipProvider>
     )
-    fireEvent.click(screen.getByRole("button", { name: "Move Type down" }))
+    fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Type" }), {
+      key: "ArrowDown",
+    })
     expect(applied(skipping)?.map((column) => column.id)).toEqual([
       "name",
       "project",
