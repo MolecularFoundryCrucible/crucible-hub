@@ -4421,6 +4421,17 @@
         "title": "InstrumentFacetBucket",
         "type": "object"
       },
+      "InstrumentFacetField": {
+        "enum": [
+          "instrument_type",
+          "location",
+          "manufacturer",
+          "owner",
+          "status"
+        ],
+        "title": "InstrumentFacetField",
+        "type": "string"
+      },
       "InstrumentMembershipRole": {
         "enum": [
           "viewer",
@@ -13367,6 +13378,7 @@
     },
     "/datasets/facets": {
       "get": {
+        "description": "Counts the datasets GET /datasets would list for each value of field.\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
         "operationId": "get_dataset_facets_datasets_facets_get",
         "parameters": [
           {
@@ -19521,6 +19533,235 @@
           },
           {
             "in": "query",
+            "name": "other_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Other Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "other_id_source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Other Id Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrument Name"
+            }
+          },
+          {
+            "in": "query",
+            "name": "manufacturer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Manufacturer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Model"
+            }
+          },
+          {
+            "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "owner_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Owner Ref"
+            }
+          },
+          {
+            "deprecated": true,
+            "description": "Deprecated: use owner_ref, which is repeatable and accepts the same forms.",
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use owner_ref, which is repeatable and accepts the same forms.",
+              "title": "Owner Id"
+            }
+          },
+          {
+            "deprecated": true,
+            "description": "Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.",
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.",
+              "title": "Owner"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            }
+          },
+          {
+            "in": "query",
+            "name": "description",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Description"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrument Type"
+            }
+          },
+          {
+            "description": "Restrict results to one lifecycle status.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/InstrumentStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict results to one lifecycle status.",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+            "in": "query",
+            "name": "active_since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+              "title": "Active Since"
+            }
+          },
+          {
+            "in": "query",
             "name": "include_metadata",
             "required": false,
             "schema": {
@@ -19646,6 +19887,220 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_InstrumentResponse_"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Instruments",
+        "tags": [
+          "instruments"
+        ]
+      },
+      "post": {
+        "description": "Register a new instrument in the database.",
+        "operationId": "create_instrument_instruments_post",
+        "parameters": [
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentResponse"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Instrument",
+        "tags": [
+          "instruments"
+        ]
+      }
+    },
+    "/instruments/facets": {
+      "get": {
+        "description": "Counts the instruments GET /instruments would list for each value of field.\nEach field is counted under every filter except its own, including the default status=active for field=status,\nso a facet lists the values its filter can switch to.",
+        "operationId": "get_instrument_facets_instruments_facets_get",
+        "parameters": [
+          {
+            "description": "Exact instrument slug.",
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact instrument slug.",
+              "title": "Instrument Id"
+            }
+          },
+          {
+            "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided.",
+            "in": "query",
+            "name": "mfid",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided.",
+              "title": "Mfid"
+            }
+          },
+          {
+            "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role.",
+            "in": "query",
+            "name": "affiliation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentAffiliation"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role.",
+              "title": "Affiliation"
             }
           },
           {
@@ -19878,6 +20333,72 @@
             }
           },
           {
+            "description": "Instrument field to group into facet buckets.",
+            "in": "query",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InstrumentFacetField",
+              "description": "Instrument field to group into facet buckets."
+            }
+          },
+          {
+            "description": "Order buckets by raw value, canonical label, or count.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FacetSort",
+              "default": "value",
+              "description": "Order buckets by raw value, canonical label, or count."
+            }
+          },
+          {
+            "description": "Facet bucket ordering direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "default": "asc",
+              "description": "Facet bucket ordering direction."
+            }
+          },
+          {
+            "description": "Maximum number of facet buckets to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Maximum number of facet buckets to return.",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque continuation cursor returned by a previous facet page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque continuation cursor returned by a previous facet page.",
+              "title": "Cursor"
+            }
+          },
+          {
             "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
             "in": "header",
             "name": "Crucible-Privilege-Mode",
@@ -19901,7 +20422,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginatedResponse_InstrumentResponse_"
+                  "$ref": "#/components/schemas/FacetResponse"
                 }
               }
             },
@@ -19937,86 +20458,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Instruments",
-        "tags": [
-          "instruments"
-        ]
-      },
-      "post": {
-        "description": "Register a new instrument in the database.",
-        "operationId": "create_instrument_instruments_post",
-        "parameters": [
-          {
-            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
-            "in": "header",
-            "name": "Crucible-Privilege-Mode",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/PrivilegeMode"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
-              "title": "Crucible-Privilege-Mode"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InstrumentCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/InstrumentResponse"
-                }
-              }
-            },
-            "description": "Successful Response",
-            "headers": {
-              "Cache-Control": {
-                "$ref": "#/components/headers/PrivateCacheControl"
-              },
-              "Crucible-Privilege-Mode": {
-                "$ref": "#/components/headers/CruciblePrivilegeMode"
-              },
-              "Vary": {
-                "$ref": "#/components/headers/PrivilegeModeVary"
-              },
-              "X-Request-ID": {
-                "$ref": "#/components/headers/CrucibleRequestId"
-              }
-            }
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Create Instrument",
+        "summary": "Get Instrument Facets",
         "tags": [
           "instruments"
         ]
@@ -28782,6 +29224,7 @@
     },
     "/samples/facets": {
       "get": {
+        "description": "Counts the samples GET /samples would list for each value of field.\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
         "operationId": "get_sample_facets_samples_facets_get",
         "parameters": [
           {

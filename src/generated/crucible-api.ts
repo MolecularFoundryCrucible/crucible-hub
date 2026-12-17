@@ -459,7 +459,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Dataset Facets */
+        /**
+         * Get Dataset Facets
+         * @description Counts the datasets GET /datasets would list for each value of field.
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
         get: operations["get_dataset_facets_datasets_facets_get"];
         put?: never;
         post?: never;
@@ -1418,6 +1422,28 @@ export interface paths {
          * @description Register a new instrument in the database.
          */
         post: operations["create_instrument_instruments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instruments/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Instrument Facets
+         * @description Counts the instruments GET /instruments would list for each value of field.
+         *     Each field is counted under every filter except its own, including the default status=active for field=status,
+         *     so a facet lists the values its filter can switch to.
+         */
+        get: operations["get_instrument_facets_instruments_facets_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2808,7 +2834,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Sample Facets */
+        /**
+         * Get Sample Facets
+         * @description Counts the samples GET /samples would list for each value of field.
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
         get: operations["get_sample_facets_samples_facets_get"];
         put?: never;
         post?: never;
@@ -5186,6 +5216,11 @@ export interface components {
             /** Value */
             value: string | null;
         };
+        /**
+         * InstrumentFacetField
+         * @enum {string}
+         */
+        InstrumentFacetField: "instrument_type" | "location" | "manufacturer" | "owner" | "status";
         /**
          * InstrumentMembershipRole
          * @enum {string}
@@ -11070,20 +11105,6 @@ export interface operations {
                 mfid?: string[] | null;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role. */
                 affiliation?: components["schemas"]["InstrumentAffiliation"][] | null;
-                include_metadata?: boolean;
-                include_owner?: boolean;
-                /** @description Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter. */
-                include_members?: boolean;
-                /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
-                include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order. */
-                sort?: components["schemas"]["InstrumentSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
-                direction?: components["schemas"]["SortDirection"] | null;
-                limit?: number;
-                /** @description Opaque continuation cursor returned by a previous page. */
-                cursor?: string | null;
-                offset?: number;
                 other_id?: string | null;
                 other_id_source?: string | null;
                 instrument_name?: string | null;
@@ -11108,6 +11129,20 @@ export interface operations {
                 status?: components["schemas"]["InstrumentStatus"] | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
+                include_metadata?: boolean;
+                include_owner?: boolean;
+                /** @description Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter. */
+                include_members?: boolean;
+                /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
+                include_total?: boolean | null;
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order. */
+                sort?: components["schemas"]["InstrumentSort"] | null;
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
+                direction?: components["schemas"]["SortDirection"] | null;
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous page. */
+                cursor?: string | null;
+                offset?: number;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -11169,6 +11204,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InstrumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instrument_facets_instruments_facets_get: {
+        parameters: {
+            query: {
+                /** @description Exact instrument slug. */
+                instrument_id?: string | null;
+                /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided. */
+                mfid?: string[] | null;
+                /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role. */
+                affiliation?: components["schemas"]["InstrumentAffiliation"][] | null;
+                other_id?: string | null;
+                other_id_source?: string | null;
+                instrument_name?: string | null;
+                manufacturer?: string | null;
+                model?: string | null;
+                /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                owner_ref?: string[] | null;
+                /**
+                 * @deprecated
+                 * @description Deprecated: use owner_ref, which is repeatable and accepts the same forms.
+                 */
+                owner_id?: string | null;
+                /**
+                 * @deprecated
+                 * @description Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.
+                 */
+                owner?: string | null;
+                location?: string | null;
+                description?: string | null;
+                instrument_type?: string | null;
+                /** @description Restrict results to one lifecycle status. */
+                status?: components["schemas"]["InstrumentStatus"] | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
+                /** @description Instrument field to group into facet buckets. */
+                field: components["schemas"]["InstrumentFacetField"];
+                /** @description Order buckets by raw value, canonical label, or count. */
+                sort?: components["schemas"]["FacetSort"];
+                /** @description Facet bucket ordering direction. */
+                direction?: components["schemas"]["SortDirection"];
+                /** @description Maximum number of facet buckets to return. */
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous facet page. */
+                cursor?: string | null;
+            };
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacetResponse"];
                 };
             };
             /** @description Validation Error */
