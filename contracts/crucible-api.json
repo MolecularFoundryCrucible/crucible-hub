@@ -2408,7 +2408,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "project": {
@@ -2508,6 +2508,7 @@
                 "type": "null"
               }
             ],
+            "description": "Total size in bytes of the dataset's files; null without files.",
             "title": "Size"
           },
           "timestamp": {
@@ -2592,6 +2593,23 @@
         ],
         "title": "DatasetSampleLinkResponse",
         "type": "object"
+      },
+      "DatasetSort": {
+        "enum": [
+          "created",
+          "updated",
+          "name",
+          "unique_id",
+          "measurement",
+          "session",
+          "data_format",
+          "project",
+          "instrument",
+          "owner",
+          "size"
+        ],
+        "title": "DatasetSort",
+        "type": "string"
       },
       "DatasetUpdate": {
         "additionalProperties": false,
@@ -4110,6 +4128,19 @@
             ],
             "title": "Id"
           },
+          "ingestion_class": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ingestor that ran; it can only fill in a request made with Auto-detect",
+            "title": "Ingestion Class"
+          },
           "ingestion_githash": {
             "anyOf": [
               {
@@ -4607,7 +4638,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "resource_type": {
@@ -4675,7 +4706,9 @@
           "name",
           "created",
           "updated",
-          "activity"
+          "activity",
+          "location",
+          "owner"
         ],
         "title": "InstrumentSort",
         "type": "string"
@@ -7390,7 +7423,9 @@
           "title",
           "created",
           "updated",
-          "activity"
+          "activity",
+          "lead",
+          "role"
         ],
         "title": "ProjectSort",
         "type": "string"
@@ -8267,15 +8302,6 @@
         "title": "ResourceSettingsRead",
         "type": "object"
       },
-      "ResourceSort": {
-        "enum": [
-          "created",
-          "updated",
-          "name"
-        ],
-        "title": "ResourceSort",
-        "type": "string"
-      },
       "RetiredCapability": {
         "properties": {
           "failed": {
@@ -8646,7 +8672,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "project": {
@@ -8764,6 +8790,19 @@
         ],
         "title": "SampleResponse",
         "type": "object"
+      },
+      "SampleSort": {
+        "enum": [
+          "created",
+          "updated",
+          "name",
+          "unique_id",
+          "sample_type",
+          "project",
+          "owner"
+        ],
+        "title": "SampleSort",
+        "type": "string"
       },
       "SampleUpdate": {
         "additionalProperties": false,
@@ -10393,7 +10432,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.4.0"
+    "version": "4.4.1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -12357,7 +12396,7 @@
     },
     "/datasets": {
       "get": {
-        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, or name with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size\nwith direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_datasets_datasets_get",
         "parameters": [
           {
@@ -12742,24 +12781,6 @@
             }
           },
           {
-            "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ResourceSort"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-              "title": "Sort"
-            }
-          },
-          {
             "description": "Direction for an explicit sort. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
@@ -12768,6 +12789,24 @@
               "$ref": "#/components/schemas/SortDirection",
               "default": "desc",
               "description": "Direction for an explicit sort. Supplying direction without sort returns 422."
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DatasetSort"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+              "title": "Sort"
             }
           },
           {
@@ -12950,22 +12989,6 @@
                 }
               ],
               "title": "Timestamp"
-            }
-          },
-          {
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Size"
             }
           },
           {
@@ -13158,6 +13181,44 @@
               ],
               "description": "Filter by whether a canonical primary project is assigned.",
               "title": "Project Mfid Is Null"
+            }
+          },
+          {
+            "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+              "title": "Size Gte"
+            }
+          },
+          {
+            "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+              "title": "Size Lte"
             }
           },
           {
@@ -13865,6 +13926,44 @@
               ],
               "description": "Restrict contributing datasets by canonical primary project assignment.",
               "title": "Project Mfid Is Null"
+            }
+          },
+          {
+            "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+              "title": "Size Gte"
+            }
+          },
+          {
+            "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+              "title": "Size Lte"
             }
           },
           {
@@ -19170,7 +19269,7 @@
         ]
       },
       "patch": {
-        "description": "Records an ingestion's outcome: `status`, `time_completed` and `ingestion_githash`. Other\nfields in the body are ignored; the dataset and file cannot change. Requires edit access to the\nparent dataset.",
+        "description": "Records an ingestion's outcome: `status`, `time_completed`, `ingestion_githash` and, for a\nrequest made with Auto-detect, the `ingestion_class` that ran. Other fields in the body are\nignored; the dataset, the file and a named ingestor cannot change. Requires edit access to the\nparent dataset.",
         "operationId": "patch_ingestion_request_ingestion_requests__request_id__patch",
         "parameters": [
           {
@@ -19353,7 +19452,7 @@
     },
     "/instruments": {
       "get": {
-        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
+        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
         "operationId": "list_instruments_instruments_get",
         "parameters": [
           {
@@ -19471,7 +19570,7 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order.",
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -19484,12 +19583,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
               "title": "Sort"
             }
           },
           {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
             "required": false,
@@ -19502,7 +19601,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
               "title": "Direction"
             }
           },
@@ -24593,7 +24692,7 @@
     },
     "/projects": {
       "get": {
-        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass sort=project_id|title|created|updated|activity with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
+        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
         "operationId": "list_projects_projects_get",
         "parameters": [
           {
@@ -24835,7 +24934,7 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -24848,12 +24947,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
               "title": "Sort"
             }
           },
           {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
             "required": false,
@@ -24866,7 +24965,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
               "title": "Direction"
             }
           },
@@ -27873,7 +27972,7 @@
     },
     "/samples": {
       "get": {
-        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, or name with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_samples_samples_get",
         "parameters": [
           {
@@ -28258,24 +28357,6 @@
             }
           },
           {
-            "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ResourceSort"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-              "title": "Sort"
-            }
-          },
-          {
             "description": "Direction for an explicit sort. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
@@ -28284,6 +28365,24 @@
               "$ref": "#/components/schemas/SortDirection",
               "default": "desc",
               "description": "Direction for an explicit sort. Supplying direction without sort returns 422."
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SampleSort"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+              "title": "Sort"
             }
           },
           {
@@ -32915,7 +33014,7 @@
     },
     "/users/{user_ref}/projects": {
       "get": {
-        "description": "Returns a paginated list of the projects the user is a member of, each with\nthe user's standing role in that project's access group.\nAvailable to the user themselves and to callers with platform_role\ncontributor or admin, the same rule as accessible_to_user on GET /projects.\nMembership only: unlike GET /projects?accessible_to_user=, projects reached\nonly through explicit resource grants are not included.\nPass role to restrict to the listed roles.\nPass sort=project_id|title|created|updated with direction=asc|desc to change the order.\nPass include_total=false to omit the exact count.",
+        "description": "Returns a paginated list of the projects the user is a member of, each with\nthe user's standing role in that project's access group.\nAvailable to the user themselves and to callers with platform_role\ncontributor or admin, the same rule as accessible_to_user on GET /projects.\nMembership only: unlike GET /projects?accessible_to_user=, projects reached\nonly through explicit resource grants are not included.\nPass role to restrict to the listed roles.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order;\nrole is the listed user's role.\nPass include_total=false to omit the exact count.",
         "operationId": "read_projects_for_user_users__user_ref__projects_get",
         "parameters": [
           {
@@ -32981,7 +33080,7 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -32994,12 +33093,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
               "title": "Sort"
             }
           },
           {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
             "required": false,
@@ -33012,7 +33111,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
               "title": "Direction"
             }
           },

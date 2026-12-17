@@ -1,3 +1,4 @@
+import { compareNullsLast, personSortKey } from "./fixture-sort"
 import "@tanstack/react-start/server-only"
 
 import type { components } from "@/generated/crucible-api"
@@ -700,6 +701,18 @@ export async function readWorkspaceInstruments(
         if (sort === "instrument_id")
           return (
             dir * (a.instrument_id || "").localeCompare(b.instrument_id || "")
+          )
+        if (sort === "location")
+          return compareNullsLast(
+            a.location.toLocaleLowerCase(),
+            b.location.toLocaleLowerCase(),
+            dir
+          )
+        if (sort === "owner")
+          return compareNullsLast(
+            personSortKey(a.owner),
+            personSortKey(b.owner),
+            dir
           )
         if (sort === "created")
           return (

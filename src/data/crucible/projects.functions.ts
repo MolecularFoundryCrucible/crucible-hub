@@ -31,6 +31,8 @@ const projectSortSchema = z.enum([
   "created",
   "updated",
   "activity",
+  "lead",
+  "role",
 ])
 
 const projectMemberRoleFilterSchema = z.enum([

@@ -76,10 +76,10 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
 import { FilterValuePicker } from "@/components/crucible/collection-facet-filter"
 import type { FilterValueOption } from "@/components/crucible/collection-facet-filter"
+import type { instrumentSortFieldSchema } from "@/data/crucible/preferences"
 import type {
   instrumentSearchSchema,
   instrumentStatusFilterSchema,
-  instrumentSortFieldSchema,
 } from "@/features/instruments/instruments-search"
 
 const route = getRouteApi("/_app/instruments/")
@@ -88,6 +88,8 @@ export type InstrumentSortField = z.infer<typeof instrumentSortFieldSchema>
 
 const sortFields = [
   { field: "name", label: "Instrument", preferredDirection: "asc" },
+  { field: "location", label: "Location" },
+  { field: "owner", label: "Manager" },
   { field: "created", kind: "date", label: "Created" },
   { field: "activity", kind: "date", label: "Last activity" },
 ] as const satisfies readonly TableSortField<InstrumentSortField>[]

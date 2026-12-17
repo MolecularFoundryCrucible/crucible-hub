@@ -38,8 +38,21 @@ const leadingColumns = [
     priority: 4,
     className: "resource-collection-type",
   },
-  { id: "project", header: "Project", kind: "text", width: 16, priority: 1 },
-  { id: "owner", header: "Owner", kind: "person", priority: 2 },
+  {
+    id: "project",
+    header: "Project",
+    kind: "text",
+    width: 16,
+    priority: 1,
+    sortField: "project",
+  },
+  {
+    id: "owner",
+    header: "Owner",
+    kind: "person",
+    priority: 2,
+    sortField: "owner",
+  },
   {
     id: "created",
     header: "Created",
@@ -86,6 +99,7 @@ const sharedOptionalColumns = [
     width: 12,
     priority: 11,
     defaultHidden: true,
+    sortField: "unique_id",
   },
 ] as const satisfies readonly ResourceCollectionColumnLayout[]
 
@@ -97,6 +111,7 @@ const datasetLayout: readonly ResourceCollectionColumnLayout[] = [
     kind: "numeric",
     priority: 5,
     defaultHidden: true,
+    sortField: "size",
   },
   {
     id: "instrument",
@@ -104,6 +119,7 @@ const datasetLayout: readonly ResourceCollectionColumnLayout[] = [
     kind: "text",
     priority: 6,
     defaultHidden: true,
+    sortField: "instrument",
   },
   {
     id: "format",
@@ -111,6 +127,7 @@ const datasetLayout: readonly ResourceCollectionColumnLayout[] = [
     kind: "text",
     priority: 7,
     defaultHidden: true,
+    sortField: "data_format",
   },
   {
     id: "session",
@@ -118,6 +135,7 @@ const datasetLayout: readonly ResourceCollectionColumnLayout[] = [
     kind: "text",
     priority: 8,
     defaultHidden: true,
+    sortField: "session",
   },
   ...sharedOptionalColumns,
   openColumn,
@@ -129,6 +147,20 @@ const sampleLayout: readonly ResourceCollectionColumnLayout[] = [
   openColumn,
 ]
 
+function withTypeSort(
+  layout: readonly ResourceCollectionColumnLayout[],
+  sortField: "measurement" | "sample_type"
+) {
+  return layout.map((column) =>
+    column.id === "type" ? { ...column, sortField } : column
+  )
+}
+
+const layouts = {
+  dataset: withTypeSort(datasetLayout, "measurement"),
+  sample: withTypeSort(sampleLayout, "sample_type"),
+}
+
 export function resourceCollectionLayout(kind: "dataset" | "sample") {
-  return kind === "dataset" ? datasetLayout : sampleLayout
+  return layouts[kind]
 }

@@ -430,7 +430,8 @@ export interface paths {
          *     result sets, since deep offsets are slower.
          *     Pass affiliation=owner to return only resources authoritatively owned by the caller.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.
-         *     Pass sort=created, updated, or name with direction=asc or desc for explicit ordering.
+         *     Pass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size
+         *     with direction=asc or desc for explicit ordering.
          *     Pass anchor_mfid without cursor or offset to start an inclusive page at a resource
          *     within the authorized, filtered, and ordered collection.
          *     Pass include_links=true to include parent, child, and associated resources for each dataset.
@@ -1336,8 +1337,9 @@ export interface paths {
         head?: never;
         /**
          * Patch Ingestion Request
-         * @description Records an ingestion's outcome: `status`, `time_completed` and `ingestion_githash`. Other
-         *     fields in the body are ignored; the dataset and file cannot change. Requires edit access to the
+         * @description Records an ingestion's outcome: `status`, `time_completed`, `ingestion_githash` and, for a
+         *     request made with Auto-detect, the `ingestion_class` that ran. Other fields in the body are
+         *     ignored; the dataset, the file and a named ingestor cannot change. Requires edit access to the
          *     parent dataset.
          */
         patch: operations["patch_ingestion_request_ingestion_requests__request_id__patch"];
@@ -1403,7 +1405,7 @@ export interface paths {
          *     model, owner, location, description, instrument_type, status.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.
          *     Pass affiliation=owner to return only instruments authoritatively owned by the caller.
-         *     Pass sort=instrument_id|name|created|updated with direction=asc|desc to change the order.
+         *     Pass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.
          *     Each item carries the caller's effective role on the instrument record in role.
          *     Pass include_total=false to omit the exact authorization-filtered count.
          *     Defaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.
@@ -2273,7 +2275,7 @@ export interface paths {
          *     and the caller's own membership role.
          *     Pass affiliation=owner to return only projects authoritatively owned by the caller.
          *     Pass member_ref (and optionally member_role) to return only projects where the given users are members.
-         *     Pass sort=project_id|title|created|updated|activity with direction=asc|desc to change the order,
+         *     Pass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,
          *     and active_since to keep only projects with recent activity.
          *     Pass include_total=false to omit the exact authorization-filtered count.
          *     Exact project_id and mfid lookups find any project, like GET /projects/{project_ref}.
@@ -2774,7 +2776,7 @@ export interface paths {
          *     result sets, since deep offsets are slower.
          *     Pass affiliation=owner to return only resources authoritatively owned by the caller.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.
-         *     Pass sort=created, updated, or name with direction=asc or desc for explicit ordering.
+         *     Pass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.
          *     Pass anchor_mfid without cursor or offset to start an inclusive page at a resource
          *     within the authorized, filtered, and ordered collection.
          *     Pass include_links=true to include parent, child, and associated resources for each sample.
@@ -3437,7 +3439,8 @@ export interface paths {
          *     Membership only: unlike GET /projects?accessible_to_user=, projects reached
          *     only through explicit resource grants are not included.
          *     Pass role to restrict to the listed roles.
-         *     Pass sort=project_id|title|created|updated with direction=asc|desc to change the order.
+         *     Pass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order;
+         *     role is the listed user's role.
          *     Pass include_total=false to omit the exact count.
          */
         get: operations["read_projects_for_user_users__user_ref__projects_get"];
@@ -4449,7 +4452,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             project?: components["schemas"]["ProjectReferenceRead"] | null;
@@ -4476,7 +4479,10 @@ export interface components {
             } | null;
             /** Session Name */
             session_name?: string | null;
-            /** Size */
+            /**
+             * Size
+             * @description Total size in bytes of the dataset's files; null without files.
+             */
             size?: number | null;
             /** Timestamp */
             timestamp?: string | null;
@@ -4508,6 +4514,11 @@ export interface components {
             /** Sample Type */
             sample_type: string | null;
         };
+        /**
+         * DatasetSort
+         * @enum {string}
+         */
+        DatasetSort: "created" | "updated" | "name" | "unique_id" | "measurement" | "session" | "data_format" | "project" | "instrument" | "owner" | "size";
         /**
          * DatasetUpdate
          * @description Partial update schema for Dataset. Only provided fields are modified.
@@ -5076,6 +5087,11 @@ export interface components {
             file_mfid?: string | null;
             /** Id */
             id?: number | null;
+            /**
+             * Ingestion Class
+             * @description The ingestor that ran; it can only fill in a request made with Auto-detect
+             */
+            ingestion_class?: string | null;
             /** Ingestion Githash */
             ingestion_githash?: string | null;
             /** Status */
@@ -5224,7 +5240,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             /**
@@ -5247,7 +5263,7 @@ export interface components {
          * InstrumentSort
          * @enum {string}
          */
-        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity";
+        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity" | "location" | "owner";
         /**
          * InstrumentStatus
          * @enum {string}
@@ -6109,7 +6125,7 @@ export interface components {
          * ProjectSort
          * @enum {string}
          */
-        ProjectSort: "project_id" | "title" | "created" | "updated" | "activity";
+        ProjectSort: "project_id" | "title" | "created" | "updated" | "activity" | "lead" | "role";
         /** ProjectSyncResult */
         ProjectSyncResult: {
             /** Orcid */
@@ -6434,11 +6450,6 @@ export interface components {
              */
             warnings?: components["schemas"]["StoreWarning"][];
         };
-        /**
-         * ResourceSort
-         * @enum {string}
-         */
-        ResourceSort: "created" | "updated" | "name";
         /** RetiredCapability */
         RetiredCapability: {
             /**
@@ -6555,7 +6566,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             project?: components["schemas"]["ProjectReferenceRead"] | null;
@@ -6592,6 +6603,11 @@ export interface components {
             /** Unique Id */
             unique_id: string;
         };
+        /**
+         * SampleSort
+         * @enum {string}
+         */
+        SampleSort: "created" | "updated" | "name" | "unique_id" | "sample_type" | "project" | "owner";
         /**
          * SampleUpdate
          * @description Partial update schema for Sample. Only provided fields are modified.
@@ -8465,10 +8481,10 @@ export interface operations {
                 project_mfid?: string | null;
                 /** @description Project relationship to include. Requires project_id or project_mfid and defaults to assigned. */
                 project_scope?: ("assigned" | "shared" | "all") | null;
-                /** @description Explicit ordering. Omit to preserve the legacy unique_id descending order. */
-                sort?: components["schemas"]["ResourceSort"] | null;
                 /** @description Direction for an explicit sort. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"];
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order. */
+                sort?: components["schemas"]["DatasetSort"] | null;
                 /** @description Filter datasets linked to this canonical sample MFID. */
                 sample_mfid?: string | null;
                 /** @description Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id. */
@@ -8491,7 +8507,6 @@ export interface operations {
                  */
                 owner_orcid?: string | null;
                 timestamp?: string | null;
-                size?: number | null;
                 data_format?: string | null;
                 data_type?: string | null;
                 measurement?: string | null;
@@ -8513,6 +8528,10 @@ export interface operations {
                 instrument_mfid_is_null?: boolean | null;
                 /** @description Filter by whether a canonical primary project is assigned. */
                 project_mfid_is_null?: boolean | null;
+                /** @description Inclusive lower bound on size, the total bytes of the dataset's files. */
+                size_gte?: number | null;
+                /** @description Inclusive upper bound on size, the total bytes of the dataset's files. */
+                size_lte?: number | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -8654,6 +8673,10 @@ export interface operations {
                 instrument_mfid_is_null?: boolean | null;
                 /** @description Restrict contributing datasets by canonical primary project assignment. */
                 project_mfid_is_null?: boolean | null;
+                /** @description Inclusive lower bound on size, the total bytes of the dataset's files. */
+                size_gte?: number | null;
+                /** @description Inclusive upper bound on size, the total bytes of the dataset's files. */
+                size_lte?: number | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -11053,9 +11076,9 @@ export interface operations {
                 include_members?: boolean;
                 /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
                 include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order. */
                 sort?: components["schemas"]["InstrumentSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous page. */
@@ -13500,9 +13523,9 @@ export interface operations {
                 member_role?: components["schemas"]["AccessPermission"][] | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order. */
                 sort?: components["schemas"]["ProjectSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous page. */
@@ -14800,10 +14823,10 @@ export interface operations {
                 project_mfid?: string | null;
                 /** @description Project relationship to include. Requires project_id or project_mfid and defaults to assigned. */
                 project_scope?: ("assigned" | "shared" | "all") | null;
-                /** @description Explicit ordering. Omit to preserve the legacy unique_id descending order. */
-                sort?: components["schemas"]["ResourceSort"] | null;
                 /** @description Direction for an explicit sort. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"];
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order. */
+                sort?: components["schemas"]["SampleSort"] | null;
                 /**
                  * @deprecated
                  * @description Deprecated embedded dataset expansion. Use include_links instead.
@@ -16659,9 +16682,9 @@ export interface operations {
                 include_metadata?: boolean;
                 /** @description Exact total. Computed unless include_total=false. */
                 include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order. */
                 sort?: components["schemas"]["ProjectSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous page. */

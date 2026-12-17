@@ -1,17 +1,12 @@
 import { z } from "zod"
+
+import { projectSortFieldSchema } from "@/data/crucible/preferences"
 import { dateOnlySchema } from "@/data/crucible/collection-filters"
 import {
   ownershipAffiliationSchema,
   collectionCursorSchema,
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
-
-export const projectSortFieldSchema = z.enum([
-  "name",
-  "created",
-  "updated",
-  "activity",
-])
 
 export const projectRoleFilterSchema = z.enum([
   "admin",

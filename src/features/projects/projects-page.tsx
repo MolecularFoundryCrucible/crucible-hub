@@ -70,10 +70,8 @@ import {
   DateRangeFilter,
   dateRangeLabel,
 } from "@/components/crucible/date-range-filter"
-import type {
-  projectSearchSchema,
-  projectSortFieldSchema,
-} from "@/features/projects/projects-search"
+import type { projectSortFieldSchema } from "@/data/crucible/preferences"
+import type { projectSearchSchema } from "@/features/projects/projects-search"
 import { projectRoleFilterSchema } from "@/features/projects/projects-search"
 
 const route = getRouteApi("/_app/projects/")
@@ -82,6 +80,8 @@ export type ProjectSortField = z.infer<typeof projectSortFieldSchema>
 
 const sortFields = [
   { field: "name", label: "Project", preferredDirection: "asc" },
+  { field: "lead", label: "Lead" },
+  { field: "role", kind: "rank", label: "Role" },
   { field: "created", kind: "date", label: "Created" },
   { field: "activity", kind: "date", label: "Last activity" },
 ] as const satisfies readonly TableSortField<ProjectSortField>[]

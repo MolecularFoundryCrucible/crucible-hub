@@ -156,7 +156,7 @@ The Data and Samples collections, project data, instrument Datasets, and the Pro
 | `action`  | Trailing row actions               | End                     |
 | `select`  | Row selection checkboxes           | Center                  |
 
-- Sortable headers are named by their column and expose the order through `aria-sort`; `TableSortControl` replaces them when rows stack.
+- Sortable headers are named by their column and expose the order through `aria-sort`; `TableSortControl` replaces them when rows stack. A first click sorts dates, sizes, and roles largest or newest first and text A to Z (`defaultSortDirection`); every column the API can order is sortable.
 - A resource or person name is the row's only navigation target. Stored file names open in a new tab and say so.
 - Compact layouts reflow rows into labelled stacked records or bounded table scroll, never page-wide horizontal scroll.
 - Selecting rows in a review table replaces the column headings with bulk actions.

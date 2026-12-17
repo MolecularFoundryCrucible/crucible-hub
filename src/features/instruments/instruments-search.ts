@@ -1,17 +1,12 @@
 import { z } from "zod"
+
+import { instrumentSortFieldSchema } from "@/data/crucible/preferences"
 import {
   collectionCursorSchema,
   instrumentAffiliationSchema,
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
 import { instrumentStatuses } from "@/data/crucible/instrument-status"
-
-export const instrumentSortFieldSchema = z.enum([
-  "name",
-  "created",
-  "updated",
-  "activity",
-])
 
 export const instrumentStatusFilterSchema = z.enum([
   ...instrumentStatuses,
