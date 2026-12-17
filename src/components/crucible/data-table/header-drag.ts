@@ -1,5 +1,8 @@
 import type { PointerEvent as ReactPointerEvent } from "react"
 
+import { motionDuration } from "@/lib/motion"
+import { layoutCommitTimeoutMs } from "@/lib/timing"
+
 type DropSide = "before" | "after"
 
 export type DragProps = {
@@ -21,27 +24,94 @@ export function beginHeaderDrag(
     th.parentElement?.querySelector<HTMLElement>(
       `th[data-column="${columnId}"]`
     )
+  const table = th.closest("table")
+  const cells = (columnId: string) =>
+    Array.from(
+      table?.querySelectorAll<HTMLElement>(
+        `:is(th, td)[data-column="${columnId}"]`
+      ) ?? []
+    )
+  const shifted = new Set<string>()
   const row = th.parentElement?.getBoundingClientRect()
   let active = false
   let cancelled = false
   let done = false
   let target: { id: string; side: DropSide } | undefined
 
+  function translate(columnId: string, px: number) {
+    for (const cell of cells(columnId)) {
+      if (px === 0) cell.style.removeProperty("transform")
+      else cell.style.transform = `translateX(${px}px)`
+    }
+  }
+
+  function slot(next: typeof target) {
+    const visible = drag.ids.filter((other) => bounds.has(other))
+    const from = visible.indexOf(id)
+    const own = bounds.get(id)
+    const width = own ? own.right - own.left : 0
+    const shifts = new Map<string, number>()
+    let offset = 0
+    if (next) {
+      const insertion =
+        visible.indexOf(next.id) + (next.side === "after" ? 1 : 0)
+      for (const [index, other] of visible.entries()) {
+        const box = bounds.get(other)
+        if (!box || other === id) continue
+        if (index > from && index < insertion) {
+          shifts.set(other, -width)
+          offset += box.right - box.left
+        } else if (index >= insertion && index < from) {
+          shifts.set(other, width)
+          offset -= box.right - box.left
+        }
+      }
+    }
+    return { offset, shifts }
+  }
+
   function mark(next: typeof target) {
     if (next?.id === target?.id && next?.side === target?.side) return
     if (target) header(target.id)?.removeAttribute("data-drop")
     target = next
     if (next) header(next.id)?.setAttribute("data-drop", next.side)
+    const { shifts } = slot(next)
+    for (const other of shifted) if (!shifts.has(other)) translate(other, 0)
+    shifted.clear()
+    for (const [other, px] of shifts) {
+      translate(other, px)
+      shifted.add(other)
+    }
   }
 
   function clearVisuals() {
     mark(undefined)
-    th.removeAttribute("data-column-dragging")
-    th.style.removeProperty("transform")
+    for (const cell of cells(id)) cell.removeAttribute("data-column-dragging")
+    translate(id, 0)
+    table?.removeAttribute("data-reordering")
   }
 
-  function locate(x: number): typeof target {
-    if (row && (x < row.left || x > row.right)) return undefined
+  function settle(result: NonNullable<typeof target>) {
+    const settled = () => {
+      observer.disconnect()
+      clearTimeout(timer)
+      table?.removeAttribute("data-reordering")
+      table?.removeAttribute("data-reorder-settling")
+      clearVisuals()
+    }
+    const observer = new MutationObserver(settled)
+    const timer = setTimeout(settled, layoutCommitTimeoutMs)
+    table?.setAttribute("data-reorder-settling", "")
+    translate(id, slot(result).offset)
+    setTimeout(() => {
+      if (th.parentElement)
+        observer.observe(th.parentElement, { childList: true })
+      drag.onMove(id, result.id, result.side)
+    }, motionDuration("--motion-fast"))
+  }
+
+  function locate(pointer: number, x: number): typeof target {
+    if (row && (pointer < row.left || pointer > row.right)) return undefined
     const others = drag.ids.filter((other) => other !== id && bounds.has(other))
     const middle = (other: string) => {
       const box = bounds.get(other)
@@ -72,7 +142,9 @@ export function beginHeaderDrag(
         if (box && box.width > 0)
           bounds.set(columnId, { left: box.left, right: box.right })
       }
-      th.setAttribute("data-column-dragging", "")
+      for (const cell of cells(id))
+        cell.setAttribute("data-column-dragging", "")
+      table?.setAttribute("data-reordering", "")
       th.setPointerCapture(pointerId)
       th.addEventListener("lostpointercapture", lost)
     }
@@ -84,8 +156,11 @@ export function beginHeaderDrag(
           Math.max(...boxes.map((box) => box.right)) - own.right
         )
       : delta
-    th.style.transform = `translateX(${shift}px)`
-    mark(locate(moved.clientX))
+    translate(id, shift)
+    const edge = own
+      ? (shift < 0 ? own.left : own.right) + shift
+      : moved.clientX
+    mark(locate(moved.clientX, edge))
   }
 
   function swallowClick(click: MouseEvent) {
@@ -102,11 +177,11 @@ export function beginHeaderDrag(
     window.removeEventListener("keydown", key, true)
     th.removeEventListener("lostpointercapture", lost)
     const result = commit && !cancelled ? target : undefined
-    clearVisuals()
+    if (!result) clearVisuals()
     if (!active) return
     window.addEventListener("click", swallowClick, true)
     setTimeout(() => window.removeEventListener("click", swallowClick, true), 0)
-    if (result) drag.onMove(id, result.id, result.side)
+    if (result) settle(result)
   }
 
   function up(released: PointerEvent) {

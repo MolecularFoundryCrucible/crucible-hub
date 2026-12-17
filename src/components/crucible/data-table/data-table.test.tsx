@@ -156,14 +156,19 @@ describe("DataTable header drag", () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 
-  it("reorders when released past another header's midpoint", () => {
+  it("moves columns aside while dragging and reorders on release", async () => {
     const { header, layout, onLayoutChange } = setup()
+    const cell = (id: string) =>
+      document.querySelector(`td[data-column="${id}"]`) as HTMLElement
     drag(header("owner"), 450, 340)
     expect(header("owner").hasAttribute("data-column-dragging")).toBe(true)
     expect(header("owner").style.transform).toBe("translateX(-110px)")
+    expect(cell("owner").style.transform).toBe("translateX(-110px)")
     expect(header("created").getAttribute("data-drop")).toBe("before")
+    expect(header("created").style.transform).toBe("translateX(100px)")
+    expect(cell("created").style.transform).toBe("translateX(100px)")
     fireEvent.pointerUp(header("owner"), { pointerId: 1 })
-    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(onLayoutChange).toHaveBeenCalledTimes(1))
     const next = onLayoutChange.mock.calls[0]?.[0](layout)
     expect(next.map((column: { id: string }) => column.id)).toEqual([
       "name",
@@ -173,41 +178,6 @@ describe("DataTable header drag", () => {
       "updated",
       "open",
     ])
-    expect(header("owner").hasAttribute("data-column-dragging")).toBe(false)
-    expect(header("created").hasAttribute("data-drop")).toBe(false)
-  })
-
-  it("moves a dropped header through a view transition", () => {
-    const startViewTransition = vi.fn((callback: () => void) => {
-      callback()
-      return {
-        finished: Promise.resolve(),
-        ready: Promise.resolve(),
-        skipTransition: vi.fn(),
-      }
-    })
-    vi.stubGlobal("matchMedia", () => ({ matches: false }))
-    Object.defineProperty(document, "startViewTransition", {
-      configurable: true,
-      value: startViewTransition,
-    })
-    try {
-      const { header, onLayoutChange } = setup()
-      drag(header("owner"), 450, 340)
-      fireEvent.pointerUp(header("owner"), { pointerId: 1 })
-      expect(startViewTransition).toHaveBeenCalledTimes(1)
-      expect(onLayoutChange).toHaveBeenCalledTimes(1)
-    } finally {
-      Reflect.deleteProperty(document, "startViewTransition")
-      vi.unstubAllGlobals()
-      vi.stubGlobal(
-        "ResizeObserver",
-        class {
-          observe() {}
-          disconnect() {}
-        }
-      )
-    }
   })
 
   it("ignores columns the fit rules hide when bounding and targeting a drag", () => {

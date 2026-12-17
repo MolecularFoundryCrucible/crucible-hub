@@ -21,7 +21,7 @@ export const toastDurationMs = 5_000
 export const shortcutSequenceTimeoutMs = 1_000
 /** How long the graph's touch gesture hint stays. */
 export const touchHintMs = 1_800
-/** Longest a column change may wait for its layout to commit before the view transition runs anyway. */
+/** Longest a column change may wait for its layout to commit before its view transition runs, or a dropped column settles, anyway. */
 export const layoutCommitTimeoutMs = 500
 /** Minimum time between upload progress updates. */
 export const uploadProgressIntervalMs = 250

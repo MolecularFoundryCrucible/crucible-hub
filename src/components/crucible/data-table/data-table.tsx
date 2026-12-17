@@ -277,7 +277,7 @@ export function DataTable<TData extends RowData>({
                   ? {
                       ids: reorderable,
                       onMove: (id, targetId, side) =>
-                        animateLayoutChange((current) =>
+                        onLayoutChange((current) =>
                           moveColumn(current, id, targetId, side)
                         ),
                     }
