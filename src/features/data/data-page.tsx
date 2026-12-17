@@ -176,7 +176,11 @@ export function DataRoutePending() {
           filters={<DataFilters errors={[]} values={search} />}
           primary={<DataTypeFilters kind={kind} />}
         />
-        <CollectionTablePending label="data" presentation="resources" />
+        <CollectionTablePending
+          label="data"
+          presentation="resources"
+          resourceKind={kind === "samples" ? "sample" : "dataset"}
+        />
       </CollectionSection>
     </PageLayout>
   )
@@ -389,10 +393,6 @@ function DataResults({
   const hasReadableData = Boolean(
     (showSamples && samplePage) || (showDatasets && datasetPage)
   )
-  const hasRows = Boolean(
-    (showSamples && samplePage?.items.length) ||
-    (showDatasets && datasetPage?.items.length)
-  )
   const hasActiveFilters = Boolean(
     filters.createdFrom ||
     filters.createdTo ||
@@ -469,6 +469,30 @@ function DataResults({
     })
   }
 
+  const emptyState = (
+    <Empty className="min-h-state">
+      <EmptyHeader>
+        <EmptyTitle>
+          {hasActiveFilters
+            ? `No ${kind} match these filters`
+            : `No ${kind} are available`}
+        </EmptyTitle>
+        {hasActiveFilters ? (
+          <EmptyDescription>
+            Try changing the filters or data type.
+          </EmptyDescription>
+        ) : null}
+      </EmptyHeader>
+      {publicState.enabled && !publicState.included ? (
+        <EmptyContent>
+          <Button onClick={includePublicData} variant="outline">
+            Include public data
+          </Button>
+        </EmptyContent>
+      ) : null}
+    </Empty>
+  )
+
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <CollectionUpdateStatus
@@ -496,7 +520,11 @@ function DataResults({
         toolbarPrimary={<DataTypeFilters kind={kind} />}
       >
         {!hasReadableData && (samplePending || datasetPending) ? (
-          <CollectionTablePending label="data" presentation="resources" />
+          <CollectionTablePending
+            label="data"
+            presentation="resources"
+            resourceKind={kind === "samples" ? "sample" : "dataset"}
+          />
         ) : !hasReadableData ? (
           <CollectionLoadError label="Data" retry={retrySelected} />
         ) : (
@@ -520,61 +548,36 @@ function DataResults({
               />
             ) : null}
 
-            {hasRows ? (
-              <PendingRegion pending={updating} render={<Card />}>
-                <CardContent className="px-0">
-                  {showSamples && samplePage ? (
-                    <ResourceCollectionTable
-                      direction={displayedCollectionFilters.direction ?? "desc"}
-                      items={samplePage.items}
-                      kind="sample"
-                      onSort={changeSort}
-                      showSubtypeColumn
-                      sort={displayedCollectionFilters.sort}
-                      subtypeLabel="Type"
-                      subtypeVisibility="compact"
-                    />
-                  ) : null}
-                  {showDatasets && datasetPage ? (
-                    <ResourceCollectionTable
-                      direction={displayedCollectionFilters.direction ?? "desc"}
-                      items={datasetPage.items}
-                      kind="dataset"
-                      onSort={changeSort}
-                      showSubtypeColumn
-                      sort={displayedCollectionFilters.sort}
-                      subtypeLabel="Type"
-                      subtypeVisibility="compact"
-                    />
-                  ) : null}
-                </CardContent>
-              </PendingRegion>
-            ) : (
-              <PendingRegion
-                pending={updating}
-                render={<Empty className="min-h-state border" />}
-              >
-                <EmptyHeader>
-                  <EmptyTitle>
-                    {hasActiveFilters
-                      ? `No ${kind} match these filters`
-                      : `No ${kind} are available`}
-                  </EmptyTitle>
-                  {hasActiveFilters ? (
-                    <EmptyDescription>
-                      Try changing the filters or data type.
-                    </EmptyDescription>
-                  ) : null}
-                </EmptyHeader>
-                {publicState.enabled && !publicState.included ? (
-                  <EmptyContent>
-                    <Button onClick={includePublicData} variant="outline">
-                      Include public data
-                    </Button>
-                  </EmptyContent>
+            <PendingRegion pending={updating} render={<Card />}>
+              <CardContent className="px-0">
+                {showSamples && samplePage ? (
+                  <ResourceCollectionTable
+                    direction={displayedCollectionFilters.direction ?? "desc"}
+                    empty={emptyState}
+                    items={samplePage.items}
+                    kind="sample"
+                    onSort={changeSort}
+                    showSubtypeColumn
+                    sort={displayedCollectionFilters.sort}
+                    subtypeLabel="Type"
+                    subtypeVisibility="compact"
+                  />
                 ) : null}
-              </PendingRegion>
-            )}
+                {showDatasets && datasetPage ? (
+                  <ResourceCollectionTable
+                    direction={displayedCollectionFilters.direction ?? "desc"}
+                    empty={emptyState}
+                    items={datasetPage.items}
+                    kind="dataset"
+                    onSort={changeSort}
+                    showSubtypeColumn
+                    sort={displayedCollectionFilters.sort}
+                    subtypeLabel="Type"
+                    subtypeVisibility="compact"
+                  />
+                ) : null}
+              </CardContent>
+            </PendingRegion>
           </>
         )}
         {showSamples && samplePage ? (

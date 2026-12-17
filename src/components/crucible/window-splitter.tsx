@@ -44,9 +44,13 @@ export function WindowSplitter({
   controls,
   label,
   maxPx,
+  minRem,
   minToken,
   name,
+  onBlur,
+  onDragStart,
   onHide,
+  onKeyUp,
   onResize,
   onShow,
   onSnap,
@@ -60,14 +64,20 @@ export function WindowSplitter({
   label: string
   /** The largest width in pixels, given the element holding the variable. */
   maxPx: (target: HTMLElement) => number
+  /** The smallest width in rem, overriding `minToken`. */
+  minRem?: number
   /** The CSS custom property holding the smallest width. */
   minToken: string
   name: string
+  onBlur?: (() => void) | undefined
+  /** Called once per drag, before the first width is written. */
+  onDragStart?: (() => void) | undefined
   /**
    * Hides the pane. After a drag, `drag.end` clears the drag state and
    * `drag.restore` puts back the width the drag started from.
    */
   onHide?: ((drag?: HideDrag) => void) | undefined
+  onKeyUp?: (() => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
   /**
@@ -115,7 +125,10 @@ export function WindowSplitter({
       startX: 0,
       edge: side === "start" ? box.left : box.right,
       maxPx: maxPx(holder),
-      minPx: parseFloat(root.getPropertyValue(minToken)) * rem,
+      minPx:
+        minRem === undefined
+          ? parseFloat(root.getPropertyValue(minToken)) * rem
+          : minRem * rem,
       pane: element,
       rem,
       sizePx: box.width,
@@ -166,10 +179,12 @@ export function WindowSplitter({
       aria-valuenow={position?.now ?? 0}
       className={cn("window-splitter", className)}
       data-dragging={dragging || undefined}
+      onBlur={onBlur}
       onDoubleClick={() => {
         onShow?.()
         onResize(undefined)
       }}
+      onKeyUp={onKeyUp}
       onKeyDown={(event) => {
         const current = measure()
         if (!current) return
@@ -241,7 +256,9 @@ export function WindowSplitter({
         if (!current) return
         if (!current.moved && Math.abs(event.clientX - current.startX) < 3)
           return
+        const first = !current.moved
         current.moved = true
+        if (first) onDragStart?.()
         if (!onSnap) onShow?.()
         const size =
           side === "start"

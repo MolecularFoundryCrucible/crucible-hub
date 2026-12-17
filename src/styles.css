@@ -457,6 +457,113 @@ html {
   background-color: var(--color-ring);
 }
 
+.data-table .window-splitter {
+  position: absolute;
+  inset-block: 0;
+  z-index: var(--layer-raised);
+}
+
+.data-table thead th {
+  user-select: none;
+}
+
+.data-table[data-reordering] :is(th, td) {
+  transition: transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.data-table :is(th, td)[data-column-dragging] {
+  position: relative;
+  z-index: calc(var(--layer-raised) + 1);
+  background-color: color-mix(in oklab, var(--muted) 70%, var(--card));
+  box-shadow:
+    inset 1px 0 var(--border),
+    inset -1px 0 var(--border);
+}
+
+.data-table[data-reordering]:not([data-reorder-settling])
+  :is(th, td)[data-column-dragging] {
+  transition: none;
+}
+
+.data-table th[data-column-dragging] {
+  cursor: grabbing;
+}
+
+.data-table-menu-handle {
+  color: var(--muted-foreground);
+  cursor: grab;
+  touch-action: none;
+}
+
+.data-table-menu-list[data-list-reordering] > .data-table-menu-item {
+  transition: transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.data-table-menu-list[data-list-reordering]:not([data-list-settling])
+  > [data-list-dragging] {
+  transition: none;
+}
+
+.data-table-menu-item[data-list-dragging] {
+  position: relative;
+  z-index: var(--layer-raised);
+  background-color: color-mix(in oklab, var(--muted) 70%, var(--popover));
+  box-shadow: var(--shadow-sm);
+}
+
+.data-table-menu-list[data-list-reordering] .data-table-menu-handle {
+  cursor: grabbing;
+}
+
+::view-transition-group(.data-table-column) {
+  animation-duration: var(--motion-standard);
+  animation-timing-function: var(--motion-ease-standard);
+}
+
+/* The open column menu is captured in its own group so it paints above the
+   table groups and keeps still while they animate. */
+:root:has([data-view-transition] > [data-table-scope]) .data-table-menu {
+  view-transition-name: data-table-menu;
+}
+
+::view-transition-group(data-table-menu) {
+  animation: none;
+}
+
+::view-transition-old(data-table-menu) {
+  display: none;
+}
+
+::view-transition-new(data-table-menu) {
+  animation: none;
+}
+
+::view-transition-group-children(.data-table-column) {
+  overflow: clip;
+}
+
+.data-table-empty {
+  position: sticky;
+  inset-inline-start: 0;
+  width: 100cqi;
+}
+
+.data-table .data-table-splitter {
+  inset-inline-end: 0;
+  transform: translateX(50%);
+}
+
+.data-table
+  .data-table-splitter:not(:hover, :focus-visible, [data-dragging])::before {
+  background-color: var(--color-border);
+}
+
+@media (hover: none) {
+  .data-table .window-splitter {
+    display: none;
+  }
+}
+
 .window-splitter.sidebar-splitter {
   position: absolute;
   inset-block: 0;
@@ -632,6 +739,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --spacing-breadcrumb-ancestor: 18rem;
   --spacing-identity-preview: 18rem;
   --spacing-column-action: 3rem;
+  --spacing-column-min: 4rem;
   --spacing-qr-compact: 4.25rem;
   --spacing-column-action-label: 5rem;
   --spacing-column-compact: 6rem;
@@ -1475,8 +1583,61 @@ body {
   min-width: 26rem;
 }
 
-.resource-collection-table {
-  min-width: 26rem;
+.data-table {
+  min-width: var(--container-table);
+}
+
+.data-table > colgroup > col {
+  --data-table-column-width: auto;
+  width: var(--data-table-column-width);
+}
+
+@container (width >= --theme(--container-table)) {
+  .data-table[data-customized] [data-primary] {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--layer-sticky);
+    background-color: var(--card);
+  }
+
+  .data-table[data-customized] [data-action] {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: var(--layer-sticky);
+    background-color: var(--card);
+  }
+
+  .data-table[data-customized]
+    tbody
+    tr:is(:hover, :has([aria-expanded="true"]))
+    > :is([data-primary], [data-action]) {
+    background-color: color-mix(in oklab, var(--muted) 50%, var(--card));
+  }
+
+  .data-table[data-customized]
+    tbody
+    tr:is([data-state="selected"], :has([aria-current="true"]))
+    > :is([data-primary], [data-action]) {
+    background-color: var(--muted);
+  }
+
+  @container scroll-state(scrollable: inline-start) {
+    .data-table[data-customized] [data-primary] {
+      box-shadow: inset -1px 0 0 var(--color-border);
+    }
+  }
+
+  @container scroll-state(scrollable: inline-end) {
+    .data-table[data-customized] [data-action] {
+      box-shadow: inset 1px 0 0 var(--color-border);
+    }
+  }
+}
+
+@supports (container-type: scroll-state) {
+  [data-slot="table-container"]:has(> .data-table[data-customized]) {
+    container-type: inline-size scroll-state;
+  }
 }
 
 .identity-directory-table {
@@ -1485,74 +1646,6 @@ body {
 
 .deletion-request-table {
   min-width: 38rem;
-}
-
-@container (--theme(--container-table) <= width < 72rem) {
-  .resource-collection-table.has-project .resource-collection-type,
-  .resource-collection-table.has-project .resource-collection-type-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 56rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-type,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-type-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 62rem) {
-  .resource-collection-table.has-project .resource-collection-created,
-  .resource-collection-table.has-project .resource-collection-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 46rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-created,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 48rem) {
-  .resource-collection-table.has-project .resource-collection-owner,
-  .resource-collection-table.has-project .resource-collection-owner-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 36rem) {
-  .resource-collection-table:not(.has-project) .resource-collection-owner,
-  .resource-collection-table:not(.has-project)
-    .resource-collection-owner-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 36rem) {
-  .resource-collection-table .resource-collection-project,
-  .resource-collection-table .resource-collection-project-column {
-    display: none;
-  }
-}
-
-@container (width >= 72rem) {
-  .resource-collection-table.has-type.has-project
-    .resource-collection-subtype-compact
-    [data-resource-context] {
-    display: none;
-  }
-}
-
-@container (width >= 56rem) {
-  .resource-collection-table.has-type:not(.has-project)
-    .resource-collection-subtype-compact
-    [data-resource-context] {
-    display: none;
-  }
 }
 
 @container (--theme(--container-table) <= width < 54rem) {
@@ -1653,31 +1746,32 @@ body {
 }
 
 @container (width < --theme(--container-table)) {
-  :is(.resource-collection-table, .resource-directory-table),
-  :is(.resource-collection-table, .resource-directory-table) > tbody {
+  :is(.data-table, .resource-directory-table),
+  :is(.data-table, .resource-directory-table) > tbody {
     display: block;
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) > thead,
-  :is(.resource-collection-table, .resource-directory-table) > colgroup {
+  .data-table .window-splitter,
+  :is(.data-table, .resource-directory-table) > thead,
+  :is(.data-table, .resource-directory-table) > colgroup {
     display: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) tr {
+  :is(.data-table, .resource-directory-table) tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
     padding: calc(var(--spacing) * 3);
   }
 
-  :is(.resource-collection-table, .resource-directory-table) td {
+  :is(.data-table, .resource-directory-table) td {
     display: block;
     padding: 0;
     white-space: normal;
   }
 
-  :is(.resource-collection-table, .resource-directory-table) td[data-label] {
+  :is(.data-table, .resource-directory-table) td[data-label] {
     align-items: center;
     column-gap: calc(var(--spacing) * 1);
     display: flex;
@@ -1685,20 +1779,17 @@ body {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
-    td[data-label]
-    > * {
+  :is(.data-table, .resource-directory-table) td[data-label] > * {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
-    td[data-label]::before {
+  :is(.data-table, .resource-directory-table) td[data-label]::before {
     color: var(--muted-foreground);
     content: attr(data-label) ": ";
     flex: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-name,
       .resource-directory-name,
@@ -1710,7 +1801,7 @@ body {
     min-width: 0;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-name,
       .resource-directory-name,
@@ -1720,7 +1811,7 @@ body {
     content: none;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-action,
       .resource-directory-action,
@@ -1733,7 +1824,7 @@ body {
     grid-row: 1;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     td:is(
       .resource-collection-action,
       .resource-directory-action,
@@ -1743,13 +1834,11 @@ body {
     content: none;
   }
 
-  .table-card-only:has(
-    ~ :is(.resource-collection-table, .resource-directory-table)
-  ) {
+  .table-card-only:has(~ :is(.data-table, .resource-directory-table)) {
     display: flex;
   }
 
-  :is(.resource-collection-table, .resource-directory-table)
+  :is(.data-table, .resource-directory-table)
     :is(.resource-collection-name, .resource-directory-name)
     :is([data-directory-name], [data-directory-name] > *) {
     overflow: visible;
@@ -1757,7 +1846,7 @@ body {
     white-space: normal;
   }
 
-  .resource-collection-table td.resource-collection-type {
+  .data-table td.resource-collection-type {
     display: none;
   }
 }

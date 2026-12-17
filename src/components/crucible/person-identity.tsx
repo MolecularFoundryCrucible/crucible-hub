@@ -93,20 +93,22 @@ export function PersonIdentity({
 
   if (presentation === "tooltip") {
     return (
-      <span className={cn("flex min-w-0 items-start gap-3", className)}>
-        {avatar}
-        <span className="grid min-w-0 text-left">
-          <span className="truncate text-label">{name}</span>
-          <PersonSecondaryLine
-            isServiceAccount={isServiceAccount}
-            username={username}
-          />
-          <MfidValue
-            className="mt-1"
-            presentation="supporting"
-            value={person.unique_id}
-          />
+      <span className={cn("grid min-w-0", className)}>
+        <span className="flex min-w-0 items-start gap-3">
+          {avatar}
+          <span className="grid min-w-0 text-left">
+            <span className="truncate text-label">{name}</span>
+            <PersonSecondaryLine
+              isServiceAccount={isServiceAccount}
+              username={username}
+            />
+          </span>
         </span>
+        <MfidValue
+          className="mt-2"
+          presentation="supporting"
+          value={person.unique_id}
+        />
       </span>
     )
   }

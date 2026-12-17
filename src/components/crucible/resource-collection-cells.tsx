@@ -160,18 +160,45 @@ export function ResourceProjectCell({
   projectId: string | null | undefined
   relation?: "assigned" | "shared" | null
 }) {
+  return project ? (
+    <ProjectReferenceLink project={project} />
+  ) : (
+    <TruncatedText className="block truncate" label={projectId}>
+      {relation === "shared"
+        ? "Project unavailable"
+        : (projectId ?? "Not assigned")}
+    </TruncatedText>
+  )
+}
+
+export function ResourceInstrumentCell({
+  instrument,
+}: {
+  instrument?: {
+    instrument_id?: string | null
+    instrument_name: string
+    unique_id: string
+  } | null
+}) {
+  if (!instrument) return "-"
+  const name = resourceDisplayName("instrument", instrument.instrument_name, {
+    identifier: instrument.instrument_id,
+    mfid: instrument.unique_id,
+  })
   return (
-    <TableCell className="resource-collection-project" data-label="Project">
-      {project ? (
-        <ProjectReferenceLink project={project} />
-      ) : (
-        <TruncatedText className="block truncate" label={projectId}>
-          {relation === "shared"
-            ? "Project unavailable"
-            : (projectId ?? "Not assigned")}
-        </TruncatedText>
-      )}
-    </TableCell>
+    <ResourceIdentityLink
+      className="block min-w-0"
+      context={
+        instrument.instrument_id && instrument.instrument_id !== name
+          ? instrument.instrument_id
+          : null
+      }
+      kind="instrument"
+      mfid={instrument.unique_id}
+      name={name}
+    >
+      <TruncatedText className="block truncate">{name}</TruncatedText>
+    </ResourceIdentityLink>
   )
 }
 
@@ -182,19 +209,15 @@ export function ResourceOwnerCell({
   owner?: PersonIdentityProfile | null
   username?: string | null
 }) {
-  return (
-    <TableCell className="resource-collection-owner" data-label="Owner">
-      {owner ? (
-        <PersonLink
-          nameStyle="abbreviated"
-          person={owner}
-          presentation="collection"
-        />
-      ) : (
-        <TruncatedText className="block truncate" label={username}>
-          {username ?? "Unknown owner"}
-        </TruncatedText>
-      )}
-    </TableCell>
+  return owner ? (
+    <PersonLink
+      nameStyle="abbreviated"
+      person={owner}
+      presentation="collection"
+    />
+  ) : (
+    <TruncatedText className="block truncate" label={username}>
+      {username ?? "Unknown owner"}
+    </TruncatedText>
   )
 }

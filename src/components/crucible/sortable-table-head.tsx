@@ -5,6 +5,7 @@ import { SortableHeaderButton, sortAria } from "./sortable-header-button"
 
 export function SortableTableHead<TField extends string>({
   active,
+  children,
   className,
   direction,
   field,
@@ -12,8 +13,10 @@ export function SortableTableHead<TField extends string>({
   label,
   onChange,
   preferredDirection,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"th">, "onChange"> & {
   active: boolean
+  children?: React.ReactNode
   className?: string
   kind?: TableColumnKind
   direction: SortDirection
@@ -27,6 +30,7 @@ export function SortableTableHead<TField extends string>({
       aria-sort={active ? sortAria(direction) : "none"}
       className={className}
       kind={kind}
+      {...props}
     >
       <SortableHeaderButton
         active={active}
@@ -38,6 +42,7 @@ export function SortableTableHead<TField extends string>({
           preferredDirection ?? (field === "name" ? "asc" : "desc")
         }
       />
+      {children}
     </TableHead>
   )
 }

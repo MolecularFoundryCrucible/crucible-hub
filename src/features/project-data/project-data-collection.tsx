@@ -268,6 +268,7 @@ export function ProjectDataCollectionPending({
         <CollectionTablePending
           label={kind}
           presentation="resources-scoped"
+          resourceKind={kind === "samples" ? "sample" : "dataset"}
           subtypeLabel={kind === "samples" ? "Sample type" : "Measurement"}
         />
       </ProjectBrowseFrame>
@@ -483,6 +484,7 @@ function ProjectSamples({
       <CollectionTablePending
         label="samples"
         presentation="resources-scoped"
+        resourceKind="sample"
         subtypeLabel="Sample type"
       />
     )
@@ -661,57 +663,53 @@ function ProjectDataResult({
       updating: boolean
     }) {
   const label = kind === "samples" ? "Samples" : "Datasets"
+  const empty = (
+    <Empty className="min-h-state">
+      <EmptyHeader>
+        <EmptyTitle>No {label.toLowerCase()} match these filters</EmptyTitle>
+        <EmptyDescription>
+          Try changing the filters or data type.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+  )
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <CollectionUpdateStatus label={label.toLowerCase()} updating={updating} />
       {error ? (
         <CollectionUpdateError label={label} preserved retry={retry} />
       ) : null}
-      {items.length ? (
-        <PendingRegion pending={updating} render={<Card />}>
-          <CardContent className="px-0">
-            {kind === "samples" ? (
-              <ResourceCollectionTable
-                direction={direction}
-                fromProject={projectMfid}
-                items={items}
-                kind="sample"
-                onSort={onSort}
-                showProjectColumn={false}
-                showSubtypeColumn
-                sort={sort}
-                subtypeVisibility="compact"
-              />
-            ) : (
-              <ResourceCollectionTable
-                direction={direction}
-                fromProject={projectMfid}
-                items={items}
-                kind="dataset"
-                onSort={onSort}
-                showProjectColumn={false}
-                showSubtypeColumn
-                sort={sort}
-                subtypeVisibility="compact"
-              />
-            )}
-          </CardContent>
-        </PendingRegion>
-      ) : (
-        <PendingRegion
-          pending={updating}
-          render={<Empty className="min-h-state border" />}
-        >
-          <EmptyHeader>
-            <EmptyTitle>
-              No {label.toLowerCase()} match these filters
-            </EmptyTitle>
-            <EmptyDescription>
-              Try changing the filters or data type.
-            </EmptyDescription>
-          </EmptyHeader>
-        </PendingRegion>
-      )}
+      <PendingRegion pending={updating} render={<Card />}>
+        <CardContent className="px-0">
+          {kind === "samples" ? (
+            <ResourceCollectionTable
+              direction={direction}
+              empty={empty}
+              fromProject={projectMfid}
+              items={items}
+              kind="sample"
+              onSort={onSort}
+              showProjectColumn={false}
+              showSubtypeColumn
+              sort={sort}
+              subtypeVisibility="compact"
+            />
+          ) : (
+            <ResourceCollectionTable
+              direction={direction}
+              empty={empty}
+              fromProject={projectMfid}
+              items={items}
+              kind="dataset"
+              onSort={onSort}
+              showProjectColumn={false}
+              showSubtypeColumn
+              sort={sort}
+              subtypeVisibility="compact"
+            />
+          )}
+        </CardContent>
+      </PendingRegion>
       <CollectionPagination
         disabled={isPaginationDisabled}
         hasNextPage={hasNextPage}
