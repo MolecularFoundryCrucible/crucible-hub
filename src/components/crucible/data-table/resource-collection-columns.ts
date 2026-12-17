@@ -9,6 +9,7 @@ export type ResourceCollectionColumnId =
   | "owner"
   | "created"
   | "updated"
+  | "size"
   | "instrument"
   | "format"
   | "session"
@@ -90,6 +91,13 @@ const sharedOptionalColumns = [
 
 const datasetLayout: readonly ResourceCollectionColumnLayout[] = [
   ...leadingColumns,
+  {
+    id: "size",
+    header: "Size",
+    kind: "numeric",
+    priority: 5,
+    defaultHidden: true,
+  },
   {
     id: "instrument",
     header: "Instrument",

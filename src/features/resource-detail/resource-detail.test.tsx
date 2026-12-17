@@ -100,6 +100,7 @@ describe("DatasetFiles", () => {
       public: false,
       scientific_metadata: null,
       session_name: null,
+      size: null,
       timestamp: null,
       unique_id: datasetMfid,
     } satisfies WorkspaceResourceDetail

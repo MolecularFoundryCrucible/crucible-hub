@@ -6,7 +6,6 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
-- The Data table no longer offers a Size column; the API no longer records dataset sizes, and file sizes stay on the Files card.
 - Documentation is indexed in `docs/README.md`, with deployment guides in `docs/deployment/` and development references and decision records in `docs/development/`.
 
 ## 1.10.3 - 2026-12-16

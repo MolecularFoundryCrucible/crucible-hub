@@ -117,6 +117,7 @@ function toWorkspaceDataset(
     public: dataset.public,
     instrument_id: dataset.instrument?.instrument_id ?? null,
     instrument: dataset.instrument ?? null,
+    size: dataset.size,
     data_format: dataset.data_format,
     session_name: dataset.session_name,
     timestamp: dataset.timestamp,

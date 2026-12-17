@@ -51,6 +51,7 @@ const dataset = {
   project_id: "p1",
   public: false,
   session_name: "cycle-04",
+  size: 284_917_312,
   timestamp: "2026-08-28T17:42:00Z",
   unique_id: "01J6Y8N4Q2R7M9K3T5V0W1X2Z1",
 } as unknown as WorkspaceDataset
@@ -97,19 +98,17 @@ function openMenu() {
 afterEach(cleanup)
 
 describe("ResourceCollectionTable optional columns", () => {
-  it("shows a saved optional Data format column", () => {
+  it("shows a saved optional Size column with formatted sizes", () => {
     renderTable(
       <ResourceCollectionTable {...common} items={[dataset]} kind="dataset" />,
       {
         hub: {
-          tables: { datasets: { columns: [{ id: "format", hidden: false }] } },
+          tables: { datasets: { columns: [{ id: "size", hidden: false }] } },
         },
       }
     )
-    expect(
-      screen.getByRole("columnheader", { name: /^Data format/ })
-    ).toBeTruthy()
-    expect(screen.getByText("HDF5")).toBeTruthy()
+    expect(screen.getByRole("columnheader", { name: /^Size/ })).toBeTruthy()
+    expect(screen.getByText("284.9 MB")).toBeTruthy()
   })
 
   it("hides the compact subtype whenever a customized table shows the Type column", () => {

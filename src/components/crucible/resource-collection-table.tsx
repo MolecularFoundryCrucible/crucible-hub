@@ -37,6 +37,7 @@ import type {
   WorkspaceSample,
 } from "@/data/crucible/workspace-source"
 import { useEnteringClassName } from "@/hooks/use-entering-keys"
+import { formatBytes } from "@/lib/format"
 import { resourceDisplayName } from "@/lib/resource-name"
 
 type CollectionResource = WorkspaceDataset | WorkspaceSample
@@ -229,6 +230,7 @@ function resourceCollectionColumns(
     updated: (row) => (
       <LocalDateTime fallback="-" value={row.modification_time} />
     ),
+    size: (row) => ("size" in row ? formatBytes(row.size) : null),
     instrument: (row) =>
       "instrument" in row ? (
         <ResourceInstrumentCell instrument={row.instrument} />
