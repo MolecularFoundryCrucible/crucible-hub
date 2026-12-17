@@ -152,7 +152,7 @@ describe("workspace instrument source", () => {
     })
   })
 
-  it("counts instrument facets under the directory filters", async () => {
+  it("counts instrument facets under the other directory filters", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")
     vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
@@ -178,6 +178,8 @@ describe("workspace instrument source", () => {
       field: "location",
       instrumentType: "X-ray microscope",
       limit: 100,
+      location: "Beamline 5.3.2",
+      manufacturerIsNull: true,
       sort: "count",
     })
 
@@ -191,8 +193,10 @@ describe("workspace instrument source", () => {
       direction: "desc",
       field: "location",
       instrument_type: "X-ray microscope",
+      manufacturer_is_null: "true",
       sort: "count",
     })
+    expect(url.searchParams.has("location")).toBe(false)
     expect(page.items).toEqual([
       { count: 2, label: "Beamline 5.3.2", value: "Beamline 5.3.2" },
     ])

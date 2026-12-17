@@ -73,7 +73,6 @@ export function DatasetFacetFilter({
   return <FacetFilter field={field} query={query} {...props} />
 }
 
-/** Instruments have no unset-value filter, so unset values are not offered. */
 export function InstrumentFacetFilter({
   enabled,
   field,
@@ -88,7 +87,14 @@ export function InstrumentFacetFilter({
     ...instrumentFacetQueryOptions(scope, field, filters, facetFilterOrdering),
     enabled,
   })
-  return <FacetFilter field={field} omitNull query={query} {...props} />
+  return (
+    <FacetFilter
+      field={field}
+      omitNull={field === "location" || field === "owner"}
+      query={query}
+      {...props}
+    />
+  )
 }
 
 type FacetFilterProps = {

@@ -71,7 +71,10 @@ import { useDefaultSort } from "@/features/preferences/data-group-by"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
 import { InstrumentFacetFilter } from "@/components/crucible/collection-facet-filter"
-import type { InstrumentFacetField } from "@/data/crucible/facets"
+import type {
+  FacetSelection,
+  InstrumentFacetField,
+} from "@/data/crucible/facets"
 import type { instrumentSortFieldSchema } from "@/data/crucible/preferences"
 import type {
   instrumentSearchSchema,
@@ -118,6 +121,8 @@ export function InstrumentsPage() {
       limit: instrumentPageLimit,
       location: search.location,
       manufacturer: search.manufacturer,
+      instrumentTypeIsNull: search.instrumentTypeIsNull,
+      manufacturerIsNull: search.manufacturerIsNull,
       ownerId: search.ownerId,
       sort,
       status: status === "all" ? undefined : status,
@@ -133,6 +138,8 @@ export function InstrumentsPage() {
   const hasSecondaryFilters = Boolean(
     search.ownerId ||
     search.instrumentType ||
+    search.instrumentTypeIsNull ||
+    search.manufacturerIsNull ||
     search.location ||
     search.manufacturer
   )
@@ -247,6 +254,31 @@ type InstrumentFilterValues = Omit<InstrumentSearch, "cursor">
 
 type InstrumentTextField = "instrumentType" | "location" | "manufacturer"
 
+const instrumentNullKeys: Partial<
+  Record<
+    InstrumentTextField | "ownerId",
+    "instrumentTypeIsNull" | "manufacturerIsNull"
+  >
+> = {
+  instrumentType: "instrumentTypeIsNull",
+  manufacturer: "manufacturerIsNull",
+}
+
+/** Text filters ready for the API, with an unset selection winning. */
+function detailFilters(values: InstrumentFilterValues) {
+  return {
+    instrumentType: values.instrumentTypeIsNull
+      ? undefined
+      : values.instrumentType?.trim() || undefined,
+    instrumentTypeIsNull: values.instrumentTypeIsNull,
+    location: values.location?.trim() || undefined,
+    manufacturer: values.manufacturerIsNull
+      ? undefined
+      : values.manufacturer?.trim() || undefined,
+    manufacturerIsNull: values.manufacturerIsNull,
+  }
+}
+
 function InstrumentDirectoryFilters({
   values,
 }: {
@@ -262,6 +294,8 @@ function InstrumentDirectoryFilters({
     instrumentType: values.instrumentType,
     location: values.location,
     manufacturer: values.manufacturer,
+    instrumentTypeIsNull: values.instrumentTypeIsNull,
+    manufacturerIsNull: values.manufacturerIsNull,
     ownerId: values.ownerId,
     sort: values.sort,
     status: values.status,
@@ -287,9 +321,7 @@ function InstrumentDirectoryFilters({
   const countKey = useDebouncedValue(
     JSON.stringify({
       ...baseFilters,
-      instrumentType: draft.instrumentType?.trim() || undefined,
-      location: draft.location?.trim() || undefined,
-      manufacturer: draft.manufacturer?.trim() || undefined,
+      ...detailFilters(draft),
     }),
     searchDebounceMs
   )
@@ -333,7 +365,11 @@ function InstrumentDirectoryFilters({
     ),
     collectionActiveFilter(
       "instrument-type",
-      values.instrumentType ? `Type: ${values.instrumentType}` : undefined
+      values.instrumentTypeIsNull
+        ? "Type: Unspecified"
+        : values.instrumentType
+          ? `Type: ${values.instrumentType}`
+          : undefined
     ),
     collectionActiveFilter(
       "location",
@@ -341,7 +377,11 @@ function InstrumentDirectoryFilters({
     ),
     collectionActiveFilter(
       "manufacturer",
-      values.manufacturer ? `Manufacturer: ${values.manufacturer}` : undefined
+      values.manufacturerIsNull
+        ? "Manufacturer: Unspecified"
+        : values.manufacturer
+          ? `Manufacturer: ${values.manufacturer}`
+          : undefined
     )
   )
   const defaults: InstrumentFilterValues = {
@@ -355,9 +395,7 @@ function InstrumentDirectoryFilters({
         affiliation: next.affiliation,
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
-        instrumentType: next.instrumentType?.trim() || undefined,
-        location: next.location?.trim() || undefined,
-        manufacturer: next.manufacturer?.trim() || undefined,
+        ...detailFilters(next),
         ownerId: next.ownerId?.trim() || undefined,
         sort: next.sort,
         status:
@@ -396,22 +434,25 @@ function InstrumentDirectoryFilters({
     } else if (id === "owner") {
       updateSearch({ ...values, ownerId: undefined })
     } else if (id === "instrument-type") {
-      updateSearch({ ...values, instrumentType: undefined })
+      updateSearch({
+        ...values,
+        instrumentType: undefined,
+        instrumentTypeIsNull: undefined,
+      })
     } else if (id === "location") {
       updateSearch({ ...values, location: undefined })
     } else if (id === "manufacturer") {
-      updateSearch({ ...values, manufacturer: undefined })
+      updateSearch({
+        ...values,
+        manufacturer: undefined,
+        manufacturerIsNull: undefined,
+      })
     }
   }
 
   const formId = "instrument-filters"
 
-  const facetFilters = {
-    ...baseFilters,
-    instrumentType: draft.instrumentType?.trim() || undefined,
-    location: draft.location?.trim() || undefined,
-    manufacturer: draft.manufacturer?.trim() || undefined,
-  }
+  const facetFilters = { ...baseFilters, ...detailFilters(draft) }
 
   function facetPicker(
     field: InstrumentFacetField,
@@ -421,6 +462,13 @@ function InstrumentDirectoryFilters({
     selectedLabel?: string
   ) {
     const value = draft[key]
+    const nullKey = instrumentNullKeys[key]
+    const selection: FacetSelection =
+      nullKey && draft[nullKey]
+        ? { kind: "null" }
+        : value
+          ? { kind: "value", value }
+          : { kind: "all" }
     return (
       <InstrumentFacetFilter
         enabled={open}
@@ -428,14 +476,17 @@ function InstrumentDirectoryFilters({
         filters={facetFilters}
         id={id}
         label={label}
-        onChange={(selection) =>
+        onChange={(next) =>
           setDraft((current) => ({
             ...current,
-            [key]: selection.kind === "value" ? selection.value : undefined,
+            [key]: next.kind === "value" ? next.value : undefined,
+            ...(nullKey
+              ? { [nullKey]: next.kind === "null" ? true : undefined }
+              : {}),
           }))
         }
         selectedLabel={selectedLabel}
-        selection={value ? { kind: "value", value } : { kind: "all" }}
+        selection={selection}
       />
     )
   }

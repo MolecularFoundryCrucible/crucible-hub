@@ -76,6 +76,8 @@ export const instrumentListInputSchema = z.object({
     .min(1)
     .max(INSTRUMENT_MANUFACTURER_MAX_LENGTH)
     .optional(),
+  instrumentTypeIsNull: z.literal(true).optional(),
+  manufacturerIsNull: z.literal(true).optional(),
   ownerId: z.string().trim().min(1).max(255).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: instrumentSortSchema.optional(),

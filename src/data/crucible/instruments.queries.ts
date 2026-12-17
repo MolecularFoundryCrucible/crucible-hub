@@ -33,6 +33,8 @@ export function instrumentsQueryOptions(
     limit: number
     location?: string
     manufacturer?: string
+    instrumentTypeIsNull?: true
+    manufacturerIsNull?: true
     ownerId?: string
     sort?: WorkspaceInstrumentSort
     status?: WorkspaceInstrumentStatus
@@ -70,6 +72,8 @@ export function instrumentsCursorQueryOptions(
     limit: number
     location?: string
     manufacturer?: string
+    instrumentTypeIsNull?: true
+    manufacturerIsNull?: true
     ownerId?: string
     sort?: WorkspaceInstrumentSort
     status?: WorkspaceInstrumentStatus
@@ -88,6 +92,8 @@ export function instrumentsCursorQueryOptions(
       limit: filters.limit,
       location: filters.location,
       manufacturer: filters.manufacturer,
+      instrumentTypeIsNull: filters.instrumentTypeIsNull,
+      manufacturerIsNull: filters.manufacturerIsNull,
       ownerId: filters.ownerId,
       sort: filters.sort,
       status: filters.status,
@@ -105,6 +111,8 @@ export function instrumentsCursorQueryOptions(
             limit: filters.limit,
             location: filters.location,
             manufacturer: filters.manufacturer,
+            instrumentTypeIsNull: filters.instrumentTypeIsNull,
+            manufacturerIsNull: filters.manufacturerIsNull,
             ownerId: filters.ownerId,
             scenario,
             sort: filters.sort,
@@ -163,6 +171,8 @@ export type InstrumentFacetFilters = {
   instrumentType?: string
   location?: string
   manufacturer?: string
+  instrumentTypeIsNull?: true
+  manufacturerIsNull?: true
   ownerId?: string
   status?: WorkspaceInstrumentStatus
 }

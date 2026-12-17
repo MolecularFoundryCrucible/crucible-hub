@@ -649,6 +649,8 @@ type InstrumentFilters = {
   instrumentType?: string
   location?: string
   manufacturer?: string
+  instrumentTypeIsNull?: true
+  manufacturerIsNull?: true
   ownerId?: string
   status?: WorkspaceInstrumentStatus
 }
@@ -676,7 +678,9 @@ function fixtureInstrumentRows(
         sameText(instrument.instrument_type, filters.instrumentType)) &&
       (!filters.location || sameText(instrument.location, filters.location)) &&
       (!filters.manufacturer ||
-        sameText(instrument.manufacturer, filters.manufacturer))
+        sameText(instrument.manufacturer, filters.manufacturer)) &&
+      (!filters.instrumentTypeIsNull || !instrument.instrument_type) &&
+      (!filters.manufacturerIsNull || !instrument.manufacturer)
   )
 }
 
@@ -694,18 +698,38 @@ function instrumentFilterQuery(filters: InstrumentFilters) {
       ? [filters.instrumentType]
       : undefined,
     location: filters.location ? [filters.location] : undefined,
+    instrument_type_is_null: filters.instrumentTypeIsNull,
     manufacturer: filters.manufacturer ? [filters.manufacturer] : undefined,
+    manufacturer_is_null: filters.manufacturerIsNull,
     owner_ref: filters.ownerId ? [filters.ownerId] : undefined,
     status: filters.status ? [filters.status] : undefined,
   }
 }
 
-const instrumentFacetFilterKeys = {
-  instrument_type: "instrumentType",
-  location: "location",
-  manufacturer: "manufacturer",
-  owner: "ownerId",
-} as const satisfies Record<InstrumentFacetField, keyof InstrumentFilters>
+function withoutInstrumentFacetField(
+  field: InstrumentFacetField,
+  filters: InstrumentFilters
+): InstrumentFilters {
+  switch (field) {
+    case "instrument_type":
+      return {
+        ...filters,
+        instrumentType: undefined,
+        instrumentTypeIsNull: undefined,
+      }
+    case "location":
+      return { ...filters, location: undefined }
+    case "manufacturer":
+      return {
+        ...filters,
+        manufacturer: undefined,
+        manufacturerIsNull: undefined,
+      }
+    case "owner":
+      return { ...filters, ownerId: undefined }
+  }
+  return field satisfies never
+}
 
 export async function readWorkspaceInstrumentFacets(
   input: InstrumentFilters & {
@@ -726,10 +750,10 @@ export async function readWorkspaceInstrumentFacets(
     assertFixtureScenarioAvailable(input.scenario, "instruments")
     const source = readWorkspaceFixture(input.scenario)
     if (source.status === "unavailable") throw new Error(source.reason)
-    const instruments = fixtureInstrumentRows(source.workspace, {
-      ...input,
-      [instrumentFacetFilterKeys[input.field]]: undefined,
-    })
+    const instruments = fixtureInstrumentRows(
+      source.workspace,
+      withoutInstrumentFacetField(input.field, input)
+    )
     const { field } = input
     const buckets =
       field === "owner"
@@ -748,7 +772,9 @@ export async function readWorkspaceInstrumentFacets(
     {
       params: {
         query: {
-          ...instrumentFilterQuery(input),
+          ...instrumentFilterQuery(
+            withoutInstrumentFacetField(input.field, input)
+          ),
           cursor: input.cursor,
           direction: input.direction,
           field: input.field,
@@ -776,6 +802,8 @@ export async function readWorkspaceInstruments(
     limit,
     location,
     manufacturer,
+    instrumentTypeIsNull,
+    manufacturerIsNull,
     ownerId,
     scenario,
     sort,
@@ -790,6 +818,8 @@ export async function readWorkspaceInstruments(
     limit: number
     location?: string
     manufacturer?: string
+    instrumentTypeIsNull?: true
+    manufacturerIsNull?: true
     ownerId?: string
     scenario?: FixtureScenario
     sort?: WorkspaceInstrumentSort
@@ -810,6 +840,8 @@ export async function readWorkspaceInstruments(
       instrumentType,
       location,
       manufacturer,
+      instrumentTypeIsNull,
+      manufacturerIsNull,
       ownerId,
       status,
     })
@@ -872,6 +904,8 @@ export async function readWorkspaceInstruments(
           instrumentType,
           location,
           manufacturer,
+          instrumentTypeIsNull,
+          manufacturerIsNull,
           ownerId,
           status,
         }),

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 const facetSearchValue = z.string().max(255).optional().catch(undefined)
-const selectedFacet = z
+export const selectedFacet = z
   .union([z.literal(true), z.literal("true")])
   .transform(() => true as const)
   .optional()
