@@ -33,7 +33,7 @@ Never give a credential a `VITE_` prefix, enter it in the browser, expose it to 
 - Branch from `main` and open a pull request back to `main`; nothing is committed to `main` directly. CI must pass before merging.
 - Keep each pull request focused, and prefer supported framework mechanisms, generated contract types, server-only credentials, TanStack Query for server state, semantic design tokens, and shared domain components.
 - Add or change tests as described in [Tests](#tests).
-- Update the document that owns the changed behavior, and add a decision record in [`decisions/`](decisions/README.md) for a durable architectural choice.
+- Update the document that owns the changed behavior, and add a decision record in [`docs/development/decisions/`](docs/development/decisions/README.md) for a durable architectural choice.
 - Run `npm run validate` before asking for review.
 - Dependabot opens one grouped pull request a month for npm minor and patch updates, separate ones for major updates, one for GitHub Actions, and one for the Docker base image, each a week after the release. Node.js majors, for the runtime and `@types/node`, move together by hand. Review them like any other change.
 

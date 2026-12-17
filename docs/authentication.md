@@ -1,6 +1,6 @@
 # Authentication and sessions
 
-This document owns how the Hub chooses a data source, signs people in, stores sessions, and protects requests. [Decision 0002](../decisions/0002-server-side-session-boundary.md) records the server-side session boundary and [decision 0033](../decisions/0033-use-existing-cloud-sql-for-shared-hub-sessions.md) the Postgres store. Endpoint shapes belong to the pinned contract in [`contracts/`](../contracts/) and the generated types in `src/generated/`.
+This document owns how the Hub chooses a data source, signs people in, stores sessions, and protects requests. [Decision 0002](development/decisions/0002-server-side-session-boundary.md) records the server-side session boundary and [decision 0033](development/decisions/0033-use-existing-cloud-sql-for-shared-hub-sessions.md) the Postgres store. Endpoint shapes belong to the pinned contract in [`contracts/`](../contracts/) and the generated types in `src/generated/`.
 
 ## Data sources
 

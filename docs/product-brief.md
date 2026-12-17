@@ -32,7 +32,7 @@ Hub uses MFIDs for routes, links, cache identity, and relationships; editable sl
 
 ## Product surfaces
 
-Routes, shell, and section structure are owned by [information architecture](information-architecture.md); planned work is in the [roadmap](roadmap.md).
+Routes, shell, and section structure are owned by [information architecture](information-architecture.md).
 
 - Home: recently added data, recently viewed resources, your projects, and your instruments.
 - Data, project Data, and instrument Data: cursor-paginated sample and dataset collections with filters, API-backed grouping, server-side sorting, and the resource inspector.
@@ -51,11 +51,11 @@ People reach canonical resource pages from Home, collections, search, an MFID li
 
 ### Create and upload
 
-Projects, samples, datasets, and instruments have dedicated creation routes. The API assigns MFIDs ([decision 0025](../decisions/0025-let-api-assign-creation-mfids.md)). Structural creation completes first; relationships, metadata, and files follow as later stages, and each completed stage stays visible so a retry never repeats successful work. File bytes go directly to object storage with per-file progress and confirmed cancellation ([decision 0005](../decisions/0005-direct-object-storage-uploads.md)).
+Projects, samples, datasets, and instruments have dedicated creation routes. The API assigns MFIDs ([decision 0025](development/decisions/0025-let-api-assign-creation-mfids.md)). Structural creation completes first; relationships, metadata, and files follow as later stages, and each completed stage stays visible so a retry never repeats successful work. File bytes go directly to object storage with per-file progress and confirmed cancellation ([decision 0005](development/decisions/0005-direct-object-storage-uploads.md)).
 
 ### Manage resources and access
 
-Descriptive edits, scientific metadata, relationships, files, access, project assignment, ownership transfer, instrument lifecycle, and deletion are separate operations, confirmed where consequential and never optimistic. Project membership is separate from resource access: members are added directly, and people outside a project can ask to join. Deletion of samples and datasets goes through review ([decision 0019](../decisions/0019-request-resource-deletion-through-review.md)). Administrator authority is explicit and temporary ([decision 0031](../decisions/0031-scope-administrator-authority.md)). One-time credentials are shown once and never stored in Query state, URLs, or browser storage.
+Descriptive edits, scientific metadata, relationships, files, access, project assignment, ownership transfer, instrument lifecycle, and deletion are separate operations, confirmed where consequential and never optimistic. Project membership is separate from resource access: members are added directly, and people outside a project can ask to join. Deletion of samples and datasets goes through review ([decision 0019](development/decisions/0019-request-resource-deletion-through-review.md)). Administrator authority is explicit and temporary ([decision 0031](development/decisions/0031-scope-administrator-authority.md)). One-time credentials are shown once and never stored in Query state, URLs, or browser storage.
 
 ## Release requirements
 

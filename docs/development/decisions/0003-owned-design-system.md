@@ -52,7 +52,7 @@ Fast initially but allows generated components and page-local Tailwind values to
 
 ## Required follow-up
 
-Completed: [design-system.md](../docs/design-system.md) and its [reference](../docs/design-system-reference.md) define the system, and `npm run design:check` enforces it.
+Completed: [design-system.md](../../design-system.md) and its [reference](../../design-system-reference.md) define the system, and `npm run design:check` enforces it.
 
 ## References
 
