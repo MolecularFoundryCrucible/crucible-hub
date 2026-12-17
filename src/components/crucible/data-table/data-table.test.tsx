@@ -297,6 +297,19 @@ describe("DataTable header drag", () => {
 })
 
 describe("DataTable", () => {
+  it("keeps the header over one spanning empty cell when there are no rows", () => {
+    renderTable({ data: [], empty: <p>Nothing here</p> })
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6)
+    const cell = screen.getByText("Nothing here").closest("td")
+    expect(cell?.getAttribute("colspan")).toBe("6")
+    expect(screen.getAllByRole("row")).toHaveLength(2)
+  })
+
+  it("renders no empty row while there are rows", () => {
+    renderTable({ empty: <p>Nothing here</p> })
+    expect(screen.queryByText("Nothing here")).toBeNull()
+  })
+
   it("renders headers in column order", () => {
     renderTable()
     const headers = screen.getAllByRole("columnheader")

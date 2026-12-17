@@ -73,6 +73,7 @@ type DataTableProps<TData> = {
   rowClassName?: (row: TData) => string | undefined
   before?: ReactNode
   className?: string
+  empty?: ReactNode
   sort?: DataTableSort
 }
 
@@ -93,6 +94,7 @@ export function DataTable<TData extends RowData>({
   rowClassName,
   before,
   className,
+  empty,
   sort,
 }: DataTableProps<TData>) {
   const scope = tableScope(useId())
@@ -235,6 +237,8 @@ export function DataTable<TData extends RowData>({
     return { unfitted, widths }
   }
 
+  const showEmpty = data.length === 0 && Boolean(empty)
+
   const reorderable = visible
     .filter((column) => !column.primary && column.kind !== "action")
     .map((column) => column.id)
@@ -253,7 +257,10 @@ export function DataTable<TData extends RowData>({
       data-table-scope={scope}
       ref={tableRef}
     >
-      <DataTableColgroup columns={visible} />
+      <DataTableColgroup
+        columns={visible}
+        padding={showEmpty ? visible.length : 0}
+      />
       <TableHeader>
         <TableRow>
           {visible.map((column) => (
@@ -330,6 +337,16 @@ export function DataTable<TData extends RowData>({
         </TableRow>
       </TableHeader>
       <TableBody>
+        {showEmpty ? (
+          <TableRow className="hover:bg-transparent">
+            <TableCell
+              className="p-0 whitespace-normal"
+              colSpan={visible.length}
+            >
+              {empty}
+            </TableCell>
+          </TableRow>
+        ) : null}
         {table.getRowModel().rows.map((row) => (
           <DataTableRow
             key={row.id}

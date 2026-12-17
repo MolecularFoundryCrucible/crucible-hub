@@ -47,6 +47,7 @@ type SubtypeVisibility = "always" | "compact"
 type SharedProps = {
   ariaLabel?: string
   direction: SortDirection
+  empty?: ReactNode
   fromProject?: string
   omitInstrumentColumn?: boolean
   onSort: (sort: ResourceSort, direction: SortDirection) => void
@@ -66,6 +67,7 @@ type ResourceCollectionTableProps = SharedProps &
 export function ResourceCollectionTable({
   ariaLabel,
   direction,
+  empty,
   fromProject,
   items,
   kind,
@@ -162,6 +164,7 @@ export function ResourceCollectionTable({
       className={scope}
       customized={customized}
       data={items}
+      empty={empty}
       getRowId={resourceRowId}
       hiddenColumns={hiddenColumns}
       layout={layout}

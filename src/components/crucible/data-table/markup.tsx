@@ -60,8 +60,10 @@ export function viewTransitionCss(
 
 export function DataTableColgroup({
   columns,
+  padding = 0,
 }: {
   columns: readonly LayoutColumn[]
+  padding?: number
 }) {
   const visible = visibleColumns(columns)
   const primaryFixed = visible.some(
@@ -81,6 +83,12 @@ export function DataTableColgroup({
           style={
             { "--data-table-column-width": widthOf(column) } as CSSProperties
           }
+        />
+      ))}
+      {Array.from({ length: padding }, (_, index) => (
+        <col
+          key={index}
+          style={{ "--data-table-column-width": "0px" } as CSSProperties}
         />
       ))}
     </colgroup>

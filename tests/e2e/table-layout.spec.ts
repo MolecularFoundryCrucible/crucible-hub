@@ -216,3 +216,14 @@ test("renders the saved columns on the server after a menu change", async ({
   await expect(table.locator('th[data-column="size"]')).toHaveCount(1)
   await expect(table.locator('th[data-column="owner"]')).toHaveCount(0)
 })
+
+test("keeps the column headers over the empty message", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto(
+    "/hub/data?scenario=populated&kind=datasets&createdFrom=2099-01-01"
+  )
+  await page.waitForLoadState("networkidle")
+  const table = page.getByRole("main").getByRole("table")
+  await expect(table.locator('th[data-column="name"]')).toBeVisible()
+  await expect(table.getByText("No datasets match these filters")).toBeVisible()
+})
