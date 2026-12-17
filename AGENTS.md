@@ -32,12 +32,14 @@ Crucible Hub is a TypeScript, React, and TanStack Start backend for the frontend
 
 Read only the sources relevant to the change:
 
-- Product behavior: [`docs/product-brief.md`](docs/product-brief.md)
-- Routes and page structure: [`docs/information-architecture.md`](docs/information-architecture.md)
-- Runtime, security, and module boundaries: [`docs/architecture.md`](docs/architecture.md)
-- Sign-in, sessions, and runtime settings: [`docs/authentication.md`](docs/authentication.md)
-- Visual and interaction rules: [`docs/design-system.md`](docs/design-system.md)
-- API, Query, pagination, and invalidation: [`docs/api-integration.md`](docs/api-integration.md)
+- Product behavior: [`docs/overview.md`](docs/overview.md)
+- Routes and page structure: [`docs/development/information-architecture.md`](docs/development/information-architecture.md)
+- Runtime, security, and module boundaries: [`docs/development/architecture.md`](docs/development/architecture.md)
+- Sign-in, sessions, and request protection: [`docs/development/authentication.md`](docs/development/authentication.md)
+- Settings and the session store: [`docs/deployment/configuration.md`](docs/deployment/configuration.md)
+- Visual and interaction rules: [`docs/development/design-system.md`](docs/development/design-system.md)
+- API, Query, pagination, and invalidation: [`docs/development/api-integration.md`](docs/development/api-integration.md)
+- Releases and deployment checks: [`docs/deployment/releases.md`](docs/deployment/releases.md)
 - Durable choices: [`docs/development/decisions/`](docs/development/decisions/README.md)
 
 A proposal or unmerged API contract is not accepted behavior.
@@ -53,6 +55,13 @@ A proposal or unmerged API contract is not accepted behavior.
 - `src/data/crucible/`: browser-safe models, Query ownership, fixtures, and adapters
 - `src/server/crucible/`: server-only API transport and safe errors
 - `src/generated/` and `contracts/`: generated client types and the pinned OpenAPI contract
+- `src/lib/`: framework-free helpers (formatting, time zones, motion, keyboard)
+- `tests/`: Playwright specs and build checks; unit tests sit beside their source
+- `scripts/`: repository checks, the release script, and session-store tools
+- `config/env/`: nonsecret settings for each `dev:<scenario>` script
+- `deploy/compose/` and `migrations/`: the self-hosting bundle and session-store schema
+- `docs/`: the overview, deployment guides, and development references, indexed in [`docs/README.md`](docs/README.md)
+- `dev/`: untracked plans, specs, roadmaps, and requests to other teams
 - Imports point down: routes, then features, then shared code (`components`, `hooks`), then `data`, `server`, and `lib`. Features may use each other; shared code never imports a feature or route, and `data`, `server`, and `lib` never import UI. ESLint enforces this.
 
 ## Architecture invariants
@@ -102,7 +111,7 @@ A proposal or unmerged API contract is not accepted behavior.
 - Follow [`CONTRIBUTING.md`](CONTRIBUTING.md) for the pull-request workflow, changelog entries, Markdown style, and commands. Never commit to `main` directly, and do not switch branches, push, publish, deploy, tag, release, or reset unrelated work unless the user asks.
 - Use strict TypeScript, schema validation, abort propagation, type inference, and established framework mechanisms. Keep changes focused: no speculative abstractions, unrelated refactors, or comments that restate the code.
 - Update the document that owns changed behavior, and add a decision record for a durable architectural choice.
-- Tracked docs describe the Hub for its users and developers. Keep plans, specs, roadmaps, and requests to other teams in the untracked `dev/` directory.
+- Tracked docs describe the Hub as it is, for the people who deploy and develop it. Plans, specs, roadmaps, and requests to other teams go in `dev/`, never in `docs/`.
 - Follow the testing rules in [`CONTRIBUTING.md`](CONTRIBUTING.md#tests): one layer per behavior, no styling, framework, or fixture tests, and the fewest tests that would fail without the change.
 - Do not start a second `vite dev` server from this checkout while one may be running: they share the `node_modules/.vite` cache, and a re-optimization breaks the other server's dynamic imports. For ad hoc browser checks, run `npm run build`, then `node .output/server/index.mjs` on a spare port with `HUB_DATA_SOURCE=fixture` and `HUB_ENABLE_FIXTURES=true`.
 - Run focused checks while iterating and checks proportional to the change before finishing; `npm run validate` is the complete gate. For documentation-only work, run `npm run docs:check` and `npm run format:check`; CI also runs `npm run secrets:check` (gitleaks over the Git history).

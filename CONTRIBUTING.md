@@ -24,7 +24,7 @@ Each `npm run dev:<scenario>` script loads nonsecret settings from [`config/env/
 | `dev:orcid-local`, `dev:orcid-staging`             | A live API through Hub sign-in              | `.env.orcid-<name>.local` with `HUB_AUTH_CLIENT_SECRET` |
 
 API-key scenarios are the quickest way to develop against real data. The server sends every request as you, so they can change real records: use test resources and staging for workflow testing, and use `dev:api-main` only when you mean to work against production data. They do not exercise sign-in, session cookies, or logout, and they refuse to run in production.
-Sign-in scenarios exercise the real login, session, and logout flow. `dev:orcid-local` also reads `HUB_AUTH_PUBLIC_API_URL` and `HUB_AUTH_CALLBACK_URI` from `.env.orcid-local.local`; the API must allow that exact callback. To reach a dev server through another host name, set `HUB_DEV_ALLOWED_HOSTS` (comma-separated) in a gitignored `.env.local`. The `-local` scenarios also need `NODE_EXTRA_CA_CERTS`, the local API's certificate, in their credential file. [Authentication](docs/authentication.md) describes every setting.
+Sign-in scenarios exercise the real login, session, and logout flow. `dev:orcid-local` also reads `HUB_AUTH_PUBLIC_API_URL` and `HUB_AUTH_CALLBACK_URI` from `.env.orcid-local.local`; the API must allow that exact callback. To reach a dev server through another host name, set `HUB_DEV_ALLOWED_HOSTS` (comma-separated) in a gitignored `.env.local`. The `-local` scenarios also need `NODE_EXTRA_CA_CERTS`, the local API's certificate, in their credential file. [Configuration](docs/deployment/configuration.md) describes every setting.
 
 Never give a credential a `VITE_` prefix, enter it in the browser, expose it to browser code or storage, print it, or commit a local credential file.
 
@@ -50,7 +50,7 @@ A test earns its place by guarding behavior that could plausibly regress and tha
 
 ## Changelog
 
-Add one short `Unreleased` bullet to [`CHANGELOG.md`](CHANGELOG.md) for user, operator, contributor, privacy, security, contract, deployment, configuration, migration, or supported-workflow changes. State what changed in a single sentence without implementation detail, and fold related visual changes into one bullet. Planning, internal refactors, tests alone, formatting, and documentation corrections need no entry. `npm run release` stamps the changelog and tags `vX.Y.Z`; [releases](docs/releases.md) covers what happens next.
+Add one short `Unreleased` bullet to [`CHANGELOG.md`](CHANGELOG.md) for user, operator, contributor, privacy, security, contract, deployment, configuration, migration, or supported-workflow changes. State what changed in a single sentence without implementation detail, and fold related visual changes into one bullet. Planning, internal refactors, tests alone, formatting, and documentation corrections need no entry. `npm run release` stamps the changelog and tags `vX.Y.Z`; [releases](docs/deployment/releases.md) covers what happens next.
 
 ## Documentation style
 

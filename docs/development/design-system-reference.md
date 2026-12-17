@@ -1,6 +1,6 @@
 # Crucible Hub design system reference
 
-Start with the quick reference in [design-system.md](design-system.md); this document holds the detailed rules behind it. The live specimens are at `/hub/fixtures/design-system` ([design fixtures](design-fixtures.md)). The decision to own the system is [decision 0003](development/decisions/0003-owned-design-system.md); motion is [decision 0036](development/decisions/0036-centralize-motion.md).
+Start with the quick reference in [design-system.md](design-system.md); this document holds the detailed rules behind it. The live specimens are at `/hub/fixtures/design-system` ([design fixtures](design-fixtures.md)). The decision to own the system is [decision 0003](decisions/0003-owned-design-system.md); motion is [decision 0036](decisions/0036-centralize-motion.md).
 
 Hub shares Lens's semantic hierarchy and state discipline, not its phone dimensions, navigation, or Material defaults. Use semantic meaning before appearance, calm dense rows and tables, explicit accessible states, native HTML before managed primitives, full usable MFIDs, and one behavior across light and dark themes.
 
@@ -204,7 +204,7 @@ Inside the shell, `main` is the named `content` container, and cards, sheets, di
 
 ## Resource inspector
 
-The inspector is one adaptive shadcn Sheet whose mode follows the window class above ([decision 0037](development/decisions/0037-adapt-resource-inspector-to-viewport.md)); URL and history behavior are in [decision 0008](development/decisions/0008-inspect-linked-resources-in-place.md).
+The inspector is one adaptive shadcn Sheet whose mode follows the window class above ([decision 0037](decisions/0037-adapt-resource-inspector-to-viewport.md)); URL and history behavior are in [decision 0008](decisions/0008-inspect-linked-resources-in-place.md).
 
 - Non-modal modes have no backdrop. An outside press on nothing interactive or Escape closes it; scrolling and focus movement do not, and its scrolling stays inside it.
 - The docked pane keeps the last preview while navigating, never shifts the layout, shows a hint while empty, and can be hidden from the top bar. Its left edge is the same window splitter as the group list (`WindowSplitter`): drag or arrow keys resize it between `--spacing-inspector-width-min` and 40% of the window, double-click resets it, and dragging it closed or pressing Enter hides the pane and returns focus to the top-bar toggle.
@@ -214,7 +214,7 @@ The inspector is one adaptive shadcn Sheet whose mode follows the window class a
 
 ## Resource graphs
 
-Behavior is in [decision 0026](development/decisions/0026-explore-bounded-resource-graphs.md) and the graph controls in [information architecture](information-architecture.md#sample-and-dataset). Presentation:
+Behavior is in [decision 0026](decisions/0026-explore-bounded-resource-graphs.md) and the graph controls in [information architecture](information-architecture.md#sample-and-dataset). Presentation:
 
 - React Flow with ELK Layered in a worker, on a recessed `--graph-surface` with `--graph-card` nodes. All dimensions, colors, line styles, zoom limits, and spacing come from tokens.
 - Nodes are neutral with a `--border-strong` edge; the resource icon badge carries type, hover tints the edge with the resource role, and the current resource has the selection edge and a Current label.

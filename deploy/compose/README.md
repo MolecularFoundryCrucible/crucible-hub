@@ -34,7 +34,7 @@ chmod 444 secrets/hub_*
 
 To rotate session keys without signing everyone out, put the new key first and keep the old one after a comma until the old sessions expire: `k2:<new>,k1:<old>`.
 
-Every Hub secret can also come from an environment variable or a `NAME_FILE` path, but only one way each; see [settings](../../docs/authentication.md#settings).
+Every Hub secret can also come from an environment variable or a `NAME_FILE` path, but only one way each; see [settings](../../docs/deployment/configuration.md#settings).
 
 ## Same machine as the API
 
@@ -61,7 +61,7 @@ In `.env`, use the separate-machine block: `COMPOSE_FILE=compose.yaml:compose.pu
 
 ## Settings
 
-The Compose project sets the remaining Hub settings itself; [authentication](../../docs/authentication.md#settings) describes all of them.
+The Compose project sets the remaining Hub settings itself; [configuration](../../docs/deployment/configuration.md#settings) describes all of them.
 
 | Setting                    | Meaning                                                                                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

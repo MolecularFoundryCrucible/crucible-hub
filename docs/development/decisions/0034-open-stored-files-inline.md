@@ -24,7 +24,7 @@ The signed URL now reaches the browser as a redirect target rather than a server
 
 ## Consequences
 
-Opening a file needs no client script, works with every native way of opening a link, and keeps signed URLs out of Hub component state. The route is a private, data-bearing server route, a deliberate exception to the preference for server functions in [architecture](../../architecture.md); it must keep authenticating through the request session and must stay a read-only redirect. Same-origin CSRF checks do not apply to this `GET`, which is acceptable because it only issues a read capability for the signed-in user and the session cookie is `SameSite=Lax`.
+Opening a file needs no client script, works with every native way of opening a link, and keeps signed URLs out of Hub component state. The route is a private, data-bearing server route, a deliberate exception to the preference for server functions in [architecture](../architecture.md); it must keep authenticating through the request session and must stay a read-only redirect. Same-origin CSRF checks do not apply to this `GET`, which is acceptable because it only issues a read capability for the signed-in user and the session cookie is `SameSite=Lax`.
 
 ## Alternatives
 
