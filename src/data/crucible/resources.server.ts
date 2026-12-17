@@ -213,7 +213,6 @@ export function toWorkspaceResourceDetail(
       data_format: resource.data_format ?? null,
       data_type: resource.data_type ?? null,
       session_name: resource.session_name ?? null,
-      size: resource.size ?? null,
       timestamp: resource.timestamp ?? null,
       links: workspaceLinks(resource.links),
     }

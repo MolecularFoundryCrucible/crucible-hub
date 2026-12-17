@@ -16,19 +16,19 @@ Lens demonstrates grouped relationship navigation from one enriched resource rea
 
 Provide one right-side resource inspector alongside the existing canonical resource page. The first slice supports sample and dataset relationships only. Inspecting another relationship changes the same panel, not the underlying resource or a stack of overlays. Opening the full resource is a separate canonical navigation action. Graph endpoints, recentering, pedigree visualization, and relationship mutations remain deferred.
 
-Use the owned shadcn Sheet with Base UI's native non-modal behavior on wide screens and modal behavior on compact screens. Follow the [design-system contract](../../design-system-reference.md#resource-inspector) for interaction and focus. This extends decisions 0006 and 0007 without replacing them.
+Use the owned shadcn Sheet with Base UI's native non-modal behavior on wide screens and modal behavior on compact screens. Follow the [design-system contract](../design-system-reference.md#resource-inspector) for interaction and focus. This extends decisions 0006 and 0007 without replacing them.
 
 ### Route state and history
 
 The resource route owns an optional, validated `preview` MFID search parameter. The pathname identifies the main resource; the parameter identifies the inspected resource. Preview selection is not a new critical route dependency and must not refetch or suspend the unchanged main page.
 
-Use TanStack Router's native search, `state`, `replace`, and `resetScroll` options, not raw History API calls, a second router, or route masking. Opening a preview from a closed panel pushes one entry. Subsequent inspection replaces that entry. A bounded trail in typed router history state supports the separate Back in preview control. Detailed transitions belong in [information architecture](../../information-architecture.md#resource-inspector).
+Use TanStack Router's native search, `state`, `replace`, and `resetScroll` options, not raw History API calls, a second router, or route masking. Opening a preview from a closed panel pushes one entry. Subsequent inspection replaces that entry. A bounded trail in typed router history state supports the separate Back in preview control. Detailed transitions belong in [information architecture](../information-architecture.md#resource-inspector).
 
 History metadata contains only up to 20 previous preview MFIDs, the origin resource MFID, and opaque navigation ownership markers tied to the current runtime identity scope. It contains no resource snapshots or display names. Selecting the current target is a no-op; exceeding the trail limit drops the oldest step. The trail records exploration, not scientific provenance. Its absence or rejection must not prevent a valid preview URL from working.
 
 ### Data ownership
 
-The inspector observes the same identity-scoped resource-detail Query as the full page. There is no inspector-specific copy of resource state. The small relationship reference may supply a provisional heading outside that cache, but must not seed or overwrite authoritative detail. Preview requests and failures remain local; stale results for a different target must never appear under the newly selected identity. Endpoint flags, request limits, and null handling belong in [API integration](../../api-integration.md#resource-inspector-reads).
+The inspector observes the same identity-scoped resource-detail Query as the full page. There is no inspector-specific copy of resource state. The small relationship reference may supply a provisional heading outside that cache, but must not seed or overwrite authoritative detail. Preview requests and failures remain local; stale results for a different target must never appear under the newly selected identity. Endpoint flags, request limits, and null handling belong in [API integration](../api-integration.md#resource-inspector-reads).
 
 ## Privacy decision
 

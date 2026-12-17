@@ -90,7 +90,6 @@ const dataset: Extract<WorkspaceResourceDetail, { kind: "dataset" }> = {
     acquisition: { edge: "K", scans: [1, 2, 3] },
   },
   session_name: "operando-cycle-04",
-  size: 284_917_312,
   timestamp: "2026-09-01T11:30:00Z",
   unique_id: "dataset-mfid",
 }

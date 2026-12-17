@@ -6,6 +6,9 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- The Data table no longer offers a Size column; the API no longer records dataset sizes, and file sizes stay on the Files card.
+- Documentation is indexed in `docs/README.md`, with deployment guides in `docs/deployment/` and development references and decision records in `docs/development/`.
+
 ## 1.10.3 - 2026-12-16
 
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.

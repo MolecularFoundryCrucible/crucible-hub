@@ -89,7 +89,7 @@ function expectContrast(
 
 for (const [theme, values] of Object.entries(themes)) {
   // Brand orange is 2.9:1 on light surfaces, so it may only mark a state that
-  // a second, non-color cue also shows (docs/design-system.md, Control states).
+  // a second, non-color cue also shows (docs/development/design-system.md, Control states).
   const stateMarkContrast = theme === "light" ? 2.7 : 3
 
   for (const surface of ["background", "card", "popover"]) {

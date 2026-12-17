@@ -163,7 +163,6 @@ export type WorkspaceDataset = Pick<
   | "project_id"
   | "public"
   | "session_name"
-  | "size"
   | "timestamp"
   | "unique_id"
 > & {
@@ -495,7 +494,6 @@ export type WorkspaceResourceDetail =
       project_id: string | null
       public: boolean
       session_name: string | null
-      size: number | null
       timestamp: string | null
     })
   | (WorkspaceResourceBase & {
