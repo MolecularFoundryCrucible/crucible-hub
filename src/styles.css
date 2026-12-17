@@ -520,6 +520,16 @@ html {
   animation: none;
 }
 
+::view-transition-group-children(.data-table-column) {
+  overflow: clip;
+}
+
+.data-table-empty {
+  position: sticky;
+  inset-inline-start: 0;
+  width: 100cqi;
+}
+
 .data-table .data-table-splitter {
   inset-inline-end: 0;
   transform: translateX(50%);

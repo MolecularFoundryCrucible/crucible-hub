@@ -34,7 +34,10 @@ import {
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 import { layoutCommitTimeoutMs } from "@/lib/timing"
-import { withViewTransition } from "@/lib/view-transitions"
+import {
+  supportsNestedViewTransitionGroups,
+  withViewTransition,
+} from "@/lib/view-transitions"
 
 import {
   cellKind,
@@ -193,7 +196,9 @@ export function DataTable<TData extends RowData>({
     })
     withViewTransition(container, () => onLayoutChange(update), {
       animate: () =>
-        !container || container.scrollWidth <= container.clientWidth,
+        supportsNestedViewTransitionGroups() ||
+        !container ||
+        container.scrollWidth <= container.clientWidth,
       committed: () => committed,
     })
   }
@@ -343,7 +348,7 @@ export function DataTable<TData extends RowData>({
               className="p-0 whitespace-normal"
               colSpan={visible.length}
             >
-              <div className="sticky start-0 w-[100cqi]">{empty}</div>
+              <div className="data-table-empty">{empty}</div>
             </TableCell>
           </TableRow>
         ) : null}

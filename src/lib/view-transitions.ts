@@ -14,6 +14,9 @@ type TransitionOptions = {
  * once an update that reaches the DOM asynchronously has landed; `animate`
  * is asked before and after the update and skips the motion when it is false.
  */
+export const supportsNestedViewTransitionGroups = () =>
+  typeof CSS !== "undefined" && CSS.supports("view-transition-group", "contain")
+
 const activeTransitions = new WeakMap<HTMLElement, ViewTransition>()
 
 export function withViewTransition(

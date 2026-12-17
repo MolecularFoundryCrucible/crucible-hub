@@ -755,5 +755,7 @@ describe("DataTable layout motion", () => {
     const css = document.querySelector("style")?.textContent ?? ""
     expect(css).toContain("view-transition-class: data-table-column")
     expect(css).toMatch(/th\[data-column="owner"\] \{ view-transition-name: /)
+    expect(css).toContain("view-transition-group: contain")
+    expect(css).toContain("view-transition-group: nearest")
   })
 })
