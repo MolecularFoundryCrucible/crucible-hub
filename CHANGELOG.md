@@ -9,6 +9,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.
 - Data and Samples tables let you drag column headers to reorder them.
 - Data and Samples tables keep the Open column pinned while scrolling sideways.
+- Projects and Instruments use the same table as Data: resizable, reorderable columns, a column menu with an optional MFID column, and a saved layout.
 - Data, Samples and instrument Datasets tables keep their headers over empty results without scrolling sideways.
 - Empty tables say when the filters, Public included, left nothing to show.
 - Data and Samples tables animate showing, hiding and moving columns.

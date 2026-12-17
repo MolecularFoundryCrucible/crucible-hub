@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import type { ReactNode } from "react"
 import {
   useInfiniteQuery,
   useQuery,
@@ -6,7 +7,6 @@ import {
 } from "@tanstack/react-query"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import type { z } from "zod"
-import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import { resourceDisplayName } from "@/lib/resource-name"
 import {
   CollectionSection,
@@ -32,37 +32,24 @@ import { PendingRegion } from "@/components/crucible/pending-region"
 import { PersonLink } from "@/components/crucible/person-link"
 import { ProjectRoleBadge } from "@/components/crucible/project-members"
 import { RefreshButton } from "@/components/crucible/refresh-button"
-import {
-  ResourceCreatedCell,
-  ResourceOpenCell,
-  ResourceActivityCell,
-} from "@/components/crucible/resource-collection-cells"
 import { ResourceCreationLink } from "@/components/crucible/resource-creation-actions"
-import { ResourceDirectoryNameCell } from "@/components/crucible/resource-directory-name-cell"
+import { ResourceDirectoryName } from "@/components/crucible/resource-directory-name-cell"
+import { ActivityTime } from "@/components/crucible/activity-time"
+import { CollectionEmpty } from "@/components/crucible/collection-empty"
+import { projectCollectionLayout } from "@/components/crucible/data-table/directory-columns"
+import type { ProjectColumnId } from "@/components/crucible/data-table/directory-columns"
+import { DirectoryCollectionTable } from "@/components/crucible/directory-collection-table"
+import { LocalDateTime } from "@/components/crucible/local-date-time"
+import { MfidText } from "@/components/crucible/mfid-text"
+import { ResourceFullPageLink } from "@/components/crucible/resource-full-page-link"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { SyncProjectsButton } from "@/features/project-membership/sync-projects-button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { SortableTableHead } from "@/components/crucible/sortable-table-head"
-import { TableSortControl } from "@/components/crucible/table-sort-control"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
 import { capitalize } from "@/data/crucible/filter-draft"
 import {
@@ -482,6 +469,62 @@ function resolveProjectRole(
   )
 }
 
+function projectCells(
+  accountUserMfid: string | undefined
+): Record<ProjectColumnId, (project: WorkspaceProject) => ReactNode> {
+  const name = (project: WorkspaceProject) =>
+    resourceDisplayName("project", project.title, {
+      identifier: project.project_id,
+      mfid: project.unique_id,
+    })
+  const notAvailable = <span aria-label="Not available">-</span>
+  return {
+    name: (project) => (
+      <ResourceDirectoryName
+        identifier={project.title?.trim() ? project.project_id : null}
+        kind="project"
+        mfid={project.unique_id}
+        name={name(project)}
+      />
+    ),
+    lead: (project) =>
+      "status" in project && project.owner ? (
+        <PersonLink
+          nameStyle="abbreviated"
+          person={project.owner}
+          presentation="collection"
+        />
+      ) : (
+        notAvailable
+      ),
+    role: (project) => {
+      const role = resolveProjectRole(project, accountUserMfid)
+      return role ? <ProjectRoleBadge role={role} /> : notAvailable
+    },
+    created: (project) => (
+      <LocalDateTime
+        fallback="-"
+        value={"status" in project ? project.creation_time : undefined}
+      />
+    ),
+    activity: (project) => (
+      <ActivityTime
+        fallback="None yet"
+        value={"status" in project ? project.last_activity_at : undefined}
+      />
+    ),
+    mfid: (project) => <MfidText value={project.unique_id} />,
+    open: (project) => (
+      <ResourceFullPageLink
+        kind="project"
+        mfid={project.unique_id}
+        name={name(project)}
+        presentation="table"
+      />
+    ),
+  }
+}
+
 function ProjectCollection({
   accountUserMfid,
   affiliation,
@@ -511,158 +554,34 @@ function ProjectCollection({
   total: number | null
   updating: boolean
 }) {
-  const enterClassName = useEnteringClassName(
-    projects.map((item) => item.unique_id)
-  )
+  const cells = useMemo(() => projectCells(accountUserMfid), [accountUserMfid])
   return (
     <>
       <CollectionUpdateStatus label="projects" updating={updating} />
-      {projects.length > 0 ? (
-        <PendingRegion pending={updating} render={<Card />}>
-          <CardContent className="px-0">
-            <Table
-              aria-label="Project collection"
-              before={
-                <TableSortControl
-                  direction={direction}
-                  fields={sortFields}
-                  onChange={onSortChange}
-                  sort={sort}
-                />
-              }
-              className="resource-directory-table resource-directory-project-table table-fixed"
-            >
-              <colgroup>
-                <col className="resource-directory-name-column" />
-                <col className="resource-directory-person-column" />
-                <col className="resource-directory-role-column" />
-                <col className="resource-directory-date-column resource-directory-created-column" />
-                <col className="resource-directory-date-column" />
-                <col className="resource-directory-action-column" />
-              </colgroup>
-              <TableHeader>
-                <TableRow>
-                  <SortableTableHead
-                    active={sort === "name"}
-                    direction={direction}
-                    field="name"
-                    label="Project"
-                    onChange={onSortChange}
-                    preferredDirection="asc"
-                  />
-                  <TableHead className="resource-directory-person">
-                    Lead
-                  </TableHead>
-                  <TableHead className="resource-directory-role">
-                    Role
-                  </TableHead>
-                  <SortableTableHead
-                    active={sort === "created"}
-                    className="resource-directory-created"
-                    direction={direction}
-                    field="created"
-                    kind="date"
-                    label="Created"
-                    onChange={onSortChange}
-                    preferredDirection="desc"
-                  />
-                  <SortableTableHead
-                    active={sort === "activity"}
-                    direction={direction}
-                    field="activity"
-                    kind="date"
-                    label="Last activity"
-                    onChange={onSortChange}
-                    preferredDirection="desc"
-                  />
-                  <TableHead kind="action">
-                    <span className="sr-only">Open</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {projects.map((project) => {
-                  const complete = "status" in project
-                  const title = project.title?.trim()
-                  const name = resourceDisplayName("project", project.title, {
-                    identifier: project.project_id,
-                    mfid: project.unique_id,
-                  })
-                  const effectiveRole = resolveProjectRole(
-                    project,
-                    accountUserMfid
-                  )
-                  return (
-                    <TableRow
-                      className={enterClassName(project.unique_id)}
-                      key={project.unique_id}
-                    >
-                      <ResourceDirectoryNameCell
-                        identifier={title ? project.project_id : null}
-                        kind="project"
-                        mfid={project.unique_id}
-                        name={name}
-                      />
-                      <TableCell
-                        className="resource-directory-person"
-                        data-label="Lead"
-                      >
-                        {complete && project.owner ? (
-                          <PersonLink
-                            nameStyle="abbreviated"
-                            person={project.owner}
-                            presentation="collection"
-                          />
-                        ) : (
-                          <span aria-label="Not available">-</span>
-                        )}
-                      </TableCell>
-                      <TableCell
-                        className="resource-directory-role"
-                        data-label="Role"
-                      >
-                        {effectiveRole ? (
-                          <ProjectRoleBadge role={effectiveRole} />
-                        ) : (
-                          <span aria-label="Not available">-</span>
-                        )}
-                      </TableCell>
-                      <ResourceCreatedCell
-                        className="resource-directory-created"
-                        value={complete ? project.creation_time : undefined}
-                      />
-                      <ResourceActivityCell
-                        value={complete ? project.last_activity_at : undefined}
-                      />
-                      <ResourceOpenCell
-                        kind="project"
-                        mfid={project.unique_id}
-                        name={name}
-                      />
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </PendingRegion>
-      ) : (
-        <PendingRegion
-          pending={updating}
-          render={<Empty className="min-h-state border" />}
-        >
-          <EmptyHeader>
-            <EmptyTitle>No projects found</EmptyTitle>
-            <EmptyDescription>
-              {affiliation
-                ? "You do not lead any projects."
-                : hasActiveFilters
-                  ? "No projects match the current filters."
-                  : "No projects are available to this account."}
-            </EmptyDescription>
-          </EmptyHeader>
-        </PendingRegion>
-      )}
+      <PendingRegion pending={updating} render={<Card />}>
+        <CardContent className="px-0">
+          <DirectoryCollectionTable
+            ariaLabel="Project collection"
+            cells={cells}
+            direction={direction}
+            empty={
+              <CollectionEmpty
+                cause={hasActiveFilters ? "filters" : undefined}
+                description={
+                  affiliation ? "You do not lead any projects." : undefined
+                }
+                noun="projects"
+              />
+            }
+            items={projects}
+            layout={projectCollectionLayout}
+            onSort={onSortChange}
+            sort={sort}
+            sortFields={sortFields}
+            tableId="projects"
+          />
+        </CardContent>
+      </PendingRegion>
       {projects.length ? (
         <CollectionPagination
           disabled={updating}

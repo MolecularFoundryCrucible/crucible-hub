@@ -13,6 +13,13 @@ import {
   DataTableColgroup,
   tableWidthCss,
 } from "@/components/crucible/data-table/markup"
+import type { DataTableColumnLayout } from "@/components/crucible/data-table/columns"
+import {
+  DIRECTORY_PRIMARY_MIN_WIDTH,
+  instrumentCollectionLayout,
+  projectCollectionLayout,
+} from "@/components/crucible/data-table/directory-columns"
+import type { ResolvedColumn } from "@/components/crucible/data-table/layout"
 import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
   resourceCollectionLayout,
@@ -72,83 +79,12 @@ type PendingColumn = {
 type ResourcePendingPresentation = "resources" | "resources-scoped"
 
 const pendingColumns: Record<
-  Exclude<CollectionTablePendingPresentation, ResourcePendingPresentation>,
+  Exclude<
+    CollectionTablePendingPresentation,
+    ResourcePendingPresentation | "instruments" | "projects"
+  >,
   readonly PendingColumn[]
 > = {
-  instruments: [
-    {
-      className: "resource-directory-name",
-      columnClassName: "resource-directory-name-column",
-      label: "Instrument",
-      name: true,
-    },
-    {
-      className: "resource-directory-location",
-      columnClassName: "resource-directory-location-column w-column-secondary",
-      label: "Location",
-    },
-    {
-      className: "resource-directory-person",
-      columnClassName: "resource-directory-person-column",
-      label: "Manager",
-    },
-    {
-      className: "resource-directory-date resource-directory-created",
-      columnClassName:
-        "resource-directory-date-column resource-directory-created-column",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-directory-date",
-      columnClassName: "resource-directory-date-column",
-      label: "Last activity",
-      kind: "date",
-    },
-    {
-      className: "resource-directory-action",
-      columnClassName: "resource-directory-action-column",
-      label: "Open",
-      kind: "action",
-    },
-  ],
-  projects: [
-    {
-      className: "resource-directory-name",
-      columnClassName: "resource-directory-name-column",
-      label: "Project",
-      name: true,
-    },
-    {
-      className: "resource-directory-person",
-      columnClassName: "resource-directory-person-column",
-      label: "Lead",
-    },
-    {
-      className: "resource-directory-role",
-      columnClassName: "resource-directory-role-column",
-      label: "Role",
-    },
-    {
-      className: "resource-directory-date resource-directory-created",
-      columnClassName:
-        "resource-directory-date-column resource-directory-created-column",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-directory-date",
-      columnClassName: "resource-directory-date-column",
-      label: "Last activity",
-      kind: "date",
-    },
-    {
-      className: "resource-directory-action",
-      columnClassName: "resource-directory-action-column",
-      label: "Open",
-      kind: "action",
-    },
-  ],
   "service-accounts": [
     {
       className: "identity-directory-account",
@@ -354,6 +290,18 @@ export function CollectionTablePending({
         resourceKind={resourceKind}
         subtypeLabel={subtypeLabel}
       />
+    ) : presentation === "projects" ? (
+      <DirectoryLayoutPendingTable
+        label={label}
+        layout={projectCollectionLayout}
+        tableId="projects"
+      />
+    ) : presentation === "instruments" ? (
+      <DirectoryLayoutPendingTable
+        label={label}
+        layout={instrumentCollectionLayout}
+        tableId="instruments"
+      />
     ) : (
       <DirectoryPendingTable presentation={presentation} />
     )
@@ -384,7 +332,6 @@ function ResourceCollectionPendingTable({
   resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
-  const scope = tableScope(useId())
   const { columns: resolved, customized } = useTableLayout(
     resourceKind === "dataset" ? "datasets" : "samples",
     resourceCollectionLayout(resourceKind)
@@ -394,18 +341,60 @@ function ResourceCollectionPendingTable({
       !(presentation === "resources-scoped" && column.id === "project") &&
       !(omitInstrumentColumn && column.id === "instrument")
   )
+  return (
+    <LayoutPendingTable
+      customized={customized}
+      header={(column) => (column.id === "type" ? subtypeLabel : column.header)}
+      label={label}
+      layout={layout}
+      primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
+    />
+  )
+}
+
+function DirectoryLayoutPendingTable({
+  label,
+  layout,
+  tableId,
+}: {
+  label: string
+  layout: readonly DataTableColumnLayout[]
+  tableId: string
+}) {
+  const { columns, customized } = useTableLayout(tableId, layout)
+  return (
+    <LayoutPendingTable
+      customized={customized}
+      label={label}
+      layout={columns}
+      primaryMinWidth={DIRECTORY_PRIMARY_MIN_WIDTH}
+    />
+  )
+}
+
+function LayoutPendingTable({
+  customized,
+  header = (column) => column.header,
+  label,
+  layout,
+  primaryMinWidth,
+}: {
+  customized: boolean
+  header?: (column: DataTableColumnLayout) => string
+  label: string
+  layout: readonly ResolvedColumn<DataTableColumnLayout>[]
+  primaryMinWidth: number
+}) {
+  const scope = tableScope(useId())
   const columns = layout.filter((column) => !column.hidden)
   const widthCss = tableWidthCss(scope, layout, {
     customized,
-    primaryMinWidth: RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+    primaryMinWidth,
   })
   const css = customized
     ? widthCss
     : [
-        fitStyles(
-          scope,
-          columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
-        ),
+        fitStyles(scope, columnThresholds(columns, primaryMinWidth)),
         widthCss,
       ].join("\n")
   return (
@@ -420,7 +409,7 @@ function ResourceCollectionPendingTable({
       <TableHeader>
         <TableRow>
           {columns.map((column) => {
-            const header = column.id === "type" ? subtypeLabel : column.header
+            const title = header(column)
             return (
               <TableHead
                 className={"className" in column ? column.className : undefined}
@@ -430,9 +419,9 @@ function ResourceCollectionPendingTable({
                 kind={cellKind(column.kind)}
               >
                 {column.kind === "action" ? (
-                  <span className="sr-only">{header}</span>
+                  <span className="sr-only">{title}</span>
                 ) : (
-                  header
+                  title
                 )}
               </TableHead>
             )
@@ -446,7 +435,7 @@ function ResourceCollectionPendingTable({
               <TableCell
                 className={"className" in column ? column.className : undefined}
                 data-column={column.id}
-                data-label={column.id === "type" ? subtypeLabel : column.header}
+                data-label={header(column)}
                 data-primary={column.primary || undefined}
                 key={column.id}
                 kind={cellKind(column.kind)}
@@ -472,7 +461,7 @@ function DirectoryPendingTable({
 }: {
   presentation: Exclude<
     CollectionTablePendingPresentation,
-    ResourcePendingPresentation
+    ResourcePendingPresentation | "instruments" | "projects"
   >
 }) {
   const columns = pendingColumns[presentation]
@@ -481,9 +470,7 @@ function DirectoryPendingTable({
       ? "identity-directory-table identity-users-table table-fixed"
       : presentation === "service-accounts"
         ? "identity-directory-table table-fixed"
-        : presentation === "projects" || presentation === "user-projects"
-          ? "resource-directory-table resource-directory-project-table table-fixed"
-          : "resource-directory-table resource-directory-instrument-table table-fixed"
+        : "resource-directory-table resource-directory-project-table table-fixed"
   return (
     <Table className={tableClassName}>
       <colgroup>
