@@ -7,6 +7,11 @@ type TransitionOptions = {
   animate?: () => boolean
 }
 
+export const supportsNestedViewTransitionGroups = () =>
+  typeof CSS !== "undefined" && CSS.supports("view-transition-group", "contain")
+
+const activeTransitions = new WeakMap<HTMLElement, ViewTransition>()
+
 /**
  * Runs an in-page update as a view transition, or plainly where the API is
  * missing or motion is reduced. `scope` carries `data-view-transition` while
@@ -14,11 +19,6 @@ type TransitionOptions = {
  * once an update that reaches the DOM asynchronously has landed; `animate`
  * is asked before and after the update and skips the motion when it is false.
  */
-export const supportsNestedViewTransitionGroups = () =>
-  typeof CSS !== "undefined" && CSS.supports("view-transition-group", "contain")
-
-const activeTransitions = new WeakMap<HTMLElement, ViewTransition>()
-
 export function withViewTransition(
   scope: HTMLElement | null,
   update: () => void,
