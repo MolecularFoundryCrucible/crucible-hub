@@ -202,6 +202,14 @@ export const crucibleKeys = {
       "cursor-chain",
       normalizeFilters(filters),
     ] as const,
+  instrumentFacets: (scope: IdentityScope, filters: ListFilters) =>
+    [
+      ...scope,
+      "instruments",
+      "list",
+      "facets",
+      normalizeFilters(filters),
+    ] as const,
   instrumentLists: (scope: IdentityScope) =>
     [...scope, "instruments", "list"] as const,
   instrumentMembers: (scope: IdentityScope, instrumentMfid: string) =>

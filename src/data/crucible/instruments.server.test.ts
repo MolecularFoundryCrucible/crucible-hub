@@ -6,6 +6,7 @@ import {
   addWorkspaceInstrumentOperator,
   createWorkspaceInstrumentResource,
   patchWorkspaceInstrument,
+  readWorkspaceInstrumentFacets,
   readWorkspaceInstrumentMembers,
   readWorkspaceInstrumentOperators,
   readWorkspaceInstruments,
@@ -149,6 +150,52 @@ describe("workspace instrument source", () => {
       owner_ref: "0000-0000-0000-000X",
       status: "decommissioned",
     })
+  })
+
+  it("counts instrument facets under the directory filters", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    const requests: Request[] = []
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        requests.push(request)
+        return crucibleApiResponse({
+          field: "location",
+          items: [
+            { count: 2, label: "Beamline 5.3.2", value: "Beamline 5.3.2" },
+          ],
+          limit: 100,
+        })
+      })
+    )
+
+    const page = await readWorkspaceInstrumentFacets({
+      affiliation: "managed",
+      direction: "desc",
+      field: "location",
+      instrumentType: "X-ray microscope",
+      limit: 100,
+      sort: "count",
+    })
+
+    const url = new URL(requests[0]!.url)
+    expect(url.pathname).toBe("/instruments/facets")
+    expect(url.searchParams.getAll("affiliation")).toEqual([
+      "owner",
+      "maintainer",
+    ])
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      direction: "desc",
+      field: "location",
+      instrument_type: "X-ray microscope",
+      sort: "count",
+    })
+    expect(page.items).toEqual([
+      { count: 2, label: "Beamline 5.3.2", value: "Beamline 5.3.2" },
+    ])
   })
 
   it("patches only supplied instrument descriptive fields and normalizes the response", async () => {

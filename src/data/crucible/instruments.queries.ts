@@ -1,13 +1,15 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
 import {
+  getWorkspaceInstrumentFacets,
   getWorkspaceInstrumentMembers,
   getWorkspaceInstrumentOperators,
   getWorkspaceInstruments,
 } from "./instruments.functions"
 import type { InstrumentAffiliation } from "./collection-query"
+import type { FacetOrdering, InstrumentFacetField } from "./facets"
 import { fixtureScenarioFromScope } from "./fixture-scenarios"
-import { identityScopedPreviousData } from "./pagination"
+import { identityScopedPreviousData, sameKindPreviousData } from "./pagination"
 import type { IdentityScope } from "./query-keys"
 import { crucibleKeys } from "./query-keys"
 import { unwrapHubResult } from "./result"
@@ -151,5 +153,52 @@ export function instrumentOperatorsQueryOptions(
         })
       ),
     ...(scenario ? { retry: false } : {}),
+  })
+}
+
+const instrumentFacetPageLimit = 100
+
+export type InstrumentFacetFilters = {
+  affiliation?: InstrumentAffiliation
+  instrumentType?: string
+  location?: string
+  manufacturer?: string
+  ownerId?: string
+  status?: WorkspaceInstrumentStatus
+}
+
+export function instrumentFacetQueryOptions(
+  scope: IdentityScope,
+  field: InstrumentFacetField,
+  filters: InstrumentFacetFilters,
+  ordering: FacetOrdering
+) {
+  const scenario = fixtureScenarioFromScope(scope)
+  return infiniteQueryOptions({
+    initialPageParam: undefined as string | undefined,
+    queryKey: crucibleKeys.instrumentFacets(scope, {
+      ...filters,
+      facetDirection: ordering.direction,
+      facetSort: ordering.sort,
+      field,
+    }),
+    queryFn: async ({ pageParam, signal }) =>
+      unwrapHubResult(
+        await getWorkspaceInstrumentFacets({
+          data: {
+            ...filters,
+            cursor: pageParam,
+            direction: ordering.direction,
+            field,
+            limit: instrumentFacetPageLimit,
+            scenario,
+            sort: ordering.sort,
+          },
+          signal,
+        })
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    placeholderData: (previousData, previousQuery) =>
+      sameKindPreviousData(scope, { field }, previousData, previousQuery),
   })
 }

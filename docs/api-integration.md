@@ -101,7 +101,7 @@ Search is explicit-submit. Project search passes `project_mfid` with `project_sc
 
 ### Facets
 
-Each facet field, bucket order, and filter context is its own Infinite Query chain; the key includes resource kind, field, facet `sort` and `direction`, and every normalized filter, while the opaque cursor stays a page parameter. A bucket set is complete only when `next_cursor` is `null`. A filter control excludes its own field from its bucket request. Buckets show the API's `label` and filter by the raw `value`: a concrete value maps to the matching exact collection filter and a `null` bucket to its `*_is_null=true` selector. The URL distinguishes no selection, an empty string, and `null`. Hub never parses facet cursors or loads every bucket's resources.
+Each facet field, bucket order, and filter context is its own Infinite Query chain; the key includes resource kind, field, facet `sort` and `direction`, and every normalized filter, while the opaque cursor stays a page parameter. A bucket set is complete only when `next_cursor` is `null`. A filter control excludes its own field from its bucket request. Buckets show the API's `label` and filter by the raw `value`: a concrete value maps to the matching exact collection filter and a `null` bucket to its `*_is_null=true` selector. The URL distinguishes no selection, an empty string, and `null`. Instrument facets have no `*_is_null` selector, so the Instruments filters omit `null` buckets. Hub never parses facet cursors or loads every bucket's resources.
 
 ### Resource graph
 

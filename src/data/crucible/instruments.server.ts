@@ -15,6 +15,17 @@ import {
 import { isWorkspaceInstrumentStatus } from "./instrument-status"
 import type { InstrumentAffiliation } from "./collection-query"
 import { fixtureCursorPage } from "./pagination"
+import type {
+  FacetSort,
+  InstrumentFacetField,
+  WorkspaceFacetPage,
+} from "./facets"
+import {
+  facetBuckets,
+  fixtureFacetPage,
+  resolvedFacetBuckets,
+  toWorkspaceFacetPage,
+} from "./facets.server"
 import { fixtureEntryCapabilities } from "./entry-capabilities"
 import { toWorkspaceResourceDetail } from "./resources.server"
 import type { FixtureScenario } from "./fixture-scenarios"
@@ -633,6 +644,119 @@ export async function setWorkspaceInstrumentStatus(
   return update
 }
 
+type InstrumentFilters = {
+  affiliation?: InstrumentAffiliation
+  instrumentType?: string
+  location?: string
+  manufacturer?: string
+  ownerId?: string
+  status?: WorkspaceInstrumentStatus
+}
+
+function sameText(left: string | null | undefined, right: string) {
+  return (left ?? "").toLowerCase() === right.toLowerCase()
+}
+
+function fixtureInstrumentRows(
+  workspace: {
+    account: { unique_id: string }
+    instruments: readonly WorkspaceInstrument[]
+  },
+  filters: InstrumentFilters
+) {
+  return workspace.instruments.filter(
+    (instrument) =>
+      (!filters.status || instrument.status === filters.status) &&
+      (!filters.affiliation ||
+        instrument.owner?.unique_id === workspace.account.unique_id ||
+        (filters.affiliation === "managed" &&
+          instrument.capabilities?.can_manage_access === true)) &&
+      (!filters.ownerId || instrument.owner?.unique_id === filters.ownerId) &&
+      (!filters.instrumentType ||
+        sameText(instrument.instrument_type, filters.instrumentType)) &&
+      (!filters.location || sameText(instrument.location, filters.location)) &&
+      (!filters.manufacturer ||
+        sameText(instrument.manufacturer, filters.manufacturer))
+  )
+}
+
+function instrumentAffiliationQuery(
+  affiliation: InstrumentAffiliation | undefined
+): Schema<"InstrumentAffiliation">[] | undefined {
+  if (affiliation === "managed") return ["owner", "maintainer"]
+  return affiliation ? ["owner"] : undefined
+}
+
+const instrumentFacetFilterKeys = {
+  instrument_type: "instrumentType",
+  location: "location",
+  manufacturer: "manufacturer",
+  owner: "ownerId",
+} as const satisfies Record<InstrumentFacetField, keyof InstrumentFilters>
+
+export async function readWorkspaceInstrumentFacets(
+  input: InstrumentFilters & {
+    cursor?: string
+    direction?: WorkspaceSortDirection
+    field: InstrumentFacetField
+    limit: number
+    scenario?: FixtureScenario
+    sort?: FacetSort
+  },
+  requestSignal?: AbortSignal
+): Promise<WorkspaceFacetPage> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    assertFixtureScenarioAvailable(input.scenario, "instruments")
+    const source = readWorkspaceFixture(input.scenario)
+    if (source.status === "unavailable") throw new Error(source.reason)
+    const instruments = fixtureInstrumentRows(source.workspace, {
+      ...input,
+      [instrumentFacetFilterKeys[input.field]]: undefined,
+    })
+    const { field } = input
+    const buckets =
+      field === "owner"
+        ? resolvedFacetBuckets(
+            instruments,
+            (instrument) => instrument.owner?.unique_id,
+            (instrument) => instrument.owner,
+            "owner"
+          )
+        : facetBuckets(instruments.map((instrument) => instrument[field]))
+    return fixtureFacetPage(buckets, input, field)
+  }
+
+  const result = await createCrucibleClient(configuration).GET(
+    "/instruments/facets",
+    {
+      params: {
+        query: {
+          affiliation: instrumentAffiliationQuery(input.affiliation),
+          cursor: input.cursor,
+          direction: input.direction,
+          field: input.field,
+          instrument_type: input.instrumentType,
+          limit: input.limit,
+          location: input.location,
+          manufacturer: input.manufacturer,
+          owner_ref: input.ownerId ? [input.ownerId] : undefined,
+          sort: input.sort,
+          status: input.status,
+        },
+      },
+      signal: crucibleRequestSignal(requestSignal),
+    }
+  )
+  if (!result.data) {
+    throw new CrucibleResponseError(result.response, result.error)
+  }
+  return toWorkspaceFacetPage(result.data, input.field)
+}
+
 export async function readWorkspaceInstruments(
   {
     affiliation,
@@ -673,23 +797,14 @@ export async function readWorkspaceInstruments(
     assertFixtureScenarioAvailable(scenario, "instruments")
     const source = readWorkspaceFixture(scenario)
     if (source.status === "unavailable") throw new Error(source.reason)
-    let instruments = source.workspace.instruments.filter(
-      (instrument) =>
-        (!status || instrument.status === status) &&
-        (!affiliation ||
-          instrument.owner?.unique_id === source.workspace.account.unique_id ||
-          (affiliation === "managed" &&
-            instrument.capabilities?.can_manage_access === true)) &&
-        (!ownerId || instrument.owner?.unique_id === ownerId) &&
-        (!instrumentType ||
-          (instrument.instrument_type ?? "").toLowerCase() ===
-            instrumentType.toLowerCase()) &&
-        (!location ||
-          instrument.location.toLowerCase() === location.toLowerCase()) &&
-        (!manufacturer ||
-          (instrument.manufacturer ?? "").toLowerCase() ===
-            manufacturer.toLowerCase())
-    )
+    let instruments = fixtureInstrumentRows(source.workspace, {
+      affiliation,
+      instrumentType,
+      location,
+      manufacturer,
+      ownerId,
+      status,
+    })
     if (sort) {
       const dir = direction === "desc" ? -1 : 1
       instruments = [...instruments].sort((a, b) => {
@@ -744,12 +859,7 @@ export async function readWorkspaceInstruments(
   const result = await client.GET("/instruments", {
     params: {
       query: {
-        affiliation:
-          affiliation === "managed"
-            ? ["owner", "maintainer"]
-            : affiliation
-              ? ["owner"]
-              : undefined,
+        affiliation: instrumentAffiliationQuery(affiliation),
         cursor,
         direction: sort ? direction : undefined,
         include_owner: includeOwner ?? true,

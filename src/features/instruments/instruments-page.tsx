@@ -33,7 +33,6 @@ import { PageLayout } from "@/components/crucible/page-layout"
 import { PendingRegion } from "@/components/crucible/pending-region"
 import { PersonLink } from "@/components/crucible/person-link"
 import { RefreshButton } from "@/components/crucible/refresh-button"
-import { ResourceChooser } from "@/components/crucible/resource-chooser"
 import { ResourceCreationLink } from "@/components/crucible/resource-creation-actions"
 import { ResourceDirectoryName } from "@/components/crucible/resource-directory-name-cell"
 import { ActivityTime } from "@/components/crucible/activity-time"
@@ -63,10 +62,7 @@ import type {
 } from "@/data/crucible/collection-query"
 import { instrumentStatuses } from "@/data/crucible/instrument-status"
 import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
-import type {
-  WorkspaceInstrument,
-  WorkspaceSearchResult,
-} from "@/data/crucible/workspace-source"
+import type { WorkspaceInstrument } from "@/data/crucible/workspace-source"
 import {
   cursorPageTotal,
   flattenCursorPages,
@@ -74,8 +70,8 @@ import {
 import { useDefaultSort } from "@/features/preferences/data-group-by"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
-import { FilterValuePicker } from "@/components/crucible/collection-facet-filter"
-import type { FilterValueOption } from "@/components/crucible/collection-facet-filter"
+import { InstrumentFacetFilter } from "@/components/crucible/collection-facet-filter"
+import type { InstrumentFacetField } from "@/data/crucible/facets"
 import type { instrumentSortFieldSchema } from "@/data/crucible/preferences"
 import type {
   instrumentSearchSchema,
@@ -251,58 +247,6 @@ type InstrumentFilterValues = Omit<InstrumentSearch, "cursor">
 
 type InstrumentTextField = "instrumentType" | "location" | "manufacturer"
 
-const instrumentTextFields = {
-  instrumentType: "instrument_type",
-  location: "location",
-  manufacturer: "manufacturer",
-} as const satisfies Record<InstrumentTextField, keyof WorkspaceInstrument>
-
-/** Instruments one suggestion request can return, the API maximum. */
-const instrumentSuggestionLimit = 1000
-
-function sameText(left: string | null | undefined, right: string | undefined) {
-  return (
-    (left ?? "").trim().toLowerCase() === (right ?? "").trim().toLowerCase()
-  )
-}
-
-/** Distinct values of one text field among instruments matching the others. */
-function instrumentValueOptions(
-  instruments: readonly WorkspaceInstrument[],
-  field: InstrumentTextField,
-  draft: InstrumentFilterValues
-): FilterValueOption[] {
-  const counts = new Map<string, { count: number; label: string }>()
-  for (const instrument of instruments) {
-    const matchesOthers = (
-      Object.keys(instrumentTextFields) as InstrumentTextField[]
-    ).every(
-      (other) =>
-        other === field ||
-        !draft[other] ||
-        sameText(instrument[instrumentTextFields[other]], draft[other])
-    )
-    const value = instrument[instrumentTextFields[field]]?.trim()
-    if (!matchesOthers || !value) continue
-    const key = value.toLowerCase()
-    const entry = counts.get(key)
-    counts.set(key, {
-      count: (entry?.count ?? 0) + 1,
-      label: entry?.label ?? value,
-    })
-  }
-  return [...counts.values()]
-    .sort(
-      (left, right) =>
-        right.count - left.count || left.label.localeCompare(right.label)
-    )
-    .map((entry) => ({
-      count: entry.count,
-      label: entry.label,
-      selection: { kind: "value", value: entry.label },
-    }))
-}
-
 function InstrumentDirectoryFilters({
   values,
 }: {
@@ -312,7 +256,6 @@ function InstrumentDirectoryFilters({
   const scope = useWorkspaceScope()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<InstrumentFilterValues>(values)
-  const [ownerName, setOwnerName] = useState<string>()
   const valuesKey = JSON.stringify({
     affiliation: values.affiliation,
     direction: values.direction,
@@ -326,7 +269,6 @@ function InstrumentDirectoryFilters({
 
   useEffect(() => {
     setDraft(JSON.parse(valuesKey) as InstrumentFilterValues)
-    setOwnerName(undefined)
   }, [valuesKey])
 
   const ownerResult = useQuery({
@@ -342,15 +284,6 @@ function InstrumentDirectoryFilters({
     ownerId: draft.ownerId,
     status: draftStatus === "all" ? undefined : draftStatus,
   }
-  const suggestions = useQuery({
-    ...instrumentsQueryOptions(scope, {
-      ...baseFilters,
-      includeOwner: false,
-      includeTotal: false,
-      limit: instrumentSuggestionLimit,
-    }),
-    enabled: open,
-  })
   const countKey = useDebouncedValue(
     JSON.stringify({
       ...baseFilters,
@@ -443,7 +376,6 @@ function InstrumentDirectoryFilters({
 
   function reset() {
     setDraft(defaults)
-    setOwnerName(undefined)
   }
 
   function clear() {
@@ -453,10 +385,7 @@ function InstrumentDirectoryFilters({
 
   function changeOpen(nextOpen: boolean) {
     setOpen(nextOpen)
-    if (nextOpen) {
-      setDraft(values)
-      setOwnerName(undefined)
-    }
+    if (nextOpen) setDraft(values)
   }
 
   function removeFilter(id: string) {
@@ -475,36 +404,37 @@ function InstrumentDirectoryFilters({
     }
   }
 
-  const selectedOwner: WorkspaceSearchResult | undefined = draft.ownerId
-    ? {
-        context: null,
-        kind: "person",
-        name:
-          ownerName ??
-          (draft.ownerId === values.ownerId ? resolvedOwnerName : undefined) ??
-          draft.ownerId,
-        unique_id: draft.ownerId,
-      }
-    : undefined
-  const instruments = suggestions.data?.items ?? []
   const formId = "instrument-filters"
 
-  function textPicker(field: InstrumentTextField, id: string, label: string) {
-    const value = draft[field]
+  const facetFilters = {
+    ...baseFilters,
+    instrumentType: draft.instrumentType?.trim() || undefined,
+    location: draft.location?.trim() || undefined,
+    manufacturer: draft.manufacturer?.trim() || undefined,
+  }
+
+  function facetPicker(
+    field: InstrumentFacetField,
+    key: InstrumentTextField | "ownerId",
+    id: string,
+    label: string,
+    selectedLabel?: string
+  ) {
+    const value = draft[key]
     return (
-      <FilterValuePicker
-        failed={suggestions.isError}
+      <InstrumentFacetFilter
+        enabled={open}
+        field={field}
+        filters={facetFilters}
         id={id}
         label={label}
         onChange={(selection) =>
           setDraft((current) => ({
             ...current,
-            [field]: selection.kind === "value" ? selection.value : undefined,
+            [key]: selection.kind === "value" ? selection.value : undefined,
           }))
         }
-        options={instrumentValueOptions(instruments, field, draft)}
-        pending={suggestions.isPending}
-        retry={() => void suggestions.refetch()}
+        selectedLabel={selectedLabel}
         selection={value ? { kind: "value", value } : { kind: "all" }}
       />
     )
@@ -565,33 +495,29 @@ function InstrumentDirectoryFilters({
             ]}
             value={draft.affiliation ?? "all"}
           />
-          <Field>
-            <FieldLabel htmlFor="instrument-filter-owner">Manager</FieldLabel>
-            <ResourceChooser
-              emptyLabel="Any manager"
-              excludeServiceAccounts
-              kind="person"
-              onChange={(person) => {
-                setDraft((current) => ({
-                  ...current,
-                  ownerId: person?.unique_id,
-                }))
-                setOwnerName(person?.name)
-              }}
-              presentation="filter"
-              triggerId="instrument-filter-owner"
-              value={selectedOwner}
-            />
-          </Field>
+          {facetPicker(
+            "owner",
+            "ownerId",
+            "instrument-filter-owner",
+            "Manager",
+            draft.ownerId === values.ownerId ? resolvedOwnerName : undefined
+          )}
         </FilterSection>
         <FilterSection title="Details">
-          {textPicker(
+          {facetPicker(
+            "instrument_type",
             "instrumentType",
             "instrument-filter-type",
             "Instrument type"
           )}
-          {textPicker("location", "instrument-filter-location", "Location")}
-          {textPicker(
+          {facetPicker(
+            "location",
+            "location",
+            "instrument-filter-location",
+            "Location"
+          )}
+          {facetPicker(
+            "manufacturer",
             "manufacturer",
             "instrument-filter-manufacturer",
             "Manufacturer"
