@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.10.3 - 2026-12-16
+
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.
 - Data and Samples tables let you drag column headers to reorder them.
 - Data and Samples tables keep the Open column pinned while scrolling sideways.
