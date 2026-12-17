@@ -146,6 +146,9 @@ test("resetting columns brings back the default fit", async ({ page }) => {
   await openData(page)
   const container = page.locator('main [data-slot="table-container"]')
   await drag(page, "Resize Project column", 2000)
+  await expect(
+    page.locator("main table.data-table[data-customized]")
+  ).toHaveCount(1)
   await page.waitForLoadState("networkidle")
   expect(
     await container.evaluate(
@@ -263,6 +266,9 @@ test("keeps the Choose columns button in view after widening a column past the t
   await openData(page)
   const container = page.locator('main [data-slot="table-container"]')
   await drag(page, "Resize Project column", 2000)
+  await expect(
+    page.locator("main table.data-table[data-customized]")
+  ).toHaveCount(1)
   await page.waitForLoadState("networkidle")
   await expect(page.locator("main [data-view-transition]")).toHaveCount(0)
   expect(
