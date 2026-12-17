@@ -177,6 +177,39 @@ describe("DataTable header drag", () => {
     expect(header("created").hasAttribute("data-drop")).toBe(false)
   })
 
+  it("moves a dropped header through a view transition", () => {
+    const startViewTransition = vi.fn((callback: () => void) => {
+      callback()
+      return {
+        finished: Promise.resolve(),
+        ready: Promise.resolve(),
+        skipTransition: vi.fn(),
+      }
+    })
+    vi.stubGlobal("matchMedia", () => ({ matches: false }))
+    Object.defineProperty(document, "startViewTransition", {
+      configurable: true,
+      value: startViewTransition,
+    })
+    try {
+      const { header, onLayoutChange } = setup()
+      drag(header("owner"), 450, 340)
+      fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+      expect(startViewTransition).toHaveBeenCalledTimes(1)
+      expect(onLayoutChange).toHaveBeenCalledTimes(1)
+    } finally {
+      Reflect.deleteProperty(document, "startViewTransition")
+      vi.unstubAllGlobals()
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          observe() {}
+          disconnect() {}
+        }
+      )
+    }
+  })
+
   it("treats a short movement as a click on the sort button", () => {
     const { header, onLayoutChange, onSort } = setup()
     drag(header("name"), 450, 452)
@@ -645,6 +678,27 @@ describe("DataTable layout motion", () => {
     fireEvent.click(screen.getByRole("button", { name: "Choose columns" }))
     fireEvent.click(screen.getByRole("checkbox", { name: "Type" }))
     expect(startViewTransition).toHaveBeenCalledTimes(1)
+    expect(onLayoutChange).toHaveBeenCalledTimes(1)
+  })
+
+  it("starts no transition for a change that leaves the layout as it is", () => {
+    const layout = resolveLayout(columns, undefined)
+    const onLayoutChange = vi.fn()
+    render(
+      <TooltipProvider>
+        <DataTable
+          ariaLabel="Things"
+          data={rows}
+          getRowId={(row) => row.id}
+          layout={layout}
+          onLayoutChange={onLayoutChange}
+          primaryMinWidth={12.5}
+        />
+      </TooltipProvider>
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Choose columns" }))
+    fireEvent.click(screen.getByRole("button", { name: "Reset columns" }))
+    expect(startViewTransition).not.toHaveBeenCalled()
     expect(onLayoutChange).toHaveBeenCalledTimes(1)
   })
 

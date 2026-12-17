@@ -163,11 +163,23 @@ export function DataTable<TData extends RowData>({
     commit.current?.()
   }, [layout])
 
+  useEffect(() => () => commit.current?.(), [])
+
   function animateLayoutChange(
     update: (current: TableLayout<TData>) => TableLayout<TData> | null
   ) {
     if (!onLayoutChange) return
+    const next = update(layout)
+    const unchanged = next
+      ? next.length === layout.length &&
+        next.every((column, index) => column === layout[index])
+      : !customized
+    if (unchanged) {
+      onLayoutChange(update)
+      return
+    }
     const container = tableRef.current?.parentElement ?? null
+    commit.current?.()
     const committed = new Promise<void>((resolve) => {
       const timer = setTimeout(done, layoutCommitTimeoutMs)
       function done() {

@@ -50,10 +50,10 @@ export function viewTransitionCss(
   const container = `[data-view-transition]:has(> [data-table-scope="${safeScope}"])`
   const headers = visibleColumns(columns).map(
     (column) =>
-      `${container} th[data-column="${column.id}"] { view-transition-name: ${safeScope}-${column.id}; view-transition-class: data-table-column; }`
+      `${container} th[data-column="${column.id}"] { view-transition-name: ${safeScope}-${tableScope(column.id)}; view-transition-class: data-table-column; }`
   )
   return [
-    `${container} { view-transition-name: ${safeScope}-table; }`,
+    `${container} { view-transition-name: ${safeScope}-table; view-transition-class: data-table-column; }`,
     ...headers,
   ].join("\n")
 }
