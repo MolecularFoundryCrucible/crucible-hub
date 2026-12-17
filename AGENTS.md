@@ -38,8 +38,6 @@ Read only the sources relevant to the change:
 - Sign-in, sessions, and runtime settings: [`docs/authentication.md`](docs/authentication.md)
 - Visual and interaction rules: [`docs/design-system.md`](docs/design-system.md)
 - API, Query, pagination, and invalidation: [`docs/api-integration.md`](docs/api-integration.md)
-- Open API requests: [`docs/crucible-api-handoff.md`](docs/crucible-api-handoff.md)
-- Remaining work: [`docs/roadmap.md`](docs/roadmap.md)
 - Durable choices: [`decisions/`](decisions/README.md)
 
 A proposal or unmerged API contract is not accepted behavior.
@@ -104,6 +102,7 @@ A proposal or unmerged API contract is not accepted behavior.
 - Follow [`CONTRIBUTING.md`](CONTRIBUTING.md) for the pull-request workflow, changelog entries, Markdown style, and commands. Never commit to `main` directly, and do not switch branches, push, publish, deploy, tag, release, or reset unrelated work unless the user asks.
 - Use strict TypeScript, schema validation, abort propagation, type inference, and established framework mechanisms. Keep changes focused: no speculative abstractions, unrelated refactors, or comments that restate the code.
 - Update the document that owns changed behavior, and add a decision record for a durable architectural choice.
+- Tracked docs describe the Hub for its users and developers. Keep plans, specs, roadmaps, and requests to other teams in the untracked `dev/` directory.
 - Follow the testing rules in [`CONTRIBUTING.md`](CONTRIBUTING.md#tests): one layer per behavior, no styling, framework, or fixture tests, and the fewest tests that would fail without the change.
 - Do not start a second `vite dev` server from this checkout while one may be running: they share the `node_modules/.vite` cache, and a re-optimization breaks the other server's dynamic imports. For ad hoc browser checks, run `npm run build`, then `node .output/server/index.mjs` on a spare port with `HUB_DATA_SOURCE=fixture` and `HUB_ENABLE_FIXTURES=true`.
 - Run focused checks while iterating and checks proportional to the change before finishing; `npm run validate` is the complete gate. For documentation-only work, run `npm run docs:check` and `npm run format:check`; CI also runs `npm run secrets:check` (gitleaks over the Git history).

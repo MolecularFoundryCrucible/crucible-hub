@@ -32,7 +32,7 @@ Hub uses MFIDs for routes, links, cache identity, and relationships; editable sl
 
 ## Product surfaces
 
-Routes, shell, and section structure are owned by [information architecture](information-architecture.md); planned work is in the [roadmap](roadmap.md).
+Routes, shell, and section structure are owned by [information architecture](information-architecture.md).
 
 - Home: recently added data, recently viewed resources, your projects, and your instruments.
 - Data, project Data, and instrument Data: cursor-paginated sample and dataset collections with filters, API-backed grouping, server-side sorting, and the resource inspector.

@@ -1,25 +1,15 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { existsSync, readFileSync, statSync } from "node:fs"
 import { dirname, extname, resolve } from "node:path"
 
-const ignoredDirectories = new Set([
-  ".git",
-  ".output",
-  ".playwright-cli",
-  "dist",
-  "node_modules",
-  "output",
-  "test-results",
-])
-
-function markdownFiles(directory) {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    if (ignoredDirectories.has(entry.name)) return []
-
-    const path = resolve(directory, entry.name)
-    if (entry.isDirectory()) return markdownFiles(path)
-    return extname(entry.name) === ".md" ? [path] : []
-  })
-}
+const trackedMarkdown = execFileSync(
+  "git",
+  ["ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+  { encoding: "utf8" }
+)
+  .split("\n")
+  .filter(Boolean)
+  .map((path) => resolve(path))
 
 const failures = []
 const linkPattern = /\[[^\]]*\]\(([^)]+)\)/g
@@ -54,7 +44,7 @@ function anchorsOf(path) {
   return anchorCache.get(path)
 }
 
-for (const file of markdownFiles(process.cwd())) {
+for (const file of trackedMarkdown) {
   const contents = readFileSync(file, "utf8")
 
   for (const match of contents.matchAll(linkPattern)) {

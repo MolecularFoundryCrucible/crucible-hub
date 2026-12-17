@@ -1,6 +1,6 @@
 # API integration
 
-This document owns Hub-side conventions for consuming the Crucible API: the pinned contract, server functions and errors, Query keys and hydration, reads and pagination, mutations and invalidation. It does not list endpoints or fields: `contracts/crucible-api.json` and the generated `src/generated/crucible-api.ts` are the reference, and `crucible-api` owns paths, schemas, authorization, and resource semantics. Runtime boundaries are in [architecture](architecture.md), sign-in and sessions in [authentication](authentication.md), and open API requests in the [Crucible API handoff](crucible-api-handoff.md).
+This document owns Hub-side conventions for consuming the Crucible API: the pinned contract, server functions and errors, Query keys and hydration, reads and pagination, mutations and invalidation. It does not list endpoints or fields: `contracts/crucible-api.json` and the generated `src/generated/crucible-api.ts` are the reference, and `crucible-api` owns paths, schemas, authorization, and resource semantics. Runtime boundaries are in [architecture](architecture.md), and sign-in and sessions in [authentication](authentication.md).
 
 ## Pinned contract
 
