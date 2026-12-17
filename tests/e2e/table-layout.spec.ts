@@ -227,3 +227,55 @@ test("keeps the column headers over the empty message", async ({ page }) => {
   await expect(table.locator('th[data-column="name"]')).toBeVisible()
   await expect(table.getByText("No datasets match these filters")).toBeVisible()
 })
+
+test("dragging the Owner header before Project reorders the columns and saves once", async ({
+  page,
+}) => {
+  await openData(page)
+  const saves = watchSaves(page)
+  const headers = page.locator("main thead th[data-column]")
+  const owner = page.locator('main th[data-column="owner"]')
+  const project = page.locator('main th[data-column="project"]')
+  await settle(project)
+  await settle(owner)
+  const before = await visibleColumns(headers)
+  expect(before.indexOf("project")).toBeLessThan(before.indexOf("owner"))
+
+  const from = (await owner.boundingBox())!
+  const to = (await project.boundingBox())!
+  const y = from.y + from.height / 2
+  await page.mouse.move(from.x + from.width / 2, y)
+  await page.mouse.down()
+  await page.mouse.move(to.x + 8, y, { steps: 12 })
+  await page.mouse.up()
+
+  await expect.poll(() => saves.length).toBe(1)
+  await page.waitForLoadState("networkidle")
+  await expect(page.locator("main [data-view-transition]")).toHaveCount(0)
+  const after = await visibleColumns(headers)
+  expect(after.indexOf("owner")).toBeLessThan(after.indexOf("project"))
+  expect(saves).toHaveLength(1)
+})
+
+test("keeps the Choose columns button in view after widening a column past the table", async ({
+  page,
+}) => {
+  await openData(page)
+  const container = page.locator('main [data-slot="table-container"]')
+  await drag(page, "Resize Project column", 2000)
+  await page.waitForLoadState("networkidle")
+  await expect(page.locator("main [data-view-transition]")).toHaveCount(0)
+  expect(
+    await container.evaluate(
+      (element) => element.scrollWidth - element.clientWidth
+    )
+  ).toBeGreaterThan(0)
+
+  const button = page.getByRole("button", { name: "Choose columns" })
+  const box = (await button.boundingBox())!
+  const bounds = (await container.boundingBox())!
+  const viewport = page.viewportSize()!
+  expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1)
+  expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+})

@@ -7,6 +7,7 @@ The public surface that versions protect is shareable URLs and their search para
 ## Unreleased
 
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.
+- Data and Samples tables let you drag column headers to reorder them, keep the column menu button pinned while scrolling sideways, and keep headers over empty results.
 - Data and Samples tables give each column a set width by type, and drop columns in a fixed order as space narrows.
 - Pages load with your saved theme on a new device or after clearing cookies, instead of switching to it after loading.
 - After signing out, the sign-in page notes that you may still be signed in with the deployment's outside sign-in providers, instead of naming ORCID for every sign-in method.
