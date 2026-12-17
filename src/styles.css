@@ -405,9 +405,15 @@ html {
   animation: group-list-out var(--motion-standard) var(--motion-ease-exit) both;
 }
 
+/* The list keeps its natural size, so a drag that goes on resizing it while
+   it reopens moves its edge instead of stretching its text. */
 ::view-transition-new(group-list) {
+  width: auto;
+  height: auto;
   animation: group-list-out var(--motion-standard) var(--motion-ease-enter)
     reverse both;
+  object-fit: none;
+  object-position: left top;
 }
 
 /* The results keep their final layout and are revealed by the moving box,
