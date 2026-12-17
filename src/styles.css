@@ -475,17 +475,49 @@ html {
   cursor: grabbing;
 }
 
-.data-table th[data-drop="before"] {
-  box-shadow: inset 2px 0 0 var(--color-ring);
+.data-table th[data-drop] {
+  position: relative;
 }
 
-.data-table th[data-drop="after"] {
-  box-shadow: inset -2px 0 0 var(--color-ring);
+.data-table th[data-drop]::after {
+  position: absolute;
+  inset-block: 0;
+  z-index: calc(var(--layer-raised) + 2);
+  width: 2px;
+  background-color: var(--color-ring);
+  content: "";
+  pointer-events: none;
+}
+
+.data-table th[data-drop="before"]::after {
+  inset-inline-start: 0;
+}
+
+.data-table th[data-drop="after"]::after {
+  inset-inline-end: 0;
 }
 
 ::view-transition-group(.data-table-column) {
   animation-duration: var(--motion-standard);
   animation-timing-function: var(--motion-ease-standard);
+}
+
+/* The open column menu is captured in its own group so it paints above the
+   table groups and keeps still while they animate. */
+:root:has([data-view-transition] > [data-table-scope]) .data-table-menu {
+  view-transition-name: data-table-menu;
+}
+
+::view-transition-group(data-table-menu) {
+  animation: none;
+}
+
+::view-transition-old(data-table-menu) {
+  display: none;
+}
+
+::view-transition-new(data-table-menu) {
+  animation: none;
 }
 
 .data-table .data-table-splitter {

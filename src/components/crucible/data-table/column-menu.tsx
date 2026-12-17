@@ -65,7 +65,10 @@ export function DataTableColumnMenu<TData>({
           </IconButton>
         }
       />
-      <PopoverContent align="end" className="flex w-64 flex-col gap-2 p-3">
+      <PopoverContent
+        align="end"
+        className="data-table-menu flex w-64 flex-col gap-2 p-3"
+      >
         <PopoverTitle>Columns</PopoverTitle>
         <ul className="flex flex-col gap-1">
           {listed.map((column) => (

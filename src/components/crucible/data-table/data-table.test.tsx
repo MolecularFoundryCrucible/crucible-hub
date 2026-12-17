@@ -210,6 +210,28 @@ describe("DataTable header drag", () => {
     }
   })
 
+  it("ignores columns the fit rules hide when bounding and targeting a drag", () => {
+    rect.mockImplementation(function (this: HTMLElement) {
+      if (this.tagName === "TR") {
+        return { left: 0, right: 700, width: 700 } as DOMRect
+      }
+      const id = this.getAttribute("data-column") ?? ""
+      if (id === "type" || id === "updated") {
+        return { left: 0, right: 0, width: 0 } as DOMRect
+      }
+      const left = boxes[id] ?? 0
+      return { left, right: left + 100, width: 100 } as DOMRect
+    })
+    const { header } = setup()
+    drag(header("owner"), 450, 10)
+    expect(header("owner").style.transform).toBe("translateX(-100px)")
+    fireEvent.pointerUp(header("owner"), { pointerId: 1 })
+    drag(header("created"), 350, 650)
+    expect(header("owner").getAttribute("data-drop")).toBe("after")
+    expect(header("updated").hasAttribute("data-drop")).toBe(false)
+    fireEvent.pointerUp(header("created"), { pointerId: 1 })
+  })
+
   it("treats a short movement as a click on the sort button", () => {
     const { header, onLayoutChange, onSort } = setup()
     drag(header("name"), 450, 452)

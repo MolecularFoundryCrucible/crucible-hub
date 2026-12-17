@@ -42,7 +42,7 @@ export function beginHeaderDrag(
 
   function locate(x: number): typeof target {
     if (row && (x < row.left || x > row.right)) return undefined
-    const others = drag.ids.filter((other) => other !== id)
+    const others = drag.ids.filter((other) => other !== id && bounds.has(other))
     const middle = (other: string) => {
       const box = bounds.get(other)
       return box ? (box.left + box.right) / 2 : 0
@@ -69,7 +69,8 @@ export function beginHeaderDrag(
       active = true
       for (const columnId of drag.ids) {
         const box = header(columnId)?.getBoundingClientRect()
-        if (box) bounds.set(columnId, { left: box.left, right: box.right })
+        if (box && box.width > 0)
+          bounds.set(columnId, { left: box.left, right: box.right })
       }
       th.setAttribute("data-column-dragging", "")
       th.setPointerCapture(pointerId)

@@ -343,7 +343,7 @@ export function DataTable<TData extends RowData>({
               className="p-0 whitespace-normal"
               colSpan={visible.length}
             >
-              {empty}
+              <div className="sticky start-0 w-[100cqi]">{empty}</div>
             </TableCell>
           </TableRow>
         ) : null}
