@@ -8724,6 +8724,8 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
                 /** @description Dataset field to group into facet buckets. */
                 field: components["schemas"]["DatasetFacetField"];
                 sample_mfid?: string | null;
@@ -11327,6 +11329,8 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -13831,6 +13835,8 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -15230,6 +15236,8 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
                 /** @description Sample field to group into facet buckets. */
                 field: components["schemas"]["SampleFacetField"];
                 dataset_mfid?: string | null;

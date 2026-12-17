@@ -13745,6 +13745,26 @@
             }
           },
           {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
             "description": "Dataset field to group into facet buckets.",
             "in": "query",
             "name": "field",
@@ -20635,6 +20655,26 @@
             }
           },
           {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
             "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
             "in": "header",
             "name": "Crucible-Privilege-Mode",
@@ -26269,6 +26309,26 @@
             }
           },
           {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
             "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
             "in": "header",
             "name": "Crucible-Privilege-Mode",
@@ -30244,6 +30304,26 @@
               ],
               "description": "Opaque continuation cursor returned by a previous facet page.",
               "title": "Cursor"
+            }
+          },
+          {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
             }
           },
           {
