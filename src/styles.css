@@ -548,6 +548,12 @@ html {
   width: 100cqi;
 }
 
+/* An empty table does not scroll sideways; hidden rather than clip keeps the
+   container a scrollport, so the pinned column menu stays in view. */
+[data-slot="table-container"]:has(> .data-table[data-empty]) {
+  overflow-x: hidden;
+}
+
 .data-table .data-table-splitter {
   inset-inline-end: 0;
   transform: translateX(50%);
