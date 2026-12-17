@@ -1,7 +1,19 @@
 import { useHydrated } from "@tanstack/react-router"
-import type { ReactNode } from "react"
+import { useId } from "react"
+import type { CSSProperties, ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
+import {
+  cellKind,
+  columnThresholds,
+  columnWidth,
+  fitStyles,
+  tableScope,
+} from "@/components/crucible/data-table/columns"
+import {
+  RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  resourceCollectionLayout,
+} from "@/components/crucible/data-table/resource-collection-columns"
 import {
   ResourceList,
   ResourceListItem,
@@ -53,8 +65,10 @@ type PendingColumn = {
   name?: boolean
 }
 
+type ResourcePendingPresentation = "resources" | "resources-scoped"
+
 const pendingColumns: Record<
-  CollectionTablePendingPresentation,
+  Exclude<CollectionTablePendingPresentation, ResourcePendingPresentation>,
   readonly PendingColumn[]
 > = {
   instruments: [
@@ -127,81 +141,6 @@ const pendingColumns: Record<
     {
       className: "resource-directory-action",
       columnClassName: "resource-directory-action-column",
-      label: "Open",
-      kind: "action",
-    },
-  ],
-  resources: [
-    {
-      className: "resource-collection-name",
-      label: "Name",
-      name: true,
-    },
-    {
-      className: "resource-collection-type",
-      columnClassName: "resource-collection-type-column w-column-label",
-      label: "Type",
-    },
-    {
-      className: "resource-collection-project",
-      columnClassName: "resource-collection-project-column w-column-secondary",
-      label: "Project",
-    },
-    {
-      className: "resource-collection-owner",
-      columnClassName: "resource-collection-owner-column w-column-person",
-      label: "Owner",
-    },
-    {
-      className: "resource-collection-date resource-collection-created",
-      columnClassName: "resource-collection-created-column w-column-date",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-date",
-      columnClassName: "w-column-date",
-      label: "Updated",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-action",
-      columnClassName: "w-column-action",
-      label: "Open",
-      kind: "action",
-    },
-  ],
-  "resources-scoped": [
-    {
-      className: "resource-collection-name",
-      label: "Name",
-      name: true,
-    },
-    {
-      className: "resource-collection-type",
-      columnClassName: "resource-collection-type-column w-column-label",
-      label: "Type",
-    },
-    {
-      className: "resource-collection-owner",
-      columnClassName: "resource-collection-owner-column w-column-person",
-      label: "Owner",
-    },
-    {
-      className: "resource-collection-date resource-collection-created",
-      columnClassName: "resource-collection-created-column w-column-date",
-      label: "Created",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-date",
-      columnClassName: "w-column-date",
-      label: "Updated",
-      kind: "date",
-    },
-    {
-      className: "resource-collection-action",
-      columnClassName: "w-column-action",
       label: "Open",
       kind: "action",
     },
@@ -398,11 +337,128 @@ export function CollectionTablePending({
   presentation?: CollectionTablePendingPresentation
   subtypeLabel?: string
 }) {
-  const columns = pendingColumns[presentation].map((column) =>
-    column.label === "Type" && subtypeLabel
-      ? { ...column, label: subtypeLabel }
-      : column
+  const table =
+    presentation === "resources" || presentation === "resources-scoped" ? (
+      <ResourceCollectionPendingTable
+        label={label}
+        presentation={presentation}
+        subtypeLabel={subtypeLabel}
+      />
+    ) : (
+      <DirectoryPendingTable presentation={presentation} />
+    )
+  if (!framed) {
+    return (
+      <div aria-busy="true" aria-label={`Loading ${label}`} role="status">
+        {table}
+      </div>
+    )
+  }
+  return (
+    <Card aria-busy="true" aria-label={`Loading ${label}`} role="status">
+      <CardContent className="px-0">{table}</CardContent>
+    </Card>
   )
+}
+
+function ResourceCollectionPendingTable({
+  label,
+  presentation,
+  subtypeLabel = "Type",
+}: {
+  label: string
+  presentation: ResourcePendingPresentation
+  subtypeLabel?: string
+}) {
+  const scope = tableScope(useId())
+  const columns = resourceCollectionLayout.filter(
+    (column) => presentation !== "resources-scoped" || column.id !== "project"
+  )
+  const css = fitStyles(
+    scope,
+    columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
+  )
+  return (
+    <Table
+      aria-label={label}
+      before={<style>{css}</style>}
+      className="data-table table-fixed"
+      data-table-scope={scope}
+    >
+      <colgroup>
+        {columns.map((column) => {
+          const width = columnWidth(column)
+          return (
+            <col
+              data-column={column.id}
+              key={column.id}
+              style={
+                {
+                  "--data-table-column-width":
+                    width === undefined ? undefined : `${width}rem`,
+                } as CSSProperties
+              }
+            />
+          )
+        })}
+      </colgroup>
+      <TableHeader>
+        <TableRow>
+          {columns.map((column) => {
+            const header = column.id === "type" ? subtypeLabel : column.header
+            return (
+              <TableHead
+                className={"className" in column ? column.className : undefined}
+                data-column={column.id}
+                key={column.id}
+                kind={cellKind(column.kind)}
+              >
+                {column.kind === "action" ? (
+                  <span className="sr-only">{header}</span>
+                ) : (
+                  header
+                )}
+              </TableHead>
+            )
+          })}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rowPlaceholders.map((placeholder) => (
+          <TableRow key={placeholder}>
+            {columns.map((column) => (
+              <TableCell
+                className={"className" in column ? column.className : undefined}
+                data-column={column.id}
+                data-label={column.id === "type" ? subtypeLabel : column.header}
+                key={column.id}
+                kind={cellKind(column.kind)}
+              >
+                {column.id === "name" ? (
+                  <PendingName />
+                ) : column.kind === "action" ? (
+                  <Skeleton className="ml-auto size-7" />
+                ) : (
+                  <Skeleton className="h-4 w-3/4" />
+                )}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  )
+}
+
+function DirectoryPendingTable({
+  presentation,
+}: {
+  presentation: Exclude<
+    CollectionTablePendingPresentation,
+    ResourcePendingPresentation
+  >
+}) {
+  const columns = pendingColumns[presentation]
   const tableClassName =
     presentation === "users"
       ? "identity-directory-table identity-users-table table-fixed"
@@ -410,18 +466,8 @@ export function CollectionTablePending({
         ? "identity-directory-table table-fixed"
         : presentation === "projects" || presentation === "user-projects"
           ? "resource-directory-table resource-directory-project-table table-fixed"
-          : presentation === "instruments"
-            ? "resource-directory-table resource-directory-instrument-table table-fixed"
-            : cn(
-                "resource-collection-table table-fixed",
-                columns.some(
-                  (column) => column.className === "resource-collection-project"
-                ) && "has-project",
-                columns.some(
-                  (column) => column.className === "resource-collection-type"
-                ) && "has-type"
-              )
-  const table = (
+          : "resource-directory-table resource-directory-instrument-table table-fixed"
+  return (
     <Table className={tableClassName}>
       <colgroup>
         {columns.map((column) => (
@@ -468,18 +514,6 @@ export function CollectionTablePending({
         ))}
       </TableBody>
     </Table>
-  )
-  if (!framed) {
-    return (
-      <div aria-busy="true" aria-label={`Loading ${label}`} role="status">
-        {table}
-      </div>
-    )
-  }
-  return (
-    <Card aria-busy="true" aria-label={`Loading ${label}`} role="status">
-      <CardContent className="px-0">{table}</CardContent>
-    </Card>
   )
 }
 

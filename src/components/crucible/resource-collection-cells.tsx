@@ -160,18 +160,14 @@ export function ResourceProjectCell({
   projectId: string | null | undefined
   relation?: "assigned" | "shared" | null
 }) {
-  return (
-    <TableCell className="resource-collection-project" data-label="Project">
-      {project ? (
-        <ProjectReferenceLink project={project} />
-      ) : (
-        <TruncatedText className="block truncate" label={projectId}>
-          {relation === "shared"
-            ? "Project unavailable"
-            : (projectId ?? "Not assigned")}
-        </TruncatedText>
-      )}
-    </TableCell>
+  return project ? (
+    <ProjectReferenceLink project={project} />
+  ) : (
+    <TruncatedText className="block truncate" label={projectId}>
+      {relation === "shared"
+        ? "Project unavailable"
+        : (projectId ?? "Not assigned")}
+    </TruncatedText>
   )
 }
 
@@ -182,19 +178,15 @@ export function ResourceOwnerCell({
   owner?: PersonIdentityProfile | null
   username?: string | null
 }) {
-  return (
-    <TableCell className="resource-collection-owner" data-label="Owner">
-      {owner ? (
-        <PersonLink
-          nameStyle="abbreviated"
-          person={owner}
-          presentation="collection"
-        />
-      ) : (
-        <TruncatedText className="block truncate" label={username}>
-          {username ?? "Unknown owner"}
-        </TruncatedText>
-      )}
-    </TableCell>
+  return owner ? (
+    <PersonLink
+      nameStyle="abbreviated"
+      person={owner}
+      presentation="collection"
+    />
+  ) : (
+    <TruncatedText className="block truncate" label={username}>
+      {username ?? "Unknown owner"}
+    </TruncatedText>
   )
 }

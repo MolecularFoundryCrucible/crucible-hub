@@ -12,7 +12,8 @@ export function SortableTableHead<TField extends string>({
   label,
   onChange,
   preferredDirection,
-}: {
+  ...props
+}: Omit<React.ComponentProps<"th">, "onChange"> & {
   active: boolean
   className?: string
   kind?: TableColumnKind
@@ -27,6 +28,7 @@ export function SortableTableHead<TField extends string>({
       aria-sort={active ? sortAria(direction) : "none"}
       className={className}
       kind={kind}
+      {...props}
     >
       <SortableHeaderButton
         active={active}

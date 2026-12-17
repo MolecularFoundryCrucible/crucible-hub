@@ -1,25 +1,30 @@
-import { memo } from "react"
+import { useId, useMemo } from "react"
+import type { ReactNode } from "react"
 
 import {
-  ResourceCreatedCell,
-  ResourceOpenCell,
   ResourceOwnerCell,
   ResourceProjectCell,
-  ResourceUpdatedCell,
 } from "@/components/crucible/resource-collection-cells"
 import { ResourceCollectionNameCell } from "@/components/crucible/resource-collection-name-cell"
 import { useCollectionGroupField } from "@/components/crucible/collection-group-context"
-import { SortableTableHead } from "@/components/crucible/sortable-table-head"
+import {
+  columnThresholds,
+  tableScope,
+} from "@/components/crucible/data-table/columns"
+import type { DataTableColumn } from "@/components/crucible/data-table/columns"
+import { DataTable } from "@/components/crucible/data-table/data-table"
+import {
+  RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  resourceCollectionLayout,
+} from "@/components/crucible/data-table/resource-collection-columns"
+import type { ResourceCollectionColumnId } from "@/components/crucible/data-table/resource-collection-columns"
+import type { DataTableSort } from "@/components/crucible/data-table/data-table"
+import { LocalDateTime } from "@/components/crucible/local-date-time"
+import { ResourceFullPageLink } from "@/components/crucible/resource-full-page-link"
 import { TableSortControl } from "@/components/crucible/table-sort-control"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { TruncatedText } from "@/components/ui/truncation-tooltip"
+import { resourceSortSchema } from "@/data/crucible/collection-query"
 import type {
   ResourceSort,
   SortDirection,
@@ -30,8 +35,10 @@ import type {
 } from "@/data/crucible/workspace-source"
 import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import { resourceDisplayName } from "@/lib/resource-name"
-import { cn } from "@/lib/utils"
-import { TruncatedText } from "@/components/ui/truncation-tooltip"
+
+type CollectionResource = WorkspaceDataset | WorkspaceSample
+type CollectionResourceKind = "dataset" | "sample"
+type SubtypeVisibility = "always" | "compact"
 
 type SharedProps = {
   ariaLabel?: string
@@ -42,7 +49,7 @@ type SharedProps = {
   showSubtypeColumn?: boolean
   sort?: ResourceSort
   subtypeLabel?: string
-  subtypeVisibility?: "always" | "compact"
+  subtypeVisibility?: SubtypeVisibility
 }
 
 type ResourceCollectionTableProps = SharedProps &
@@ -70,111 +77,149 @@ export function ResourceCollectionTable({
   const enterClassName = useEnteringClassName(
     items.map((item) => item.unique_id)
   )
-  return (
-    <Table
-      aria-label={ariaLabel ?? (kind === "dataset" ? "Datasets" : "Samples")}
-      before={
-        <TableSortControl
-          direction={direction}
-          fields={resourceSortFields}
-          onChange={onSort}
-          sort={sort}
-        />
-      }
-      className={cn(
-        "resource-collection-table table-fixed",
-        showProjectColumn && "has-project",
-        showSubtypeColumn && "has-type"
-      )}
-    >
-      <colgroup>
-        <col />
-        {showSubtypeColumn ? (
-          <col className="resource-collection-type-column w-column-label" />
-        ) : null}
-        {showProjectColumn ? (
-          <col className="resource-collection-project-column w-column-secondary" />
-        ) : null}
-        {showOwnerColumn ? (
-          <col className="resource-collection-owner-column w-column-person" />
-        ) : null}
-        <col className="resource-collection-created-column w-column-date" />
-        <col className="w-column-date" />
-        <col className="w-column-action" />
-      </colgroup>
-      <TableHeader>
-        <TableRow>
-          <SortableTableHead
-            active={sort === "name"}
-            direction={direction}
-            field="name"
-            label="Name"
-            onChange={onSort}
-          />
-          {showSubtypeColumn ? (
-            <TableHead className="resource-collection-type">
-              {subtypeLabel}
-            </TableHead>
-          ) : null}
-          {showProjectColumn ? (
-            <TableHead className="resource-collection-project">
-              Project
-            </TableHead>
-          ) : null}
-          {showOwnerColumn ? (
-            <TableHead className="resource-collection-owner">Owner</TableHead>
-          ) : null}
-          <SortableTableHead
-            active={sort === "created"}
-            className="resource-collection-created"
-            direction={direction}
-            field="created"
-            kind="date"
-            label="Created"
-            onChange={onSort}
-          />
-          <SortableTableHead
-            active={sort === "updated"}
-            direction={direction}
-            field="updated"
-            kind="date"
-            label="Updated"
-            onChange={onSort}
-          />
-          <TableHead kind="action">
-            <span className="sr-only">Open</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {kind === "sample"
-          ? items.map((sample) => (
-              <SampleCollectionRow
-                className={enterClassName(sample.unique_id)}
-                fromProject={fromProject}
-                key={sample.unique_id}
-                sample={sample}
-                showOwnerColumn={showOwnerColumn}
-                showProjectColumn={showProjectColumn}
-                showSubtypeColumn={showSubtypeColumn}
-                subtypeVisibility={subtypeVisibility}
-              />
-            ))
-          : items.map((dataset) => (
-              <DatasetCollectionRow
-                className={enterClassName(dataset.unique_id)}
-                dataset={dataset}
-                fromProject={fromProject}
-                key={dataset.unique_id}
-                showOwnerColumn={showOwnerColumn}
-                showProjectColumn={showProjectColumn}
-                showSubtypeColumn={showSubtypeColumn}
-                subtypeVisibility={subtypeVisibility}
-              />
-            ))}
-      </TableBody>
-    </Table>
+  const scope = `resource-collection-${tableScope(useId())}`
+
+  const columns = useMemo(
+    () =>
+      resourceCollectionColumns(kind, {
+        fromProject,
+        subtypeLabel,
+        subtypeVisibility,
+      }),
+    [fromProject, kind, subtypeLabel, subtypeVisibility]
   )
+
+  const hiddenColumns = useMemo(
+    () => [
+      ...(showProjectColumn ? [] : ["project"]),
+      ...(showOwnerColumn ? [] : ["owner"]),
+      ...(showSubtypeColumn ? [] : ["type"]),
+    ],
+    [showOwnerColumn, showProjectColumn, showSubtypeColumn]
+  )
+
+  const typeThreshold = useMemo(
+    () =>
+      columnThresholds(
+        columns.filter((column) => !hiddenColumns.includes(column.id)),
+        RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH
+      ).type,
+    [columns, hiddenColumns]
+  )
+
+  const tableSort = useMemo<DataTableSort>(
+    () => ({
+      active: sort,
+      direction,
+      onChange: (field, nextDirection) => {
+        const parsed = resourceSortSchema.safeParse(field)
+        if (parsed.success) onSort(parsed.data, nextDirection)
+      },
+    }),
+    [direction, onSort, sort]
+  )
+
+  return (
+    <DataTable
+      ariaLabel={ariaLabel ?? (kind === "dataset" ? "Datasets" : "Samples")}
+      before={
+        <>
+          <TableSortControl
+            direction={direction}
+            fields={resourceSortFields}
+            onChange={onSort}
+            sort={sort}
+          />
+          {typeThreshold === undefined ? null : (
+            <style>{`@container (width >= ${typeThreshold}rem) { .${scope} .resource-collection-subtype-compact [data-resource-context] { display: none } }`}</style>
+          )}
+        </>
+      }
+      className={scope}
+      columns={columns}
+      data={items}
+      getRowId={resourceRowId}
+      hiddenColumns={hiddenColumns}
+      primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
+      rowClassName={(row) => enterClassName(row.unique_id)}
+      sort={tableSort}
+    />
+  )
+}
+
+function resourceCollectionColumns(
+  kind: CollectionResourceKind,
+  {
+    fromProject,
+    subtypeLabel,
+    subtypeVisibility,
+  }: {
+    fromProject?: string
+    subtypeLabel: string
+    subtypeVisibility: SubtypeVisibility
+  }
+): DataTableColumn<CollectionResource>[] {
+  const displayName = (row: CollectionResource) =>
+    resourceDisplayName(
+      kind,
+      "sample_name" in row ? row.sample_name : row.dataset_name
+    )
+  const subtype = (row: CollectionResource) =>
+    "sample_name" in row ? row.sample_type : row.measurement
+  const cells: Record<
+    ResourceCollectionColumnId,
+    (row: CollectionResource) => ReactNode
+  > = {
+    name: (row) => (
+      <ResourceCollectionNameCell
+        kind={kind}
+        mfid={row.unique_id}
+        name={displayName(row)}
+        subtype={
+          subtype(row) ??
+          (kind === "dataset"
+            ? "Unspecified measurement"
+            : "Unspecified sample type")
+        }
+        subtypeVisibility={subtypeVisibility}
+      />
+    ),
+    type: (row) => (
+      <TruncatedText className="block truncate" label={subtype(row)}>
+        {subtype(row) ?? "Unspecified"}
+      </TruncatedText>
+    ),
+    project: (row) => (
+      <ResourceProjectCell
+        project={row.project}
+        projectId={row.project_id}
+        relation={row.project_relation}
+      />
+    ),
+    owner: (row) => <ResourceOwnerCell owner={row.owner} />,
+    created: (row) => <LocalDateTime fallback="-" value={row.creation_time} />,
+    updated: (row) => (
+      <LocalDateTime fallback="-" value={row.modification_time} />
+    ),
+    open: (row) => (
+      <ResourceFullPageLink
+        fromProject={fromProject}
+        kind={kind}
+        mfid={row.unique_id}
+        name={displayName(row)}
+        presentation="table"
+      />
+    ),
+  }
+  return resourceCollectionLayout.map((column) => ({
+    ...column,
+    header: column.id === "type" ? subtypeLabel : column.header,
+    cell: cells[column.id],
+  }))
+}
+
+function resourceRowId(row: CollectionResource) {
+  return row.unique_id
 }
 
 const resourceSortFields = [
@@ -182,110 +227,3 @@ const resourceSortFields = [
   { field: "created", kind: "date", label: "Created" },
   { field: "updated", kind: "date", label: "Updated" },
 ] as const satisfies readonly TableSortField<ResourceSort>[]
-
-type CollectionRowProps = {
-  className?: string
-  fromProject?: string
-  showOwnerColumn: boolean
-  showProjectColumn: boolean
-  showSubtypeColumn: boolean
-  subtypeVisibility: "always" | "compact"
-}
-
-const SampleCollectionRow = memo(function SampleRow({
-  className,
-  fromProject,
-  sample,
-  showOwnerColumn,
-  showProjectColumn,
-  showSubtypeColumn,
-  subtypeVisibility,
-}: CollectionRowProps & { sample: WorkspaceSample }) {
-  const name = resourceDisplayName("sample", sample.sample_name)
-  return (
-    <TableRow className={className}>
-      <ResourceCollectionNameCell
-        className="resource-collection-name"
-        kind="sample"
-        mfid={sample.unique_id}
-        name={name}
-        subtype={sample.sample_type ?? "Unspecified sample type"}
-        subtypeVisibility={subtypeVisibility}
-      />
-      {showSubtypeColumn ? <SubtypeCell value={sample.sample_type} /> : null}
-      {showProjectColumn ? (
-        <ResourceProjectCell
-          project={sample.project}
-          projectId={sample.project_id}
-          relation={sample.project_relation}
-        />
-      ) : null}
-      {showOwnerColumn ? <ResourceOwnerCell owner={sample.owner} /> : null}
-      <ResourceCreatedCell
-        className="resource-collection-created"
-        value={sample.creation_time}
-      />
-      <ResourceUpdatedCell value={sample.modification_time} />
-      <ResourceOpenCell
-        fromProject={fromProject}
-        kind="sample"
-        mfid={sample.unique_id}
-        name={name}
-      />
-    </TableRow>
-  )
-})
-
-const DatasetCollectionRow = memo(function DatasetRow({
-  className,
-  dataset,
-  fromProject,
-  showOwnerColumn,
-  showProjectColumn,
-  showSubtypeColumn,
-  subtypeVisibility,
-}: CollectionRowProps & { dataset: WorkspaceDataset }) {
-  const name = resourceDisplayName("dataset", dataset.dataset_name)
-  return (
-    <TableRow className={className}>
-      <ResourceCollectionNameCell
-        className="resource-collection-name"
-        kind="dataset"
-        mfid={dataset.unique_id}
-        name={name}
-        subtype={dataset.measurement ?? "Unspecified measurement"}
-        subtypeVisibility={subtypeVisibility}
-      />
-      {showSubtypeColumn ? <SubtypeCell value={dataset.measurement} /> : null}
-      {showProjectColumn ? (
-        <ResourceProjectCell
-          project={dataset.project}
-          projectId={dataset.project_id}
-          relation={dataset.project_relation}
-        />
-      ) : null}
-      {showOwnerColumn ? <ResourceOwnerCell owner={dataset.owner} /> : null}
-      <ResourceCreatedCell
-        className="resource-collection-created"
-        value={dataset.creation_time}
-      />
-      <ResourceUpdatedCell value={dataset.modification_time} />
-      <ResourceOpenCell
-        fromProject={fromProject}
-        kind="dataset"
-        mfid={dataset.unique_id}
-        name={name}
-      />
-    </TableRow>
-  )
-})
-
-function SubtypeCell({ value }: { value?: string | null }) {
-  return (
-    <TableCell className="resource-collection-type">
-      <TruncatedText className="block truncate" label={value}>
-        {value ?? "Unspecified"}
-      </TruncatedText>
-    </TableCell>
-  )
-}

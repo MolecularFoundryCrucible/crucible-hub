@@ -35,7 +35,7 @@ flowchart LR
 - Sessions use opaque browser IDs and keep API tokens server-side in a Hub-owned Postgres database; see [authentication](authentication.md).
 - The API owns identities, permissions, mutation truth, and representations. Object-storage capabilities use the smallest supported scope and lifetime. Explorer is a reference, never a runtime dependency.
 
-The stack is TypeScript and React, TanStack Start and Router, TanStack Query and Form, shadcn/ui with Tailwind and Base UI primitives, `openapi-fetch` with generated types, React Flow with ELK, CodeMirror 6 for the lazily loaded JSON editor, Vitest, and Playwright. Collections use semantic tables and API-owned pagination without a table or virtualization package.
+The stack is TypeScript and React, TanStack Start and Router, TanStack Query and Form, shadcn/ui with Tailwind and Base UI primitives, `openapi-fetch` with generated types, React Flow with ELK, CodeMirror 6 for the lazily loaded JSON editor, Vitest, and Playwright. The Data and Samples collections render through the shared `DataTable` on TanStack Table (other tables move to it in later phases) with API-owned pagination and no virtualization.
 
 ## Module and execution boundaries
 
