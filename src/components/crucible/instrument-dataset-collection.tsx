@@ -1,17 +1,12 @@
 import { Link } from "@tanstack/react-router"
 
+import { CollectionEmpty } from "@/components/crucible/collection-empty"
 import { CollectionPageNavigation } from "@/components/crucible/collection-page-navigation"
 import { CollectionPagination } from "@/components/crucible/collection-pagination"
 import { PendingRegion } from "@/components/crucible/pending-region"
 import { ResourceCollectionTable } from "@/components/crucible/resource-collection-table"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import type { WorkspaceDataset } from "@/data/crucible/workspace-source"
 import type {
   ResourceSort,
@@ -21,6 +16,7 @@ import type {
 export function InstrumentDatasetCollection({
   cursor,
   direction,
+  filtered,
   hasNextPage,
   instrumentMfid,
   isPaginationDisabled,
@@ -35,6 +31,7 @@ export function InstrumentDatasetCollection({
 }: {
   cursor: string | undefined
   direction: SortDirection
+  filtered: boolean
   hasNextPage: boolean
   instrumentMfid: string
   isPaginationDisabled: boolean
@@ -51,28 +48,28 @@ export function InstrumentDatasetCollection({
     <>
       <PendingRegion pending={updating} render={<Card />}>
         <CardContent className="px-0">
-          {items.length ? (
-            <ResourceCollectionTable
-              ariaLabel="Instrument datasets"
-              direction={direction}
-              items={items}
-              kind="dataset"
-              omitInstrumentColumn
-              onSort={onSort}
-              showSubtypeColumn
-              sort={sort}
-              subtypeVisibility="compact"
-            />
-          ) : (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>No datasets found</EmptyTitle>
-                <EmptyDescription>
-                  No accessible datasets are assigned to this instrument.
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
+          <ResourceCollectionTable
+            ariaLabel="Instrument datasets"
+            empty={
+              <CollectionEmpty
+                cause={filtered ? "filters" : undefined}
+                description={
+                  filtered
+                    ? undefined
+                    : "No accessible datasets are assigned to this instrument."
+                }
+                noun="datasets"
+              />
+            }
+            direction={direction}
+            items={items}
+            kind="dataset"
+            omitInstrumentColumn
+            onSort={onSort}
+            showSubtypeColumn
+            sort={sort}
+            subtypeVisibility="compact"
+          />
         </CardContent>
       </PendingRegion>
 

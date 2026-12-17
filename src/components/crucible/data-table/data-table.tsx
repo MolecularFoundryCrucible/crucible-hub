@@ -259,6 +259,7 @@ export function DataTable<TData extends RowData>({
       }
       className={cn("data-table table-fixed", className)}
       data-customized={customized || undefined}
+      data-empty={showEmpty || undefined}
       data-table-scope={scope}
       ref={tableRef}
     >
