@@ -20,6 +20,7 @@ import type {
   ResourceSort,
   SortDirection,
 } from "@/data/crucible/collection-query"
+import { resourceSortLabels } from "@/data/crucible/collection-query"
 import type { ResourceSequenceConfiguration } from "@/data/crucible/resource-sequence"
 import { PendingIcon } from "@/components/crucible/pending-icon"
 import { isDialogKeyboardTarget } from "@/lib/keyboard"
@@ -698,11 +699,19 @@ function resourceSequenceOrder(
 ) {
   if (!sort) return "Default order"
   const ascending = direction === "asc"
-  if (sort === "name") return ascending ? "Name A-Z" : "Name Z-A"
-  if (sort === "created") {
-    return ascending ? "Created oldest" : "Created newest"
-  }
-  return ascending ? "Updated oldest" : "Updated newest"
+  const order =
+    sort === "created" || sort === "updated"
+      ? ascending
+        ? "oldest"
+        : "newest"
+      : sort === "size"
+        ? ascending
+          ? "smallest"
+          : "largest"
+        : ascending
+          ? "A-Z"
+          : "Z-A"
+  return `${resourceSortLabels[sort]} ${order}`
 }
 
 function createSiblingSessionId() {

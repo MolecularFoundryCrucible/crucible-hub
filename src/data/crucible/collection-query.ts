@@ -38,6 +38,28 @@ export type InstrumentAffiliation = z.infer<typeof instrumentAffiliationSchema>
 export type ResourceSort = z.infer<typeof resourceSortSchema>
 export type DatasetSort = z.infer<typeof datasetSortSchema>
 export type SampleSort = z.infer<typeof sampleSortSchema>
+
+export const resourceSortLabels = {
+  created: "Created",
+  data_format: "Data format",
+  instrument: "Instrument",
+  measurement: "Type",
+  name: "Name",
+  owner: "Owner",
+  project: "Project",
+  sample_type: "Type",
+  session: "Session",
+  size: "Size",
+  unique_id: "MFID",
+  updated: "Updated",
+} as const satisfies Record<ResourceSort, string>
+
+/** The sorts the API accepts for a resource kind, in menu order. */
+export function resourceSortsFor(kind: "dataset" | "sample") {
+  return kind === "dataset"
+    ? datasetSortSchema.options
+    : sampleSortSchema.options
+}
 export type SortDirection = z.infer<typeof sortDirectionSchema>
 
 export type CollectionQueryOptions = {
