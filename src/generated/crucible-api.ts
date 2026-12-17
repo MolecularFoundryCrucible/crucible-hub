@@ -2301,6 +2301,7 @@ export interface paths {
          *     and the caller's own membership role.
          *     Pass affiliation=owner to return only projects authoritatively owned by the caller.
          *     Pass member_ref (and optionally member_role) to return only projects where the given users are members.
+         *     Pass lead_ref to filter by project lead, and role to keep only projects where the caller holds one of those roles.
          *     Pass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,
          *     and active_since to keep only projects with recent activity.
          *     Pass include_total=false to omit the exact authorization-filtered count.
@@ -2318,6 +2319,28 @@ export interface paths {
          *     Returns 409 if a project with the given project_id already exists.
          */
         post: operations["create_project_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project Facets
+         * @description Counts the projects GET /projects would list for each project lead (field=lead) or for each of the caller's roles
+         *     (field=role; null where the caller is not a member).
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
+        get: operations["get_project_facets_projects_facets_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4904,7 +4927,7 @@ export interface components {
             /** Field */
             field: string;
             /** Items */
-            items: (components["schemas"]["FacetBucket"] | components["schemas"]["OwnerFacetBucket"] | components["schemas"]["ProjectFacetBucket"] | components["schemas"]["InstrumentFacetBucket"] | components["schemas"]["RequesterFacetBucket"])[];
+            items: (components["schemas"]["FacetBucket"] | components["schemas"]["OwnerFacetBucket"] | components["schemas"]["LeadFacetBucket"] | components["schemas"]["ProjectFacetBucket"] | components["schemas"]["InstrumentFacetBucket"] | components["schemas"]["RequesterFacetBucket"])[];
             /** Limit */
             limit: number;
             /** Next Cursor */
@@ -5434,6 +5457,19 @@ export interface components {
             keyword: string;
             /** Num Datasets */
             num_datasets?: number | null;
+        };
+        /** LeadFacetBucket */
+        LeadFacetBucket: {
+            /** Count */
+            count: number;
+            /**
+             * Label
+             * @description Canonical display label. Null only for the null bucket.
+             */
+            label?: string | null;
+            lead: components["schemas"]["UserPublicRead"] | null;
+            /** Value */
+            value: string | null;
         };
         /** LineageGraphEdge */
         LineageGraphEdge: {
@@ -6109,6 +6145,11 @@ export interface components {
             /** Value */
             value: string | null;
         };
+        /**
+         * ProjectFacetField
+         * @enum {string}
+         */
+        ProjectFacetField: "lead" | "role";
         /**
          * ProjectMembershipRole
          * @enum {string}
@@ -13616,6 +13657,8 @@ export interface operations {
                 project_id?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
+                /** @description Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                lead_ref?: string[] | null;
                 /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. */
                 mfid?: string[] | null;
                 /** @description User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users. */
@@ -13624,17 +13667,19 @@ export interface operations {
                 accessible_to_project?: string[] | null;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. */
                 affiliation?: components["schemas"]["Affiliation"][] | null;
+                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
+                member_ref?: string[] | null;
+                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
+                member_role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. */
+                role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
                 include_metadata?: boolean;
                 /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
                 include_total?: boolean | null;
                 /** @description Include members for an exact project_id lookup when authorized. */
                 include_members?: boolean;
-                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
-                member_ref?: string[] | null;
-                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
-                member_role?: components["schemas"]["AccessPermission"][] | null;
-                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
-                active_since?: string | null;
                 /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order. */
                 sort?: components["schemas"]["ProjectSort"] | null;
                 /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
@@ -13704,6 +13749,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_facets_projects_facets_get: {
+        parameters: {
+            query: {
+                /** @description Exact project slug. */
+                project_id?: string | null;
+                /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                owner_ref?: string[] | null;
+                /** @description Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                lead_ref?: string[] | null;
+                /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. */
+                mfid?: string[] | null;
+                /** @description User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users. */
+                accessible_to_user?: string[] | null;
+                /** @description Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project. */
+                accessible_to_project?: string[] | null;
+                /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. */
+                affiliation?: components["schemas"]["Affiliation"][] | null;
+                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
+                member_ref?: string[] | null;
+                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
+                member_role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. */
+                role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
+                /** @description Project field to group into facet buckets. role is the caller's role. */
+                field: components["schemas"]["ProjectFacetField"];
+                /** @description Order buckets by raw value, canonical label, or count. */
+                sort?: components["schemas"]["FacetSort"];
+                /** @description Facet bucket ordering direction. */
+                direction?: components["schemas"]["SortDirection"];
+                /** @description Maximum number of facet buckets to return. */
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous facet page. */
+                cursor?: string | null;
+            };
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacetResponse"];
                 };
             };
             /** @description Validation Error */

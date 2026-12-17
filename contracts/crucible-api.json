@@ -3527,6 +3527,9 @@
                   "$ref": "#/components/schemas/OwnerFacetBucket"
                 },
                 {
+                  "$ref": "#/components/schemas/LeadFacetBucket"
+                },
+                {
                   "$ref": "#/components/schemas/ProjectFacetBucket"
                 },
                 {
@@ -5110,6 +5113,55 @@
           "keyword"
         ],
         "title": "KeywordRead",
+        "type": "object"
+      },
+      "LeadFacetBucket": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Canonical display label. Null only for the null bucket.",
+            "title": "Label"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserPublicRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "count",
+          "lead"
+        ],
+        "title": "LeadFacetBucket",
         "type": "object"
       },
       "LineageGraphEdge": {
@@ -7301,6 +7353,14 @@
         ],
         "title": "ProjectFacetBucket",
         "type": "object"
+      },
+      "ProjectFacetField": {
+        "enum": [
+          "lead",
+          "role"
+        ],
+        "title": "ProjectFacetField",
+        "type": "string"
       },
       "ProjectMembershipRole": {
         "enum": [
@@ -25134,7 +25194,7 @@
     },
     "/projects": {
       "get": {
-        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
+        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass lead_ref to filter by project lead, and role to keep only projects where the caller holds one of those roles.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
         "operationId": "list_projects_projects_get",
         "parameters": [
           {
@@ -25176,6 +25236,29 @@
               ],
               "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
               "title": "Owner Ref"
+            }
+          },
+          {
+            "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "lead_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Lead Ref"
             }
           },
           {
@@ -25271,46 +25354,6 @@
             }
           },
           {
-            "in": "query",
-            "name": "include_metadata",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Include Metadata",
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-            "in": "query",
-            "name": "include_total",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-              "title": "Include Total"
-            }
-          },
-          {
-            "description": "Include members for an exact project_id lookup when authorized.",
-            "in": "query",
-            "name": "include_members",
-            "required": false,
-            "schema": {
-              "default": false,
-              "description": "Include members for an exact project_id lookup when authorized.",
-              "title": "Include Members",
-              "type": "boolean"
-            }
-          },
-          {
             "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
             "in": "query",
             "name": "member_ref",
@@ -25357,6 +25400,29 @@
             }
           },
           {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+              "title": "Role"
+            }
+          },
+          {
             "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
             "in": "query",
             "name": "active_since",
@@ -25373,6 +25439,46 @@
               ],
               "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
               "title": "Active Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_metadata",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Metadata",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+            "in": "query",
+            "name": "include_total",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+              "title": "Include Total"
+            }
+          },
+          {
+            "description": "Include members for an exact project_id lookup when authorized.",
+            "in": "query",
+            "name": "include_members",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Include members for an exact project_id lookup when authorized.",
+              "title": "Include Members",
+              "type": "boolean"
             }
           },
           {
@@ -25594,6 +25700,387 @@
           }
         ],
         "summary": "Create Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/projects/facets": {
+      "get": {
+        "description": "Counts the projects GET /projects would list for each project lead (field=lead) or for each of the caller's roles\n(field=role; null where the caller is not a member).\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
+        "operationId": "get_project_facets_projects_facets_get",
+        "parameters": [
+          {
+            "description": "Exact project slug.",
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact project slug.",
+              "title": "Project Id"
+            }
+          },
+          {
+            "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "owner_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Owner Ref"
+            }
+          },
+          {
+            "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "lead_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Lead Ref"
+            }
+          },
+          {
+            "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted.",
+            "in": "query",
+            "name": "mfid",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted.",
+              "title": "Mfid"
+            }
+          },
+          {
+            "description": "User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users.",
+            "in": "query",
+            "name": "accessible_to_user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users.",
+              "title": "Accessible To User"
+            }
+          },
+          {
+            "description": "Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project.",
+            "in": "query",
+            "name": "accessible_to_project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project.",
+              "title": "Accessible To Project"
+            }
+          },
+          {
+            "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics.",
+            "in": "query",
+            "name": "affiliation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Affiliation"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics.",
+              "title": "Affiliation"
+            }
+          },
+          {
+            "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
+            "in": "query",
+            "name": "member_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
+              "title": "Member Ref"
+            }
+          },
+          {
+            "description": "Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref.",
+            "in": "query",
+            "name": "member_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref.",
+              "title": "Member Role"
+            }
+          },
+          {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+            "in": "query",
+            "name": "active_since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+              "title": "Active Since"
+            }
+          },
+          {
+            "description": "Project field to group into facet buckets. role is the caller's role.",
+            "in": "query",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectFacetField",
+              "description": "Project field to group into facet buckets. role is the caller's role."
+            }
+          },
+          {
+            "description": "Order buckets by raw value, canonical label, or count.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FacetSort",
+              "default": "value",
+              "description": "Order buckets by raw value, canonical label, or count."
+            }
+          },
+          {
+            "description": "Facet bucket ordering direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "default": "asc",
+              "description": "Facet bucket ordering direction."
+            }
+          },
+          {
+            "description": "Maximum number of facet buckets to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Maximum number of facet buckets to return.",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque continuation cursor returned by a previous facet page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque continuation cursor returned by a previous facet page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacetResponse"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Project Facets",
         "tags": [
           "projects"
         ]
