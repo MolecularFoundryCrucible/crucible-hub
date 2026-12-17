@@ -34,6 +34,7 @@ import type {
   CollectionBrowseSearch,
   CollectionGroupOrder,
 } from "@/data/crucible/collection-browse"
+import { CollectionEmpty } from "@/components/crucible/collection-empty"
 import { PendingRegion } from "@/components/crucible/pending-region"
 import { ResourceCollectionTable } from "@/components/crucible/resource-collection-table"
 import { SegmentedControl } from "@/components/crucible/segmented-control"
@@ -664,14 +665,11 @@ function ProjectDataResult({
     }) {
   const label = kind === "samples" ? "Samples" : "Datasets"
   const empty = (
-    <Empty className="min-h-state">
-      <EmptyHeader>
-        <EmptyTitle>No {label.toLowerCase()} match these filters</EmptyTitle>
-        <EmptyDescription>
-          Try changing the filters or data type.
-        </EmptyDescription>
-      </EmptyHeader>
-    </Empty>
+    <CollectionEmpty
+      cause="filters"
+      description="Try changing the filters or data type."
+      noun={label.toLowerCase()}
+    />
   )
   return (
     <div className="flex min-w-0 flex-col gap-4">

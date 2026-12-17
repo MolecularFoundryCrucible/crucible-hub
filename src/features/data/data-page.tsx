@@ -24,6 +24,7 @@ import {
   CollectionUpdateError,
   CollectionUpdateStatus,
 } from "@/components/crucible/collection-state"
+import { CollectionEmpty } from "@/components/crucible/collection-empty"
 import { CollectionPagination } from "@/components/crucible/collection-pagination"
 import {
   datasetCollectionName,
@@ -49,7 +50,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
@@ -470,27 +470,22 @@ function DataResults({
   }
 
   const emptyState = (
-    <Empty className="min-h-state">
-      <EmptyHeader>
-        <EmptyTitle>
-          {hasActiveFilters
-            ? `No ${kind} match these filters`
-            : `No ${kind} are available`}
-        </EmptyTitle>
-        {hasActiveFilters ? (
-          <EmptyDescription>
-            Try changing the filters or data type.
-          </EmptyDescription>
-        ) : null}
-      </EmptyHeader>
-      {publicState.enabled && !publicState.included ? (
-        <EmptyContent>
+    <CollectionEmpty
+      action={
+        publicState.enabled && !publicState.included ? (
           <Button onClick={includePublicData} variant="outline">
             Include public data
           </Button>
-        </EmptyContent>
-      ) : null}
-    </Empty>
+        ) : null
+      }
+      cause={hasActiveFilters || publicState.included ? "filters" : undefined}
+      description={
+        hasActiveFilters || publicState.included
+          ? "Try changing the filters or data type."
+          : undefined
+      }
+      noun={kind}
+    />
   )
 
   return (

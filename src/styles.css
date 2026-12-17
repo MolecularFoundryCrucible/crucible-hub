@@ -405,9 +405,15 @@ html {
   animation: group-list-out var(--motion-standard) var(--motion-ease-exit) both;
 }
 
+/* The list keeps its natural size, so a drag that goes on resizing it while
+   it reopens moves its edge instead of stretching its text. */
 ::view-transition-new(group-list) {
+  width: auto;
+  height: auto;
   animation: group-list-out var(--motion-standard) var(--motion-ease-enter)
     reverse both;
+  object-fit: none;
+  object-position: left top;
 }
 
 /* The results keep their final layout and are revealed by the moving box,
@@ -546,6 +552,12 @@ html {
   position: sticky;
   inset-inline-start: 0;
   width: 100cqi;
+}
+
+/* An empty table does not scroll sideways; hidden rather than clip keeps the
+   container a scrollport, so the pinned column menu stays in view. */
+[data-slot="table-container"]:has(> .data-table[data-empty]) {
+  overflow-x: hidden;
 }
 
 .data-table .data-table-splitter {
@@ -1665,27 +1677,6 @@ body {
 @container (--theme(--container-table) <= width < 36rem) {
   .resource-directory-project-table .resource-directory-person,
   .resource-directory-project-table .resource-directory-person-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 62rem) {
-  .resource-directory-instrument-table .resource-directory-created,
-  .resource-directory-instrument-table .resource-directory-created-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 48rem) {
-  .resource-directory-instrument-table .resource-directory-person,
-  .resource-directory-instrument-table .resource-directory-person-column {
-    display: none;
-  }
-}
-
-@container (--theme(--container-table) <= width < 34rem) {
-  .resource-directory-instrument-table .resource-directory-location,
-  .resource-directory-instrument-table .resource-directory-location-column {
     display: none;
   }
 }

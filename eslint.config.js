@@ -123,6 +123,46 @@ export default [
               group: ["@/routes/**", "**/routes/**"],
               message: "Features must not import routes.",
             },
+            {
+              group: ["@/components/ui/table"],
+              message:
+                "Feature tables render through DataTable (DirectoryCollectionTable or ResourceCollectionTable).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Tables not yet on DataTable; remove each file as it moves.
+    files: [
+      "src/features/account-profile/account-sign-in-methods-card.tsx",
+      "src/features/account-profile/api-keys-section.tsx",
+      "src/features/account-profile/sessions-section.tsx",
+      "src/features/account-profile/sign-in-history-section.tsx",
+      "src/features/admin/user-detail.tsx",
+      "src/features/admin/users-page.tsx",
+      "src/features/dataset-files/dataset-files-card.tsx",
+      "src/features/dataset-files/deleted-files-section.tsx",
+      "src/features/dataset-processing/dataset-processing-page.tsx",
+      "src/features/dataset-processing/postprocessing-card.tsx",
+      "src/features/deletion-requests/deletion-audit-queue.tsx",
+      "src/features/deletion-requests/deletion-request-queue.tsx",
+      "src/features/deletion-requests/deletion-request-table.tsx",
+      "src/features/join-requests/join-request-review.tsx",
+      "src/features/service-accounts/service-accounts-page.tsx",
+      "src/features/workers/worker-deployment-page.tsx",
+      "src/features/workers/workers-page.tsx",
+    ],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/routes/**", "**/routes/**"],
+              message: "Features must not import routes.",
+            },
           ],
         },
       ],

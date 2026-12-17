@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import type { ReactNode } from "react"
 import {
   useInfiniteQuery,
   useQuery,
@@ -6,7 +7,6 @@ import {
 } from "@tanstack/react-query"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import type { z } from "zod"
-import { useEnteringClassName } from "@/hooks/use-entering-keys"
 import { resourceDisplayName } from "@/lib/resource-name"
 import { statusLabel } from "@/lib/status"
 import {
@@ -34,34 +34,22 @@ import { PendingRegion } from "@/components/crucible/pending-region"
 import { PersonLink } from "@/components/crucible/person-link"
 import { RefreshButton } from "@/components/crucible/refresh-button"
 import { ResourceChooser } from "@/components/crucible/resource-chooser"
-import {
-  ResourceCreatedCell,
-  ResourceOpenCell,
-  ResourceActivityCell,
-} from "@/components/crucible/resource-collection-cells"
 import { ResourceCreationLink } from "@/components/crucible/resource-creation-actions"
-import { ResourceDirectoryNameCell } from "@/components/crucible/resource-directory-name-cell"
+import { ResourceDirectoryName } from "@/components/crucible/resource-directory-name-cell"
+import { ActivityTime } from "@/components/crucible/activity-time"
+import { CollectionEmpty } from "@/components/crucible/collection-empty"
+import { instrumentCollectionLayout } from "@/components/crucible/data-table/directory-columns"
+import type { InstrumentColumnId } from "@/components/crucible/data-table/directory-columns"
+import { DirectoryCollectionTable } from "@/components/crucible/directory-collection-table"
+import { LocalDateTime } from "@/components/crucible/local-date-time"
+import { MfidText } from "@/components/crucible/mfid-text"
+import { ResourceFullPageLink } from "@/components/crucible/resource-full-page-link"
+import { TruncatedText } from "@/components/ui/truncation-tooltip"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { accountQueryOptions } from "@/data/crucible/account.queries"
 import { Card, CardContent } from "@/components/ui/card"
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@/components/ui/empty"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { SortableTableHead } from "@/components/crucible/sortable-table-head"
-import { TableSortControl } from "@/components/crucible/table-sort-control"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
 import {
   instrumentPageLimit,
@@ -630,6 +618,57 @@ function InstrumentsPageHeader({ canRegister }: { canRegister: boolean }) {
   )
 }
 
+function instrumentName(instrument: WorkspaceInstrument) {
+  return resourceDisplayName("instrument", instrument.instrument_name, {
+    identifier: instrument.instrument_id?.trim(),
+    mfid: instrument.unique_id,
+  })
+}
+
+const instrumentCells: Record<
+  InstrumentColumnId,
+  (instrument: WorkspaceInstrument) => ReactNode
+> = {
+  name: (instrument) => (
+    <ResourceDirectoryName
+      identifier={instrument.instrument_id?.trim()}
+      kind="instrument"
+      mfid={instrument.unique_id}
+      name={instrumentName(instrument)}
+    />
+  ),
+  location: (instrument) => (
+    <TruncatedText className="block truncate" label={instrument.location}>
+      {instrument.location || "-"}
+    </TruncatedText>
+  ),
+  manager: (instrument) =>
+    instrument.owner ? (
+      <PersonLink
+        nameStyle="abbreviated"
+        person={instrument.owner}
+        presentation="collection"
+      />
+    ) : (
+      <span aria-label="Not available">-</span>
+    ),
+  created: (instrument) => (
+    <LocalDateTime fallback="-" value={instrument.creation_time} />
+  ),
+  activity: (instrument) => (
+    <ActivityTime fallback="None yet" value={instrument.last_activity_at} />
+  ),
+  mfid: (instrument) => <MfidText value={instrument.unique_id} />,
+  open: (instrument) => (
+    <ResourceFullPageLink
+      kind="instrument"
+      mfid={instrument.unique_id}
+      name={instrumentName(instrument)}
+      presentation="table"
+    />
+  ),
+}
+
 function InstrumentCollection({
   affiliation,
   direction = "asc",
@@ -659,160 +698,41 @@ function InstrumentCollection({
   total: number | null
   updating: boolean
 }) {
-  const enterClassName = useEnteringClassName(
-    instruments.map((item) => item.unique_id)
-  )
+  const statusName =
+    status === "all" ? "" : `${statusLabel("resource", status).toLowerCase()} `
+  const description =
+    affiliation === "owner"
+      ? `You do not own any ${statusName}instruments.`
+      : affiliation
+        ? `You do not manage any ${statusName}instruments.`
+        : statusName
+          ? `No ${statusName}instruments are available to this account.`
+          : undefined
   return (
     <>
       <CollectionUpdateStatus label="instruments" updating={updating} />
-      {instruments.length > 0 ? (
-        <PendingRegion pending={updating} render={<Card />}>
-          <CardContent className="px-0">
-            <Table
-              aria-label="Instrument directory"
-              before={
-                <TableSortControl
-                  direction={direction}
-                  fields={sortFields}
-                  onChange={onSortChange}
-                  sort={sort}
-                />
-              }
-              className="resource-directory-table resource-directory-instrument-table table-fixed"
-            >
-              <colgroup>
-                <col className="resource-directory-name-column" />
-                <col className="resource-directory-location-column w-column-secondary" />
-                <col className="resource-directory-person-column" />
-                <col className="resource-directory-date-column resource-directory-created-column" />
-                <col className="resource-directory-date-column" />
-                <col className="resource-directory-action-column" />
-              </colgroup>
-              <TableHeader>
-                <TableRow>
-                  <SortableTableHead
-                    active={sort === "name"}
-                    direction={direction}
-                    field="name"
-                    label="Instrument"
-                    onChange={onSortChange}
-                    preferredDirection="asc"
-                  />
-                  <TableHead className="resource-directory-location">
-                    Location
-                  </TableHead>
-                  <TableHead className="resource-directory-person">
-                    Manager
-                  </TableHead>
-                  <SortableTableHead
-                    active={sort === "created"}
-                    className="resource-directory-created"
-                    direction={direction}
-                    field="created"
-                    kind="date"
-                    label="Created"
-                    onChange={onSortChange}
-                    preferredDirection="desc"
-                  />
-                  <SortableTableHead
-                    active={sort === "activity"}
-                    direction={direction}
-                    field="activity"
-                    kind="date"
-                    label="Last activity"
-                    onChange={onSortChange}
-                    preferredDirection="desc"
-                  />
-                  <TableHead kind="action">
-                    <span className="sr-only">Open</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {instruments.map((instrument) => {
-                  const instrumentId = instrument.instrument_id?.trim()
-                  const name = resourceDisplayName(
-                    "instrument",
-                    instrument.instrument_name,
-                    { identifier: instrumentId, mfid: instrument.unique_id }
-                  )
-                  return (
-                    <TableRow
-                      className={enterClassName(instrument.unique_id)}
-                      key={instrument.unique_id}
-                    >
-                      <ResourceDirectoryNameCell
-                        identifier={instrumentId}
-                        kind="instrument"
-                        mfid={instrument.unique_id}
-                        name={name}
-                      />
-                      <TableCell
-                        className="resource-directory-location"
-                        data-label="Location"
-                      >
-                        {instrument.location || "-"}
-                      </TableCell>
-                      <TableCell
-                        className="resource-directory-person"
-                        data-label="Manager"
-                      >
-                        {instrument.owner ? (
-                          <PersonLink
-                            nameStyle="abbreviated"
-                            person={instrument.owner}
-                            presentation="collection"
-                          />
-                        ) : (
-                          <span aria-label="Not available">-</span>
-                        )}
-                      </TableCell>
-                      <ResourceCreatedCell
-                        className="resource-directory-created"
-                        value={instrument.creation_time}
-                      />
-                      <ResourceActivityCell
-                        value={instrument.last_activity_at}
-                      />
-                      <ResourceOpenCell
-                        kind="instrument"
-                        mfid={instrument.unique_id}
-                        name={name}
-                      />
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </PendingRegion>
-      ) : (
-        <section aria-label="Instrument directory">
-          <PendingRegion
-            pending={updating}
-            render={<Empty className="min-h-state border" />}
-          >
-            <EmptyHeader>
-              <EmptyTitle>No instruments found</EmptyTitle>
-              <EmptyDescription>
-                {hasSecondaryFilters
-                  ? "No instruments match the active filters."
-                  : status === "all"
-                    ? affiliation === "owner"
-                      ? "You do not own any instruments."
-                      : affiliation
-                        ? "You do not manage any instruments."
-                        : "No instruments are available to this account."
-                    : affiliation === "owner"
-                      ? `You do not own any ${statusLabel("resource", status).toLowerCase()} instruments.`
-                      : affiliation
-                        ? `You do not manage any ${statusLabel("resource", status).toLowerCase()} instruments.`
-                        : `No ${statusLabel("resource", status).toLowerCase()} instruments are available to this account.`}
-              </EmptyDescription>
-            </EmptyHeader>
-          </PendingRegion>
-        </section>
-      )}
+      <PendingRegion pending={updating} render={<Card />}>
+        <CardContent className="px-0">
+          <DirectoryCollectionTable
+            ariaLabel="Instrument directory"
+            cells={instrumentCells}
+            direction={direction}
+            empty={
+              <CollectionEmpty
+                cause={hasSecondaryFilters ? "filters" : undefined}
+                description={hasSecondaryFilters ? undefined : description}
+                noun="instruments"
+              />
+            }
+            items={instruments}
+            layout={instrumentCollectionLayout}
+            onSort={onSortChange}
+            sort={sort}
+            sortFields={sortFields}
+            tableId="instruments"
+          />
+        </CardContent>
+      </PendingRegion>
       {instruments.length ? (
         <CollectionPagination
           disabled={updating}

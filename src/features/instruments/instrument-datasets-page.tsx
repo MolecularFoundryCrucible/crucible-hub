@@ -289,6 +289,9 @@ export function InstrumentDatasetsPage() {
       <InstrumentDatasetCollection
         cursor={cursor}
         direction={collectionFilters.direction}
+        filtered={Boolean(
+          search.createdFrom || search.createdTo || search.access === "personal"
+        )}
         hasNextPage={Boolean(result.hasNextPage)}
         instrumentMfid={routeInstrumentMfid}
         isPaginationDisabled={result.isFetching && !result.isFetchingNextPage}
