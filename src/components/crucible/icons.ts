@@ -138,6 +138,8 @@ export {
   Minimize2 as ExitGraphFullscreenIcon,
   RotateCcw as ResetGraphLayoutIcon,
   SlidersHorizontal as GraphDisplayOptionsIcon,
+  Columns3 as ColumnMenuIcon,
+  GripVertical as ReorderHandleIcon,
   ZoomIn as ZoomInGraphIcon,
   ZoomOut as ZoomOutGraphIcon,
   ScanText as DescriptionFieldIcon,

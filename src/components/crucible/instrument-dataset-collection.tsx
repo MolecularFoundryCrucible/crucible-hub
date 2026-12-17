@@ -57,6 +57,7 @@ export function InstrumentDatasetCollection({
               direction={direction}
               items={items}
               kind="dataset"
+              omitInstrumentColumn
               onSort={onSort}
               showSubtypeColumn
               sort={sort}

@@ -150,6 +150,7 @@ export function InstrumentDatasetsPending() {
       />
       <CollectionTablePending
         label="datasets"
+        omitInstrumentColumn
         presentation="resources"
         subtypeLabel="Measurement"
       />
@@ -246,6 +247,7 @@ export function InstrumentDatasetsPage() {
   const content = result.isPending ? (
     <CollectionTablePending
       label="datasets"
+      omitInstrumentColumn
       presentation="resources"
       subtypeLabel="Measurement"
     />

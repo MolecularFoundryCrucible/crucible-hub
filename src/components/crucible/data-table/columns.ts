@@ -12,6 +12,7 @@ type DataTableColumnBase = {
   width?: number
   sortField?: string
   className?: string
+  defaultHidden?: true
 }
 
 export type DataTableColumnLayout = DataTableColumnBase &
@@ -19,6 +20,16 @@ export type DataTableColumnLayout = DataTableColumnBase &
 
 export type DataTableColumn<TData> = DataTableColumnLayout & {
   cell: (row: TData) => ReactNode
+}
+
+export const CARD_BREAKPOINT = 26
+
+export function isResizable(column: DataTableColumnLayout): boolean {
+  return column.kind !== "action"
+}
+
+export function isHideable(column: DataTableColumnLayout): boolean {
+  return !column.primary && column.kind !== "action"
 }
 
 export function tableScope(id: string): string {
@@ -76,7 +87,7 @@ export function columnThresholds(
 export function fitStyles(
   scope: string,
   thresholds: Record<string, number>,
-  cardBreakpoint = 26
+  cardBreakpoint = CARD_BREAKPOINT
 ): string {
   const safeScope = tableScope(scope)
   return Object.entries(thresholds)

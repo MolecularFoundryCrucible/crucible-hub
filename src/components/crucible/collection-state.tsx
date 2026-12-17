@@ -1,19 +1,23 @@
 import { useHydrated } from "@tanstack/react-router"
 import { useId } from "react"
-import type { CSSProperties, ReactNode } from "react"
+import type { ReactNode } from "react"
 
 import { Button } from "@/components/ui/button"
 import {
   cellKind,
   columnThresholds,
-  columnWidth,
   fitStyles,
   tableScope,
 } from "@/components/crucible/data-table/columns"
 import {
+  DataTableColgroup,
+  tableWidthCss,
+} from "@/components/crucible/data-table/markup"
+import {
   RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
   resourceCollectionLayout,
 } from "@/components/crucible/data-table/resource-collection-columns"
+import { useTableLayout } from "@/components/crucible/data-table/use-table-layout"
 import {
   ResourceList,
   ResourceListItem,
@@ -329,19 +333,25 @@ export function TablePending({
 export function CollectionTablePending({
   framed = true,
   label,
+  omitInstrumentColumn,
   presentation = "resources",
+  resourceKind,
   subtypeLabel,
 }: {
   framed?: boolean
   label: string
+  omitInstrumentColumn?: boolean
   presentation?: CollectionTablePendingPresentation
+  resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
   const table =
     presentation === "resources" || presentation === "resources-scoped" ? (
       <ResourceCollectionPendingTable
         label={label}
+        omitInstrumentColumn={omitInstrumentColumn}
         presentation={presentation}
+        resourceKind={resourceKind}
         subtypeLabel={subtypeLabel}
       />
     ) : (
@@ -363,45 +373,50 @@ export function CollectionTablePending({
 
 function ResourceCollectionPendingTable({
   label,
+  omitInstrumentColumn = false,
   presentation,
+  resourceKind = "dataset",
   subtypeLabel = "Type",
 }: {
   label: string
+  omitInstrumentColumn?: boolean
   presentation: ResourcePendingPresentation
+  resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
   const scope = tableScope(useId())
-  const columns = resourceCollectionLayout.filter(
-    (column) => presentation !== "resources-scoped" || column.id !== "project"
+  const { columns: resolved, customized } = useTableLayout(
+    resourceKind === "dataset" ? "datasets" : "samples",
+    resourceCollectionLayout(resourceKind)
   )
-  const css = fitStyles(
-    scope,
-    columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
+  const layout = resolved.filter(
+    (column) =>
+      !(presentation === "resources-scoped" && column.id === "project") &&
+      !(omitInstrumentColumn && column.id === "instrument")
   )
+  const columns = layout.filter((column) => !column.hidden)
+  const widthCss = tableWidthCss(scope, layout, {
+    customized,
+    primaryMinWidth: RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH,
+  })
+  const css = customized
+    ? widthCss
+    : [
+        fitStyles(
+          scope,
+          columnThresholds(columns, RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH)
+        ),
+        widthCss,
+      ].join("\n")
   return (
     <Table
       aria-label={label}
       before={<style>{css}</style>}
       className="data-table table-fixed"
+      data-customized={customized || undefined}
       data-table-scope={scope}
     >
-      <colgroup>
-        {columns.map((column) => {
-          const width = columnWidth(column)
-          return (
-            <col
-              data-column={column.id}
-              key={column.id}
-              style={
-                {
-                  "--data-table-column-width":
-                    width === undefined ? undefined : `${width}rem`,
-                } as CSSProperties
-              }
-            />
-          )
-        })}
-      </colgroup>
+      <DataTableColgroup columns={layout} />
       <TableHeader>
         <TableRow>
           {columns.map((column) => {
@@ -410,6 +425,7 @@ function ResourceCollectionPendingTable({
               <TableHead
                 className={"className" in column ? column.className : undefined}
                 data-column={column.id}
+                data-primary={column.primary || undefined}
                 key={column.id}
                 kind={cellKind(column.kind)}
               >
@@ -431,6 +447,7 @@ function ResourceCollectionPendingTable({
                 className={"className" in column ? column.className : undefined}
                 data-column={column.id}
                 data-label={column.id === "type" ? subtypeLabel : column.header}
+                data-primary={column.primary || undefined}
                 key={column.id}
                 kind={cellKind(column.kind)}
               >

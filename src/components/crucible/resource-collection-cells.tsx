@@ -171,6 +171,37 @@ export function ResourceProjectCell({
   )
 }
 
+export function ResourceInstrumentCell({
+  instrument,
+}: {
+  instrument?: {
+    instrument_id?: string | null
+    instrument_name: string
+    unique_id: string
+  } | null
+}) {
+  if (!instrument) return "-"
+  const name = resourceDisplayName("instrument", instrument.instrument_name, {
+    identifier: instrument.instrument_id,
+    mfid: instrument.unique_id,
+  })
+  return (
+    <ResourceIdentityLink
+      className="block min-w-0"
+      context={
+        instrument.instrument_id && instrument.instrument_id !== name
+          ? instrument.instrument_id
+          : null
+      }
+      kind="instrument"
+      mfid={instrument.unique_id}
+      name={name}
+    >
+      <TruncatedText className="block truncate">{name}</TruncatedText>
+    </ResourceIdentityLink>
+  )
+}
+
 export function ResourceOwnerCell({
   owner,
   username,
