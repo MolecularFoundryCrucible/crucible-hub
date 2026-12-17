@@ -439,7 +439,9 @@ export interface paths {
          *     Pass instrument_mfid to filter by the instrument's canonical stable identity.
          *     Pass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.
          *     Pass sample_mfid to filter by a readable sample's canonical stable identity.
-         *     Faceted nullable fields also accept field-specific is_null=true or false filters.
+         *     measurement, data_format, session_name and instrument_mfid are repeatable with OR semantics.
+         *     Faceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches
+         *     records with one of the values or no value.
          *     Access selectors use AND semantics and only narrow resources readable by the caller.
          */
         get: operations["list_datasets_datasets_get"];
@@ -1407,6 +1409,8 @@ export interface paths {
          *     Use instrument_id for exact slug lookup. Other filterable fields include
          *     other_id, other_id_source, instrument_name, manufacturer,
          *     model, owner, location, description, instrument_type, status.
+         *     instrument_type, location, manufacturer and status are repeatable with OR semantics; instrument_type_is_null
+         *     and manufacturer_is_null match instruments without a value, also combined with values.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.
          *     Pass affiliation=owner to return only instruments authoritatively owned by the caller.
          *     Pass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.
@@ -2833,7 +2837,9 @@ export interface paths {
          *     Pass visibility=public or visibility=private to narrow by the resource's public ACL entry.
          *     Pass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.
          *     Pass dataset_mfid to filter by a readable dataset's canonical stable identity.
-         *     Faceted nullable fields also accept field-specific is_null=true or false filters.
+         *     sample_type is repeatable with OR semantics.
+         *     Faceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches
+         *     records with one of the values or no value.
          *     Access selectors use AND semantics and only narrow resources readable by the caller.
          */
         get: operations["list_samples_samples_get"];
@@ -8563,8 +8569,8 @@ export interface operations {
                 sort?: components["schemas"]["DatasetSort"] | null;
                 /** @description Filter datasets linked to this canonical sample MFID. */
                 sample_mfid?: string | null;
-                /** @description Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id. */
-                instrument_mfid?: string | null;
+                /** @description Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match. */
+                instrument_mfid?: string[] | null;
                 /** @description Filter datasets assigned to this instrument slug (case-insensitive). May be combined with a matching instrument_mfid. */
                 instrument_id?: string | null;
                 keyword?: string | null;
@@ -8583,10 +8589,13 @@ export interface operations {
                  */
                 owner_orcid?: string | null;
                 timestamp?: string | null;
-                data_format?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match. */
+                data_format?: string[] | null;
                 data_type?: string | null;
-                measurement?: string | null;
-                session_name?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match. */
+                measurement?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match. */
+                session_name?: string[] | null;
                 /** @description Filter by whether session_name is null. */
                 session_name_is_null?: boolean | null;
                 /** @description Filter by whether measurement is null. */
@@ -8718,13 +8727,16 @@ export interface operations {
                 /** @description Dataset field to group into facet buckets. */
                 field: components["schemas"]["DatasetFacetField"];
                 sample_mfid?: string | null;
-                /** @description Instrument MFID. May be combined with a matching instrument_id. */
-                instrument_mfid?: string | null;
+                /** @description Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match. */
+                instrument_mfid?: string[] | null;
                 /** @description Instrument slug (case-insensitive). May be combined with a matching instrument_mfid. */
                 instrument_id?: string | null;
-                session_name?: string | null;
-                measurement?: string | null;
-                data_format?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match. */
+                session_name?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match. */
+                measurement?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match. */
+                data_format?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**
@@ -11149,7 +11161,10 @@ export interface operations {
                 other_id?: string | null;
                 other_id_source?: string | null;
                 instrument_name?: string | null;
-                manufacturer?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match. */
+                manufacturer?: string[] | null;
+                /** @description Filter by whether manufacturer is null. */
+                manufacturer_is_null?: boolean | null;
                 model?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
@@ -11163,11 +11178,15 @@ export interface operations {
                  * @description Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.
                  */
                 owner?: string | null;
-                location?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. */
+                location?: string[] | null;
                 description?: string | null;
-                instrument_type?: string | null;
-                /** @description Restrict results to one lifecycle status. */
-                status?: components["schemas"]["InstrumentStatus"] | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match. */
+                instrument_type?: string[] | null;
+                /** @description Filter by whether instrument_type is null. */
+                instrument_type_is_null?: boolean | null;
+                /** @description Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics. */
+                status?: components["schemas"]["InstrumentStatus"][] | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
                 include_metadata?: boolean;
@@ -11270,7 +11289,10 @@ export interface operations {
                 other_id?: string | null;
                 other_id_source?: string | null;
                 instrument_name?: string | null;
-                manufacturer?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match. */
+                manufacturer?: string[] | null;
+                /** @description Filter by whether manufacturer is null. */
+                manufacturer_is_null?: boolean | null;
                 model?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
@@ -11284,11 +11306,15 @@ export interface operations {
                  * @description Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.
                  */
                 owner?: string | null;
-                location?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. */
+                location?: string[] | null;
                 description?: string | null;
-                instrument_type?: string | null;
-                /** @description Restrict results to one lifecycle status. */
-                status?: components["schemas"]["InstrumentStatus"] | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match. */
+                instrument_type?: string[] | null;
+                /** @description Filter by whether instrument_type is null. */
+                instrument_type_is_null?: boolean | null;
+                /** @description Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics. */
+                status?: components["schemas"]["InstrumentStatus"][] | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
                 /** @description Instrument field to group into facet buckets. */
@@ -13671,8 +13697,12 @@ export interface operations {
                 member_ref?: string[] | null;
                 /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
                 member_role?: components["schemas"]["AccessPermission"][] | null;
-                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. */
+                /** @description Filter by whether the project has a lead. */
+                lead_is_null?: boolean | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match. */
                 role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the caller is a member of the project. */
+                role_is_null?: boolean | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
                 include_metadata?: boolean;
@@ -13783,8 +13813,12 @@ export interface operations {
                 member_ref?: string[] | null;
                 /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
                 member_role?: components["schemas"]["AccessPermission"][] | null;
-                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. */
+                /** @description Filter by whether the project has a lead. */
+                lead_is_null?: boolean | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match. */
                 role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the caller is a member of the project. */
+                role_is_null?: boolean | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
                 /** @description Project field to group into facet buckets. role is the caller's role. */
@@ -15062,7 +15096,8 @@ export interface operations {
                 dataset_mfid?: string | null;
                 public?: boolean | null;
                 sample_name?: string | null;
-                sample_type?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match. */
+                sample_type?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**
@@ -15198,7 +15233,8 @@ export interface operations {
                 /** @description Sample field to group into facet buckets. */
                 field: components["schemas"]["SampleFacetField"];
                 dataset_mfid?: string | null;
-                sample_type?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match. */
+                sample_type?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**

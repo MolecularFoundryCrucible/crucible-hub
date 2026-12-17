@@ -391,7 +391,8 @@ function sampleFacetQuery(filters: SampleFacetFilters) {
   return {
     owner_is_null: normalized.ownerIdIsNull,
     owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    sample_type: normalized.sampleType,
+    sample_type:
+      normalized.sampleType === undefined ? undefined : [normalized.sampleType],
     sample_type_is_null: normalized.sampleTypeIsNull,
   }
 }
@@ -399,14 +400,21 @@ function sampleFacetQuery(filters: SampleFacetFilters) {
 function datasetFacetQuery(filters: DatasetFacetFilters) {
   const normalized = normalizeDatasetFacetFilters(filters)
   return {
-    data_format: normalized.dataFormat,
+    data_format:
+      normalized.dataFormat === undefined ? undefined : [normalized.dataFormat],
     data_format_is_null: normalized.dataFormatIsNull,
     instrument_mfid_is_null: normalized.instrumentMfidIsNull,
-    measurement: normalized.measurement,
+    measurement:
+      normalized.measurement === undefined
+        ? undefined
+        : [normalized.measurement],
     measurement_is_null: normalized.measurementIsNull,
     owner_is_null: normalized.ownerIdIsNull,
     owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    session_name: normalized.sessionName,
+    session_name:
+      normalized.sessionName === undefined
+        ? undefined
+        : [normalized.sessionName],
     session_name_is_null: normalized.sessionNameIsNull,
   }
 }
@@ -722,7 +730,7 @@ export async function readWorkspaceDatasets(
         direction: collectionQuery.direction,
         include_owner: true,
         include_total: input.includeTotal ?? true,
-        instrument_mfid: instrumentMfid,
+        instrument_mfid: instrumentMfid ? [instrumentMfid] : undefined,
         limit: input.limit,
         project_mfid: input.projectMfid,
         project_mfid_is_null: input.projectMfidIsNull,
@@ -936,7 +944,7 @@ export async function readWorkspaceDatasetFacets(
           cursor: input.cursor,
           direction: input.direction,
           field: input.field,
-          instrument_mfid: instrumentMfid,
+          instrument_mfid: instrumentMfid ? [instrumentMfid] : undefined,
           limit: input.limit,
           project_mfid: input.projectMfid,
           project_mfid_is_null: input.projectMfidIsNull,

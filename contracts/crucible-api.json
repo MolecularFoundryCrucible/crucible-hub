@@ -12467,7 +12467,7 @@
     },
     "/datasets": {
       "get": {
-        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size\nwith direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size\nwith direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nmeasurement, data_format, session_name and instrument_mfid are repeatable with OR semantics.\nFaceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches\nrecords with one of the values or no value.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_datasets_datasets_get",
         "parameters": [
           {
@@ -12899,20 +12899,25 @@
             }
           },
           {
-            "description": "Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id.",
+            "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_mfid",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id.",
+              "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
               "title": "Instrument Mfid"
             }
           },
@@ -13063,18 +13068,25 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
             "in": "query",
             "name": "data_format",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
               "title": "Data Format"
             }
           },
@@ -13095,34 +13107,48 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
             "in": "query",
             "name": "measurement",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
               "title": "Measurement"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
             "in": "query",
             "name": "session_name",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
               "title": "Session Name"
             }
           },
@@ -13745,20 +13771,25 @@
             }
           },
           {
-            "description": "Instrument MFID. May be combined with a matching instrument_id.",
+            "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_mfid",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Instrument MFID. May be combined with a matching instrument_id.",
+              "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
               "title": "Instrument Mfid"
             }
           },
@@ -13781,50 +13812,71 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
             "in": "query",
             "name": "session_name",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
               "title": "Session Name"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
             "in": "query",
             "name": "measurement",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
               "title": "Measurement"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
             "in": "query",
             "name": "data_format",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
               "title": "Data Format"
             }
           },
@@ -19524,7 +19576,7 @@
     },
     "/instruments": {
       "get": {
-        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
+        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\ninstrument_type, location, manufacturer and status are repeatable with OR semantics; instrument_type_is_null\nand manufacturer_is_null match instruments without a value, also combined with values.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
         "operationId": "list_instruments_instruments_get",
         "parameters": [
           {
@@ -19640,19 +19692,44 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
             "in": "query",
             "name": "manufacturer",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
               "title": "Manufacturer"
+            }
+          },
+          {
+            "description": "Filter by whether manufacturer is null.",
+            "in": "query",
+            "name": "manufacturer_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether manufacturer is null.",
+              "title": "Manufacturer Is Null"
             }
           },
           {
@@ -19736,18 +19813,25 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "location",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
               "title": "Location"
             }
           },
@@ -19768,36 +19852,66 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
               "title": "Instrument Type"
             }
           },
           {
-            "description": "Restrict results to one lifecycle status.",
+            "description": "Filter by whether instrument_type is null.",
+            "in": "query",
+            "name": "instrument_type_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether instrument_type is null.",
+              "title": "Instrument Type Is Null"
+            }
+          },
+          {
+            "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/InstrumentStatus"
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentStatus"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Restrict results to one lifecycle status.",
+              "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
               "title": "Status"
             }
           },
@@ -20212,19 +20326,44 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
             "in": "query",
             "name": "manufacturer",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
               "title": "Manufacturer"
+            }
+          },
+          {
+            "description": "Filter by whether manufacturer is null.",
+            "in": "query",
+            "name": "manufacturer_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether manufacturer is null.",
+              "title": "Manufacturer Is Null"
             }
           },
           {
@@ -20308,18 +20447,25 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "location",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
               "title": "Location"
             }
           },
@@ -20340,36 +20486,66 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
               "title": "Instrument Type"
             }
           },
           {
-            "description": "Restrict results to one lifecycle status.",
+            "description": "Filter by whether instrument_type is null.",
+            "in": "query",
+            "name": "instrument_type_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether instrument_type is null.",
+              "title": "Instrument Type Is Null"
+            }
+          },
+          {
+            "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/InstrumentStatus"
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentStatus"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Restrict results to one lifecycle status.",
+              "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
               "title": "Status"
             }
           },
@@ -25400,7 +25576,25 @@
             }
           },
           {
-            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+            "description": "Filter by whether the project has a lead.",
+            "in": "query",
+            "name": "lead_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the project has a lead.",
+              "title": "Lead Is Null"
+            }
+          },
+          {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
             "in": "query",
             "name": "role",
             "required": false,
@@ -25418,8 +25612,26 @@
                   "type": "null"
                 }
               ],
-              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
               "title": "Role"
+            }
+          },
+          {
+            "description": "Filter by whether the caller is a member of the project.",
+            "in": "query",
+            "name": "role_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the caller is a member of the project.",
+              "title": "Role Is Null"
             }
           },
           {
@@ -25913,7 +26125,25 @@
             }
           },
           {
-            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+            "description": "Filter by whether the project has a lead.",
+            "in": "query",
+            "name": "lead_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the project has a lead.",
+              "title": "Lead Is Null"
+            }
+          },
+          {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
             "in": "query",
             "name": "role",
             "required": false,
@@ -25931,8 +26161,26 @@
                   "type": "null"
                 }
               ],
-              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics.",
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
               "title": "Role"
+            }
+          },
+          {
+            "description": "Filter by whether the caller is a member of the project.",
+            "in": "query",
+            "name": "role_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the caller is a member of the project.",
+              "title": "Role Is Null"
             }
           },
           {
@@ -28901,7 +29149,7 @@
     },
     "/samples": {
       "get": {
-        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nsample_type is repeatable with OR semantics.\nFaceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches\nrecords with one of the values or no value.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_samples_samples_get",
         "parameters": [
           {
@@ -29379,18 +29627,25 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "sample_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
               "title": "Sample Type"
             }
           },
@@ -30018,18 +30273,25 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "sample_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
               "title": "Sample Type"
             }
           },
