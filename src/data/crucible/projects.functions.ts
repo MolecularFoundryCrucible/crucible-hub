@@ -21,7 +21,11 @@ import {
   removeWorkspaceProjectMember as removeWorkspaceProjectMemberServer,
   updateWorkspaceProjectMemberRole as updateWorkspaceProjectMemberRoleServer,
 } from "./projects.server"
-import { facetSortSchema, projectFacetFieldSchema } from "./facets"
+import {
+  facetQuerySchema,
+  facetSortSchema,
+  projectFacetFieldSchema,
+} from "./facets"
 import { projectIdSchema } from "./slugs"
 import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
@@ -84,6 +88,7 @@ const projectFacetInputSchema = projectListInputSchema
     scenario: true,
   })
   .extend({
+    facetQuery: facetQuerySchema,
     field: projectFacetFieldSchema,
     limit: z.number().int().min(1).max(1000),
     sort: facetSortSchema.optional(),

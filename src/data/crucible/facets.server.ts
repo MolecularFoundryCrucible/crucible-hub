@@ -73,13 +73,22 @@ export function fixtureFacetPage(
   input: {
     cursor?: string
     direction?: SortDirection
+    facetQuery?: string
     limit: number
     sort?: FacetSort
   },
   field: FacetField
 ): WorkspaceFacetPage {
+  const words = input.facetQuery?.toLowerCase().split(/\s+/).filter(Boolean)
+  const ordered = orderFixtureFacetBuckets(buckets, input, field)
   const page = fixtureCursorPage(
-    orderFixtureFacetBuckets(buckets, input, field),
+    words?.length
+      ? ordered.filter((bucket) => {
+          if (bucket.value === null) return false
+          const text = `${bucket.value} ${bucket.label ?? ""}`.toLowerCase()
+          return words.every((word) => text.includes(word))
+        })
+      : ordered,
     input
   )
   return {

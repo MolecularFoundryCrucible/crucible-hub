@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Searching a filter's values finds any match, including people by username or ORCID and projects by ID, instead of only values already loaded.
 - Projects filter by lead, including projects with no lead, and the role filter offers Lead and Not a member, both with counts from the API.
 - Instruments filters list every manager, type, location, and manufacturer with counts from the API, instead of values from the first 1,000 instruments, and can select instruments with no type or manufacturer.
 - Data, project Data, and instrument Datasets filter datasets by size, typed in decimal units such as 20 MB or 1.5 GB.

@@ -735,6 +735,7 @@ export async function readWorkspaceInstrumentFacets(
   input: InstrumentFilters & {
     cursor?: string
     direction?: WorkspaceSortDirection
+    facetQuery?: string
     field: InstrumentFacetField
     limit: number
     scenario?: FixtureScenario
@@ -777,6 +778,7 @@ export async function readWorkspaceInstrumentFacets(
           ),
           cursor: input.cursor,
           direction: input.direction,
+          facet_query: input.facetQuery,
           field: input.field,
           limit: input.limit,
           sort: input.sort,

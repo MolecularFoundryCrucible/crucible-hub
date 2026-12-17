@@ -175,6 +175,7 @@ describe("workspace instrument source", () => {
     const page = await readWorkspaceInstrumentFacets({
       affiliation: "managed",
       direction: "desc",
+      facetQuery: "beam 5",
       field: "location",
       instrumentType: "X-ray microscope",
       limit: 100,
@@ -191,6 +192,7 @@ describe("workspace instrument source", () => {
     ])
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
       direction: "desc",
+      facet_query: "beam 5",
       field: "location",
       instrument_type: "X-ray microscope",
       manufacturer_is_null: "true",

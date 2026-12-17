@@ -24,7 +24,11 @@ import {
   setWorkspaceInstrumentStatus,
   updateWorkspaceInstrumentMemberRole as updateWorkspaceInstrumentMemberRoleServer,
 } from "./instruments.server"
-import { facetSortSchema, instrumentFacetFieldSchema } from "./facets"
+import {
+  facetQuerySchema,
+  facetSortSchema,
+  instrumentFacetFieldSchema,
+} from "./facets"
 import { instrumentStatuses } from "./instrument-status"
 import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
@@ -87,6 +91,7 @@ export const instrumentListInputSchema = z.object({
 const instrumentFacetInputSchema = instrumentListInputSchema
   .omit({ includeOwner: true, includeTotal: true, sort: true })
   .extend({
+    facetQuery: facetQuerySchema,
     field: instrumentFacetFieldSchema,
     sort: facetSortSchema.optional(),
   })

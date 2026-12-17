@@ -26,6 +26,7 @@ export const instrumentFacetFieldSchema = z.enum([
   "owner",
 ])
 export const projectFacetFieldSchema = z.enum(["lead", "role"])
+export const facetQuerySchema = z.string().trim().min(1).max(200).optional()
 export const facetSortSchema = z.enum(["value", "label", "count"])
 
 export type SampleFacetField = z.infer<typeof sampleFacetFieldSchema>
