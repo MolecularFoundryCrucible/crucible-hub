@@ -1,4 +1,13 @@
 import { Checkbox } from "@/components/ui/checkbox"
+import {
+  SizeRangeFilter,
+  sizeRangeLabel,
+} from "@/components/crucible/size-range-filter"
+import {
+  sizeBoundsFilter,
+  sizeBoundsSchema,
+  sizeBoundsSearch,
+} from "@/data/crucible/collection-filters"
 import { privilegeModeFromScope } from "@/data/crucible/query-keys"
 import { instrumentDatasetScope } from "@/data/crucible/instrument-dataset-scope"
 import type { InstrumentDatasetAccess } from "@/data/crucible/instrument-dataset-scope"
@@ -133,6 +142,7 @@ export function InstrumentDatasetsPending() {
                 access: values.access,
                 createdTo: values.createdTo,
                 publicData: values.publicData,
+                ...sizeBoundsSearch(sizeBoundsFilter(values)),
                 ...collectionOrderingSearchState(values.sort, values.direction),
               })
             }
@@ -142,6 +152,8 @@ export function InstrumentDatasetsPending() {
               createdTo: search.createdTo,
               direction: search.direction,
               publicData: search.publicData,
+              sizeMax: search.sizeMax,
+              sizeMin: search.sizeMin,
               sort: search.sort,
             }}
           />
@@ -193,6 +205,7 @@ export function InstrumentDatasetsPage() {
     createdFrom: search.createdFrom,
     createdTo: search.createdTo,
     instrumentMfid,
+    ...sizeBoundsFilter(search),
     ...normalizeCollectionQueryOptions(
       {
         direction: search.direction,
@@ -290,7 +303,11 @@ export function InstrumentDatasetsPage() {
         cursor={cursor}
         direction={collectionFilters.direction}
         filtered={Boolean(
-          search.createdFrom || search.createdTo || search.access === "personal"
+          search.createdFrom ||
+          search.createdTo ||
+          search.sizeMin ||
+          search.sizeMax ||
+          search.access === "personal"
         )}
         hasNextPage={Boolean(result.hasNextPage)}
         instrumentMfid={routeInstrumentMfid}
@@ -372,6 +389,7 @@ export function InstrumentDatasetsPage() {
                   access: values.access,
                   createdTo: values.createdTo,
                   publicData: values.publicData,
+                  ...sizeBoundsSearch(sizeBoundsFilter(values)),
                   ...collectionOrderingSearchState(
                     values.sort,
                     values.direction,
@@ -385,6 +403,8 @@ export function InstrumentDatasetsPage() {
                 createdTo: search.createdTo,
                 direction: search.direction,
                 publicData: search.publicData,
+                sizeMax: search.sizeMax,
+                sizeMin: search.sizeMin,
                 sort: search.sort,
               }}
             />
@@ -418,6 +438,8 @@ type InstrumentDatasetFilterValues = {
   createdTo?: string
   direction?: SortDirection
   publicData?: PublicDataChoice
+  sizeMax?: string
+  sizeMin?: string
   sort?: ResourceSort
 }
 
@@ -432,6 +454,9 @@ function InstrumentDatasetFilters({
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState(values)
   const [rangeError, setRangeError] = useState<string>()
+  const [sizeErrors, setSizeErrors] = useState<{ max?: string; min?: string }>(
+    {}
+  )
   const scope = useWorkspaceScope()
   const includePublicByDefault = useIncludePublicByDefault()
   const elevated = privilegeModeFromScope(scope) === "elevated"
@@ -469,6 +494,7 @@ function InstrumentDatasetFilters({
       ...datasetScopeFilters(draftScope),
       createdFrom: draft.createdFrom,
       createdTo: draft.createdTo,
+      ...sizeBoundsFilter(draft),
     }),
     searchDebounceMs
   )
@@ -476,7 +502,12 @@ function InstrumentDatasetFilters({
     ...datasetsQueryOptions(scope, {
       ...(JSON.parse(countKey) as Pick<
         Parameters<typeof datasetsQueryOptions>[1],
-        "affiliation" | "createdFrom" | "createdTo" | "includeInstrumentAccess"
+        | "affiliation"
+        | "createdFrom"
+        | "createdTo"
+        | "includeInstrumentAccess"
+        | "sizeMax"
+        | "sizeMin"
       >),
       includeTotal: true,
       instrumentMfid,
@@ -518,6 +549,10 @@ function InstrumentDatasetFilters({
       publicState.included && (!member || personalActive) ? "Public" : undefined
     ),
     collectionActiveFilter(
+      "size",
+      sizeRangeLabel("Size", sizeBoundsFilter(values))
+    ),
+    collectionActiveFilter(
       "created",
       dateRangeLabel("Created", {
         from: values.createdFrom,
@@ -532,10 +567,21 @@ function InstrumentDatasetFilters({
 
   function apply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    const size = sizeBoundsSchema.safeParse(draft)
+    const nextSizeErrors = size.success
+      ? {}
+      : Object.fromEntries(
+          size.error.issues.map((issue) => [
+            issue.path[0] === "sizeMax" ? "max" : "min",
+            issue.message,
+          ])
+        )
+    setSizeErrors(nextSizeErrors)
     if (!rangeValid) {
       setRangeError("The end date must not be before the start date.")
       return
     }
+    if (!size.success) return
     setRangeError(undefined)
     setOpen(false)
     onApply(draft)
@@ -544,6 +590,7 @@ function InstrumentDatasetFilters({
   function reset() {
     setDraft(defaults)
     setRangeError(undefined)
+    setSizeErrors({})
   }
 
   function clear() {
@@ -554,6 +601,8 @@ function InstrumentDatasetFilters({
       createdTo: undefined,
       direction: values.direction,
       publicData: undefined,
+      sizeMax: undefined,
+      sizeMin: undefined,
       sort: values.sort,
     })
   }
@@ -562,6 +611,7 @@ function InstrumentDatasetFilters({
     setOpen(nextOpen)
     if (nextOpen) setDraft(values)
     setRangeError(undefined)
+    setSizeErrors({})
   }
 
   function removeFilter(id: string) {
@@ -574,6 +624,8 @@ function InstrumentDatasetFilters({
       })
     } else if (id === "created") {
       onApply({ ...values, createdFrom: undefined, createdTo: undefined })
+    } else if (id === "size") {
+      onApply({ ...values, sizeMax: undefined, sizeMin: undefined })
     }
   }
 
@@ -635,6 +687,21 @@ function InstrumentDatasetFilters({
             ) : null}
           </FilterSection>
         ) : null}
+        <FilterSection title="Size">
+          <SizeRangeFilter
+            errors={sizeErrors}
+            idPrefix="instrument-dataset-size"
+            onChange={({ max, min }) => {
+              setSizeErrors({})
+              setDraft((current) => ({
+                ...current,
+                sizeMax: max,
+                sizeMin: min,
+              }))
+            }}
+            value={{ max: draft.sizeMax, min: draft.sizeMin }}
+          />
+        </FilterSection>
         <FilterSection title="Created">
           <DateRangeFilter
             bounds={{

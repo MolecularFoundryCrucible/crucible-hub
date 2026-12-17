@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Data, project Data, and instrument Datasets filter datasets by size, typed in decimal units such as 20 MB or 1.5 GB.
+
 - Data and Samples tables sort by type, project, owner, MFID, and, for datasets, instrument, data format, session, and size; Projects sort by lead and your role, and Instruments by location and manager.
 
 ## 1.10.3 - 2026-12-16

@@ -55,6 +55,8 @@ export const Route = createFileRoute("/_app/projects/$projectMfid/")({
     sessionName: search.sessionName,
     sessionNameIsNull: search.sessionNameIsNull,
     sessionNameSet: search.sessionNameSet,
+    sizeMax: search.sizeMax,
+    sizeMin: search.sizeMin,
     sort: search.sort,
     visibility: search.visibility,
     view: search.view,

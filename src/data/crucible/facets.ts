@@ -49,6 +49,9 @@ export type DatasetFacetFilters = {
   ownerIdIsNull?: true
   sessionName?: string
   sessionNameIsNull?: true
+  /** Inclusive dataset size bounds in bytes. */
+  sizeMax?: number
+  sizeMin?: number
 }
 
 export type WorkspaceFacetBucket = {
@@ -119,6 +122,8 @@ export function normalizeDatasetFacetFilters(
       filters.sessionNameIsNull
     ),
     ...(filters.instrumentMfidIsNull ? { instrumentMfidIsNull: true } : {}),
+    ...(filters.sizeMin !== undefined ? { sizeMin: filters.sizeMin } : {}),
+    ...(filters.sizeMax !== undefined ? { sizeMax: filters.sizeMax } : {}),
   }
 }
 

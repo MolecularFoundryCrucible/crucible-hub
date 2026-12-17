@@ -6,6 +6,42 @@ export function formatBytes(bytes: number | null | undefined) {
   return `${(bytes / 1_000_000_000).toFixed(1)} GB`
 }
 
+const sizeUnits: Record<string, number> = {
+  b: 1,
+  k: 1_000,
+  kb: 1_000,
+  m: 1_000_000,
+  mb: 1_000_000,
+  g: 1_000_000_000,
+  gb: 1_000_000_000,
+  t: 1_000_000_000_000,
+  tb: 1_000_000_000_000,
+}
+
+/** Bytes for a size such as "500 kB" or "1.5 GB" in decimal units, or undefined. */
+export function parseSize(value: string) {
+  const match = /^\s*(\d+(?:\.\d+)?)\s*([a-z]+)\s*$/i.exec(value)
+  const unit = match ? sizeUnits[match[2]!.toLowerCase()] : undefined
+  if (!match || unit === undefined) return undefined
+  const bytes = Math.round(Number(match[1]) * unit)
+  return Number.isSafeInteger(bytes) ? bytes : undefined
+}
+
+const sizeInputUnits = [
+  ["TB", 1_000_000_000_000],
+  ["GB", 1_000_000_000],
+  ["MB", 1_000_000],
+  ["kB", 1_000],
+] as const
+
+/** A size in bytes as exact input text in its largest decimal unit, such as "1.5 GB". */
+export function formatSizeInput(bytes: number) {
+  const [label, unit] = sizeInputUnits.find(
+    ([, factor]) => bytes >= factor
+  ) ?? ["B", 1]
+  return `${Number((bytes / unit).toFixed(12))} ${label}`
+}
+
 const timestampPattern =
   /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}(?::?\d{2})?)?$/
 

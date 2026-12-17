@@ -179,6 +179,8 @@ function withoutDatasetFacetField(
     ownerIdIsNull,
     sessionName,
     sessionNameIsNull,
+    sizeMax,
+    sizeMin,
   } = filters
   const instrument = filters.instrumentMfid
     ? { instrumentMfid: filters.instrumentMfid }
@@ -188,6 +190,8 @@ function withoutDatasetFacetField(
   switch (field) {
     case "owner":
       return {
+        sizeMax,
+        sizeMin,
         dataFormat,
         dataFormatIsNull,
         ...instrument,
@@ -198,6 +202,8 @@ function withoutDatasetFacetField(
       }
     case "instrument":
       return {
+        sizeMax,
+        sizeMin,
         dataFormat,
         dataFormatIsNull,
         measurement,
@@ -209,6 +215,8 @@ function withoutDatasetFacetField(
       }
     case "data_format":
       return {
+        sizeMax,
+        sizeMin,
         measurement,
         measurementIsNull,
         ...instrument,
@@ -219,6 +227,8 @@ function withoutDatasetFacetField(
       }
     case "measurement":
       return {
+        sizeMax,
+        sizeMin,
         dataFormat,
         dataFormatIsNull,
         ...instrument,
@@ -229,6 +239,8 @@ function withoutDatasetFacetField(
       }
     case "session":
       return {
+        sizeMax,
+        sizeMin,
         dataFormat,
         dataFormatIsNull,
         ...instrument,
@@ -239,6 +251,8 @@ function withoutDatasetFacetField(
       }
     case "project":
       return {
+        sizeMax,
+        sizeMin,
         dataFormat,
         dataFormatIsNull,
         ...instrument,

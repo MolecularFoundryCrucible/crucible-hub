@@ -19,6 +19,8 @@ export const instrumentDatasetSearchSchema = resourcePreviewSearchSchema.extend(
     cursor: z.string().min(1).max(2048).optional().catch(undefined),
     direction: sortDirectionSchema.optional().catch(undefined),
     publicData: publicDataSearchSchema.optional().catch(undefined),
+    sizeMax: z.string().max(32).optional().catch(undefined),
+    sizeMin: z.string().max(32).optional().catch(undefined),
     sort: resourceSortSchema.optional().catch(undefined),
   }
 )

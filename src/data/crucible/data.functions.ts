@@ -64,6 +64,18 @@ const datasetFacetFilterFields = {
   ownerIdIsNull: nullSelector,
   sessionName: nullableFacetFilter,
   sessionNameIsNull: nullSelector,
+  sizeMax: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(Number.MAX_SAFE_INTEGER)
+    .optional(),
+  sizeMin: z
+    .number()
+    .int()
+    .nonnegative()
+    .max(Number.MAX_SAFE_INTEGER)
+    .optional(),
 }
 
 function validateProjectScope(

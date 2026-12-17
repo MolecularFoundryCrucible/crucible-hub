@@ -112,11 +112,30 @@ describe("global data filter state", () => {
     })
   })
 
+  it("reads typed size bounds as bytes and writes them back in their largest unit", () => {
+    const resolution = resolveDataFilters({
+      kind: "datasets",
+      sizeMax: "1500 MB",
+      sizeMin: "500kb",
+    })
+    if (!resolution.valid) throw new Error("Expected valid filters")
+    expect(resolution.filters).toMatchObject({
+      sizeMax: 1_500_000_000,
+      sizeMin: 500_000,
+    })
+    expect(applyDataFilters({}, resolution.filters)).toMatchObject({
+      sizeMax: "1.5 GB",
+      sizeMin: "500 kB",
+    })
+  })
+
   it.each([
     [{ instrumentMfid: "instrument-1", kind: "samples" }, "instrumentMfid"],
     [{ projectMfid: "../private" }, "projectMfid"],
     [{ visibility: "secret" }, "visibility"],
     [{ createdFrom: "2026-03-02", createdTo: "2026-03-01" }, "createdTo"],
+    [{ kind: "datasets", sizeMin: "20 parsecs" }, "sizeMin"],
+    [{ kind: "datasets", sizeMax: "1 MB", sizeMin: "1 GB" }, "sizeMax"],
   ] as const)("rejects invalid filter state %#", (search, field) => {
     const resolution = resolveDataFilters(search)
     expect(resolution.valid).toBe(false)

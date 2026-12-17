@@ -58,6 +58,11 @@ import {
   samplesQueryOptions,
 } from "@/data/crucible/data.queries"
 import {
+  SizeRangeFilter,
+  sizeRangeLabel,
+} from "@/components/crucible/size-range-filter"
+import { sizeBoundsSearch } from "@/data/crucible/collection-filters"
+import {
   DateRangeFilter,
   dateRangeLabel,
 } from "@/components/crucible/date-range-filter"
@@ -104,6 +109,7 @@ const projectDataFilterRemoval: Readonly<
     sessionNameIsNull: undefined,
     sessionNameSet: undefined,
   },
+  size: { sizeMax: undefined, sizeMin: undefined },
   visibility: { visibility: undefined },
 }
 
@@ -134,6 +140,8 @@ export function ProjectDataFilters({
           "measurement",
           "ownerId",
           "sessionName",
+          "sizeMax",
+          "sizeMin",
           "visibility",
         ]
   const editableValues: ProjectDataFilterSearch = { ...values }
@@ -305,6 +313,7 @@ export function ProjectDataFilters({
         ? `Visibility: ${capitalize(applied.visibility)}`
         : undefined
     ),
+    collectionActiveFilter("size", sizeRangeLabel("Size", applied)),
     collectionActiveFilter(
       "created",
       dateRangeLabel("Created", {
@@ -408,6 +417,7 @@ export function ProjectDataFilters({
         sessionName: next.filters.sessionName,
         sessionNameIsNull: next.filters.sessionNameIsNull,
         sessionNameSet: next.filters.sessionName !== undefined || undefined,
+        ...sizeBoundsSearch(next.filters),
         sort: ordering.sort,
         visibility: next.filters.visibility,
       }),
@@ -451,6 +461,8 @@ export function ProjectDataFilters({
         sessionName: undefined,
         sessionNameIsNull: undefined,
         sessionNameSet: undefined,
+        sizeMax: undefined,
+        sizeMin: undefined,
         visibility: undefined,
       }),
       state: {},
@@ -710,6 +722,25 @@ export function ProjectDataFilters({
             </>
           )}
         </FilterSection>
+        {kind === "datasets" ? (
+          <FilterSection title="Size">
+            <SizeRangeFilter
+              errors={{
+                max: fieldError("sizeMax"),
+                min: fieldError("sizeMin"),
+              }}
+              idPrefix="project-data-size"
+              onChange={({ max, min }) =>
+                setDraft((current) => ({
+                  ...current,
+                  sizeMax: max,
+                  sizeMin: min,
+                }))
+              }
+              value={{ max: draft.sizeMax, min: draft.sizeMin }}
+            />
+          </FilterSection>
+        ) : null}
         <FilterSection title="Created">
           <DateRangeFilter
             bounds={createdBounds}

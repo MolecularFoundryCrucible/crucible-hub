@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { formatSizeInput, parseSize } from "@/lib/format"
+
 export const dateOnlySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the YYYY-MM-DD date format.")
@@ -57,5 +59,74 @@ export function normalizeCollectionFilters(
       : {}),
     ...(parsed.createdFrom ? { createdFrom: parsed.createdFrom } : {}),
     ...(parsed.createdTo ? { createdTo: parsed.createdTo } : {}),
+  }
+}
+
+const sizeBoundSchema = z
+  .string()
+  .max(32)
+  .transform((value, context) => {
+    const bytes = parseSize(value)
+    if (bytes === undefined) {
+      context.addIssue({
+        code: "custom",
+        message: "Enter a size such as 500 kB, 20 MB, or 1.5 GB.",
+      })
+      return z.NEVER
+    }
+    return bytes
+  })
+  .optional()
+
+/** Dataset size bounds typed as text such as "20 MB", parsed to bytes. */
+export const sizeBoundFields = {
+  sizeMax: sizeBoundSchema,
+  sizeMin: sizeBoundSchema,
+}
+
+export function validateSizeBounds(
+  bounds: { sizeMax?: number; sizeMin?: number },
+  context: z.RefinementCtx
+) {
+  if (
+    bounds.sizeMin !== undefined &&
+    bounds.sizeMax !== undefined &&
+    bounds.sizeMin > bounds.sizeMax
+  ) {
+    context.addIssue({
+      code: "custom",
+      message: "The largest size must not be smaller than the smallest.",
+      path: ["sizeMax"],
+    })
+  }
+}
+
+export const sizeBoundsSchema = z
+  .object(sizeBoundFields)
+  .superRefine(validateSizeBounds)
+
+/** Valid size bounds in bytes from their typed text, dropping invalid ones. */
+export function sizeBoundsFilter(bounds: {
+  sizeMax?: string
+  sizeMin?: string
+}) {
+  const parsed = sizeBoundsSchema.safeParse(bounds)
+  return parsed.success ? parsed.data : {}
+}
+
+/** Size bounds as canonical text for a URL, such as "20 MB". */
+export function sizeBoundsSearch(bounds: {
+  sizeMax?: number
+  sizeMin?: number
+}) {
+  return {
+    sizeMax:
+      bounds.sizeMax === undefined
+        ? undefined
+        : formatSizeInput(bounds.sizeMax),
+    sizeMin:
+      bounds.sizeMin === undefined
+        ? undefined
+        : formatSizeInput(bounds.sizeMin),
   }
 }

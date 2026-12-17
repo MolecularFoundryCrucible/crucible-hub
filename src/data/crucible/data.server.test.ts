@@ -51,7 +51,7 @@ describe("workspace data sources", () => {
     expect(query.get("creation_time_lte")).toBe("2026-10-19T06:59:59.999999Z")
   })
 
-  it("sorts text A to Z by default and keeps samples to sample sorts", async () => {
+  it("sends size bounds, sorts text A to Z by default, and keeps samples to sample sorts", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")
     vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
@@ -70,7 +70,11 @@ describe("workspace data sources", () => {
       })
     )
 
-    await readWorkspaceDatasets({ limit: 50, sort: "instrument" })
+    await readWorkspaceDatasets({
+      limit: 50,
+      sizeMin: 1_000,
+      sort: "instrument",
+    })
     await readWorkspaceSamples({ limit: 50, sort: "instrument" })
 
     const [datasets, samples] = requests.map(
@@ -78,6 +82,7 @@ describe("workspace data sources", () => {
     )
     expect(datasets!.get("sort")).toBe("instrument")
     expect(datasets!.get("direction")).toBe("asc")
+    expect(datasets!.get("size_gte")).toBe("1000")
     expect(samples!.get("sort")).toBe("created")
     expect(samples!.get("direction")).toBe("desc")
   })
