@@ -15,6 +15,13 @@ import { fixtureEntryCapabilities } from "./entry-capabilities"
 import { normalizeScientificMetadata } from "./scientific-metadata"
 import type { OwnershipAffiliation } from "./collection-query"
 import { fixtureCursorPage } from "./pagination"
+import type { FacetSort, ProjectFacetField, WorkspaceFacetPage } from "./facets"
+import {
+  facetBuckets,
+  fixtureFacetPage,
+  resolvedFacetBuckets,
+  toWorkspaceFacetPage,
+} from "./facets.server"
 import type {
   WorkspaceProject,
   WorkspaceProjectPage,
@@ -67,6 +74,20 @@ type ProjectDescriptiveChanges = {
   title?: string | null
 }
 
+function fixtureCallerRole(
+  project: WorkspaceProject,
+  accountMfid: string
+): string | null {
+  if (project.owner?.unique_id === accountMfid) return "owner"
+  const member =
+    "members" in project
+      ? project.members?.find(
+          (candidate) => candidate.unique_id === accountMfid
+        )
+      : undefined
+  return member?.role ?? project.role ?? null
+}
+
 export async function readWorkspaceProjects(
   {
     activeSince,
@@ -74,10 +95,12 @@ export async function readWorkspaceProjects(
     cursor,
     direction,
     includeTotal,
+    leadId,
     limit,
     memberRef,
     memberRole,
     privilegeMode,
+    role,
     scenario,
     sort,
   }: {
@@ -86,12 +109,14 @@ export async function readWorkspaceProjects(
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
+    leadId?: string
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       | components["schemas"]["AccessPermission"]
       | components["schemas"]["AccessPermission"][]
     privilegeMode?: WorkspacePrivilegeMode
+    role?: components["schemas"]["AccessPermission"]
     scenario?: FixtureScenario
     sort?: WorkspaceProjectSort
   },
@@ -131,7 +156,8 @@ export async function readWorkspaceProjects(
                 : null)
           if (!effectiveRole) return false
           return (
-            !matchRoles || matchRoles.some((role) => role === effectiveRole)
+            !matchRoles ||
+            matchRoles.some((candidate) => candidate === effectiveRole)
           )
         })
       })
@@ -141,14 +167,14 @@ export async function readWorkspaceProjects(
             "members" in project
               ? project.members?.find((m) => m.unique_id === memberRef)
               : undefined
-          const role =
+          const resolvedRole =
             member?.role ??
             (project.owner?.unique_id === memberRef
               ? "owner"
               : (project.role ?? null))
           return {
             ...project,
-            role,
+            role: resolvedRole,
           }
         })
       }
@@ -156,6 +182,18 @@ export async function readWorkspaceProjects(
       projects = projects.filter(
         (project) =>
           project.owner?.unique_id === source.workspace.account.unique_id
+      )
+    }
+    if (leadId) {
+      projects = projects.filter(
+        (project) => project.owner?.unique_id === leadId
+      )
+    }
+    if (role) {
+      projects = projects.filter(
+        (project) =>
+          fixtureCallerRole(project, source.workspace.account.unique_id) ===
+          role
       )
     }
     if (activeSinceTimestamp) {
@@ -221,9 +259,11 @@ export async function readWorkspaceProjects(
         cursor,
         direction: sort ? direction : undefined,
         include_total: includeTotal ?? true,
+        lead_ref: leadId ? [leadId] : undefined,
         limit,
         member_ref: memberRefs,
         member_role: memberRoles,
+        role: role ? [role] : undefined,
         sort: sort ?? undefined,
       },
     },
@@ -610,4 +650,79 @@ export async function removeWorkspaceProjectMember(
     throw new CrucibleResponseError(result.response, result.error)
   }
   return result.data
+}
+
+export async function readWorkspaceProjectFacets(
+  input: {
+    activeSince?: string
+    affiliation?: OwnershipAffiliation
+    cursor?: string
+    direction?: WorkspaceSortDirection
+    field: ProjectFacetField
+    leadId?: string
+    limit: number
+    privilegeMode?: WorkspacePrivilegeMode
+    role?: components["schemas"]["AccessPermission"]
+    scenario?: FixtureScenario
+    sort?: FacetSort
+  },
+  requestSignal?: AbortSignal
+): Promise<WorkspaceFacetPage> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    const source = readWorkspaceFixture(input.scenario, input.privilegeMode)
+    if (source.status === "unavailable") throw new Error(source.reason)
+    const { items: projects } = await readWorkspaceProjects({
+      activeSince: input.activeSince,
+      affiliation: input.affiliation,
+      includeTotal: false,
+      leadId: input.field === "lead" ? undefined : input.leadId,
+      limit: source.workspace.projects.length || 1,
+      privilegeMode: input.privilegeMode,
+      role: input.field === "role" ? undefined : input.role,
+      scenario: input.scenario,
+    })
+    const accountMfid = source.workspace.account.unique_id
+    const buckets =
+      input.field === "lead"
+        ? resolvedFacetBuckets(
+            projects,
+            (project) => project.owner?.unique_id,
+            (project) => project.owner,
+            "lead"
+          )
+        : facetBuckets(
+            projects.map((project) => fixtureCallerRole(project, accountMfid))
+          )
+    return fixtureFacetPage(buckets, input, input.field)
+  }
+
+  const result = await createCrucibleClient(configuration, {
+    privilegeMode: input.privilegeMode,
+  }).GET("/projects/facets", {
+    params: {
+      query: {
+        active_since: input.activeSince
+          ? dayStartUtc(input.activeSince, viewerTimeZone())
+          : undefined,
+        affiliation:
+          input.affiliation === "owner" ? [input.affiliation] : undefined,
+        cursor: input.cursor,
+        direction: input.direction,
+        field: input.field,
+        lead_ref: input.leadId ? [input.leadId] : undefined,
+        limit: input.limit,
+        role: input.role ? [input.role] : undefined,
+        sort: input.sort,
+      },
+    },
+    signal: crucibleRequestSignal(requestSignal),
+  })
+  if (!result.data) {
+    throw new CrucibleResponseError(result.response, result.error)
+  }
+  return toWorkspaceFacetPage(result.data, input.field)
 }

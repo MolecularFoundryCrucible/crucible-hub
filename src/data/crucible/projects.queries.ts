@@ -5,11 +5,13 @@ import type { IdentityScope } from "./query-keys"
 import { crucibleKeys, privilegeModeFromScope } from "./query-keys"
 import {
   getWorkspaceProject,
+  getWorkspaceProjectFacets,
   getWorkspaceProjects,
   getWorkspaceUserProjects,
 } from "./projects.functions"
 import { fixtureScenarioFromScope } from "./fixture-scenarios"
-import { identityScopedPreviousData } from "./pagination"
+import type { FacetOrdering, ProjectFacetField } from "./facets"
+import { identityScopedPreviousData, sameKindPreviousData } from "./pagination"
 import { unwrapHubResult } from "./result"
 import type {
   WorkspaceProject,
@@ -60,10 +62,12 @@ export function projectsQueryOptions(
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
+    leadId?: string
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
+    role?: WorkspaceAccessPermission
     sort?: WorkspaceProjectSort
   }
 ) {
@@ -108,10 +112,12 @@ export function projectsCursorQueryOptions(
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
+    leadId?: string
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
+    role?: WorkspaceAccessPermission
     sort?: WorkspaceProjectSort
   }
 ) {
@@ -124,9 +130,11 @@ export function projectsCursorQueryOptions(
       direction: filters.direction,
       includeTotal: filters.includeTotal ?? true,
       initialCursor: filters.cursor ?? null,
+      leadId: filters.leadId,
       limit: filters.limit,
       memberRef: filters.memberRef,
       memberRole: filters.memberRole,
+      role: filters.role,
       sort: filters.sort,
     }),
     queryFn: async ({ pageParam, signal }) =>
@@ -138,6 +146,7 @@ export function projectsCursorQueryOptions(
             cursor: pageParam,
             direction: filters.direction,
             includeTotal: filters.includeTotal,
+            leadId: filters.leadId,
             limit: filters.limit,
             memberRef:
               typeof filters.memberRef === "string"
@@ -152,6 +161,7 @@ export function projectsCursorQueryOptions(
                   ? [...filters.memberRole]
                   : undefined,
             privilegeMode: privilegeModeFromScope(scope),
+            role: filters.role,
             scenario,
             sort: filters.sort,
           },
@@ -229,4 +239,47 @@ export function projectResourceDetail(
     status: project.status,
     unique_id: project.unique_id,
   }
+}
+
+export type ProjectFacetFilters = {
+  activeSince?: string
+  affiliation?: OwnershipAffiliation
+  leadId?: string
+  role?: WorkspaceAccessPermission
+}
+
+export function projectFacetQueryOptions(
+  scope: IdentityScope,
+  field: ProjectFacetField,
+  filters: ProjectFacetFilters,
+  ordering: FacetOrdering
+) {
+  return infiniteQueryOptions({
+    initialPageParam: undefined as string | undefined,
+    queryKey: crucibleKeys.projectFacets(scope, {
+      ...filters,
+      facetDirection: ordering.direction,
+      facetSort: ordering.sort,
+      field,
+    }),
+    queryFn: async ({ pageParam, signal }) =>
+      unwrapHubResult(
+        await getWorkspaceProjectFacets({
+          data: {
+            ...filters,
+            cursor: pageParam,
+            direction: ordering.direction,
+            field,
+            limit: projectPageLimit,
+            privilegeMode: privilegeModeFromScope(scope),
+            scenario: fixtureScenarioFromScope(scope),
+            sort: ordering.sort,
+          },
+          signal,
+        })
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    placeholderData: (previousData, previousQuery) =>
+      sameKindPreviousData(scope, { field }, previousData, previousQuery),
+  })
 }

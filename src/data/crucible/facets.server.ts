@@ -32,7 +32,7 @@ export function resolvedFacetBuckets<TItem, TReference>(
   items: readonly TItem[],
   value: (item: TItem) => string | null | undefined,
   reference: (item: TItem) => TReference | null | undefined,
-  key: "instrument" | "owner" | "project"
+  key: "instrument" | "lead" | "owner" | "project"
 ): WorkspaceFacetBucket[] {
   return facetBuckets(items.map(value)).map((bucket) => {
     const item = items.find(
@@ -58,6 +58,7 @@ export function toWorkspaceFacetPage(
       count: item.count,
       ...("instrument" in item ? { instrument: item.instrument } : {}),
       ...("owner" in item ? { owner: safeOwner(item.owner) } : {}),
+      ...("lead" in item ? { lead: safeOwner(item.lead) } : {}),
       ...("project" in item ? { project: item.project } : {}),
       label: item.label,
       value: item.value,
@@ -123,12 +124,14 @@ function orderFixtureFacetBuckets(
 
 function fixtureFacetLabel(bucket: WorkspaceFacetBucket, field: FacetField) {
   if (bucket.value === null) return null
-  if (field === "owner" && bucket.owner) {
-    const fullName = [bucket.owner.first_name, bucket.owner.last_name]
+  const person =
+    field === "owner" ? bucket.owner : field === "lead" ? bucket.lead : null
+  if (person) {
+    const fullName = [person.first_name, person.last_name]
       .map((part) => part.trim())
       .filter(Boolean)
       .join(" ")
-    return fullName || bucket.owner.username?.trim() || bucket.value
+    return fullName || person.username?.trim() || bucket.value
   }
   if (field === "project" && bucket.project) {
     return (
