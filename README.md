@@ -46,7 +46,7 @@ The Hub is a TypeScript app on [TanStack Start](https://tanstack.com/start) (Rea
 ## Documentation
 
 - Product: [brief](docs/product-brief.md), [information architecture](docs/information-architecture.md), [design system](docs/design-system.md)
-- Engineering: [architecture](docs/architecture.md), [API integration](docs/api-integration.md), [authentication and settings](docs/authentication.md), [demo fixtures](docs/design-fixtures.md), [decisions](decisions/README.md)
+- Engineering: [architecture](docs/architecture.md), [API integration](docs/api-integration.md), [authentication and settings](docs/authentication.md), [demo fixtures](docs/design-fixtures.md), [decisions](docs/development/decisions/README.md)
 - Delivery: [releases](docs/releases.md), [changelog](CHANGELOG.md)
 
 ## License

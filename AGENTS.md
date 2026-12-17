@@ -22,7 +22,7 @@ Load the narrowest matching skill before editing; skills supplement this guide a
 | What runs on the server, the client, or both            | `@tanstack/start-client-core#start-core/execution-model`        |
 | Sessions, cookies, and server-side auth primitives      | `@tanstack/start-client-core#start-core/auth-server-primitives` |
 
-For `src/components/ui` primitives and `components.json`, use the official shadcn skill if you have it installed for your user; the primitives use Base UI ([decision 0006](decisions/0006-use-base-ui-primitives.md)) and the CLI pinned in `package.json`. Agent skills are installed per user, never committed. Load a TanStack skill with `npm run skills:load -- <package>#<skill>`; these ship inside the installed packages, so they match `package-lock.json`. `npm run skills:list` shows the rest. TanStack Query and TanStack Form ship no skills; use their official documentation.
+For `src/components/ui` primitives and `components.json`, use the official shadcn skill if you have it installed for your user; the primitives use Base UI ([decision 0006](docs/development/decisions/0006-use-base-ui-primitives.md)) and the CLI pinned in `package.json`. Agent skills are installed per user, never committed. Load a TanStack skill with `npm run skills:load -- <package>#<skill>`; these ship inside the installed packages, so they match `package-lock.json`. `npm run skills:list` shows the rest. TanStack Query and TanStack Form ship no skills; use their official documentation.
 
 <!-- intent-skills:end -->
 
@@ -38,7 +38,7 @@ Read only the sources relevant to the change:
 - Sign-in, sessions, and runtime settings: [`docs/authentication.md`](docs/authentication.md)
 - Visual and interaction rules: [`docs/design-system.md`](docs/design-system.md)
 - API, Query, pagination, and invalidation: [`docs/api-integration.md`](docs/api-integration.md)
-- Durable choices: [`decisions/`](decisions/README.md)
+- Durable choices: [`docs/development/decisions/`](docs/development/decisions/README.md)
 
 A proposal or unmerged API contract is not accepted behavior.
 

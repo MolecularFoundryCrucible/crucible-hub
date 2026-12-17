@@ -72,15 +72,15 @@ Entity pages put their name in the browser title and a `RefreshButton` at the ri
 
 ### Outside the shell
 
-| Route                                                                  | Purpose                                                                                                                   |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `/auth/sign-in`, `/auth/error`                                         | Sign-in page and sign-in error page                                                                                       |
-| `/auth/login`, `/auth/callback`, `/auth/link/callback`, `/auth/logout` | Server routes for sign-in, linking a sign-in method, and sign-out ([authentication](authentication.md))                   |
-| `/reauthenticated`                                                     | Closes the window opened to confirm a sign-in and tells the original tab                                                  |
-| `/files/:fileMfid/open`                                                | Redirects to a short-lived inline link for a stored file ([decision 0034](../decisions/0034-open-stored-files-inline.md)) |
-| `/files/unavailable`                                                   | Explains why a file could not be opened                                                                                   |
-| `/health`                                                              | Health check                                                                                                              |
-| `/fixtures/design-system`, `/fixtures/scenarios`                       | Unlinked fixture pages ([design fixtures](design-fixtures.md))                                                            |
+| Route                                                                  | Purpose                                                                                                                            |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `/auth/sign-in`, `/auth/error`                                         | Sign-in page and sign-in error page                                                                                                |
+| `/auth/login`, `/auth/callback`, `/auth/link/callback`, `/auth/logout` | Server routes for sign-in, linking a sign-in method, and sign-out ([authentication](authentication.md))                            |
+| `/reauthenticated`                                                     | Closes the window opened to confirm a sign-in and tells the original tab                                                           |
+| `/files/:fileMfid/open`                                                | Redirects to a short-lived inline link for a stored file ([decision 0034](development/decisions/0034-open-stored-files-inline.md)) |
+| `/files/unavailable`                                                   | Explains why a file could not be opened                                                                                            |
+| `/health`                                                              | Health check                                                                                                                       |
+| `/fixtures/design-system`, `/fixtures/scenarios`                       | Unlinked fixture pages ([design fixtures](design-fixtures.md))                                                                     |
 
 ## Home
 
@@ -115,7 +115,7 @@ Tabs: Overview, Processing (datasets only), Graph, and Manage, under a persisten
 - Overview: Summary, Identity, Relationships (the canonical place to edit links), scientific metadata, and for datasets Files and Thumbnails.
 - Processing: files with their latest ingestion request and history, and post-processing runs.
 - Manage: Access (direct grants and public access, when `can_manage_access` allows) and Resource management (primary project, dataset instrument, ownership transfer, and deletion request).
-- Graph: a bounded provenance graph ([decision 0026](../decisions/0026-explore-bounded-resource-graphs.md)). The first read loads three levels of ancestors and descendants plus the resource's direct associations; nodes with more readable topology offer one-level expansion. A Filters menu hides samples, datasets, each lineage type, or associations (`hide`, `associations`); the navigation group holds zoom, fit, and center; Display options set direction (`orientation`), thumbnails (`thumbnails`), and Reset graph; fullscreen is separate.
+- Graph: a bounded provenance graph ([decision 0026](development/decisions/0026-explore-bounded-resource-graphs.md)). The first read loads three levels of ancestors and descendants plus the resource's direct associations; nodes with more readable topology offer one-level expansion. A Filters menu hides samples, datasets, each lineage type, or associations (`hide`, `associations`); the navigation group holds zoom, fit, and center; Display options set direction (`orientation`), thumbnails (`thumbnails`), and Reset graph; fullscreen is separate.
 
 ### People and service accounts
 
@@ -127,7 +127,7 @@ Both queues share one layout with Your requests and Needs review views. Deletion
 
 ## Resource inspector
 
-An optional `preview` search parameter opens a resource in the inspector above the current page without unmounting it. Its modality follows the window class ([decision 0037](../decisions/0037-adapt-resource-inspector-to-viewport.md)): modal on compact and medium windows, a non-modal overlay on expanded windows, and a docked pane on wide windows that keeps the last preview across pages. A plain click on a preview link opens the inspector (pushing one history entry from closed, replacing it while following in-panel links, with an in-panel Back trail); `Ctrl+Click` (`Cmd+Click` on macOS) navigates to the canonical route, and middle-click opens it in a new tab. History and data ownership are in [decision 0008](../decisions/0008-inspect-linked-resources-in-place.md).
+An optional `preview` search parameter opens a resource in the inspector above the current page without unmounting it. Its modality follows the window class ([decision 0037](development/decisions/0037-adapt-resource-inspector-to-viewport.md)): modal on compact and medium windows, a non-modal overlay on expanded windows, and a docked pane on wide windows that keeps the last preview across pages. A plain click on a preview link opens the inspector (pushing one history entry from closed, replacing it while following in-panel links, with an in-panel Back trail); `Ctrl+Click` (`Cmd+Click` on macOS) navigates to the canonical route, and middle-click opens it in a new tab. History and data ownership are in [decision 0008](development/decisions/0008-inspect-linked-resources-in-place.md).
 
 ## Sibling navigation
 
