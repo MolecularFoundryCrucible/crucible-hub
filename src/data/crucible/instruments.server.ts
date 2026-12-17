@@ -687,6 +687,19 @@ function instrumentAffiliationQuery(
   return affiliation ? ["owner"] : undefined
 }
 
+function instrumentFilterQuery(filters: InstrumentFilters) {
+  return {
+    affiliation: instrumentAffiliationQuery(filters.affiliation),
+    instrument_type: filters.instrumentType
+      ? [filters.instrumentType]
+      : undefined,
+    location: filters.location ? [filters.location] : undefined,
+    manufacturer: filters.manufacturer ? [filters.manufacturer] : undefined,
+    owner_ref: filters.ownerId ? [filters.ownerId] : undefined,
+    status: filters.status ? [filters.status] : undefined,
+  }
+}
+
 const instrumentFacetFilterKeys = {
   instrument_type: "instrumentType",
   location: "location",
@@ -735,17 +748,12 @@ export async function readWorkspaceInstrumentFacets(
     {
       params: {
         query: {
-          affiliation: instrumentAffiliationQuery(input.affiliation),
+          ...instrumentFilterQuery(input),
           cursor: input.cursor,
           direction: input.direction,
           field: input.field,
-          instrument_type: input.instrumentType,
           limit: input.limit,
-          location: input.location,
-          manufacturer: input.manufacturer,
-          owner_ref: input.ownerId ? [input.ownerId] : undefined,
           sort: input.sort,
-          status: input.status,
         },
       },
       signal: crucibleRequestSignal(requestSignal),
@@ -859,18 +867,20 @@ export async function readWorkspaceInstruments(
   const result = await client.GET("/instruments", {
     params: {
       query: {
-        affiliation: instrumentAffiliationQuery(affiliation),
+        ...instrumentFilterQuery({
+          affiliation,
+          instrumentType,
+          location,
+          manufacturer,
+          ownerId,
+          status,
+        }),
         cursor,
         direction: sort ? direction : undefined,
         include_owner: includeOwner ?? true,
         include_total: includeTotal ?? true,
-        instrument_type: instrumentType ? [instrumentType] : undefined,
         limit,
-        location: location ? [location] : undefined,
-        manufacturer: manufacturer ? [manufacturer] : undefined,
-        owner_ref: ownerId ? [ownerId] : undefined,
         sort: sort ?? undefined,
-        status: status ? [status] : undefined,
       },
     },
     signal: crucibleRequestSignal(requestSignal),
