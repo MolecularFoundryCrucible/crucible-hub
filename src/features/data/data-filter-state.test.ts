@@ -220,6 +220,28 @@ describe("global data filter state", () => {
     })
   })
 
+  it("keeps the group by field and chosen group across samples and datasets where it applies", () => {
+    const byOwner = {
+      groupBy: "owner",
+      groupValue: "0000-0001",
+      groupValueSet: true,
+      kind: "samples",
+      view: "grouped",
+    } as const
+    expect(switchDataKind(byOwner, "datasets")).toMatchObject({
+      groupBy: "owner",
+      groupValue: "0000-0001",
+      groupValueSet: true,
+      view: "grouped",
+    })
+    expect(
+      switchDataKind(
+        { groupBy: "instrument", kind: "datasets", view: "grouped" },
+        "samples"
+      )
+    ).toMatchObject({ groupBy: undefined })
+  })
+
   it("opens a search without a kind as the kind its fields imply, else the preferred one", () => {
     expect(defaultDataKind({}, "datasets")).toBe("datasets")
     expect(defaultDataKind({}, undefined)).toBe("samples")
