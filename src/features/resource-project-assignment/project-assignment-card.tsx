@@ -142,6 +142,7 @@ export function ProjectAssignmentCard({
           ),
           {
             display_name: selectedProject.name,
+            kind: "projects",
             permission: projectGrant?.permission ?? "viewer",
             principal_id: selectedProject.unique_id,
             principal_type: "project",

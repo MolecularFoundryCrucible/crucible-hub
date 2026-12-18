@@ -75,6 +75,7 @@ function fixtureOwnerGrant(
     display_name: `${resource.owner.first_name} ${resource.owner.last_name}`,
     permission: "owner",
     principal_id: resource.owner.unique_id,
+    kind: "users",
     principal_type: "user",
     slug: resource.owner.username,
   }
@@ -93,6 +94,7 @@ function fixtureProjectGrant(
     display_name: resource.project.title,
     permission: "viewer",
     principal_id: resource.project.unique_id,
+    kind: "projects",
     principal_type: "project",
     slug: resource.project.project_id,
   }
@@ -187,6 +189,7 @@ function fixtureGrant(
       display_name: person ? `${person.first_name} ${person.last_name}` : null,
       permission,
       principal_id: principal,
+      kind: "users",
       principal_type: "user",
       slug: person?.username ?? null,
     }
@@ -198,6 +201,7 @@ function fixtureGrant(
     display_name: project?.title ?? null,
     permission,
     principal_id: principal,
+    kind: "projects",
     principal_type: "project",
     slug: project?.project_id ?? null,
   }

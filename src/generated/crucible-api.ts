@@ -1587,9 +1587,8 @@ export interface paths {
          * Set Instrument Status
          * @description Change an instrument's lifecycle status.
          *
-         *     Its own route rather than a field on PATCH: decommissioning is a lifecycle
-         *     transition, not a metadata edit, and carries a higher bar. An instrument with
-         *     datasets cannot be deleted, so this is how one is retired.
+         *     Requires editor. Any status may change to any other, including back from decommissioned.
+         *     An instrument with datasets cannot be deleted, so decommissioning is how one is retired.
          */
         post: operations["set_instrument_status_instruments__instrument_ref__status_post"];
         delete?: never;
@@ -2636,9 +2635,9 @@ export interface paths {
         get?: never;
         /**
          * Set Resource Access
-         * @description Grant or change a principal's access. Idempotent.
+         * @description Grant or change a principal's access to a dataset or sample. Idempotent.
          *
-         *     `kind` is `users` or `projects`. Requires admin on the resource, and you
+         *     `kind` is `users` or `projects`, as in each grant's `kind` from GET /resources/{mfid}/access. Requires admin on the resource, and you
          *     may not grant above your own role nor overwrite a grant above it. Owner
          *     grants and changes to an existing owner require transfer_ownership.
          *     Projects and instruments are shared through /projects/{project_ref}/users and
@@ -3676,6 +3675,8 @@ export interface components {
             capabilities?: components["schemas"]["EntryCapabilities"] | null;
             /** Display Name */
             display_name?: string | null;
+            /** @description The {kind} of PUT and DELETE /resources/{mfid}/access/{kind}/{principal_id} for this grant. Null for public access, which changes through /resources/{mfid}/access/public, and for grants that follow instrument assignment or system configuration. */
+            kind?: components["schemas"]["AccessPrincipalKind"] | null;
             permission: components["schemas"]["AccessPermission"];
             /** Principal Id */
             principal_id: string;
@@ -3728,6 +3729,11 @@ export interface components {
          * @enum {string}
          */
         AccessPermission: "viewer" | "contributor" | "editor" | "admin" | "owner";
+        /**
+         * AccessPrincipalKind
+         * @enum {string}
+         */
+        AccessPrincipalKind: "users" | "projects";
         /**
          * AccessPrincipalType
          * @enum {string}
@@ -5198,7 +5204,10 @@ export interface components {
         InstrumentCreate: {
             /** Description */
             description?: string | null;
-            /** Instrument Id */
+            /**
+             * Instrument Id
+             * @description 3-25 letters, digits, underscores or hyphens, starting with a letter or digit. Unique among instruments and project IDs, ignoring case.
+             */
             instrument_id: string;
             /** Instrument Name */
             instrument_name: string;
@@ -5318,8 +5327,7 @@ export interface components {
             scientific_metadata?: {
                 [key: string]: unknown;
             } | null;
-            /** Status */
-            status?: string | null;
+            status?: components["schemas"]["InstrumentStatus"] | null;
             /** Unique Id */
             unique_id: string;
         };
@@ -5327,7 +5335,7 @@ export interface components {
          * InstrumentSort
          * @enum {string}
          */
-        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity" | "location" | "owner";
+        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity" | "location" | "owner" | "status";
         /**
          * InstrumentStatus
          * @enum {string}
@@ -5340,7 +5348,10 @@ export interface components {
         InstrumentUpdate: {
             /** Description */
             description?: string | null;
-            /** Instrument Id */
+            /**
+             * Instrument Id
+             * @description 3-25 letters, digits, underscores or hyphens, starting with a letter or digit. Unique among instruments and project IDs, ignoring case.
+             */
             instrument_id?: string;
             /** Instrument Name */
             instrument_name?: string;
@@ -6405,7 +6416,7 @@ export interface components {
         ResourceCapabilities: {
             /**
              * Can Change Status
-             * @description Projects: PATCH status (editor). Instruments: POST /instruments/{instrument_ref}/status (admin). Always false for datasets and samples.
+             * @description Projects: PATCH status (editor). Instruments: POST /instruments/{instrument_ref}/status (editor). Always false for datasets and samples.
              */
             can_change_status: boolean;
             /**
@@ -11197,7 +11208,7 @@ export interface operations {
                 include_members?: boolean;
                 /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
                 include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. status follows the lifecycle: active, maintenance, decommissioned. Omit to keep the default newest-first order. */
                 sort?: components["schemas"]["InstrumentSort"] | null;
                 /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
@@ -11720,7 +11731,7 @@ export interface operations {
     set_instrument_status_instruments__instrument_ref__status_post: {
         parameters: {
             query: {
-                status: string;
+                status: components["schemas"]["InstrumentStatus"];
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -14595,7 +14606,7 @@ export interface operations {
             };
             path: {
                 mfid: string;
-                kind: string;
+                kind: components["schemas"]["AccessPrincipalKind"];
                 principal: string;
             };
             cookie?: never;
@@ -14639,7 +14650,7 @@ export interface operations {
             };
             path: {
                 mfid: string;
-                kind: string;
+                kind: components["schemas"]["AccessPrincipalKind"];
                 principal: string;
             };
             cookie?: never;

@@ -12,7 +12,10 @@ import {
   assertFixtureScenarioAvailable,
   readWorkspaceFixture,
 } from "./workspace-fixture.server"
-import { isWorkspaceInstrumentStatus } from "./instrument-status"
+import {
+  instrumentStatuses,
+  isWorkspaceInstrumentStatus,
+} from "./instrument-status"
 import type { InstrumentAffiliation } from "./collection-query"
 import { fixtureCursorPage } from "./pagination"
 import type {
@@ -869,6 +872,12 @@ export async function readWorkspaceInstruments(
           return compareNullsLast(
             personSortKey(a.owner),
             personSortKey(b.owner),
+            dir
+          )
+        if (sort === "status")
+          return compareNullsLast(
+            a.status ? instrumentStatuses.indexOf(a.status) : null,
+            b.status ? instrumentStatuses.indexOf(b.status) : null,
             dir
           )
         if (sort === "created")
