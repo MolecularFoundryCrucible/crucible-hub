@@ -6,6 +6,7 @@ import {
   instrumentAffiliationSchema,
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
+import { selectedFacet } from "@/data/crucible/facet-filter-search"
 import { instrumentStatuses } from "@/data/crucible/instrument-status"
 
 export const instrumentStatusFilterSchema = z.enum([
@@ -20,6 +21,8 @@ export const instrumentSearchSchema = z.object({
   instrumentType: z.string().trim().min(1).max(255).optional().catch(undefined),
   location: z.string().trim().min(1).max(255).optional().catch(undefined),
   manufacturer: z.string().trim().min(1).max(255).optional().catch(undefined),
+  instrumentTypeIsNull: selectedFacet,
+  manufacturerIsNull: selectedFacet,
   ownerId: z.string().trim().min(1).max(255).optional().catch(undefined),
   sort: instrumentSortFieldSchema.optional().catch(undefined),
   status: instrumentStatusFilterSchema.optional().catch(undefined),

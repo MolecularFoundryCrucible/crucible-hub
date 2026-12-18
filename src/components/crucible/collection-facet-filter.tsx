@@ -21,10 +21,14 @@ import {
   sampleFacetQueryOptions,
 } from "@/data/crucible/facets.queries"
 import type { FacetContext } from "@/data/crucible/facets.queries"
+import { instrumentFacetQueryOptions } from "@/data/crucible/instruments.queries"
+import type { InstrumentFacetFilters } from "@/data/crucible/instruments.queries"
 import type {
   DatasetFacetField,
   DatasetFacetFilters,
+  FacetField,
   FacetSelection,
+  InstrumentFacetField,
   SampleFacetField,
   SampleFacetFilters,
   WorkspaceFacetBucket,
@@ -69,6 +73,30 @@ export function DatasetFacetFilter({
   return <FacetFilter field={field} query={query} {...props} />
 }
 
+export function InstrumentFacetFilter({
+  enabled,
+  field,
+  filters,
+  ...props
+}: Omit<FacetFilterProps, "filters"> & {
+  field: InstrumentFacetField
+  filters: InstrumentFacetFilters
+}) {
+  const scope = useWorkspaceScope()
+  const query = useInfiniteQuery({
+    ...instrumentFacetQueryOptions(scope, field, filters, facetFilterOrdering),
+    enabled,
+  })
+  return (
+    <FacetFilter
+      field={field}
+      omitNull={field === "location" || field === "owner"}
+      query={query}
+      {...props}
+    />
+  )
+}
+
 type FacetFilterProps = {
   enabled: boolean
   filters: FacetContext & DatasetFacetFilters & SampleFacetFilters
@@ -93,24 +121,27 @@ type FacetQuery = {
 
 function FacetFilter({
   field,
+  omitNull = false,
   query,
   selectedLabel,
   selection,
   ...props
 }: Omit<FacetFilterProps, "enabled" | "filters"> & {
-  field: DatasetFacetField | SampleFacetField
+  field: FacetField
+  omitNull?: boolean
   query: FacetQuery
 }) {
-  const options = (query.data?.pages.flatMap((page) => page.items) ?? []).map(
-    (bucket): FilterValueOption => ({
-      count: bucket.count,
-      label: facetBucketLabel(bucket, field),
-      selection:
-        bucket.value === null
-          ? { kind: "null" }
-          : { kind: "value", value: bucket.value },
-    })
-  )
+  const buckets = query.data?.pages.flatMap((page) => page.items) ?? []
+  const options = (
+    omitNull ? buckets.filter((bucket) => bucket.value !== null) : buckets
+  ).map((bucket): FilterValueOption => ({
+    count: bucket.count,
+    label: facetBucketLabel(bucket, field),
+    selection:
+      bucket.value === null
+        ? { kind: "null" }
+        : { kind: "value", value: bucket.value },
+  }))
   return (
     <FilterValuePicker
       {...props}
@@ -339,7 +370,7 @@ function facetValueLabel(value: string | null) {
   return value === "" ? "Empty value" : value
 }
 
-export function facetNullLabel(field: DatasetFacetField | SampleFacetField) {
+export function facetNullLabel(field: FacetField) {
   if (field === "owner") return "Unknown owner"
   if (field === "instrument") return "No registered instrument"
   if (field === "project") return "No primary project"
@@ -348,7 +379,7 @@ export function facetNullLabel(field: DatasetFacetField | SampleFacetField) {
 
 export function facetBucketLabel(
   bucket: WorkspaceFacetBucket,
-  field: DatasetFacetField | SampleFacetField
+  field: FacetField
 ) {
   if (bucket.value === null) return facetNullLabel(field)
   if (bucket.label !== null && bucket.label !== undefined) {

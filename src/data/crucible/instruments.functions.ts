@@ -15,6 +15,7 @@ import {
   checkWorkspaceInstrumentIdExactMatch,
   createWorkspaceInstrumentResource,
   patchWorkspaceInstrument,
+  readWorkspaceInstrumentFacets,
   readWorkspaceInstrumentMembers,
   readWorkspaceInstrumentOperators,
   readWorkspaceInstruments,
@@ -23,6 +24,7 @@ import {
   setWorkspaceInstrumentStatus,
   updateWorkspaceInstrumentMemberRole as updateWorkspaceInstrumentMemberRoleServer,
 } from "./instruments.server"
+import { facetSortSchema, instrumentFacetFieldSchema } from "./facets"
 import { instrumentStatuses } from "./instrument-status"
 import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
@@ -74,11 +76,20 @@ export const instrumentListInputSchema = z.object({
     .min(1)
     .max(INSTRUMENT_MANUFACTURER_MAX_LENGTH)
     .optional(),
+  instrumentTypeIsNull: z.literal(true).optional(),
+  manufacturerIsNull: z.literal(true).optional(),
   ownerId: z.string().trim().min(1).max(255).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: instrumentSortSchema.optional(),
   status: z.enum(instrumentStatuses).optional(),
 })
+
+const instrumentFacetInputSchema = instrumentListInputSchema
+  .omit({ includeOwner: true, includeTotal: true, sort: true })
+  .extend({
+    field: instrumentFacetFieldSchema,
+    sort: facetSortSchema.optional(),
+  })
 
 const canonicalInstrumentMfidSchema = z
   .string()
@@ -215,6 +226,16 @@ export const getWorkspaceInstruments = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "no-store")
     return safeCrucibleCall(context.correlationId, () =>
       readWorkspaceInstruments(data, context.requestSignal)
+    )
+  })
+
+export const getWorkspaceInstrumentFacets = createServerFn({ method: "GET" })
+  .middleware([queryCancellationMiddleware])
+  .validator(instrumentFacetInputSchema)
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store")
+    return safeCrucibleCall(context.correlationId, () =>
+      readWorkspaceInstrumentFacets(data, context.requestSignal)
     )
   })
 
