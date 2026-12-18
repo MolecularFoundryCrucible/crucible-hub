@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- API requests carry the Hub request's correlation ID as `X-Request-ID`, so an error reference matches the API's logs.
 - Projects and Instruments filter by creation date.
 - Instruments sort by lifecycle status, shown in an optional Status column.
 - Searching a filter's values finds any match, including people by username or ORCID and projects by ID, instead of only values already loaded.
