@@ -1,4 +1,4 @@
-# Crucible Hub product brief
+# Crucible Hub overview
 
 Crucible Hub is the authenticated browser workspace where scientists find, organize, understand, share, and manage the Crucible resources they can access. It brings the approachable, capability-aware experience of Crucible Lens to dense desktop research work.
 
@@ -32,7 +32,7 @@ Hub uses MFIDs for routes, links, cache identity, and relationships; editable sl
 
 ## Product surfaces
 
-Routes, shell, and section structure are owned by [information architecture](information-architecture.md).
+Routes, shell, and section structure are owned by [information architecture](development/information-architecture.md).
 
 - Home: recently added data, recently viewed resources, your projects, and your instruments.
 - Data, project Data, and instrument Data: cursor-paginated sample and dataset collections with filters, API-backed grouping, server-side sorting, and the resource inspector.
@@ -41,7 +41,7 @@ Routes, shell, and section structure are owned by [information architecture](inf
 - Project and instrument pages: data, overview, members, and capability-gated management.
 - Requests: deletion requests and join requests, each with your submissions and the requests you can review.
 - Account: profile, sign-in methods, sessions, API keys, sign-in history, and preferences.
-- Administration: users, accounts awaiting approval, and service accounts, available only in Administrator view.
+- Administration: users, accounts awaiting approval, service accounts, and ingestion and post-processing workers, available only in Administrator view.
 
 ## Workflows
 
@@ -57,9 +57,8 @@ Projects, samples, datasets, and instruments have dedicated creation routes. The
 
 Descriptive edits, scientific metadata, relationships, files, access, project assignment, ownership transfer, instrument lifecycle, and deletion are separate operations, confirmed where consequential and never optimistic. Project membership is separate from resource access: members are added directly, and people outside a project can ask to join. Deletion of samples and datasets goes through review ([decision 0019](development/decisions/0019-request-resource-deletion-through-review.md)). Administrator authority is explicit and temporary ([decision 0031](development/decisions/0031-scope-administrator-authority.md)). One-time credentials are shown once and never stored in Query state, URLs, or browser storage.
 
-## Release requirements
+## Guarantees
 
-- User credentials stay server-side behind opaque browser sessions ([authentication](authentication.md)).
-- Every release pins an API contract and verifies the browser, server boundary, accessibility, and error recovery in scope ([releases](releases.md)).
+- User credentials stay server-side behind opaque browser sessions ([authentication](development/authentication.md)).
+- Every release pins an API contract and verifies the browser, server boundary, accessibility, and error recovery in scope ([releases](deployment/releases.md)).
 - Hub never uses a platform-administrator credential for normal user work.
-- Explorer workflows move to Hub only after feature, performance, accessibility, and usage parity.

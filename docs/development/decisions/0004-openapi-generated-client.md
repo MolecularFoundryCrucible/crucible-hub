@@ -46,7 +46,7 @@ Reuses Python client behavior but requires a second runtime or bridge and makes 
 
 ## Required validation
 
-Completed; the contract refresh workflow is in [API integration](../../api-integration.md).
+Completed; the contract refresh workflow is in [API integration](../api-integration.md).
 
 ## References
 

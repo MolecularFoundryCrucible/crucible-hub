@@ -6,7 +6,7 @@ Date: 2026-09-06
 
 Updated: 2026-10-22
 
-Release 1.8.0 added a graph Filters menu and replaced Reset layout with Reset graph; the current controls are in [information architecture](../../information-architecture.md#sample-and-dataset).
+Release 1.8.0 added a graph Filters menu and replaced Reset layout with Reset graph; the current controls are in [information architecture](../information-architecture.md#sample-and-dataset).
 
 Extends [decision 0008](0008-inspect-linked-resources-in-place.md) and supersedes only its deferral of graph loading and graph rerooting.
 

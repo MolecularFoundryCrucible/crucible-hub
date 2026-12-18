@@ -11,6 +11,7 @@ The public surface that versions protect is shareable URLs and their search para
 - Instruments filters list every manager, type, location, and manufacturer with counts from the API, instead of values from the first 1,000 instruments, and can select instruments with no type or manufacturer.
 - Data, project Data, and instrument Datasets filter datasets by size, typed in decimal units such as 20 MB or 1.5 GB.
 - Data and Samples tables sort by type, project, owner, MFID, and, for datasets, instrument, data format, session, and size; Projects sort by lead and your role, and Instruments by location and manager.
+- Documentation is indexed in `docs/README.md`, with deployment guides in `docs/deployment/` and development references and decision records in `docs/development/`.
 
 ## 1.10.3 - 2026-12-16
 
