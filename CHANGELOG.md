@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- The script that applies the system theme before the page loads is a fixed string instead of one built from the saved theme.
 - Each release tag gets a GitHub release with its changelog section, container image digest, and minimum Crucible API release.
 
 ## 1.10.4 - 2026-12-18

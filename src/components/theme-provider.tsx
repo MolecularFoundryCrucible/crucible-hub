@@ -30,12 +30,11 @@ function readLegacyTheme(): ThemeChoice | undefined {
   }
 }
 
-function themeScript(initialTheme: ThemeChoice) {
-  const cookie = JSON.stringify(themeCookie)
-  const legacy = JSON.stringify(legacyStorageKey)
-  const initial = JSON.stringify(initialTheme)
-  return `(function(){try{var t=${initial};if(t==='system'){var m=document.cookie.match(new RegExp('(?:^|; )'+${cookie}+'=([^;]*)'));t=m?decodeURIComponent(m[1]):localStorage.getItem(${legacy})}var d=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.classList.remove('light','dark');document.documentElement.classList.add(d)}catch(e){}})()`
-}
+/**
+ * Applies a theme the server could not render: with no class on `<html>`,
+ * the cookie, then the legacy key, then the system setting.
+ */
+const themeScript = `(function(){try{var c=document.documentElement.classList;if(c.contains('light')||c.contains('dark'))return;var m=document.cookie.match(new RegExp('(?:^|; )'+${JSON.stringify(themeCookie)}+'=([^;]*)'));var t=m?decodeURIComponent(m[1]):localStorage.getItem(${JSON.stringify(legacyStorageKey)});c.add(t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){}})()`
 
 function resolveTheme(theme: ThemeChoice) {
   if (theme !== "system") return theme
@@ -95,7 +94,7 @@ export function ThemeProvider({
 
   return (
     <ThemeContext.Provider value={value}>
-      <ScriptOnce>{themeScript(initialTheme)}</ScriptOnce>
+      <ScriptOnce>{themeScript}</ScriptOnce>
       {children}
     </ThemeContext.Provider>
   )
