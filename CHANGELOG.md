@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Each release tag gets a GitHub release with its changelog section, container image digest, and minimum Crucible API release.
+
 ## 1.10.4 - 2026-12-18
 
 - Requires Crucible API 4.4.2 or later; deploy the API first, then the Hub, in the same maintenance window. Pinned the contract to crucible-api `v4.4.2` (`26ac53a`).
