@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.10.4 - 2026-12-18
+
 - Requires Crucible API 4.4.2 or later; deploy the API first, then the Hub, in the same maintenance window. Pinned the contract to crucible-api `v4.4.2` (`26ac53a`).
 - Profile username checks use the API's availability rules and say why a name is reserved, invalid, or taken.
 - API requests carry the Hub request's correlation ID as `X-Request-ID`, so an error reference matches the API's logs.
