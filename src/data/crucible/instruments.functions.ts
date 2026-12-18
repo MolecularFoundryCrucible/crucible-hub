@@ -24,6 +24,7 @@ import {
   setWorkspaceInstrumentStatus,
   updateWorkspaceInstrumentMemberRole as updateWorkspaceInstrumentMemberRoleServer,
 } from "./instruments.server"
+import { dateOnlySchema } from "./collection-filters"
 import {
   facetQuerySchema,
   facetSortSchema,
@@ -58,6 +59,8 @@ export const INSTRUMENT_OTHER_ID_SOURCE_MAX_LENGTH = 255
 
 export const instrumentListInputSchema = z.object({
   affiliation: instrumentAffiliationSchema.optional(),
+  createdFrom: dateOnlySchema.optional(),
+  createdTo: dateOnlySchema.optional(),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional(),
   includeOwner: z.boolean().optional(),

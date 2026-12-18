@@ -59,6 +59,8 @@ export function projectsQueryOptions(
   filters: {
     activeSince?: string
     affiliation?: OwnershipAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
@@ -111,6 +113,8 @@ export function projectsCursorQueryOptions(
   filters: {
     activeSince?: string
     affiliation?: OwnershipAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
@@ -131,6 +135,8 @@ export function projectsCursorQueryOptions(
     queryKey: crucibleKeys.projectCursorChain(scope, {
       activeSince: filters.activeSince,
       affiliation: filters.affiliation,
+      createdFrom: filters.createdFrom,
+      createdTo: filters.createdTo,
       direction: filters.direction,
       includeTotal: filters.includeTotal ?? true,
       initialCursor: filters.cursor ?? null,
@@ -149,6 +155,8 @@ export function projectsCursorQueryOptions(
           data: {
             activeSince: filters.activeSince,
             affiliation: filters.affiliation,
+            createdFrom: filters.createdFrom,
+            createdTo: filters.createdTo,
             cursor: pageParam,
             direction: filters.direction,
             includeTotal: filters.includeTotal,
@@ -252,6 +260,8 @@ export function projectResourceDetail(
 export type ProjectFacetFilters = {
   activeSince?: string
   affiliation?: OwnershipAffiliation
+  createdFrom?: string
+  createdTo?: string
   leadId?: string
   leadIsNull?: true
   role?: WorkspaceAccessPermission

@@ -9,6 +9,11 @@ import { Link, getRouteApi } from "@tanstack/react-router"
 import type { z } from "zod"
 import { resourceDisplayName } from "@/lib/resource-name"
 import { statusLabel } from "@/lib/status"
+import {
+  DateRangeFilter,
+  dateRangeLabel,
+} from "@/components/crucible/date-range-filter"
+import { createdRange } from "@/data/crucible/collection-filters"
 import { StatusBadge } from "@/components/crucible/status-badge"
 import {
   CollectionSection,
@@ -115,6 +120,7 @@ export function InstrumentsPage() {
   const instrumentResult = useInfiniteQuery(
     instrumentsCursorQueryOptions(scope, {
       affiliation: search.affiliation,
+      ...createdRange(search),
       cursor: search.cursor,
       direction: queryDirection,
       includeOwner: true,
@@ -139,6 +145,8 @@ export function InstrumentsPage() {
     instrumentResult.isFetching && !instrumentResult.isFetchingNextPage
   const hasSecondaryFilters = Boolean(
     search.ownerId ||
+    search.createdFrom ||
+    search.createdTo ||
     search.instrumentType ||
     search.instrumentTypeIsNull ||
     search.manufacturerIsNull ||
@@ -269,6 +277,7 @@ const instrumentNullKeys: Partial<
 /** Text filters ready for the API, with an unset selection winning. */
 function detailFilters(values: InstrumentFilterValues) {
   return {
+    ...createdRange(values),
     instrumentType: values.instrumentTypeIsNull
       ? undefined
       : values.instrumentType?.trim() || undefined,
@@ -290,8 +299,11 @@ function InstrumentDirectoryFilters({
   const scope = useWorkspaceScope()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<InstrumentFilterValues>(values)
+  const [rangeError, setRangeError] = useState<string>()
   const valuesKey = JSON.stringify({
     affiliation: values.affiliation,
+    createdFrom: values.createdFrom,
+    createdTo: values.createdTo,
     direction: values.direction,
     instrumentType: values.instrumentType,
     location: values.location,
@@ -337,8 +349,34 @@ function InstrumentDirectoryFilters({
     }),
     enabled: open,
   })
+  const createdBoundsFilters = {
+    ...(JSON.parse(countKey) as typeof baseFilters &
+      Partial<Record<InstrumentTextField, string>>),
+    createdFrom: undefined,
+    createdTo: undefined,
+    includeOwner: false,
+    includeTotal: false,
+    limit: 1,
+  }
+  const firstCreated = useQuery({
+    ...instrumentsQueryOptions(scope, {
+      ...createdBoundsFilters,
+      direction: "asc",
+      sort: "created",
+    }),
+    enabled: open,
+  })
+  const lastCreated = useQuery({
+    ...instrumentsQueryOptions(scope, {
+      ...createdBoundsFilters,
+      direction: "desc",
+      sort: "created",
+    }),
+    enabled: open,
+  })
 
   const effectiveStatus = values.status ?? "active"
+  const appliedCreated = createdRange(values)
 
   const active = collectionActiveFilters(
     collectionActiveFilter(
@@ -372,6 +410,13 @@ function InstrumentDirectoryFilters({
         : values.instrumentType
           ? `Type: ${values.instrumentType}`
           : undefined
+    ),
+    collectionActiveFilter(
+      "created",
+      dateRangeLabel("Created", {
+        from: appliedCreated.createdFrom,
+        to: appliedCreated.createdTo,
+      })
     ),
     collectionActiveFilter(
       "location",
@@ -410,11 +455,21 @@ function InstrumentDirectoryFilters({
 
   function apply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (
+      draft.createdFrom &&
+      draft.createdTo &&
+      draft.createdFrom > draft.createdTo
+    ) {
+      setRangeError("The end date must not be before the start date.")
+      return
+    }
+    setRangeError(undefined)
     setOpen(false)
     updateSearch(draft)
   }
 
   function reset() {
+    setRangeError(undefined)
     setDraft(defaults)
   }
 
@@ -441,6 +496,8 @@ function InstrumentDirectoryFilters({
         instrumentType: undefined,
         instrumentTypeIsNull: undefined,
       })
+    } else if (id === "created") {
+      updateSearch({ ...values, createdFrom: undefined, createdTo: undefined })
     } else if (id === "location") {
       updateSearch({ ...values, location: undefined })
     } else if (id === "manufacturer") {
@@ -575,6 +632,26 @@ function InstrumentDirectoryFilters({
             "instrument-filter-manufacturer",
             "Manufacturer"
           )}
+        </FilterSection>
+        <FilterSection title="Created">
+          <DateRangeFilter
+            bounds={{
+              earliest: firstCreated.data?.items[0]?.creation_time,
+              latest: lastCreated.data?.items[0]?.creation_time,
+            }}
+            boundsPending={firstCreated.isPending || lastCreated.isPending}
+            errors={{ to: rangeError }}
+            idPrefix="instrument-filter-created"
+            onChange={({ from, to }) => {
+              setRangeError(undefined)
+              setDraft((current) => ({
+                ...current,
+                createdFrom: from,
+                createdTo: to,
+              }))
+            }}
+            value={{ from: draft.createdFrom, to: draft.createdTo }}
+          />
         </FilterSection>
       </FilterForm>
     </CollectionFilterPanel>

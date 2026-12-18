@@ -19627,6 +19627,82 @@
         "operationId": "list_instruments_instruments_get",
         "parameters": [
           {
+            "description": "Inclusive creation-time lower bound.",
+            "in": "query",
+            "name": "creation_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time lower bound.",
+              "title": "Creation Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive creation-time upper bound.",
+            "in": "query",
+            "name": "creation_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time upper bound.",
+              "title": "Creation Time Lte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time lower bound.",
+            "in": "query",
+            "name": "modification_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time lower bound.",
+              "title": "Modification Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time upper bound.",
+            "in": "query",
+            "name": "modification_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time upper bound.",
+              "title": "Modification Time Lte"
+            }
+          },
+          {
             "description": "Exact instrument slug.",
             "in": "query",
             "name": "instrument_id",
@@ -20260,6 +20336,82 @@
         "description": "Counts the instruments GET /instruments would list for each value of field.\nEach field is counted under every filter except its own, including the default status=active for field=status,\nso a facet lists the values its filter can switch to.",
         "operationId": "get_instrument_facets_instruments_facets_get",
         "parameters": [
+          {
+            "description": "Inclusive creation-time lower bound.",
+            "in": "query",
+            "name": "creation_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time lower bound.",
+              "title": "Creation Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive creation-time upper bound.",
+            "in": "query",
+            "name": "creation_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time upper bound.",
+              "title": "Creation Time Lte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time lower bound.",
+            "in": "query",
+            "name": "modification_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time lower bound.",
+              "title": "Modification Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time upper bound.",
+            "in": "query",
+            "name": "modification_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time upper bound.",
+              "title": "Modification Time Lte"
+            }
+          },
           {
             "description": "Exact instrument slug.",
             "in": "query",
@@ -25440,6 +25592,82 @@
         "operationId": "list_projects_projects_get",
         "parameters": [
           {
+            "description": "Inclusive creation-time lower bound.",
+            "in": "query",
+            "name": "creation_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time lower bound.",
+              "title": "Creation Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive creation-time upper bound.",
+            "in": "query",
+            "name": "creation_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time upper bound.",
+              "title": "Creation Time Lte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time lower bound.",
+            "in": "query",
+            "name": "modification_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time lower bound.",
+              "title": "Modification Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time upper bound.",
+            "in": "query",
+            "name": "modification_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time upper bound.",
+              "title": "Modification Time Lte"
+            }
+          },
+          {
             "description": "Exact project slug.",
             "in": "query",
             "name": "project_id",
@@ -25988,6 +26216,82 @@
         "description": "Counts the projects GET /projects would list for each project lead (field=lead) or for each of the caller's roles\n(field=role; null where the caller is not a member).\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
         "operationId": "get_project_facets_projects_facets_get",
         "parameters": [
+          {
+            "description": "Inclusive creation-time lower bound.",
+            "in": "query",
+            "name": "creation_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time lower bound.",
+              "title": "Creation Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive creation-time upper bound.",
+            "in": "query",
+            "name": "creation_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive creation-time upper bound.",
+              "title": "Creation Time Lte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time lower bound.",
+            "in": "query",
+            "name": "modification_time_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time lower bound.",
+              "title": "Modification Time Gte"
+            }
+          },
+          {
+            "description": "Inclusive modification-time upper bound.",
+            "in": "query",
+            "name": "modification_time_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive modification-time upper bound.",
+              "title": "Modification Time Lte"
+            }
+          },
           {
             "description": "Exact project slug.",
             "in": "query",

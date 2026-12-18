@@ -1,3 +1,4 @@
+import { createdRange } from "@/data/crucible/collection-filters"
 import { createFileRoute } from "@tanstack/react-router"
 import {
   instrumentPageLimit,
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/_app/instruments/")({
   validateSearch: instrumentSearchSchema,
   loaderDeps: ({ search }) => ({
     affiliation: search.affiliation,
+    createdFrom: search.createdFrom,
+    createdTo: search.createdTo,
     cursor: search.cursor,
     direction: search.direction,
     instrumentType: search.instrumentType,
@@ -40,6 +43,7 @@ export const Route = createFileRoute("/_app/instruments/")({
 
     const options = instrumentsCursorQueryOptions(source.scope, {
       affiliation: deps.affiliation,
+      ...createdRange(deps),
       cursor: deps.cursor,
       direction: effectiveDirection,
       includeOwner: true,

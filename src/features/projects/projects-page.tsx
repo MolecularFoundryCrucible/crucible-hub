@@ -131,6 +131,8 @@ export function ProjectsPage() {
   const hasActiveFilters = Boolean(
     search.activeSince ||
     search.affiliation ||
+    search.createdFrom ||
+    search.createdTo ||
     search.leadId ||
     search.leadIsNull ||
     search.role ||
@@ -281,9 +283,12 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   const scope = useWorkspaceScope()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<ProjectFilterValues>(values)
+  const [rangeError, setRangeError] = useState<string>()
   const valuesKey = JSON.stringify({
     activeSince: values.activeSince,
     affiliation: values.affiliation,
+    createdFrom: values.createdFrom,
+    createdTo: values.createdTo,
     direction: values.direction,
     leadId: values.leadId,
     leadIsNull: values.leadIsNull,
@@ -333,6 +338,29 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     }),
     enabled: open,
   })
+  const createdBoundsFilters = {
+    ...(JSON.parse(countKey) as typeof draftFilters),
+    createdFrom: undefined,
+    createdTo: undefined,
+    includeTotal: false,
+    limit: 1,
+  }
+  const firstCreated = useQuery({
+    ...projectsQueryOptions(scope, {
+      ...createdBoundsFilters,
+      direction: "asc",
+      sort: "created",
+    }),
+    enabled: open,
+  })
+  const lastCreated = useQuery({
+    ...projectsQueryOptions(scope, {
+      ...createdBoundsFilters,
+      direction: "desc",
+      sort: "created",
+    }),
+    enabled: open,
+  })
   const lead = useQuery({
     ...personQueryOptions(scope, values.leadId ?? ""),
     enabled: Boolean(values.leadId),
@@ -357,6 +385,13 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
           : undefined
     ),
     collectionActiveFilter(
+      "created",
+      dateRangeLabel("Created", {
+        from: applied.createdFrom,
+        to: applied.createdTo,
+      })
+    ),
+    collectionActiveFilter(
       "active-since",
       dateRangeLabel("Active", { from: values.activeSince })
     )
@@ -371,6 +406,8 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     void navigate({
       search: () => ({
         activeSince: filters.activeSince || undefined,
+        createdFrom: filters.createdFrom,
+        createdTo: filters.createdTo,
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
         leadId: filters.leadId,
@@ -386,11 +423,21 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
 
   function apply(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (
+      draft.createdFrom &&
+      draft.createdTo &&
+      draft.createdFrom > draft.createdTo
+    ) {
+      setRangeError("The end date must not be before the start date.")
+      return
+    }
+    setRangeError(undefined)
     setOpen(false)
     updateSearch(draft)
   }
 
   function clear() {
+    setRangeError(undefined)
     setDraft(defaults)
     updateSearch(defaults)
   }
@@ -410,6 +457,8 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
       })
     } else if (id === "lead") {
       updateSearch({ ...values, leadId: undefined, leadIsNull: undefined })
+    } else if (id === "created") {
+      updateSearch({ ...values, createdFrom: undefined, createdTo: undefined })
     } else if (id === "active-since") {
       updateSearch({ ...values, activeSince: undefined })
     }
@@ -424,7 +473,10 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
       onClearFilters={clear}
       onOpenChange={changeOpen}
       onRemoveFilter={removeFilter}
-      onReset={() => setDraft(defaults)}
+      onReset={() => {
+        setRangeError(undefined)
+        setDraft(defaults)
+      }}
       open={open}
       resetDisabled={JSON.stringify(draft) === JSON.stringify(defaults)}
       resultCount={count.data?.total ?? undefined}
@@ -487,6 +539,26 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
                   ? { kind: "value", value: draftFilters.leadId }
                   : { kind: "all" }
             }
+          />
+        </FilterSection>
+        <FilterSection title="Created">
+          <DateRangeFilter
+            bounds={{
+              earliest: firstCreated.data?.items[0]?.creation_time,
+              latest: lastCreated.data?.items[0]?.creation_time,
+            }}
+            boundsPending={firstCreated.isPending || lastCreated.isPending}
+            errors={{ to: rangeError }}
+            idPrefix="project-filter-created"
+            onChange={({ from, to }) => {
+              setRangeError(undefined)
+              setDraft((current) => ({
+                ...current,
+                createdFrom: from,
+                createdTo: to,
+              }))
+            }}
+            value={{ from: draft.createdFrom, to: draft.createdTo }}
           />
         </FilterSection>
         <FilterSection title="Last activity">

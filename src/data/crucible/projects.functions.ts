@@ -52,6 +52,8 @@ const projectMemberRoleFilterSchema = z.enum([
 const projectListInputSchema = z.object({
   activeSince: dateOnlySchema.optional(),
   affiliation: ownershipAffiliationSchema.optional(),
+  createdFrom: dateOnlySchema.optional(),
+  createdTo: dateOnlySchema.optional(),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional(),
   includeTotal: z.boolean().optional(),
@@ -78,6 +80,8 @@ const projectFacetInputSchema = projectListInputSchema
   .pick({
     activeSince: true,
     affiliation: true,
+    createdFrom: true,
+    createdTo: true,
     cursor: true,
     direction: true,
     leadId: true,

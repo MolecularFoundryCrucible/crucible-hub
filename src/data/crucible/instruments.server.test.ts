@@ -174,6 +174,7 @@ describe("workspace instrument source", () => {
 
     const page = await readWorkspaceInstrumentFacets({
       affiliation: "managed",
+      createdFrom: "2026-01-01",
       direction: "desc",
       facetQuery: "beam 5",
       field: "location",
@@ -199,6 +200,7 @@ describe("workspace instrument source", () => {
       sort: "count",
     })
     expect(url.searchParams.has("location")).toBe(false)
+    expect(url.searchParams.has("creation_time_gte")).toBe(true)
     expect(page.items).toEqual([
       { count: 2, label: "Beamline 5.3.2", value: "Beamline 5.3.2" },
     ])

@@ -17,6 +17,7 @@ import {
   isWorkspaceInstrumentStatus,
 } from "./instrument-status"
 import type { InstrumentAffiliation } from "./collection-query"
+import { createdWithin, creationTimeBounds } from "./creation-time.server"
 import { fixtureCursorPage } from "./pagination"
 import type {
   FacetSort,
@@ -649,6 +650,8 @@ export async function setWorkspaceInstrumentStatus(
 
 type InstrumentFilters = {
   affiliation?: InstrumentAffiliation
+  createdFrom?: string
+  createdTo?: string
   instrumentType?: string
   location?: string
   manufacturer?: string
@@ -682,6 +685,7 @@ function fixtureInstrumentRows(
       (!filters.location || sameText(instrument.location, filters.location)) &&
       (!filters.manufacturer ||
         sameText(instrument.manufacturer, filters.manufacturer)) &&
+      createdWithin(instrument.creation_time, creationTimeBounds(filters)) &&
       (!filters.instrumentTypeIsNull || !instrument.instrument_type) &&
       (!filters.manufacturerIsNull || !instrument.manufacturer)
   )
@@ -697,6 +701,7 @@ function instrumentAffiliationQuery(
 function instrumentFilterQuery(filters: InstrumentFilters) {
   return {
     affiliation: instrumentAffiliationQuery(filters.affiliation),
+    ...creationTimeBounds(filters),
     instrument_type: filters.instrumentType
       ? [filters.instrumentType]
       : undefined,
@@ -799,6 +804,8 @@ export async function readWorkspaceInstrumentFacets(
 export async function readWorkspaceInstruments(
   {
     affiliation,
+    createdFrom,
+    createdTo,
     cursor,
     direction,
     includeOwner,
@@ -815,6 +822,8 @@ export async function readWorkspaceInstruments(
     status,
   }: {
     affiliation?: InstrumentAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
@@ -842,6 +851,8 @@ export async function readWorkspaceInstruments(
     if (source.status === "unavailable") throw new Error(source.reason)
     let instruments = fixtureInstrumentRows(source.workspace, {
       affiliation,
+      createdFrom,
+      createdTo,
       instrumentType,
       location,
       manufacturer,
@@ -912,6 +923,8 @@ export async function readWorkspaceInstruments(
       query: {
         ...instrumentFilterQuery({
           affiliation,
+          createdFrom,
+          createdTo,
           instrumentType,
           location,
           manufacturer,

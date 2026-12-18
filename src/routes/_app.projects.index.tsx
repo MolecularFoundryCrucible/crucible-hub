@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_app/projects/")({
   loaderDeps: ({ search }) => ({
     activeSince: search.activeSince,
     affiliation: search.affiliation,
+    createdFrom: search.createdFrom,
+    createdTo: search.createdTo,
     cursor: search.cursor,
     direction: search.direction,
     leadId: search.leadId,

@@ -14,6 +14,7 @@ import { readWorkspaceFixture } from "./workspace-fixture.server"
 import { fixtureEntryCapabilities } from "./entry-capabilities"
 import { normalizeScientificMetadata } from "./scientific-metadata"
 import type { OwnershipAffiliation } from "./collection-query"
+import { createdWithin, creationTimeBounds } from "./creation-time.server"
 import { fixtureCursorPage } from "./pagination"
 import type { FacetSort, ProjectFacetField, WorkspaceFacetPage } from "./facets"
 import {
@@ -92,6 +93,8 @@ export async function readWorkspaceProjects(
   {
     activeSince,
     affiliation,
+    createdFrom,
+    createdTo,
     cursor,
     direction,
     includeTotal,
@@ -108,6 +111,8 @@ export async function readWorkspaceProjects(
   }: {
     activeSince?: string
     affiliation?: OwnershipAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeTotal?: boolean
@@ -193,6 +198,13 @@ export async function readWorkspaceProjects(
         (project) => project.owner?.unique_id === leadId
       )
     }
+    const createdBounds = creationTimeBounds({ createdFrom, createdTo })
+    projects = projects.filter((project) =>
+      createdWithin(
+        "creation_time" in project ? project.creation_time : undefined,
+        createdBounds
+      )
+    )
     if (leadIsNull) {
       projects = projects.filter((project) => !project.owner)
     }
@@ -262,6 +274,7 @@ export async function readWorkspaceProjects(
     params: {
       query: {
         active_since: activeSinceTimestamp,
+        ...creationTimeBounds({ createdFrom, createdTo }),
         affiliation: affiliation === "owner" ? [affiliation] : undefined,
         cursor,
         direction: sort ? direction : undefined,
@@ -665,6 +678,8 @@ export async function readWorkspaceProjectFacets(
   input: {
     activeSince?: string
     affiliation?: OwnershipAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     facetQuery?: string
@@ -690,6 +705,8 @@ export async function readWorkspaceProjectFacets(
     const { items: projects } = await readWorkspaceProjects({
       activeSince: input.activeSince,
       affiliation: input.affiliation,
+      createdFrom: input.createdFrom,
+      createdTo: input.createdTo,
       includeTotal: false,
       leadId: input.field === "lead" ? undefined : input.leadId,
       leadIsNull: input.field === "lead" ? undefined : input.leadIsNull,
@@ -724,6 +741,7 @@ export async function readWorkspaceProjectFacets(
           : undefined,
         affiliation:
           input.affiliation === "owner" ? [input.affiliation] : undefined,
+        ...creationTimeBounds(input),
         cursor: input.cursor,
         direction: input.direction,
         facet_query: input.facetQuery,

@@ -49,6 +49,17 @@ export const collectionFiltersSchema = z
 
 export type CollectionFilters = z.infer<typeof collectionFiltersSchema>
 
+/** The created-date bounds, or neither when the range is inverted. */
+export function createdRange(filters: {
+  createdFrom?: string
+  createdTo?: string
+}) {
+  const { createdFrom, createdTo } = filters
+  return createdFrom && createdTo && createdFrom > createdTo
+    ? { createdFrom: undefined, createdTo: undefined }
+    : { createdFrom, createdTo }
+}
+
 export function normalizeCollectionFilters(
   filters: CollectionFilters = {}
 ): CollectionFilters {
