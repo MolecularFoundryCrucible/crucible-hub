@@ -36,8 +36,12 @@ type SlugAvailabilityStatus = "checking" | "no-exact-match" | "taken" | "error"
 
 type CheckResult = {
   candidate: string
+  message?: string
   result: "taken" | "no-exact-match" | "error"
 }
+
+/** Whether the value is taken, or why the API refuses it. */
+export type AvailabilityCheck = boolean | { unavailable: string }
 
 export function isSlugTakenOrRejected(
   value: string,
@@ -84,7 +88,7 @@ function useSlugAvailability({
   checkAvailability: (
     candidate: string,
     signal: AbortSignal
-  ) => Promise<boolean>
+  ) => Promise<AvailabilityCheck>
   currentValue?: string | null
   debounceMs?: number
   entityLabel?: string
@@ -129,10 +133,12 @@ function useSlugAvailability({
     const timeout = window.setTimeout(() => {
       void checkAvailabilityRef
         .current(trimmedCandidate, controller.signal)
-        .then((taken) => {
+        .then((check) => {
           if (!active) return
+          const taken = check !== false
           setChecked({
             candidate: trimmedCandidate,
+            message: typeof check === "object" ? check.unavailable : undefined,
             result: taken ? "taken" : "no-exact-match",
           })
           onLiveTakenChangeRef.current?.(taken ? trimmedCandidate : undefined)
@@ -168,9 +174,11 @@ function useSlugAvailability({
           ? AvailabilityUnavailableIcon
           : AvailabilityCheckingIcon
 
+  const unavailableMessage =
+    status === "taken" && !rejected ? checked?.message : undefined
   const label =
     status === "taken"
-      ? `${entityLabel} already taken`
+      ? (unavailableMessage ?? `${entityLabel} already taken`)
       : status === "no-exact-match"
         ? "No exact match. Final availability check on save."
         : status === "error"
@@ -210,6 +218,7 @@ function useSlugAvailability({
     isChecking: status === "checking",
     isTaken: status === "taken",
     label,
+    unavailableMessage,
     status,
   }
 }
@@ -240,7 +249,7 @@ export function SlugAvailabilityField({
   checkAvailability: (
     candidate: string,
     signal: AbortSignal
-  ) => Promise<boolean>
+  ) => Promise<AvailabilityCheck>
   currentValue?: string | null
   description?: string
   descriptionId?: string
@@ -275,7 +284,7 @@ export function SlugAvailabilityField({
   schema: z.ZodType<string>
   type?: string
 }) {
-  const { adornment, isTaken } = useSlugAvailability({
+  const { adornment, isTaken, unavailableMessage } = useSlugAvailability({
     candidate: field.state.value,
     checkAvailability,
     currentValue,
@@ -326,7 +335,13 @@ export function SlugAvailabilityField({
       <FieldError
         errors={fieldErrors(field, {
           extraErrors: isTaken
-            ? [{ message: `${entityLabel ?? label} already taken.` }]
+            ? [
+                {
+                  message:
+                    unavailableMessage ??
+                    `${entityLabel ?? label} already taken.`,
+                },
+              ]
             : undefined,
           invalid: isInvalid,
         })}

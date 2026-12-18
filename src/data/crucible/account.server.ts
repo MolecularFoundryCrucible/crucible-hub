@@ -154,6 +154,42 @@ export async function checkWorkspaceUsernameExactMatch(
   return result.data.items.length > 0
 }
 
+export async function checkWorkspaceOwnUsername(
+  username: string,
+  scenario?: FixtureScenario,
+  requestSignal?: AbortSignal
+): Promise<{ available: boolean; message: string | null }> {
+  const configuration = readWorkspaceConfiguration()
+  if (configuration.mode === "unavailable") {
+    throw new Error(configuration.reason)
+  }
+  if (configuration.mode === "fixture") {
+    const source = readWorkspaceFixture(scenario, readGlobalPrivilegeMode())
+    if (source.status === "unavailable") throw new Error(source.reason)
+    const taken = source.workspace.people.some(
+      (person) =>
+        person.unique_id !== source.workspace.account.unique_id &&
+        person.username?.toLowerCase() === username.toLowerCase()
+    )
+    return {
+      available: !taken,
+      message: taken ? "This username is already taken." : null,
+    }
+  }
+
+  const client = createCrucibleClient(configuration)
+  const result = await client.GET("/account/username-availability", {
+    params: { query: { username } },
+    signal: crucibleRequestSignal(requestSignal),
+  })
+  if (!result.data)
+    throw new CrucibleResponseError(result.response, result.error)
+  return {
+    available: result.data.available,
+    message: result.data.message ?? null,
+  }
+}
+
 function toWorkspaceAccount(account: {
   authorization: WorkspaceAccount["authorization"]
   capabilities: WorkspaceAccount["capabilities"]

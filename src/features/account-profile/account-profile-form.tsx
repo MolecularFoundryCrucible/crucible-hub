@@ -199,6 +199,7 @@ export function AccountProfileForm({
                       {...usernameConflict.fieldProps}
                       currentValue={account.username}
                       field={field}
+                      ownAccount
                       required
                       scenario={fixtureScenarioFromScope(scope)}
                     />

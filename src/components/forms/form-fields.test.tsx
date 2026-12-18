@@ -2,7 +2,10 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vitest"
 import { z } from "zod"
 
+import { usernameSchema } from "@/data/crucible/slugs"
+
 import { useAppForm } from "./app-form"
+import { SlugAvailabilityField } from "./slug-availability"
 
 const schema = z.object({
   name: z.string().trim().min(1, "Enter a name."),
@@ -77,5 +80,37 @@ describe("shared form fields", () => {
       .getAllByRole("textbox", { name: /Name/ })
       .map((input) => input.id)
     expect(new Set(ids).size).toBe(2)
+  })
+})
+
+function UsernameForm() {
+  const form = useAppForm({ defaultValues: { username: "" } })
+  return (
+    <form.Field name="username">
+      {(field) => (
+        <SlugAvailabilityField
+          checkAvailability={() =>
+            Promise.resolve({ unavailable: "That username is reserved." })
+          }
+          field={field}
+          label="Username"
+          schema={usernameSchema}
+        />
+      )}
+    </form.Field>
+  )
+}
+
+describe("SlugAvailabilityField", () => {
+  afterEach(cleanup)
+
+  it("shows the API's reason when a value is unavailable", async () => {
+    render(<UsernameForm />)
+    const input = screen.getByRole("textbox", { name: /Username/ })
+    fireEvent.change(input, { target: { value: "admin" } })
+    await screen.findAllByText("That username is reserved.")
+    expect(document.getElementById(`${input.id}-error`)!.textContent).toBe(
+      "That username is reserved."
+    )
   })
 })
