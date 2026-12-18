@@ -30,6 +30,16 @@ test("renders the viewer's theme, sidebar and local times on the server", async 
   expect(html).not.toContain("17:31 UTC")
 })
 
+test("follows the system theme before hydration when none is saved", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.context().clearCookies({ name: "crucible_hub_theme" })
+  await page.route("**/assets/*.js", (route) => route.abort())
+  await page.goto("/hub/")
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/)
+})
+
 test("renders the account's saved theme on the server on a new device", async ({
   page,
 }) => {
