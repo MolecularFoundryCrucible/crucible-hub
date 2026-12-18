@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Pinned the contract to crucible-api `v4.5.0` (`80ca9dd`); it matches `v4.4.2`, so Crucible API 4.4.2 or later is still supported.
 - Data, Instruments, and Projects filter links accept several values per field and match any of them.
 - The script that applies the system theme before the page loads is a fixed string instead of one built from the saved theme.
 - Each release tag gets a GitHub release with its changelog section, container image digest, and minimum Crucible API release.
