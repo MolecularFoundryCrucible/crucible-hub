@@ -31,10 +31,11 @@ function readLegacyTheme(): ThemeChoice | undefined {
 }
 
 /**
- * Applies a theme the server could not render: with no class on `<html>`,
- * the cookie, then the legacy key, then the system setting.
+ * Applies the system theme the server could not render. A legacy stored
+ * theme applies only before the theme cookie exists, as the provider migrates
+ * it.
  */
-const themeScript = `(function(){try{var c=document.documentElement.classList;if(c.contains('light')||c.contains('dark'))return;var m=document.cookie.match(new RegExp('(?:^|; )'+${JSON.stringify(themeCookie)}+'=([^;]*)'));var t=m?decodeURIComponent(m[1]):localStorage.getItem(${JSON.stringify(legacyStorageKey)});c.add(t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){}})()`
+const themeScript = `(function(){try{var c=document.documentElement.classList;if(c.contains('light')||c.contains('dark'))return;var t=('; '+document.cookie).indexOf('; ${themeCookie}=')<0?localStorage.getItem('${legacyStorageKey}'):null;c.add(t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))}catch(e){}})()`
 
 function resolveTheme(theme: ThemeChoice) {
   if (theme !== "system") return theme
