@@ -1,6 +1,9 @@
 import type { ComponentProps } from "react"
 
-import { checkWorkspaceUsername } from "@/data/crucible/account.functions"
+import {
+  checkWorkspaceOwnUsernameAvailability,
+  checkWorkspaceUsername,
+} from "@/data/crucible/account.functions"
 import type { FixtureScenario } from "@/data/crucible/fixture-scenarios"
 import { unwrapHubResult } from "@/data/crucible/result"
 import {
@@ -37,21 +40,36 @@ type IdentifierFieldProps = Omit<
 export function UsernameField({
   autoComplete = "nickname",
   label = "Username",
+  ownAccount = false,
   scenario,
   ...props
-}: IdentifierFieldProps) {
+}: IdentifierFieldProps & {
+  /** Check with the signed-in account's own username rules. */
+  ownAccount?: boolean
+}) {
   return (
     <SlugAvailabilityField
       {...props}
       autoComplete={autoComplete}
-      checkAvailability={async (candidate, signal) =>
-        unwrapHubResult(
-          await checkWorkspaceUsername({
+      checkAvailability={async (candidate, signal) => {
+        if (!ownAccount) {
+          return unwrapHubResult(
+            await checkWorkspaceUsername({
+              data: { scenario, username: candidate },
+              signal,
+            })
+          )
+        }
+        const { available, message } = unwrapHubResult(
+          await checkWorkspaceOwnUsernameAvailability({
             data: { scenario, username: candidate },
             signal,
           })
         )
-      }
+        return available
+          ? false
+          : { unavailable: message ?? "Username unavailable." }
+      }}
       entityLabel="Username"
       label={label}
       maxLength={USERNAME_MAX_LENGTH}

@@ -6,6 +6,7 @@ import { safeCrucibleCall } from "@/server/crucible/safe-call.server"
 
 import { fixtureScenarioSchema } from "./fixture-scenarios"
 import {
+  checkWorkspaceOwnUsername,
   checkWorkspaceUsernameExactMatch,
   patchWorkspaceAccount,
   readWorkspaceAccount,
@@ -80,6 +81,27 @@ export const checkWorkspaceUsername = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "no-store")
     return safeCrucibleCall(context.correlationId, () =>
       checkWorkspaceUsernameExactMatch(
+        data.username,
+        data.scenario,
+        context.requestSignal
+      )
+    )
+  })
+
+export const checkWorkspaceOwnUsernameAvailability = createServerFn({
+  method: "GET",
+})
+  .middleware([queryCancellationMiddleware])
+  .validator(
+    z.object({
+      username: usernameSchema,
+      scenario: fixtureScenarioSchema.optional(),
+    })
+  )
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store")
+    return safeCrucibleCall(context.correlationId, () =>
+      checkWorkspaceOwnUsername(
         data.username,
         data.scenario,
         context.requestSignal

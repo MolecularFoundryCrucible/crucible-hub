@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Profile username checks use the API's availability rules and say why a name is reserved, invalid, or taken.
 - API requests carry the Hub request's correlation ID as `X-Request-ID`, so an error reference matches the API's logs.
 - Projects and Instruments filter by creation date.
 - Instruments sort by lifecycle status, shown in an optional Status column.
