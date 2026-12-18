@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Data and Samples tables sort by type, project, owner, MFID, and, for datasets, instrument, data format, session, and size; Projects sort by lead and your role, and Instruments by location and manager.
+
 ## 1.10.3 - 2026-12-16
 
 - Data and Samples tables let you resize, show, hide and reorder columns, including new optional columns, and remember your layout across devices; a customized table keeps all your columns and scrolls sideways when they do not fit.

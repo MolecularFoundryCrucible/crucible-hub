@@ -2408,7 +2408,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "project": {
@@ -2508,6 +2508,7 @@
                 "type": "null"
               }
             ],
+            "description": "Total size in bytes of the dataset's files; null without files.",
             "title": "Size"
           },
           "timestamp": {
@@ -2592,6 +2593,23 @@
         ],
         "title": "DatasetSampleLinkResponse",
         "type": "object"
+      },
+      "DatasetSort": {
+        "enum": [
+          "created",
+          "updated",
+          "name",
+          "unique_id",
+          "measurement",
+          "session",
+          "data_format",
+          "project",
+          "instrument",
+          "owner",
+          "size"
+        ],
+        "title": "DatasetSort",
+        "type": "string"
       },
       "DatasetUpdate": {
         "additionalProperties": false,
@@ -3509,6 +3527,9 @@
                   "$ref": "#/components/schemas/OwnerFacetBucket"
                 },
                 {
+                  "$ref": "#/components/schemas/LeadFacetBucket"
+                },
+                {
                   "$ref": "#/components/schemas/ProjectFacetBucket"
                 },
                 {
@@ -4110,6 +4131,19 @@
             ],
             "title": "Id"
           },
+          "ingestion_class": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ingestor that ran; it can only fill in a request made with Auto-detect",
+            "title": "Ingestion Class"
+          },
           "ingestion_githash": {
             "anyOf": [
               {
@@ -4390,6 +4424,17 @@
         "title": "InstrumentFacetBucket",
         "type": "object"
       },
+      "InstrumentFacetField": {
+        "enum": [
+          "instrument_type",
+          "location",
+          "manufacturer",
+          "owner",
+          "status"
+        ],
+        "title": "InstrumentFacetField",
+        "type": "string"
+      },
       "InstrumentMembershipRole": {
         "enum": [
           "viewer",
@@ -4607,7 +4652,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "resource_type": {
@@ -4675,7 +4720,9 @@
           "name",
           "created",
           "updated",
-          "activity"
+          "activity",
+          "location",
+          "owner"
         ],
         "title": "InstrumentSort",
         "type": "string"
@@ -5066,6 +5113,55 @@
           "keyword"
         ],
         "title": "KeywordRead",
+        "type": "object"
+      },
+      "LeadFacetBucket": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Canonical display label. Null only for the null bucket.",
+            "title": "Label"
+          },
+          "lead": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserPublicRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value",
+          "count",
+          "lead"
+        ],
+        "title": "LeadFacetBucket",
         "type": "object"
       },
       "LineageGraphEdge": {
@@ -7258,6 +7354,14 @@
         "title": "ProjectFacetBucket",
         "type": "object"
       },
+      "ProjectFacetField": {
+        "enum": [
+          "lead",
+          "role"
+        ],
+        "title": "ProjectFacetField",
+        "type": "string"
+      },
       "ProjectMembershipRole": {
         "enum": [
           "viewer",
@@ -7390,7 +7494,9 @@
           "title",
           "created",
           "updated",
-          "activity"
+          "activity",
+          "lead",
+          "role"
         ],
         "title": "ProjectSort",
         "type": "string"
@@ -8267,15 +8373,6 @@
         "title": "ResourceSettingsRead",
         "type": "object"
       },
-      "ResourceSort": {
-        "enum": [
-          "created",
-          "updated",
-          "name"
-        ],
-        "title": "ResourceSort",
-        "type": "string"
-      },
       "RetiredCapability": {
         "properties": {
           "failed": {
@@ -8646,7 +8743,7 @@
               }
             ],
             "deprecated": true,
-            "description": "Deprecated: use owner.unique_id.",
+            "description": "Deprecated: the owner's ORCID login, null without one; use owner.",
             "title": "Owner Orcid"
           },
           "project": {
@@ -8764,6 +8861,19 @@
         ],
         "title": "SampleResponse",
         "type": "object"
+      },
+      "SampleSort": {
+        "enum": [
+          "created",
+          "updated",
+          "name",
+          "unique_id",
+          "sample_type",
+          "project",
+          "owner"
+        ],
+        "title": "SampleSort",
+        "type": "string"
       },
       "SampleUpdate": {
         "additionalProperties": false,
@@ -10393,7 +10503,7 @@
   },
   "info": {
     "title": "FastAPI",
-    "version": "4.4.0"
+    "version": "4.4.1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -12357,7 +12467,7 @@
     },
     "/datasets": {
       "get": {
-        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, or name with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of datasets the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size\nwith direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each dataset.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass instrument_mfid to filter by the instrument's canonical stable identity.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass sample_mfid to filter by a readable sample's canonical stable identity.\nmeasurement, data_format, session_name and instrument_mfid are repeatable with OR semantics.\nFaceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches\nrecords with one of the values or no value.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_datasets_datasets_get",
         "parameters": [
           {
@@ -12742,24 +12852,6 @@
             }
           },
           {
-            "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ResourceSort"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-              "title": "Sort"
-            }
-          },
-          {
             "description": "Direction for an explicit sort. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
@@ -12768,6 +12860,24 @@
               "$ref": "#/components/schemas/SortDirection",
               "default": "desc",
               "description": "Direction for an explicit sort. Supplying direction without sort returns 422."
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DatasetSort"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+              "title": "Sort"
             }
           },
           {
@@ -12789,20 +12899,25 @@
             }
           },
           {
-            "description": "Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id.",
+            "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_mfid",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id.",
+              "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
               "title": "Instrument Mfid"
             }
           },
@@ -12953,34 +13068,25 @@
             }
           },
           {
-            "in": "query",
-            "name": "size",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Size"
-            }
-          },
-          {
+            "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
             "in": "query",
             "name": "data_format",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
               "title": "Data Format"
             }
           },
@@ -13001,34 +13107,48 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
             "in": "query",
             "name": "measurement",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
               "title": "Measurement"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
             "in": "query",
             "name": "session_name",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
               "title": "Session Name"
             }
           },
@@ -13158,6 +13278,44 @@
               ],
               "description": "Filter by whether a canonical primary project is assigned.",
               "title": "Project Mfid Is Null"
+            }
+          },
+          {
+            "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+              "title": "Size Gte"
+            }
+          },
+          {
+            "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+              "title": "Size Lte"
             }
           },
           {
@@ -13306,6 +13464,7 @@
     },
     "/datasets/facets": {
       "get": {
+        "description": "Counts the datasets GET /datasets would list for each value of field.\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
         "operationId": "get_dataset_facets_datasets_facets_get",
         "parameters": [
           {
@@ -13586,6 +13745,26 @@
             }
           },
           {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
             "description": "Dataset field to group into facet buckets.",
             "in": "query",
             "name": "field",
@@ -13612,20 +13791,25 @@
             }
           },
           {
-            "description": "Instrument MFID. May be combined with a matching instrument_id.",
+            "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_mfid",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Instrument MFID. May be combined with a matching instrument_id.",
+              "description": "Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match.",
               "title": "Instrument Mfid"
             }
           },
@@ -13648,50 +13832,71 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
             "in": "query",
             "name": "session_name",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match.",
               "title": "Session Name"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
             "in": "query",
             "name": "measurement",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match.",
               "title": "Measurement"
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
             "in": "query",
             "name": "data_format",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match.",
               "title": "Data Format"
             }
           },
@@ -13865,6 +14070,44 @@
               ],
               "description": "Restrict contributing datasets by canonical primary project assignment.",
               "title": "Project Mfid Is Null"
+            }
+          },
+          {
+            "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_gte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive lower bound on size, the total bytes of the dataset's files.",
+              "title": "Size Gte"
+            }
+          },
+          {
+            "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+            "in": "query",
+            "name": "size_lte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Inclusive upper bound on size, the total bytes of the dataset's files.",
+              "title": "Size Lte"
             }
           },
           {
@@ -19170,7 +19413,7 @@
         ]
       },
       "patch": {
-        "description": "Records an ingestion's outcome: `status`, `time_completed` and `ingestion_githash`. Other\nfields in the body are ignored; the dataset and file cannot change. Requires edit access to the\nparent dataset.",
+        "description": "Records an ingestion's outcome: `status`, `time_completed`, `ingestion_githash` and, for a\nrequest made with Auto-detect, the `ingestion_class` that ran. Other fields in the body are\nignored; the dataset, the file and a named ingestor cannot change. Requires edit access to the\nparent dataset.",
         "operationId": "patch_ingestion_request_ingestion_requests__request_id__patch",
         "parameters": [
           {
@@ -19353,7 +19596,7 @@
     },
     "/instruments": {
       "get": {
-        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
+        "description": "Returns a paginated list of instruments filtered by any provided query parameters that\nmatch Instrument attributes. Matching is case-insensitive exact match.\nUse instrument_id for exact slug lookup. Other filterable fields include\nother_id, other_id_source, instrument_name, manufacturer,\nmodel, owner, location, description, instrument_type, status.\ninstrument_type, location, manufacturer and status are repeatable with OR semantics; instrument_type_is_null\nand manufacturer_is_null match instruments without a value, also combined with values.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.\nPass affiliation=owner to return only instruments authoritatively owned by the caller.\nPass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.\nEach item carries the caller's effective role on the instrument record in role.\nPass include_total=false to omit the exact authorization-filtered count.\nDefaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.\nExact instrument_id and mfid lookups search every status unless status is also provided.",
         "operationId": "list_instruments_instruments_get",
         "parameters": [
           {
@@ -19422,135 +19665,6 @@
           },
           {
             "in": "query",
-            "name": "include_metadata",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Include Metadata",
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "include_owner",
-            "required": false,
-            "schema": {
-              "default": true,
-              "title": "Include Owner",
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter.",
-            "in": "query",
-            "name": "include_members",
-            "required": false,
-            "schema": {
-              "default": false,
-              "description": "Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter.",
-              "title": "Include Members",
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-            "in": "query",
-            "name": "include_total",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-              "title": "Include Total"
-            }
-          },
-          {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/InstrumentSort"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order.",
-              "title": "Sort"
-            }
-          },
-          {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
-            "in": "query",
-            "name": "direction",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/SortDirection"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
-              "title": "Direction"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "maximum": 1000,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Opaque continuation cursor returned by a previous page.",
-            "in": "query",
-            "name": "cursor",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 4096,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Opaque continuation cursor returned by a previous page.",
-              "title": "Cursor"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
             "name": "other_id",
             "required": false,
             "schema": {
@@ -19598,19 +19712,44 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
             "in": "query",
             "name": "manufacturer",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
               "title": "Manufacturer"
+            }
+          },
+          {
+            "description": "Filter by whether manufacturer is null.",
+            "in": "query",
+            "name": "manufacturer_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether manufacturer is null.",
+              "title": "Manufacturer Is Null"
             }
           },
           {
@@ -19694,18 +19833,25 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "location",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
               "title": "Location"
             }
           },
@@ -19726,36 +19872,66 @@
             }
           },
           {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "instrument_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
               "title": "Instrument Type"
             }
           },
           {
-            "description": "Restrict results to one lifecycle status.",
+            "description": "Filter by whether instrument_type is null.",
+            "in": "query",
+            "name": "instrument_type_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether instrument_type is null.",
+              "title": "Instrument Type Is Null"
+            }
+          },
+          {
+            "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/InstrumentStatus"
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentStatus"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Restrict results to one lifecycle status.",
+              "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
               "title": "Status"
             }
           },
@@ -19776,6 +19952,135 @@
               ],
               "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
               "title": "Active Since"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_metadata",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Metadata",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_owner",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Include Owner",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter.",
+            "in": "query",
+            "name": "include_members",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter.",
+              "title": "Include Members",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+            "in": "query",
+            "name": "include_total",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+              "title": "Include Total"
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/InstrumentSort"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
+              "title": "Sort"
+            }
+          },
+          {
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SortDirection"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
+              "title": "Direction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque continuation cursor returned by a previous page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque continuation cursor returned by a previous page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           },
           {
@@ -19918,6 +20223,518 @@
           }
         ],
         "summary": "Create Instrument",
+        "tags": [
+          "instruments"
+        ]
+      }
+    },
+    "/instruments/facets": {
+      "get": {
+        "description": "Counts the instruments GET /instruments would list for each value of field.\nEach field is counted under every filter except its own, including the default status=active for field=status,\nso a facet lists the values its filter can switch to.",
+        "operationId": "get_instrument_facets_instruments_facets_get",
+        "parameters": [
+          {
+            "description": "Exact instrument slug.",
+            "in": "query",
+            "name": "instrument_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact instrument slug.",
+              "title": "Instrument Id"
+            }
+          },
+          {
+            "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided.",
+            "in": "query",
+            "name": "mfid",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided.",
+              "title": "Mfid"
+            }
+          },
+          {
+            "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role.",
+            "in": "query",
+            "name": "affiliation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentAffiliation"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role.",
+              "title": "Affiliation"
+            }
+          },
+          {
+            "in": "query",
+            "name": "other_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Other Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "other_id_source",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Other Id Source"
+            }
+          },
+          {
+            "in": "query",
+            "name": "instrument_name",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Instrument Name"
+            }
+          },
+          {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
+            "in": "query",
+            "name": "manufacturer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match.",
+              "title": "Manufacturer"
+            }
+          },
+          {
+            "description": "Filter by whether manufacturer is null.",
+            "in": "query",
+            "name": "manufacturer_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether manufacturer is null.",
+              "title": "Manufacturer Is Null"
+            }
+          },
+          {
+            "in": "query",
+            "name": "model",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Model"
+            }
+          },
+          {
+            "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "owner_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Owner Ref"
+            }
+          },
+          {
+            "deprecated": true,
+            "description": "Deprecated: use owner_ref, which is repeatable and accepts the same forms.",
+            "in": "query",
+            "name": "owner_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated: use owner_ref, which is repeatable and accepts the same forms.",
+              "title": "Owner Id"
+            }
+          },
+          {
+            "deprecated": true,
+            "description": "Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.",
+            "in": "query",
+            "name": "owner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "deprecated": true,
+              "description": "Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.",
+              "title": "Owner"
+            }
+          },
+          {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics.",
+              "title": "Location"
+            }
+          },
+          {
+            "in": "query",
+            "name": "description",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Description"
+            }
+          },
+          {
+            "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
+            "in": "query",
+            "name": "instrument_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match.",
+              "title": "Instrument Type"
+            }
+          },
+          {
+            "description": "Filter by whether instrument_type is null.",
+            "in": "query",
+            "name": "instrument_type_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether instrument_type is null.",
+              "title": "Instrument Type Is Null"
+            }
+          },
+          {
+            "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentStatus"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics.",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+            "in": "query",
+            "name": "active_since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+              "title": "Active Since"
+            }
+          },
+          {
+            "description": "Instrument field to group into facet buckets.",
+            "in": "query",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/InstrumentFacetField",
+              "description": "Instrument field to group into facet buckets."
+            }
+          },
+          {
+            "description": "Order buckets by raw value, canonical label, or count.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FacetSort",
+              "default": "value",
+              "description": "Order buckets by raw value, canonical label, or count."
+            }
+          },
+          {
+            "description": "Facet bucket ordering direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "default": "asc",
+              "description": "Facet bucket ordering direction."
+            }
+          },
+          {
+            "description": "Maximum number of facet buckets to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Maximum number of facet buckets to return.",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque continuation cursor returned by a previous facet page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque continuation cursor returned by a previous facet page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacetResponse"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Instrument Facets",
         "tags": [
           "instruments"
         ]
@@ -24593,7 +25410,7 @@
     },
     "/projects": {
       "get": {
-        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass sort=project_id|title|created|updated|activity with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
+        "description": "Returns a paginated list of projects the user is authorized to see, including the resolved project lead\nand the caller's own membership role.\nPass affiliation=owner to return only projects authoritatively owned by the caller.\nPass member_ref (and optionally member_role) to return only projects where the given users are members.\nPass lead_ref to filter by project lead, and role to keep only projects where the caller holds one of those roles.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,\nand active_since to keep only projects with recent activity.\nPass include_total=false to omit the exact authorization-filtered count.\nExact project_id and mfid lookups find any project, like GET /projects/{project_ref}.",
         "operationId": "list_projects_projects_get",
         "parameters": [
           {
@@ -24635,6 +25452,29 @@
               ],
               "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
               "title": "Owner Ref"
+            }
+          },
+          {
+            "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "lead_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Lead Ref"
             }
           },
           {
@@ -24730,46 +25570,6 @@
             }
           },
           {
-            "in": "query",
-            "name": "include_metadata",
-            "required": false,
-            "schema": {
-              "default": false,
-              "title": "Include Metadata",
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-            "in": "query",
-            "name": "include_total",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
-              "title": "Include Total"
-            }
-          },
-          {
-            "description": "Include members for an exact project_id lookup when authorized.",
-            "in": "query",
-            "name": "include_members",
-            "required": false,
-            "schema": {
-              "default": false,
-              "description": "Include members for an exact project_id lookup when authorized.",
-              "title": "Include Members",
-              "type": "boolean"
-            }
-          },
-          {
             "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
             "in": "query",
             "name": "member_ref",
@@ -24816,6 +25616,65 @@
             }
           },
           {
+            "description": "Filter by whether the project has a lead.",
+            "in": "query",
+            "name": "lead_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the project has a lead.",
+              "title": "Lead Is Null"
+            }
+          },
+          {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Filter by whether the caller is a member of the project.",
+            "in": "query",
+            "name": "role_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the caller is a member of the project.",
+              "title": "Role Is Null"
+            }
+          },
+          {
             "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
             "in": "query",
             "name": "active_since",
@@ -24835,7 +25694,47 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+            "in": "query",
+            "name": "include_metadata",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Metadata",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+            "in": "query",
+            "name": "include_total",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it.",
+              "title": "Include Total"
+            }
+          },
+          {
+            "description": "Include members for an exact project_id lookup when authorized.",
+            "in": "query",
+            "name": "include_members",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Include members for an exact project_id lookup when authorized.",
+              "title": "Include Members",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -24848,12 +25747,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
               "title": "Sort"
             }
           },
           {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
             "required": false,
@@ -24866,7 +25765,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
               "title": "Direction"
             }
           },
@@ -25053,6 +25952,443 @@
           }
         ],
         "summary": "Create Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/projects/facets": {
+      "get": {
+        "description": "Counts the projects GET /projects would list for each project lead (field=lead) or for each of the caller's roles\n(field=role; null where the caller is not a member).\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
+        "operationId": "get_project_facets_projects_facets_get",
+        "parameters": [
+          {
+            "description": "Exact project slug.",
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact project slug.",
+              "title": "Project Id"
+            }
+          },
+          {
+            "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "owner_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Owner Ref"
+            }
+          },
+          {
+            "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+            "in": "query",
+            "name": "lead_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing.",
+              "title": "Lead Ref"
+            }
+          },
+          {
+            "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted.",
+            "in": "query",
+            "name": "mfid",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 100,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted.",
+              "title": "Mfid"
+            }
+          },
+          {
+            "description": "User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users.",
+            "in": "query",
+            "name": "accessible_to_user",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users.",
+              "title": "Accessible To User"
+            }
+          },
+          {
+            "description": "Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project.",
+            "in": "query",
+            "name": "accessible_to_project",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project.",
+              "title": "Accessible To Project"
+            }
+          },
+          {
+            "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics.",
+            "in": "query",
+            "name": "affiliation",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/Affiliation"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Relationship between the authenticated caller and each result. Repeated values use OR semantics.",
+              "title": "Affiliation"
+            }
+          },
+          {
+            "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
+            "in": "query",
+            "name": "member_ref",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves.",
+              "title": "Member Ref"
+            }
+          },
+          {
+            "description": "Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref.",
+            "in": "query",
+            "name": "member_role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref.",
+              "title": "Member Role"
+            }
+          },
+          {
+            "description": "Filter by whether the project has a lead.",
+            "in": "query",
+            "name": "lead_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the project has a lead.",
+              "title": "Lead Is Null"
+            }
+          },
+          {
+            "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/AccessPermission"
+                  },
+                  "maxItems": 5,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match.",
+              "title": "Role"
+            }
+          },
+          {
+            "description": "Filter by whether the caller is a member of the project.",
+            "in": "query",
+            "name": "role_is_null",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Filter by whether the caller is a member of the project.",
+              "title": "Role Is Null"
+            }
+          },
+          {
+            "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+            "in": "query",
+            "name": "active_since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only records with activity at or after this time. Activity is recorded at most hourly.",
+              "title": "Active Since"
+            }
+          },
+          {
+            "description": "Project field to group into facet buckets. role is the caller's role.",
+            "in": "query",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProjectFacetField",
+              "description": "Project field to group into facet buckets. role is the caller's role."
+            }
+          },
+          {
+            "description": "Order buckets by raw value, canonical label, or count.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/FacetSort",
+              "default": "value",
+              "description": "Order buckets by raw value, canonical label, or count."
+            }
+          },
+          {
+            "description": "Facet bucket ordering direction.",
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "default": "asc",
+              "description": "Facet bucket ordering direction."
+            }
+          },
+          {
+            "description": "Maximum number of facet buckets to return.",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "description": "Maximum number of facet buckets to return.",
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Opaque continuation cursor returned by a previous facet page.",
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Opaque continuation cursor returned by a previous facet page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
+            "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+            "in": "header",
+            "name": "Crucible-Privilege-Mode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PrivilegeMode"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal.",
+              "title": "Crucible-Privilege-Mode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FacetResponse"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/PrivateCacheControl"
+              },
+              "Crucible-Privilege-Mode": {
+                "$ref": "#/components/headers/CruciblePrivilegeMode"
+              },
+              "Vary": {
+                "$ref": "#/components/headers/PrivilegeModeVary"
+              },
+              "X-Request-ID": {
+                "$ref": "#/components/headers/CrucibleRequestId"
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Project Facets",
         "tags": [
           "projects"
         ]
@@ -27873,7 +29209,7 @@
     },
     "/samples": {
       "get": {
-        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, or name with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nFaceted nullable fields also accept field-specific is_null=true or false filters.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
+        "description": "Returns a paginated list of samples the requesting user is authorized to view.\nDefault limit is 100, max is 1000.\n\nBy default, results are ordered by unique_id descending. To fetch a keyset page,\npass cursor=<next_cursor from the previous response>. The first page omits cursor.\nnext_cursor is null when there are no further pages. total is included only when\ncursor is omitted and offset is zero. Pass include_total=true to request it on\nany page or include_total=false to suppress it.\n\nOffset pagination is supported for backward compatibility: pass offset=<n> instead\nof cursor. When both are supplied, cursor takes precedence. Prefer cursor for large\nresult sets, since deep offsets are slower.\nPass affiliation=owner to return only resources authoritatively owned by the caller.\nUse owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.\nPass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.\nPass anchor_mfid without cursor or offset to start an inclusive page at a resource\nwithin the authorized, filtered, and ordered collection.\nPass include_links=true to include parent, child, and associated resources for each sample.\ninclude_datasets is deprecated; use include_links instead.\nPass visibility=public or visibility=private to narrow by the resource's public ACL entry.\nPass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.\nPass dataset_mfid to filter by a readable dataset's canonical stable identity.\nsample_type is repeatable with OR semantics.\nFaceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches\nrecords with one of the values or no value.\nAccess selectors use AND semantics and only narrow resources readable by the caller.",
         "operationId": "list_samples_samples_get",
         "parameters": [
           {
@@ -28258,24 +29594,6 @@
             }
           },
           {
-            "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-            "in": "query",
-            "name": "sort",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "$ref": "#/components/schemas/ResourceSort"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Explicit ordering. Omit to preserve the legacy unique_id descending order.",
-              "title": "Sort"
-            }
-          },
-          {
             "description": "Direction for an explicit sort. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
@@ -28284,6 +29602,24 @@
               "$ref": "#/components/schemas/SortDirection",
               "default": "desc",
               "description": "Direction for an explicit sort. Supplying direction without sort returns 422."
+            }
+          },
+          {
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SampleSort"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order.",
+              "title": "Sort"
             }
           },
           {
@@ -28351,18 +29687,25 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "sample_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
               "title": "Sample Type"
             }
           },
@@ -28683,6 +30026,7 @@
     },
     "/samples/facets": {
       "get": {
+        "description": "Counts the samples GET /samples would list for each value of field.\nEach field is counted under every filter except its own, so a facet lists the values its filter can switch to.",
         "operationId": "get_sample_facets_samples_facets_get",
         "parameters": [
           {
@@ -28963,6 +30307,26 @@
             }
           },
           {
+            "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+            "in": "query",
+            "name": "facet_query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket.",
+              "title": "Facet Query"
+            }
+          },
+          {
             "description": "Sample field to group into facet buckets.",
             "in": "query",
             "name": "field",
@@ -28989,18 +30353,25 @@
             }
           },
           {
+            "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
             "in": "query",
             "name": "sample_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 50,
+                  "minItems": 1,
+                  "type": "array"
                 },
                 {
                   "type": "null"
                 }
               ],
+              "description": "Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match.",
               "title": "Sample Type"
             }
           },
@@ -32915,7 +34286,7 @@
     },
     "/users/{user_ref}/projects": {
       "get": {
-        "description": "Returns a paginated list of the projects the user is a member of, each with\nthe user's standing role in that project's access group.\nAvailable to the user themselves and to callers with platform_role\ncontributor or admin, the same rule as accessible_to_user on GET /projects.\nMembership only: unlike GET /projects?accessible_to_user=, projects reached\nonly through explicit resource grants are not included.\nPass role to restrict to the listed roles.\nPass sort=project_id|title|created|updated with direction=asc|desc to change the order.\nPass include_total=false to omit the exact count.",
+        "description": "Returns a paginated list of the projects the user is a member of, each with\nthe user's standing role in that project's access group.\nAvailable to the user themselves and to callers with platform_role\ncontributor or admin, the same rule as accessible_to_user on GET /projects.\nMembership only: unlike GET /projects?accessible_to_user=, projects reached\nonly through explicit resource grants are not included.\nPass role to restrict to the listed roles.\nPass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order;\nrole is the listed user's role.\nPass include_total=false to omit the exact count.",
         "operationId": "read_projects_for_user_users__user_ref__projects_get",
         "parameters": [
           {
@@ -32981,7 +34352,7 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -32994,12 +34365,12 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order.",
               "title": "Sort"
             }
           },
           {
-            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+            "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
             "in": "query",
             "name": "direction",
             "required": false,
@@ -33012,7 +34383,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422.",
+              "description": "Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422.",
               "title": "Direction"
             }
           },

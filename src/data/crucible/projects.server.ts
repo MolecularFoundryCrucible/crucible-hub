@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only"
 
+import { compareNullsLast, personSortKey, roleRank } from "./fixture-sort"
 import type { components } from "@/generated/crucible-api"
 import { parseTimestamp } from "@/lib/format"
 import { dayStartUtc } from "@/lib/time-zone"
@@ -174,6 +175,14 @@ export async function readWorkspaceProjects(
           return dir * (a.title || "").localeCompare(b.title || "")
         if (sort === "project_id")
           return dir * (a.project_id || "").localeCompare(b.project_id || "")
+        if (sort === "lead")
+          return compareNullsLast(
+            personSortKey(a.owner),
+            personSortKey(b.owner),
+            dir
+          )
+        if (sort === "role")
+          return compareNullsLast(roleRank(a.role), roleRank(b.role), dir)
         if (sort === "created")
           return (
             dir * ((a.creation_time || "") > (b.creation_time || "") ? 1 : -1)

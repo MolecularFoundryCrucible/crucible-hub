@@ -1,6 +1,12 @@
 import { Field, FieldLabel } from "@/components/ui/field"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { defaultCollectionOrdering } from "@/data/crucible/collection-query"
+import {
+  defaultCollectionOrdering,
+  defaultSortDirection,
+  resourceSortLabels,
+  resourceSortSchema,
+  resourceSortsFor,
+} from "@/data/crucible/collection-query"
 import type {
   CollectionOrdering,
   ResourceSort,
@@ -24,6 +30,7 @@ export function CollectionOrderFields({
   describedBy,
   idPrefix,
   invalid = () => false,
+  kind,
   onChange,
   value,
 }: {
@@ -32,6 +39,7 @@ export function CollectionOrderFields({
   describedBy?: string
   idPrefix: string
   invalid?: (field: keyof CollectionOrder) => boolean
+  kind: "dataset" | "sample"
   onChange: (value: CollectionOrder) => void
   value: CollectionOrderValue
 }) {
@@ -47,9 +55,7 @@ export function CollectionOrderFields({
           onChange={(event) => {
             const sort = resourceSort(event.target.value)
             onChange({
-              direction: sort
-                ? (sortDirection(value.direction ?? "") ?? "desc")
-                : undefined,
+              direction: sort ? defaultSortDirection(sort) : undefined,
               sort,
             })
           }}
@@ -60,9 +66,11 @@ export function CollectionOrderFields({
               {defaultOrderLabel(defaultOrdering)}
             </NativeSelectOption>
           ) : null}
-          <NativeSelectOption value="name">Name</NativeSelectOption>
-          <NativeSelectOption value="created">Created</NativeSelectOption>
-          <NativeSelectOption value="updated">Updated</NativeSelectOption>
+          {resourceSortsFor(kind).map((sort) => (
+            <NativeSelectOption key={sort} value={sort}>
+              {resourceSortLabels[sort]}
+            </NativeSelectOption>
+          ))}
         </NativeSelect>
       </Field>
       {value.sort || !allowDefault ? (
@@ -91,9 +99,8 @@ export function CollectionOrderFields({
 }
 
 function resourceSort(value: string): ResourceSort | undefined {
-  return value === "created" || value === "name" || value === "updated"
-    ? value
-    : undefined
+  const parsed = resourceSortSchema.safeParse(value)
+  return parsed.success ? parsed.data : undefined
 }
 
 function sortDirection(value: string): SortDirection | undefined {

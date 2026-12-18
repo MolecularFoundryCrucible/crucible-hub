@@ -31,6 +31,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { defaultSortDirection } from "@/data/crucible/collection-query"
 import type { SortDirection } from "@/data/crucible/collection-query"
 import { cn } from "@/lib/utils"
 import { layoutCommitTimeoutMs } from "@/lib/timing"
@@ -438,6 +439,7 @@ function HeaderCell<TData extends RowData>({
         kind={kind}
         label={column.header}
         onChange={sort.onChange}
+        preferredDirection={defaultSortDirection(column.sortField)}
         {...dataProps}
       >
         {handle}

@@ -18,6 +18,9 @@ import { crucibleRequestSignal } from "../../server/crucible/request-signal.serv
 import type { CollectionFilters } from "./collection-filters"
 import { normalizeCollectionFilters } from "./collection-filters"
 import {
+  datasetSortQuery,
+  sampleSortQuery,
+  supportedSortOptions,
   datasetAffiliationQuery,
   normalizeCollectionQueryOptions,
 } from "./collection-query"
@@ -388,7 +391,8 @@ function sampleFacetQuery(filters: SampleFacetFilters) {
   return {
     owner_is_null: normalized.ownerIdIsNull,
     owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    sample_type: normalized.sampleType,
+    sample_type:
+      normalized.sampleType === undefined ? undefined : [normalized.sampleType],
     sample_type_is_null: normalized.sampleTypeIsNull,
   }
 }
@@ -396,14 +400,21 @@ function sampleFacetQuery(filters: SampleFacetFilters) {
 function datasetFacetQuery(filters: DatasetFacetFilters) {
   const normalized = normalizeDatasetFacetFilters(filters)
   return {
-    data_format: normalized.dataFormat,
+    data_format:
+      normalized.dataFormat === undefined ? undefined : [normalized.dataFormat],
     data_format_is_null: normalized.dataFormatIsNull,
     instrument_mfid_is_null: normalized.instrumentMfidIsNull,
-    measurement: normalized.measurement,
+    measurement:
+      normalized.measurement === undefined
+        ? undefined
+        : [normalized.measurement],
     measurement_is_null: normalized.measurementIsNull,
     owner_is_null: normalized.ownerIdIsNull,
     owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    session_name: normalized.sessionName,
+    session_name:
+      normalized.sessionName === undefined
+        ? undefined
+        : [normalized.sessionName],
     session_name_is_null: normalized.sessionNameIsNull,
   }
 }
@@ -434,7 +445,9 @@ function fixtureQueryRows<
     const rightValue = fixtureSortValue(right, sort, name)
     if (leftValue === null && rightValue !== null) return 1
     if (leftValue !== null && rightValue === null) return -1
-    if (leftValue !== rightValue) {
+    if (typeof leftValue === "number" && typeof rightValue === "number") {
+      if (leftValue !== rightValue) return (leftValue - rightValue) * direction
+    } else if (leftValue !== rightValue) {
       return String(leftValue).localeCompare(String(rightValue)) * direction
     }
     return left.unique_id.localeCompare(right.unique_id) * direction
@@ -457,15 +470,56 @@ function fixtureAffiliationRows<
   return [...items]
 }
 
-function fixtureSortValue<
-  TItem extends {
-    creation_time?: string | null
-    modification_time?: string | null
-  },
->(item: TItem, sort: ResourceSort, name: (item: TItem) => string) {
-  if (sort === "name") return name(item).toLocaleLowerCase()
-  if (sort === "created") return item.creation_time ?? null
-  return item.modification_time ?? item.creation_time ?? null
+type FixtureSortable = {
+  creation_time?: string | null
+  data_format?: string | null
+  instrument?: { instrument_name?: string | null } | null
+  measurement?: string | null
+  modification_time?: string | null
+  owner?: { first_name?: string | null; last_name?: string | null } | null
+  project?: { project_id: string; title?: string | null } | null
+  sample_type?: string | null
+  session_name?: string | null
+  size?: number | null
+  unique_id: string
+}
+
+function fixtureSortValue<TItem extends FixtureSortable>(
+  item: TItem,
+  sort: ResourceSort,
+  name: (item: TItem) => string
+): string | number | null {
+  const text = (value: string | null | undefined) =>
+    value ? value.toLocaleLowerCase() : null
+  switch (sort) {
+    case "name":
+      return name(item).toLocaleLowerCase()
+    case "created":
+      return item.creation_time ?? null
+    case "updated":
+      return item.modification_time ?? item.creation_time ?? null
+    case "unique_id":
+      return item.unique_id
+    case "measurement":
+      return text(item.measurement)
+    case "session":
+      return text(item.session_name)
+    case "data_format":
+      return text(item.data_format)
+    case "sample_type":
+      return text(item.sample_type)
+    case "instrument":
+      return text(item.instrument?.instrument_name)
+    case "project":
+      return text(item.project?.title ?? item.project?.project_id)
+    case "owner":
+      return item.owner
+        ? `${text(item.owner.last_name) ?? ""} ${text(item.owner.first_name) ?? ""}`
+        : null
+    case "size":
+      return item.size ?? null
+  }
+  return sort satisfies never
 }
 
 function fixtureProjectRows<
@@ -571,7 +625,9 @@ export async function readWorkspaceSamples(
 
   const projectScope = normalizedProjectScope(input)
   const collectionFilters = normalizeCollectionFilters(input)
-  const collectionQuery = normalizeCollectionQueryOptions(input)
+  const collectionQuery = normalizeCollectionQueryOptions(
+    supportedSortOptions("sample", input)
+  )
   const client = createCrucibleClient(configuration)
   const result = await client.GET("/samples", {
     params: {
@@ -589,7 +645,7 @@ export async function readWorkspaceSamples(
         project_mfid_is_null: input.projectMfidIsNull,
         project_scope: projectScope,
         ...sampleFacetQuery(input),
-        sort: collectionQuery.sort,
+        sort: sampleSortQuery(collectionQuery.sort),
         visibility: collectionFilters.visibility,
         ...creationTimeBounds(collectionFilters),
       },
@@ -661,7 +717,9 @@ export async function readWorkspaceDatasets(
 
   const projectScope = normalizedProjectScope(input)
   const collectionFilters = normalizeCollectionFilters(input)
-  const collectionQuery = normalizeCollectionQueryOptions(input)
+  const collectionQuery = normalizeCollectionQueryOptions(
+    supportedSortOptions("dataset", input)
+  )
   const client = createCrucibleClient(configuration)
   const result = await client.GET("/datasets", {
     params: {
@@ -672,13 +730,13 @@ export async function readWorkspaceDatasets(
         direction: collectionQuery.direction,
         include_owner: true,
         include_total: input.includeTotal ?? true,
-        instrument_mfid: instrumentMfid,
+        instrument_mfid: instrumentMfid ? [instrumentMfid] : undefined,
         limit: input.limit,
         project_mfid: input.projectMfid,
         project_mfid_is_null: input.projectMfidIsNull,
         project_scope: projectScope,
         ...datasetFacetQuery(input),
-        sort: collectionQuery.sort,
+        sort: datasetSortQuery(collectionQuery.sort),
         visibility: collectionFilters.visibility,
         ...creationTimeBounds(collectionFilters),
       },
@@ -886,7 +944,7 @@ export async function readWorkspaceDatasetFacets(
           cursor: input.cursor,
           direction: input.direction,
           field: input.field,
-          instrument_mfid: instrumentMfid,
+          instrument_mfid: instrumentMfid ? [instrumentMfid] : undefined,
           limit: input.limit,
           project_mfid: input.projectMfid,
           project_mfid_is_null: input.projectMfidIsNull,

@@ -430,7 +430,8 @@ export interface paths {
          *     result sets, since deep offsets are slower.
          *     Pass affiliation=owner to return only resources authoritatively owned by the caller.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.
-         *     Pass sort=created, updated, or name with direction=asc or desc for explicit ordering.
+         *     Pass sort=created, updated, name, unique_id, measurement, session, data_format, project, instrument, owner, or size
+         *     with direction=asc or desc for explicit ordering.
          *     Pass anchor_mfid without cursor or offset to start an inclusive page at a resource
          *     within the authorized, filtered, and ordered collection.
          *     Pass include_links=true to include parent, child, and associated resources for each dataset.
@@ -438,7 +439,9 @@ export interface paths {
          *     Pass instrument_mfid to filter by the instrument's canonical stable identity.
          *     Pass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.
          *     Pass sample_mfid to filter by a readable sample's canonical stable identity.
-         *     Faceted nullable fields also accept field-specific is_null=true or false filters.
+         *     measurement, data_format, session_name and instrument_mfid are repeatable with OR semantics.
+         *     Faceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches
+         *     records with one of the values or no value.
          *     Access selectors use AND semantics and only narrow resources readable by the caller.
          */
         get: operations["list_datasets_datasets_get"];
@@ -458,7 +461,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Dataset Facets */
+        /**
+         * Get Dataset Facets
+         * @description Counts the datasets GET /datasets would list for each value of field.
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
         get: operations["get_dataset_facets_datasets_facets_get"];
         put?: never;
         post?: never;
@@ -1336,8 +1343,9 @@ export interface paths {
         head?: never;
         /**
          * Patch Ingestion Request
-         * @description Records an ingestion's outcome: `status`, `time_completed` and `ingestion_githash`. Other
-         *     fields in the body are ignored; the dataset and file cannot change. Requires edit access to the
+         * @description Records an ingestion's outcome: `status`, `time_completed`, `ingestion_githash` and, for a
+         *     request made with Auto-detect, the `ingestion_class` that ran. Other fields in the body are
+         *     ignored; the dataset, the file and a named ingestor cannot change. Requires edit access to the
          *     parent dataset.
          */
         patch: operations["patch_ingestion_request_ingestion_requests__request_id__patch"];
@@ -1401,9 +1409,11 @@ export interface paths {
          *     Use instrument_id for exact slug lookup. Other filterable fields include
          *     other_id, other_id_source, instrument_name, manufacturer,
          *     model, owner, location, description, instrument_type, status.
+         *     instrument_type, location, manufacturer and status are repeatable with OR semantics; instrument_type_is_null
+         *     and manufacturer_is_null match instruments without a value, also combined with values.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner are deprecated.
          *     Pass affiliation=owner to return only instruments authoritatively owned by the caller.
-         *     Pass sort=instrument_id|name|created|updated with direction=asc|desc to change the order.
+         *     Pass sort=instrument_id|name|created|updated|activity|location|owner with direction=asc|desc to change the order.
          *     Each item carries the caller's effective role on the instrument record in role.
          *     Pass include_total=false to omit the exact authorization-filtered count.
          *     Defaults to status=active; pass ?status=maintenance or ?status=decommissioned to see others.
@@ -1416,6 +1426,28 @@ export interface paths {
          * @description Register a new instrument in the database.
          */
         post: operations["create_instrument_instruments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/instruments/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Instrument Facets
+         * @description Counts the instruments GET /instruments would list for each value of field.
+         *     Each field is counted under every filter except its own, including the default status=active for field=status,
+         *     so a facet lists the values its filter can switch to.
+         */
+        get: operations["get_instrument_facets_instruments_facets_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2273,7 +2305,8 @@ export interface paths {
          *     and the caller's own membership role.
          *     Pass affiliation=owner to return only projects authoritatively owned by the caller.
          *     Pass member_ref (and optionally member_role) to return only projects where the given users are members.
-         *     Pass sort=project_id|title|created|updated|activity with direction=asc|desc to change the order,
+         *     Pass lead_ref to filter by project lead, and role to keep only projects where the caller holds one of those roles.
+         *     Pass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order,
          *     and active_since to keep only projects with recent activity.
          *     Pass include_total=false to omit the exact authorization-filtered count.
          *     Exact project_id and mfid lookups find any project, like GET /projects/{project_ref}.
@@ -2290,6 +2323,28 @@ export interface paths {
          *     Returns 409 if a project with the given project_id already exists.
          */
         post: operations["create_project_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Project Facets
+         * @description Counts the projects GET /projects would list for each project lead (field=lead) or for each of the caller's roles
+         *     (field=role; null where the caller is not a member).
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
+        get: operations["get_project_facets_projects_facets_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2774,7 +2829,7 @@ export interface paths {
          *     result sets, since deep offsets are slower.
          *     Pass affiliation=owner to return only resources authoritatively owned by the caller.
          *     Use owner_ref, repeatable, for an exact owner match; owner_id and owner_orcid are deprecated.
-         *     Pass sort=created, updated, or name with direction=asc or desc for explicit ordering.
+         *     Pass sort=created, updated, name, unique_id, sample_type, project, or owner with direction=asc or desc for explicit ordering.
          *     Pass anchor_mfid without cursor or offset to start an inclusive page at a resource
          *     within the authorized, filtered, and ordered collection.
          *     Pass include_links=true to include parent, child, and associated resources for each sample.
@@ -2782,7 +2837,9 @@ export interface paths {
          *     Pass visibility=public or visibility=private to narrow by the resource's public ACL entry.
          *     Pass project_id or project_mfid with project_scope=assigned, shared, or all to filter by project relationship.
          *     Pass dataset_mfid to filter by a readable dataset's canonical stable identity.
-         *     Faceted nullable fields also accept field-specific is_null=true or false filters.
+         *     sample_type is repeatable with OR semantics.
+         *     Faceted nullable fields also accept field-specific is_null filters; is_null=true combined with values matches
+         *     records with one of the values or no value.
          *     Access selectors use AND semantics and only narrow resources readable by the caller.
          */
         get: operations["list_samples_samples_get"];
@@ -2806,7 +2863,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Sample Facets */
+        /**
+         * Get Sample Facets
+         * @description Counts the samples GET /samples would list for each value of field.
+         *     Each field is counted under every filter except its own, so a facet lists the values its filter can switch to.
+         */
         get: operations["get_sample_facets_samples_facets_get"];
         put?: never;
         post?: never;
@@ -3437,7 +3498,8 @@ export interface paths {
          *     Membership only: unlike GET /projects?accessible_to_user=, projects reached
          *     only through explicit resource grants are not included.
          *     Pass role to restrict to the listed roles.
-         *     Pass sort=project_id|title|created|updated with direction=asc|desc to change the order.
+         *     Pass sort=project_id|title|created|updated|activity|lead|role with direction=asc|desc to change the order;
+         *     role is the listed user's role.
          *     Pass include_total=false to omit the exact count.
          */
         get: operations["read_projects_for_user_users__user_ref__projects_get"];
@@ -4449,7 +4511,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             project?: components["schemas"]["ProjectReferenceRead"] | null;
@@ -4476,7 +4538,10 @@ export interface components {
             } | null;
             /** Session Name */
             session_name?: string | null;
-            /** Size */
+            /**
+             * Size
+             * @description Total size in bytes of the dataset's files; null without files.
+             */
             size?: number | null;
             /** Timestamp */
             timestamp?: string | null;
@@ -4508,6 +4573,11 @@ export interface components {
             /** Sample Type */
             sample_type: string | null;
         };
+        /**
+         * DatasetSort
+         * @enum {string}
+         */
+        DatasetSort: "created" | "updated" | "name" | "unique_id" | "measurement" | "session" | "data_format" | "project" | "instrument" | "owner" | "size";
         /**
          * DatasetUpdate
          * @description Partial update schema for Dataset. Only provided fields are modified.
@@ -4863,7 +4933,7 @@ export interface components {
             /** Field */
             field: string;
             /** Items */
-            items: (components["schemas"]["FacetBucket"] | components["schemas"]["OwnerFacetBucket"] | components["schemas"]["ProjectFacetBucket"] | components["schemas"]["InstrumentFacetBucket"] | components["schemas"]["RequesterFacetBucket"])[];
+            items: (components["schemas"]["FacetBucket"] | components["schemas"]["OwnerFacetBucket"] | components["schemas"]["LeadFacetBucket"] | components["schemas"]["ProjectFacetBucket"] | components["schemas"]["InstrumentFacetBucket"] | components["schemas"]["RequesterFacetBucket"])[];
             /** Limit */
             limit: number;
             /** Next Cursor */
@@ -5076,6 +5146,11 @@ export interface components {
             file_mfid?: string | null;
             /** Id */
             id?: number | null;
+            /**
+             * Ingestion Class
+             * @description The ingestor that ran; it can only fill in a request made with Auto-detect
+             */
+            ingestion_class?: string | null;
             /** Ingestion Githash */
             ingestion_githash?: string | null;
             /** Status */
@@ -5171,6 +5246,11 @@ export interface components {
             value: string | null;
         };
         /**
+         * InstrumentFacetField
+         * @enum {string}
+         */
+        InstrumentFacetField: "instrument_type" | "location" | "manufacturer" | "owner" | "status";
+        /**
          * InstrumentMembershipRole
          * @enum {string}
          */
@@ -5224,7 +5304,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             /**
@@ -5247,7 +5327,7 @@ export interface components {
          * InstrumentSort
          * @enum {string}
          */
-        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity";
+        InstrumentSort: "instrument_id" | "name" | "created" | "updated" | "activity" | "location" | "owner";
         /**
          * InstrumentStatus
          * @enum {string}
@@ -5383,6 +5463,19 @@ export interface components {
             keyword: string;
             /** Num Datasets */
             num_datasets?: number | null;
+        };
+        /** LeadFacetBucket */
+        LeadFacetBucket: {
+            /** Count */
+            count: number;
+            /**
+             * Label
+             * @description Canonical display label. Null only for the null bucket.
+             */
+            label?: string | null;
+            lead: components["schemas"]["UserPublicRead"] | null;
+            /** Value */
+            value: string | null;
         };
         /** LineageGraphEdge */
         LineageGraphEdge: {
@@ -6059,6 +6152,11 @@ export interface components {
             value: string | null;
         };
         /**
+         * ProjectFacetField
+         * @enum {string}
+         */
+        ProjectFacetField: "lead" | "role";
+        /**
          * ProjectMembershipRole
          * @enum {string}
          */
@@ -6109,7 +6207,7 @@ export interface components {
          * ProjectSort
          * @enum {string}
          */
-        ProjectSort: "project_id" | "title" | "created" | "updated" | "activity";
+        ProjectSort: "project_id" | "title" | "created" | "updated" | "activity" | "lead" | "role";
         /** ProjectSyncResult */
         ProjectSyncResult: {
             /** Orcid */
@@ -6434,11 +6532,6 @@ export interface components {
              */
             warnings?: components["schemas"]["StoreWarning"][];
         };
-        /**
-         * ResourceSort
-         * @enum {string}
-         */
-        ResourceSort: "created" | "updated" | "name";
         /** RetiredCapability */
         RetiredCapability: {
             /**
@@ -6555,7 +6648,7 @@ export interface components {
             /**
              * Owner Orcid
              * @deprecated
-             * @description Deprecated: use owner.unique_id.
+             * @description Deprecated: the owner's ORCID login, null without one; use owner.
              */
             owner_orcid?: string | null;
             project?: components["schemas"]["ProjectReferenceRead"] | null;
@@ -6592,6 +6685,11 @@ export interface components {
             /** Unique Id */
             unique_id: string;
         };
+        /**
+         * SampleSort
+         * @enum {string}
+         */
+        SampleSort: "created" | "updated" | "name" | "unique_id" | "sample_type" | "project" | "owner";
         /**
          * SampleUpdate
          * @description Partial update schema for Sample. Only provided fields are modified.
@@ -8465,14 +8563,14 @@ export interface operations {
                 project_mfid?: string | null;
                 /** @description Project relationship to include. Requires project_id or project_mfid and defaults to assigned. */
                 project_scope?: ("assigned" | "shared" | "all") | null;
-                /** @description Explicit ordering. Omit to preserve the legacy unique_id descending order. */
-                sort?: components["schemas"]["ResourceSort"] | null;
                 /** @description Direction for an explicit sort. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"];
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order. */
+                sort?: components["schemas"]["DatasetSort"] | null;
                 /** @description Filter datasets linked to this canonical sample MFID. */
                 sample_mfid?: string | null;
-                /** @description Filter datasets assigned to this canonical instrument MFID. May be combined with a matching instrument_id. */
-                instrument_mfid?: string | null;
+                /** @description Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match. */
+                instrument_mfid?: string[] | null;
                 /** @description Filter datasets assigned to this instrument slug (case-insensitive). May be combined with a matching instrument_mfid. */
                 instrument_id?: string | null;
                 keyword?: string | null;
@@ -8491,11 +8589,13 @@ export interface operations {
                  */
                 owner_orcid?: string | null;
                 timestamp?: string | null;
-                size?: number | null;
-                data_format?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match. */
+                data_format?: string[] | null;
                 data_type?: string | null;
-                measurement?: string | null;
-                session_name?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match. */
+                measurement?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match. */
+                session_name?: string[] | null;
                 /** @description Filter by whether session_name is null. */
                 session_name_is_null?: boolean | null;
                 /** @description Filter by whether measurement is null. */
@@ -8513,6 +8613,10 @@ export interface operations {
                 instrument_mfid_is_null?: boolean | null;
                 /** @description Filter by whether a canonical primary project is assigned. */
                 project_mfid_is_null?: boolean | null;
+                /** @description Inclusive lower bound on size, the total bytes of the dataset's files. */
+                size_gte?: number | null;
+                /** @description Inclusive upper bound on size, the total bytes of the dataset's files. */
+                size_lte?: number | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -8620,16 +8724,21 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
                 /** @description Dataset field to group into facet buckets. */
                 field: components["schemas"]["DatasetFacetField"];
                 sample_mfid?: string | null;
-                /** @description Instrument MFID. May be combined with a matching instrument_id. */
-                instrument_mfid?: string | null;
+                /** @description Canonical instrument MFID. May be combined with instrument_id when it names the same instrument. Repeatable, at most 50 values, OR semantics. With instrument_mfid_is_null=true, records without a value also match. */
+                instrument_mfid?: string[] | null;
                 /** @description Instrument slug (case-insensitive). May be combined with a matching instrument_mfid. */
                 instrument_id?: string | null;
-                session_name?: string | null;
-                measurement?: string | null;
-                data_format?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With session_name_is_null=true, records without a value also match. */
+                session_name?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With measurement_is_null=true, records without a value also match. */
+                measurement?: string[] | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With data_format_is_null=true, records without a value also match. */
+                data_format?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**
@@ -8654,6 +8763,10 @@ export interface operations {
                 instrument_mfid_is_null?: boolean | null;
                 /** @description Restrict contributing datasets by canonical primary project assignment. */
                 project_mfid_is_null?: boolean | null;
+                /** @description Inclusive lower bound on size, the total bytes of the dataset's files. */
+                size_gte?: number | null;
+                /** @description Inclusive upper bound on size, the total bytes of the dataset's files. */
+                size_lte?: number | null;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -11047,24 +11160,13 @@ export interface operations {
                 mfid?: string[] | null;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role. */
                 affiliation?: components["schemas"]["InstrumentAffiliation"][] | null;
-                include_metadata?: boolean;
-                include_owner?: boolean;
-                /** @description Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter. */
-                include_members?: boolean;
-                /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
-                include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. Omit to keep the default newest-first order. */
-                sort?: components["schemas"]["InstrumentSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
-                direction?: components["schemas"]["SortDirection"] | null;
-                limit?: number;
-                /** @description Opaque continuation cursor returned by a previous page. */
-                cursor?: string | null;
-                offset?: number;
                 other_id?: string | null;
                 other_id_source?: string | null;
                 instrument_name?: string | null;
-                manufacturer?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match. */
+                manufacturer?: string[] | null;
+                /** @description Filter by whether manufacturer is null. */
+                manufacturer_is_null?: boolean | null;
                 model?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
@@ -11078,13 +11180,31 @@ export interface operations {
                  * @description Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.
                  */
                 owner?: string | null;
-                location?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. */
+                location?: string[] | null;
                 description?: string | null;
-                instrument_type?: string | null;
-                /** @description Restrict results to one lifecycle status. */
-                status?: components["schemas"]["InstrumentStatus"] | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match. */
+                instrument_type?: string[] | null;
+                /** @description Filter by whether instrument_type is null. */
+                instrument_type_is_null?: boolean | null;
+                /** @description Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics. */
+                status?: components["schemas"]["InstrumentStatus"][] | null;
                 /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
                 active_since?: string | null;
+                include_metadata?: boolean;
+                include_owner?: boolean;
+                /** @description Include the instrument's members, highest role first. Returned only to members and to platform administrators. Requires an exact instrument_id filter. */
+                include_members?: boolean;
+                /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
+                include_total?: boolean | null;
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order. */
+                sort?: components["schemas"]["InstrumentSort"] | null;
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
+                direction?: components["schemas"]["SortDirection"] | null;
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous page. */
+                cursor?: string | null;
+                offset?: number;
             };
             header?: {
                 /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
@@ -11146,6 +11266,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InstrumentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_instrument_facets_instruments_facets_get: {
+        parameters: {
+            query: {
+                /** @description Exact instrument slug. */
+                instrument_id?: string | null;
+                /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided. */
+                mfid?: string[] | null;
+                /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. owner matches instruments the caller owns, maintainer those where the caller is an editor or admin member, and member those where the caller is a member at any role. */
+                affiliation?: components["schemas"]["InstrumentAffiliation"][] | null;
+                other_id?: string | null;
+                other_id_source?: string | null;
+                instrument_name?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With manufacturer_is_null=true, records without a value also match. */
+                manufacturer?: string[] | null;
+                /** @description Filter by whether manufacturer is null. */
+                manufacturer_is_null?: boolean | null;
+                model?: string | null;
+                /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                owner_ref?: string[] | null;
+                /**
+                 * @deprecated
+                 * @description Deprecated: use owner_ref, which is repeatable and accepts the same forms.
+                 */
+                owner_id?: string | null;
+                /**
+                 * @deprecated
+                 * @description Deprecated exact owner filter. Use owner_ref, or affiliation=owner for the authenticated caller.
+                 */
+                owner?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. */
+                location?: string[] | null;
+                description?: string | null;
+                /** @description Case-insensitive. Repeatable, at most 50 values, OR semantics. With instrument_type_is_null=true, records without a value also match. */
+                instrument_type?: string[] | null;
+                /** @description Filter by whether instrument_type is null. */
+                instrument_type_is_null?: boolean | null;
+                /** @description Lifecycle status; defaults to active unless instrument_id or mfid is given. Repeatable, at most 50 values, OR semantics. */
+                status?: components["schemas"]["InstrumentStatus"][] | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
+                /** @description Instrument field to group into facet buckets. */
+                field: components["schemas"]["InstrumentFacetField"];
+                /** @description Order buckets by raw value, canonical label, or count. */
+                sort?: components["schemas"]["FacetSort"];
+                /** @description Facet bucket ordering direction. */
+                direction?: components["schemas"]["SortDirection"];
+                /** @description Maximum number of facet buckets to return. */
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous facet page. */
+                cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
+            };
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13481,6 +13687,8 @@ export interface operations {
                 project_id?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
+                /** @description Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                lead_ref?: string[] | null;
                 /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. */
                 mfid?: string[] | null;
                 /** @description User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users. */
@@ -13489,20 +13697,26 @@ export interface operations {
                 accessible_to_project?: string[] | null;
                 /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. */
                 affiliation?: components["schemas"]["Affiliation"][] | null;
+                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
+                member_ref?: string[] | null;
+                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
+                member_role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the project has a lead. */
+                lead_is_null?: boolean | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match. */
+                role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the caller is a member of the project. */
+                role_is_null?: boolean | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
                 include_metadata?: boolean;
                 /** @description Exact authorization-filtered total. Omit to preserve legacy endpoint behavior; true always computes it and false always omits it. */
                 include_total?: boolean | null;
                 /** @description Include members for an exact project_id lookup when authorized. */
                 include_members?: boolean;
-                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
-                member_ref?: string[] | null;
-                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
-                member_role?: components["schemas"]["AccessPermission"][] | null;
-                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
-                active_since?: string | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order. */
                 sort?: components["schemas"]["ProjectSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous page. */
@@ -13569,6 +13783,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_project_facets_projects_facets_get: {
+        parameters: {
+            query: {
+                /** @description Exact project slug. */
+                project_id?: string | null;
+                /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                owner_ref?: string[] | null;
+                /** @description Project lead, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
+                lead_ref?: string[] | null;
+                /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. */
+                mfid?: string[] | null;
+                /** @description User references whose effective access must all include each result. Ordinary callers may select only themselves; platform contributors and administrators may select other users. */
+                accessible_to_user?: string[] | null;
+                /** @description Project MFIDs or slugs whose direct access must all include each result. Ordinary callers must hold standing in each selected project; platform contributors and administrators may select any project. */
+                accessible_to_project?: string[] | null;
+                /** @description Relationship between the authenticated caller and each result. Repeated values use OR semantics. */
+                affiliation?: components["schemas"]["Affiliation"][] | null;
+                /** @description Projects where every listed user is a member. Accepts an ORCID, service-account MFID, username, or email. Repeated values use AND semantics, like accessible_to_user. Platform contributors and administrators may select another user; other callers only themselves. */
+                member_ref?: string[] | null;
+                /** @description Restrict member_ref to these project roles. Repeated values use OR semantics. Requires member_ref. */
+                member_role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the project has a lead. */
+                lead_is_null?: boolean | null;
+                /** @description Restrict to projects where the caller holds one of these roles. Repeated values use OR semantics. With role_is_null=true, projects the caller is not a member of also match. */
+                role?: components["schemas"]["AccessPermission"][] | null;
+                /** @description Filter by whether the caller is a member of the project. */
+                role_is_null?: boolean | null;
+                /** @description Only records with activity at or after this time. Activity is recorded at most hourly. */
+                active_since?: string | null;
+                /** @description Project field to group into facet buckets. role is the caller's role. */
+                field: components["schemas"]["ProjectFacetField"];
+                /** @description Order buckets by raw value, canonical label, or count. */
+                sort?: components["schemas"]["FacetSort"];
+                /** @description Facet bucket ordering direction. */
+                direction?: components["schemas"]["SortDirection"];
+                /** @description Maximum number of facet buckets to return. */
+                limit?: number;
+                /** @description Opaque continuation cursor returned by a previous facet page. */
+                cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
+            };
+            header?: {
+                /** @description Select normal ACL-derived authorization or explicit platform-administrator elevation. When omitted, an administrator's API key is elevated and a browser session is normal. */
+                "Crucible-Privilege-Mode"?: components["schemas"]["PrivilegeMode"] | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["PrivateCacheControl"];
+                    "Crucible-Privilege-Mode": components["headers"]["CruciblePrivilegeMode"];
+                    Vary: components["headers"]["PrivilegeModeVary"];
+                    "X-Request-ID": components["headers"]["CrucibleRequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FacetResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14800,10 +15089,10 @@ export interface operations {
                 project_mfid?: string | null;
                 /** @description Project relationship to include. Requires project_id or project_mfid and defaults to assigned. */
                 project_scope?: ("assigned" | "shared" | "all") | null;
-                /** @description Explicit ordering. Omit to preserve the legacy unique_id descending order. */
-                sort?: components["schemas"]["ResourceSort"] | null;
                 /** @description Direction for an explicit sort. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"];
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. Text values and labels are case-insensitive: project orders by project title, or project_id for a project without one, instrument by instrument name, and owner by last name, then first name. size is the total bytes of a dataset's files. Omit to preserve the legacy unique_id descending order. */
+                sort?: components["schemas"]["SampleSort"] | null;
                 /**
                  * @deprecated
                  * @description Deprecated embedded dataset expansion. Use include_links instead.
@@ -14813,7 +15102,8 @@ export interface operations {
                 dataset_mfid?: string | null;
                 public?: boolean | null;
                 sample_name?: string | null;
-                sample_type?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match. */
+                sample_type?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**
@@ -14946,10 +15236,13 @@ export interface operations {
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous facet page. */
                 cursor?: string | null;
+                /** @description Search within this facet's values: a case-insensitive substring match on each value, its label and related identifiers (people: name, username and ORCID; projects: title and project_id; instruments: name and instrument_id). Every space-separated word must match. Narrows the buckets returned without changing their counts, and leaves out the null bucket. */
+                facet_query?: string | null;
                 /** @description Sample field to group into facet buckets. */
                 field: components["schemas"]["SampleFacetField"];
                 dataset_mfid?: string | null;
-                sample_type?: string | null;
+                /** @description Repeatable, at most 50 values, OR semantics. With sample_type_is_null=true, records without a value also match. */
+                sample_type?: string[] | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
                 owner_ref?: string[] | null;
                 /**
@@ -16659,9 +16952,9 @@ export interface operations {
                 include_metadata?: boolean;
                 /** @description Exact total. Computed unless include_total=false. */
                 include_total?: boolean | null;
-                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. Omit to keep the default project_id ascending order. */
+                /** @description Explicit ordering with unique_id as tie-breaker and nulls last. title is case-insensitive; project_id uses the stored slug, matching the default order. activity is the last change to the project's datasets, samples, files, or membership, recorded at most hourly. lead orders people by last name, then first name. role is the role shown on each project, ordered owner, admin, editor, contributor, viewer, then none. Omit to keep the default project_id ascending order. */
                 sort?: components["schemas"]["ProjectSort"] | null;
-                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, and last_active, asc otherwise. Supplying direction without sort returns 422. */
+                /** @description Direction for an explicit sort. Defaults to desc for created, updated, activity, last_active, and role, asc otherwise. Supplying direction without sort returns 422. */
                 direction?: components["schemas"]["SortDirection"] | null;
                 limit?: number;
                 /** @description Opaque continuation cursor returned by a previous page. */

@@ -152,7 +152,7 @@ export function ResourceCollectionTable({
         <>
           <TableSortControl
             direction={direction}
-            fields={resourceSortFields}
+            fields={resourceSortFields[kind]}
             onChange={onSort}
             sort={sort}
           />
@@ -271,8 +271,35 @@ function resourceRowId(row: CollectionResource) {
   return row.unique_id
 }
 
-const resourceSortFields = [
+const sharedSortFields = [
   { field: "name", label: "Name" },
+  { field: "project", label: "Project" },
+  { field: "owner", label: "Owner" },
   { field: "created", kind: "date", label: "Created" },
   { field: "updated", kind: "date", label: "Updated" },
 ] as const satisfies readonly TableSortField<ResourceSort>[]
+
+const mfidSortField = {
+  field: "unique_id",
+  label: "MFID",
+} as const satisfies TableSortField<ResourceSort>
+
+const resourceSortFields = {
+  dataset: [
+    ...sharedSortFields,
+    { field: "measurement", label: "Type" },
+    { field: "size", kind: "size", label: "Size" },
+    { field: "instrument", label: "Instrument" },
+    { field: "data_format", label: "Data format" },
+    { field: "session", label: "Session" },
+    mfidSortField,
+  ],
+  sample: [
+    ...sharedSortFields,
+    { field: "sample_type", label: "Type" },
+    mfidSortField,
+  ],
+} as const satisfies Record<
+  "dataset" | "sample",
+  readonly TableSortField<ResourceSort>[]
+>

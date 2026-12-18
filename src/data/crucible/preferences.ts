@@ -8,22 +8,34 @@ const themePreferenceSchema = z.enum(["system", "light", "dark"])
 const recordKindPreferenceSchema = z.enum(["samples", "datasets"])
 const homeRecentScopePreferenceSchema = z.enum(["all", "mine"])
 const labelPrinterPreferenceSchema = printerIdSchema
-const directorySortFieldSchema = z.enum([
-  "name",
-  "created",
-  "updated",
-  "activity",
+const directorySortFields = ["name", "created", "updated", "activity"] as const
+export const projectSortFieldSchema = z.enum([
+  ...directorySortFields,
+  "lead",
+  "role",
 ])
+export const instrumentSortFieldSchema = z.enum([
+  ...directorySortFields,
+  "location",
+  "owner",
+])
+const directorySortFieldSchema = z.enum(directorySortFields)
 const dataSortPreferenceSchema = z
   .object({
     direction: sortDirectionSchema,
     sort: resourceSortSchema,
   })
   .strict()
-const directorySortPreferenceSchema = z
+const projectSortPreferenceSchema = z
   .object({
     direction: sortDirectionSchema,
-    sort: directorySortFieldSchema,
+    sort: projectSortFieldSchema,
+  })
+  .strict()
+const instrumentSortPreferenceSchema = z
+  .object({
+    direction: sortDirectionSchema,
+    sort: instrumentSortFieldSchema,
   })
   .strict()
 const resourceSequencePreferenceSchema = z
@@ -81,14 +93,14 @@ const dataGroupByPatchSchema = z
   .strict()
 const defaultSortPreferenceSchema = z.object({
   data: dataSortPreferenceSchema.optional().catch(undefined),
-  instruments: directorySortPreferenceSchema.optional().catch(undefined),
-  projects: directorySortPreferenceSchema.optional().catch(undefined),
+  instruments: instrumentSortPreferenceSchema.optional().catch(undefined),
+  projects: projectSortPreferenceSchema.optional().catch(undefined),
 })
 const defaultSortPatchSchema = z
   .object({
     data: dataSortPreferenceSchema.nullable().optional(),
-    instruments: directorySortPreferenceSchema.nullable().optional(),
-    projects: directorySortPreferenceSchema.nullable().optional(),
+    instruments: instrumentSortPreferenceSchema.nullable().optional(),
+    projects: projectSortPreferenceSchema.nullable().optional(),
   })
   .strict()
 

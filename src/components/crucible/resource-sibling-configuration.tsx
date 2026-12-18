@@ -206,14 +206,12 @@ export function ResourceSiblingConfigurationAction({
             <CollectionOrderFields
               allowDefault={false}
               idPrefix="resource-sibling"
+              kind={resource.kind}
               onChange={(value) =>
                 setConfiguration((current) => ({
                   ...current,
                   direction: value.direction === "asc" ? "asc" : "desc",
-                  sort:
-                    value.sort === "created" || value.sort === "updated"
-                      ? value.sort
-                      : "name",
+                  sort: value.sort ?? "name",
                 }))
               }
               value={configuration}

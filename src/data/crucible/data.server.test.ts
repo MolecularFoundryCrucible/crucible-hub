@@ -51,6 +51,37 @@ describe("workspace data sources", () => {
     expect(query.get("creation_time_lte")).toBe("2026-10-19T06:59:59.999999Z")
   })
 
+  it("sorts text A to Z by default and keeps samples to sample sorts", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    const requests: Request[] = []
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        requests.push(request)
+        return crucibleApiResponse({
+          items: [],
+          limit: 50,
+          next_cursor: null,
+          total: 0,
+        })
+      })
+    )
+
+    await readWorkspaceDatasets({ limit: 50, sort: "instrument" })
+    await readWorkspaceSamples({ limit: 50, sort: "instrument" })
+
+    const [datasets, samples] = requests.map(
+      (request) => new URL(request.url).searchParams
+    )
+    expect(datasets!.get("sort")).toBe("instrument")
+    expect(datasets!.get("direction")).toBe("asc")
+    expect(samples!.get("sort")).toBe("created")
+    expect(samples!.get("direction")).toBe("desc")
+  })
+
   it("sends the member affiliation to the API", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")

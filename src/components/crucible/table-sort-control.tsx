@@ -5,13 +5,15 @@ import type { SortDirection } from "@/data/crucible/collection-query"
 
 export type TableSortField<TField extends string> = {
   field: TField
-  kind?: "text" | "date"
+  kind?: keyof typeof directionLabels
   label: string
   preferredDirection?: SortDirection
 }
 
 const directionLabels = {
   date: { asc: "oldest first", desc: "newest first" },
+  rank: { asc: "lowest first", desc: "highest first" },
+  size: { asc: "smallest first", desc: "largest first" },
   text: { asc: "A to Z", desc: "Z to A" },
 } as const
 
@@ -30,7 +32,7 @@ export function TableSortControl<TField extends string>({
   const options = fields.flatMap((option) => {
     const kind = option.kind ?? "text"
     const first: SortDirection =
-      option.preferredDirection ?? (kind === "date" ? "desc" : "asc")
+      option.preferredDirection ?? (kind === "text" ? "asc" : "desc")
     const second: SortDirection = first === "asc" ? "desc" : "asc"
     return [first, second].map((optionDirection) => ({
       direction: optionDirection,
