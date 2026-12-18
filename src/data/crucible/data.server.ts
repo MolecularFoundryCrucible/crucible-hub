@@ -8,10 +8,7 @@ import { fixturePublicOnlyMfids } from "./fixtures/demo-workspace"
 import "@tanstack/react-start/server-only"
 
 import type { components } from "@/generated/crucible-api"
-import { parseTimestamp } from "@/lib/format"
-import { dayEndUtc, dayStartUtc } from "@/lib/time-zone"
 import { CrucibleResponseError } from "@/server/crucible/request-error.server"
-import { viewerTimeZone } from "@/server/crucible/time-zone.server"
 
 import { createCrucibleClient } from "../../server/crucible/client.server"
 import { crucibleRequestSignal } from "../../server/crucible/request-signal.server"
@@ -43,6 +40,7 @@ import {
   resolvedFacetBuckets,
   toWorkspaceFacetPage,
 } from "./facets.server"
+import { createdWithin, creationTimeBounds } from "./creation-time.server"
 import { readWorkspaceConfiguration } from "./workspace-config.server"
 import {
   assertFixtureScenarioAvailable,
@@ -159,19 +157,6 @@ function normalizedInstrumentMfid(instrumentMfid: string | undefined) {
   return normalized
 }
 
-function creationTimeBounds(input: CollectionFilters) {
-  const filters = normalizeCollectionFilters(input)
-  const timeZone = viewerTimeZone()
-  return {
-    ...(filters.createdFrom
-      ? { creation_time_gte: dayStartUtc(filters.createdFrom, timeZone) }
-      : {}),
-    ...(filters.createdTo
-      ? { creation_time_lte: dayEndUtc(filters.createdTo, timeZone) }
-      : {}),
-  }
-}
-
 function fixtureCollectionRows<
   TItem extends { creation_time?: string | null; public: boolean },
 >(items: readonly TItem[], input: CollectionFilters): TItem[] {
@@ -180,15 +165,7 @@ function fixtureCollectionRows<
   return items.filter((item) => {
     if (filters.visibility === "public" && !item.public) return false
     if (filters.visibility === "private" && item.public) return false
-    if (!bounds.creation_time_gte && !bounds.creation_time_lte) return true
-    const creationTime = parseTimestamp(item.creation_time)?.getTime()
-    if (creationTime === undefined) return false
-    return (
-      (!bounds.creation_time_gte ||
-        creationTime >= Date.parse(bounds.creation_time_gte)) &&
-      (!bounds.creation_time_lte ||
-        creationTime <= Date.parse(bounds.creation_time_lte))
-    )
+    return createdWithin(item.creation_time, bounds)
   })
 }
 

@@ -11165,6 +11165,14 @@ export interface operations {
     list_instruments_instruments_get: {
         parameters: {
             query?: {
+                /** @description Inclusive creation-time lower bound. */
+                creation_time_gte?: string | null;
+                /** @description Inclusive creation-time upper bound. */
+                creation_time_lte?: string | null;
+                /** @description Inclusive modification-time lower bound. */
+                modification_time_gte?: string | null;
+                /** @description Inclusive modification-time upper bound. */
+                modification_time_lte?: string | null;
                 /** @description Exact instrument slug. */
                 instrument_id?: string | null;
                 /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided. */
@@ -11293,6 +11301,14 @@ export interface operations {
     get_instrument_facets_instruments_facets_get: {
         parameters: {
             query: {
+                /** @description Inclusive creation-time lower bound. */
+                creation_time_gte?: string | null;
+                /** @description Inclusive creation-time upper bound. */
+                creation_time_lte?: string | null;
+                /** @description Inclusive modification-time lower bound. */
+                modification_time_gte?: string | null;
+                /** @description Inclusive modification-time upper bound. */
+                modification_time_lte?: string | null;
                 /** @description Exact instrument slug. */
                 instrument_id?: string | null;
                 /** @description Repeatable exact MFID filter, at most 100 values, OR semantics. MFIDs the caller cannot read, that do not exist, or that are pending deletion are omitted. Searches every status unless status is also provided. */
@@ -13694,6 +13710,14 @@ export interface operations {
     list_projects_projects_get: {
         parameters: {
             query?: {
+                /** @description Inclusive creation-time lower bound. */
+                creation_time_gte?: string | null;
+                /** @description Inclusive creation-time upper bound. */
+                creation_time_lte?: string | null;
+                /** @description Inclusive modification-time lower bound. */
+                modification_time_gte?: string | null;
+                /** @description Inclusive modification-time upper bound. */
+                modification_time_lte?: string | null;
                 /** @description Exact project slug. */
                 project_id?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */
@@ -13810,6 +13834,14 @@ export interface operations {
     get_project_facets_projects_facets_get: {
         parameters: {
             query: {
+                /** @description Inclusive creation-time lower bound. */
+                creation_time_gte?: string | null;
+                /** @description Inclusive creation-time upper bound. */
+                creation_time_lte?: string | null;
+                /** @description Inclusive modification-time lower bound. */
+                modification_time_gte?: string | null;
+                /** @description Inclusive modification-time upper bound. */
+                modification_time_lte?: string | null;
                 /** @description Exact project slug. */
                 project_id?: string | null;
                 /** @description Owner, repeatable, at most 10 values, OR semantics. Each value is a unique_id, linked ORCID, username or email, resolved by its form; an unknown person matches nothing. */

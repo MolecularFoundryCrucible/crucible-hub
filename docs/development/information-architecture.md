@@ -96,7 +96,7 @@ Lists, group counts, Home Recently added, and sample and dataset search hide rec
 
 Project Data switches between Samples and Datasets with All, Assigned, and Shared filters. Instrument Data lists datasets acquired on the instrument; instrument members choose All (every dataset recorded on the instrument, the default) or Personal (only datasets reached through their own access), kept as `access=personal`.
 
-The project and instrument directories have URL-backed search, sorting, a Filters sheet, and Refresh. The search page has its own Filters panel (Include public data, Project, and Ownership, offered only on tabs that can use them) kept as `publicData`, `projectMfid`, and `affiliation=owner`, plus a Scientific metadata mode (`mode=metadata`). Choosing a project switches to project-scoped search, which the top-bar search also adopts inside a project and on resource pages opened with a validated `fromProject` parameter.
+The project and instrument directories have URL-backed search, sorting, a Filters sheet with a Created range (`createdFrom`, `createdTo`), and Refresh. The search page has its own Filters panel (Include public data, Project, and Ownership, offered only on tabs that can use them) kept as `publicData`, `projectMfid`, and `affiliation=owner`, plus a Scientific metadata mode (`mode=metadata`). Choosing a project switches to project-scoped search, which the top-bar search also adopts inside a project and on resource pages opened with a validated `fromProject` parameter.
 
 ## Entity pages
 

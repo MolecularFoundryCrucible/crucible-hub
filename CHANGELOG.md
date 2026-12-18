@@ -6,6 +6,7 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Projects and Instruments filter by creation date.
 - Instruments sort by lifecycle status, shown in an optional Status column.
 - Searching a filter's values finds any match, including people by username or ORCID and projects by ID, instead of only values already loaded.
 - Projects filter by lead, including projects with no lead, and the role filter offers Lead and Not a member, both with counts from the API.

@@ -1,7 +1,10 @@
 import { z } from "zod"
 
 import { projectSortFieldSchema } from "@/data/crucible/preferences"
-import { dateOnlySchema } from "@/data/crucible/collection-filters"
+import {
+  createdRange,
+  dateOnlySchema,
+} from "@/data/crucible/collection-filters"
 import { selectedFacet } from "@/data/crucible/facet-filter-search"
 import {
   ownershipAffiliationSchema,
@@ -20,6 +23,8 @@ export const projectRoleFilterSchema = z.enum([
 export const projectSearchSchema = z.object({
   activeSince: dateOnlySchema.optional().catch(undefined),
   affiliation: ownershipAffiliationSchema.optional().catch(undefined),
+  createdFrom: dateOnlySchema.optional().catch(undefined),
+  createdTo: dateOnlySchema.optional().catch(undefined),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional().catch(undefined),
   leadId: z.string().trim().min(1).max(255).optional().catch(undefined),
@@ -36,6 +41,8 @@ export const projectSearchSchema = z.object({
 export function projectDirectoryFilters(search: {
   activeSince?: string
   affiliation?: "owner"
+  createdFrom?: string
+  createdTo?: string
   leadId?: string
   leadIsNull?: true
   role?: z.infer<typeof projectRoleFilterSchema>
@@ -43,6 +50,7 @@ export function projectDirectoryFilters(search: {
 }) {
   return {
     activeSince: search.activeSince,
+    ...createdRange(search),
     leadId: search.leadIsNull ? undefined : search.leadId,
     leadIsNull: search.leadIsNull,
     role: search.roleIsNull

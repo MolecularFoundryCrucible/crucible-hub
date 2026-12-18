@@ -25,6 +25,8 @@ export function instrumentsQueryOptions(
   scope: IdentityScope,
   filters: {
     affiliation?: InstrumentAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
@@ -64,6 +66,8 @@ export function instrumentsCursorQueryOptions(
   scope: IdentityScope,
   filters: {
     affiliation?: InstrumentAffiliation
+    createdFrom?: string
+    createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
@@ -84,6 +88,8 @@ export function instrumentsCursorQueryOptions(
     initialPageParam: filters.cursor,
     queryKey: crucibleKeys.instrumentCursorChain(scope, {
       affiliation: filters.affiliation,
+      createdFrom: filters.createdFrom,
+      createdTo: filters.createdTo,
       direction: filters.direction,
       includeOwner: filters.includeOwner ?? true,
       includeTotal: filters.includeTotal ?? true,
@@ -103,6 +109,8 @@ export function instrumentsCursorQueryOptions(
         await getWorkspaceInstruments({
           data: {
             affiliation: filters.affiliation,
+            createdFrom: filters.createdFrom,
+            createdTo: filters.createdTo,
             cursor: pageParam,
             direction: filters.direction,
             includeOwner: filters.includeOwner,
@@ -168,6 +176,8 @@ const instrumentFacetPageLimit = 100
 
 export type InstrumentFacetFilters = {
   affiliation?: InstrumentAffiliation
+  createdFrom?: string
+  createdTo?: string
   instrumentType?: string
   location?: string
   manufacturer?: string
