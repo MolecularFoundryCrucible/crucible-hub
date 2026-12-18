@@ -18,6 +18,7 @@ export const instrumentSortFieldSchema = z.enum([
   ...directorySortFields,
   "location",
   "owner",
+  "status",
 ])
 const directorySortFieldSchema = z.enum(directorySortFields)
 const dataSortPreferenceSchema = z

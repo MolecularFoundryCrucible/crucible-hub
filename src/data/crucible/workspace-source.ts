@@ -357,7 +357,7 @@ export type WorkspaceResourceAccessPermission = Exclude<
   "owner"
 >
 
-export type WorkspaceResourceAccessPrincipalKind = "users" | "projects"
+export type WorkspaceResourceAccessPrincipalKind = Schema<"AccessPrincipalKind">
 
 export type WorkspaceResourcePublicAccessMutation = {
   grants: readonly WorkspaceResourceAccessGrant[]

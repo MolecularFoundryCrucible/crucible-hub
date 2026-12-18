@@ -6,7 +6,14 @@ export type ProjectColumnId =
   "name" | "lead" | "role" | "created" | "activity" | "mfid" | "open"
 
 export type InstrumentColumnId =
-  "name" | "location" | "manager" | "created" | "activity" | "mfid" | "open"
+  | "name"
+  | "location"
+  | "manager"
+  | "status"
+  | "created"
+  | "activity"
+  | "mfid"
+  | "open"
 
 const mfidColumn = {
   id: "mfid",
@@ -94,6 +101,15 @@ export const instrumentCollectionLayout: readonly (DataTableColumnLayout & {
     kind: "person",
     priority: 2,
     sortField: "owner",
+  },
+  {
+    id: "status",
+    header: "Status",
+    kind: "status",
+    width: 9,
+    priority: 3,
+    sortField: "status",
+    defaultHidden: true,
   },
   createdColumn,
   activityColumn,

@@ -1,5 +1,6 @@
 import type {
   WorkspaceResourceAccessGrant,
+  WorkspaceResourceAccessPrincipalKind,
   WorkspaceResourceDetail,
 } from "./workspace-source"
 
@@ -21,10 +22,8 @@ export function isPrimaryProjectAccessGrant(
 
 export function principalKindFor(
   grant: WorkspaceResourceAccessGrant
-): "users" | "projects" | undefined {
-  if (grant.principal_type === "user") return "users"
-  if (grant.principal_type === "project") return "projects"
-  return undefined
+): WorkspaceResourceAccessPrincipalKind | undefined {
+  return grant.kind ?? undefined
 }
 
 export function grantName(grant: WorkspaceResourceAccessGrant) {

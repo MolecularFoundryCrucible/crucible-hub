@@ -9,6 +9,7 @@ import { Link, getRouteApi } from "@tanstack/react-router"
 import type { z } from "zod"
 import { resourceDisplayName } from "@/lib/resource-name"
 import { statusLabel } from "@/lib/status"
+import { StatusBadge } from "@/components/crucible/status-badge"
 import {
   CollectionSection,
   CollectionToolbar,
@@ -89,6 +90,7 @@ const sortFields = [
   { field: "name", label: "Instrument", preferredDirection: "asc" },
   { field: "location", label: "Location" },
   { field: "owner", label: "Manager" },
+  { field: "status", kind: "lifecycle", label: "Status" },
   { field: "created", kind: "date", label: "Created" },
   { field: "activity", kind: "date", label: "Last activity" },
 ] as const satisfies readonly TableSortField<InstrumentSortField>[]
@@ -628,6 +630,12 @@ const instrumentCells: Record<
         person={instrument.owner}
         presentation="collection"
       />
+    ) : (
+      <span aria-label="Not available">-</span>
+    ),
+  status: (instrument) =>
+    instrument.status ? (
+      <StatusBadge status={instrument.status} />
     ) : (
       <span aria-label="Not available">-</span>
     ),

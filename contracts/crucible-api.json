@@ -56,6 +56,17 @@
             ],
             "title": "Display Name"
           },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccessPrincipalKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The {kind} of PUT and DELETE /resources/{mfid}/access/{kind}/{principal_id} for this grant. Null for public access, which changes through /resources/{mfid}/access/public, and for grants that follow instrument assignment or system configuration."
+          },
           "permission": {
             "$ref": "#/components/schemas/AccessPermission"
           },
@@ -204,6 +215,14 @@
           "owner"
         ],
         "title": "AccessPermission",
+        "type": "string"
+      },
+      "AccessPrincipalKind": {
+        "enum": [
+          "users",
+          "projects"
+        ],
+        "title": "AccessPrincipalKind",
         "type": "string"
       },
       "AccessPrincipalType": {
@@ -4262,6 +4281,10 @@
             "title": "Description"
           },
           "instrument_id": {
+            "description": "3-25 letters, digits, underscores or hyphens, starting with a letter or digit. Unique among instruments and project IDs, ignoring case.",
+            "maxLength": 25,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
             "title": "Instrument Id",
             "type": "string"
           },
@@ -4693,13 +4716,12 @@
           "status": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/InstrumentStatus"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Status"
+            ]
           },
           "unique_id": {
             "title": "Unique Id",
@@ -4722,7 +4744,8 @@
           "updated",
           "activity",
           "location",
-          "owner"
+          "owner",
+          "status"
         ],
         "title": "InstrumentSort",
         "type": "string"
@@ -4752,6 +4775,10 @@
             "title": "Description"
           },
           "instrument_id": {
+            "description": "3-25 letters, digits, underscores or hyphens, starting with a letter or digit. Unique among instruments and project IDs, ignoring case.",
+            "maxLength": 25,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
             "title": "Instrument Id",
             "type": "string"
           },
@@ -8024,7 +8051,7 @@
         "description": "What the caller may do to this record, decided by the same rules as the routes. Returned on detail\nroutes and GET /resources/{mfid}; null in list items. A field that does not apply to the record type is false.",
         "properties": {
           "can_change_status": {
-            "description": "Projects: PATCH status (editor). Instruments: POST /instruments/{instrument_ref}/status (admin). Always false for datasets and samples.",
+            "description": "Projects: PATCH status (editor). Instruments: POST /instruments/{instrument_ref}/status (editor). Always false for datasets and samples.",
             "title": "Can Change Status",
             "type": "boolean"
           },
@@ -20005,7 +20032,7 @@
             }
           },
           {
-            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
+            "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. status follows the lifecycle: active, maintenance, decommissioned. Omit to keep the default newest-first order.",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -20018,7 +20045,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. Omit to keep the default newest-first order.",
+              "description": "Explicit ordering with unique_id as tie-breaker and nulls last. instrument_id and name (instrument_name) are case-insensitive. activity is the last time a dataset recorded on the instrument changed, recorded at most hourly. location is case-insensitive; owner orders people by last name, then first name. status follows the lifecycle: active, maintenance, decommissioned. Omit to keep the default newest-first order.",
               "title": "Sort"
             }
           },
@@ -21611,7 +21638,7 @@
     },
     "/instruments/{instrument_ref}/status": {
       "post": {
-        "description": "Change an instrument's lifecycle status.\n\nIts own route rather than a field on PATCH: decommissioning is a lifecycle\ntransition, not a metadata edit, and carries a higher bar. An instrument with\ndatasets cannot be deleted, so this is how one is retired.",
+        "description": "Change an instrument's lifecycle status.\n\nRequires editor. Any status may change to any other, including back from decommissioned.\nAn instrument with datasets cannot be deleted, so decommissioning is how one is retired.",
         "operationId": "set_instrument_status_instruments__instrument_ref__status_post",
         "parameters": [
           {
@@ -21630,8 +21657,7 @@
             "name": "status",
             "required": true,
             "schema": {
-              "title": "Status",
-              "type": "string"
+              "$ref": "#/components/schemas/InstrumentStatus"
             }
           },
           {
@@ -28163,8 +28189,7 @@
             "name": "kind",
             "required": true,
             "schema": {
-              "title": "Kind",
-              "type": "string"
+              "$ref": "#/components/schemas/AccessPrincipalKind"
             }
           },
           {
@@ -28242,7 +28267,7 @@
         ]
       },
       "put": {
-        "description": "Grant or change a principal's access. Idempotent.\n\n`kind` is `users` or `projects`. Requires admin on the resource, and you\nmay not grant above your own role nor overwrite a grant above it. Owner\ngrants and changes to an existing owner require transfer_ownership.\nProjects and instruments are shared through /projects/{project_ref}/users and\n/instruments/{instrument_ref}/users, and a record's own project grant changes\nonly with POST /resources/{mfid}/project (409).",
+        "description": "Grant or change a principal's access to a dataset or sample. Idempotent.\n\n`kind` is `users` or `projects`, as in each grant's `kind` from GET /resources/{mfid}/access. Requires admin on the resource, and you\nmay not grant above your own role nor overwrite a grant above it. Owner\ngrants and changes to an existing owner require transfer_ownership.\nProjects and instruments are shared through /projects/{project_ref}/users and\n/instruments/{instrument_ref}/users, and a record's own project grant changes\nonly with POST /resources/{mfid}/project (409).",
         "operationId": "set_resource_access_resources__mfid__access__kind___principal__put",
         "parameters": [
           {
@@ -28259,8 +28284,7 @@
             "name": "kind",
             "required": true,
             "schema": {
-              "title": "Kind",
-              "type": "string"
+              "$ref": "#/components/schemas/AccessPrincipalKind"
             }
           },
           {

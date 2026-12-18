@@ -12,6 +12,7 @@ export type TableSortField<TField extends string> = {
 
 const directionLabels = {
   date: { asc: "oldest first", desc: "newest first" },
+  lifecycle: { asc: "active first", desc: "decommissioned first" },
   rank: { asc: "lowest first", desc: "highest first" },
   size: { asc: "smallest first", desc: "largest first" },
   text: { asc: "A to Z", desc: "Z to A" },

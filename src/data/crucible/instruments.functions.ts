@@ -42,6 +42,7 @@ const instrumentSortSchema = z.enum([
   "activity",
   "location",
   "owner",
+  "status",
 ])
 
 const INSTRUMENT_MFID_MAX_LENGTH = 255
