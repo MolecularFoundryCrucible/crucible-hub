@@ -1,3 +1,11 @@
+import {
+  facetApiQuery,
+  instrumentFacetFields,
+  matchesFacetChoice,
+  normalizeFacetChoices,
+  withoutFacetField,
+} from "./facet-fields"
+import type { InstrumentFacetChoices } from "./facet-fields"
 import { compareNullsLast, personSortKey } from "./fixture-sort"
 import "@tanstack/react-start/server-only"
 
@@ -652,17 +660,8 @@ type InstrumentFilters = {
   affiliation?: InstrumentAffiliation
   createdFrom?: string
   createdTo?: string
-  instrumentType?: string
-  location?: string
-  manufacturer?: string
-  instrumentTypeIsNull?: true
-  manufacturerIsNull?: true
-  ownerId?: string
+  facets?: InstrumentFacetChoices
   status?: WorkspaceInstrumentStatus
-}
-
-function sameText(left: string | null | undefined, right: string) {
-  return (left ?? "").toLowerCase() === right.toLowerCase()
 }
 
 function fixtureInstrumentRows(
@@ -672,6 +671,7 @@ function fixtureInstrumentRows(
   },
   filters: InstrumentFilters
 ) {
+  const facets = normalizeFacetChoices(instrumentFacetFields, filters.facets)
   return workspace.instruments.filter(
     (instrument) =>
       (!filters.status || instrument.status === filters.status) &&
@@ -679,15 +679,19 @@ function fixtureInstrumentRows(
         instrument.owner?.unique_id === workspace.account.unique_id ||
         (filters.affiliation === "managed" &&
           instrument.capabilities?.can_manage_access === true)) &&
-      (!filters.ownerId || instrument.owner?.unique_id === filters.ownerId) &&
-      (!filters.instrumentType ||
-        sameText(instrument.instrument_type, filters.instrumentType)) &&
-      (!filters.location || sameText(instrument.location, filters.location)) &&
-      (!filters.manufacturer ||
-        sameText(instrument.manufacturer, filters.manufacturer)) &&
-      createdWithin(instrument.creation_time, creationTimeBounds(filters)) &&
-      (!filters.instrumentTypeIsNull || !instrument.instrument_type) &&
-      (!filters.manufacturerIsNull || !instrument.manufacturer)
+      matchesFacetChoice(facets.ownerId, instrument.owner?.unique_id) &&
+      matchesFacetChoice(
+        facets.instrumentType,
+        instrument.instrument_type || null,
+        { ignoreCase: true }
+      ) &&
+      matchesFacetChoice(facets.location, instrument.location || null, {
+        ignoreCase: true,
+      }) &&
+      matchesFacetChoice(facets.manufacturer, instrument.manufacturer || null, {
+        ignoreCase: true,
+      }) &&
+      createdWithin(instrument.creation_time, creationTimeBounds(filters))
   )
 }
 
@@ -702,14 +706,7 @@ function instrumentFilterQuery(filters: InstrumentFilters) {
   return {
     affiliation: instrumentAffiliationQuery(filters.affiliation),
     ...creationTimeBounds(filters),
-    instrument_type: filters.instrumentType
-      ? [filters.instrumentType]
-      : undefined,
-    location: filters.location ? [filters.location] : undefined,
-    instrument_type_is_null: filters.instrumentTypeIsNull,
-    manufacturer: filters.manufacturer ? [filters.manufacturer] : undefined,
-    manufacturer_is_null: filters.manufacturerIsNull,
-    owner_ref: filters.ownerId ? [filters.ownerId] : undefined,
+    ...facetApiQuery(instrumentFacetFields, filters.facets),
     status: filters.status ? [filters.status] : undefined,
   }
 }
@@ -718,25 +715,10 @@ function withoutInstrumentFacetField(
   field: InstrumentFacetField,
   filters: InstrumentFilters
 ): InstrumentFilters {
-  switch (field) {
-    case "instrument_type":
-      return {
-        ...filters,
-        instrumentType: undefined,
-        instrumentTypeIsNull: undefined,
-      }
-    case "location":
-      return { ...filters, location: undefined }
-    case "manufacturer":
-      return {
-        ...filters,
-        manufacturer: undefined,
-        manufacturerIsNull: undefined,
-      }
-    case "owner":
-      return { ...filters, ownerId: undefined }
+  return {
+    ...filters,
+    facets: withoutFacetField(instrumentFacetFields, filters.facets, field),
   }
-  return field satisfies never
 }
 
 export async function readWorkspaceInstrumentFacets(
@@ -809,14 +791,9 @@ export async function readWorkspaceInstruments(
     cursor,
     direction,
     includeOwner,
+    facets,
     includeTotal,
-    instrumentType,
     limit,
-    location,
-    manufacturer,
-    instrumentTypeIsNull,
-    manufacturerIsNull,
-    ownerId,
     scenario,
     sort,
     status,
@@ -827,14 +804,9 @@ export async function readWorkspaceInstruments(
     cursor?: string
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
+    facets?: InstrumentFacetChoices
     includeTotal?: boolean
-    instrumentType?: string
     limit: number
-    location?: string
-    manufacturer?: string
-    instrumentTypeIsNull?: true
-    manufacturerIsNull?: true
-    ownerId?: string
     scenario?: FixtureScenario
     sort?: WorkspaceInstrumentSort
     status?: WorkspaceInstrumentStatus
@@ -853,12 +825,7 @@ export async function readWorkspaceInstruments(
       affiliation,
       createdFrom,
       createdTo,
-      instrumentType,
-      location,
-      manufacturer,
-      instrumentTypeIsNull,
-      manufacturerIsNull,
-      ownerId,
+      facets,
       status,
     })
     if (sort) {
@@ -925,12 +892,7 @@ export async function readWorkspaceInstruments(
           affiliation,
           createdFrom,
           createdTo,
-          instrumentType,
-          location,
-          manufacturer,
-          instrumentTypeIsNull,
-          manufacturerIsNull,
-          ownerId,
+          facets,
           status,
         }),
         cursor,

@@ -1,4 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
+import {
+  facetChoicesFromSearch,
+  facetSearchFromChoices,
+} from "@/data/crucible/facet-filter-search"
+import { projectFacetFields } from "@/data/crucible/facet-fields"
 import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import {
   projectPageLimit,
@@ -25,10 +30,10 @@ export const Route = createFileRoute("/_app/projects/")({
     createdTo: search.createdTo,
     cursor: search.cursor,
     direction: search.direction,
-    leadId: search.leadId,
-    leadIsNull: search.leadIsNull,
-    role: search.role,
-    roleIsNull: search.roleIsNull,
+    ...facetSearchFromChoices(
+      projectFacetFields,
+      facetChoicesFromSearch(projectFacetFields, search)
+    ),
     sort: search.sort,
   }),
   loader: async ({ cause, context, deps, parentMatchPromise }) => {

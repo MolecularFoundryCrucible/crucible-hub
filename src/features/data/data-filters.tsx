@@ -25,9 +25,11 @@ import {
 } from "@/components/crucible/collection-facet-filter"
 import {
   capitalize,
-  facetSelection,
-  facetSummary,
-  setFacetDraft,
+  facetChoiceSelection,
+  facetChoiceSummary,
+  facetSearchChoice,
+  selectionFacetChoice,
+  setFacetSearchChoice,
 } from "@/data/crucible/filter-draft"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
@@ -56,7 +58,7 @@ import type {
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
 import type { FacetSelection } from "@/components/crucible/collection-facet-filter"
-import type { FacetValueKey } from "@/data/crucible/filter-draft"
+import { dataFacetFields } from "@/features/data/data-filter-state"
 import {
   datasetsQueryOptions,
   samplesQueryOptions,
@@ -188,7 +190,9 @@ export function DataFilters({
   const activeProjectMfid = applied.projectMfid
   const activeInstrumentMfid =
     applied.kind === "datasets" ? applied.instrumentMfid : undefined
-  const activeOwnerId = applied.ownerId
+  const activeOwner = applied.facets?.ownerId
+  const activeOwnerId =
+    activeOwner?.values.length === 1 ? activeOwner.values[0] : undefined
   const projectResult = useQuery({
     ...projectSummaryQueryOptions(scope, activeProjectMfid ?? ""),
     enabled: Boolean(activeProjectMfid),
@@ -331,31 +335,25 @@ export function DataFilters({
     ),
     collectionActiveFilter(
       "owner",
-      applied.ownerIdIsNull
-        ? `Owner: ${facetNullLabel("owner")}`
-        : activeOwnerId
-          ? `Owner: ${resolvedOwnerName ?? activeOwnerId}`
-          : undefined
-    ),
-    collectionActiveFilter(
-      "sample-type",
-      facetSummary("Sample type", applied.sampleType, applied.sampleTypeIsNull)
-    ),
-    collectionActiveFilter(
-      "measurement",
-      facetSummary(
-        "Measurement",
-        applied.measurement,
-        applied.measurementIsNull
+      facetChoiceSummary("Owner", activeOwner, (value) =>
+        value === activeOwnerId ? (resolvedOwnerName ?? value) : value
       )
     ),
     collectionActiveFilter(
+      "sample-type",
+      facetChoiceSummary("Sample type", applied.facets?.sampleType)
+    ),
+    collectionActiveFilter(
+      "measurement",
+      facetChoiceSummary("Measurement", applied.facets?.measurement)
+    ),
+    collectionActiveFilter(
       "session",
-      facetSummary("Session", applied.sessionName, applied.sessionNameIsNull)
+      facetChoiceSummary("Session", applied.facets?.sessionName)
     ),
     collectionActiveFilter(
       "data-format",
-      facetSummary("Data format", applied.dataFormat, applied.dataFormatIsNull)
+      facetChoiceSummary("Data format", applied.facets?.dataFormat)
     ),
     collectionActiveFilter("size", sizeRangeLabel("Size", applied)),
     collectionActiveFilter(
@@ -459,25 +457,31 @@ export function DataFilters({
   }
 
   function setFacet(
-    value: FacetValueKey,
-    set: `${FacetValueKey}Set`,
-    isNull: `${FacetValueKey}IsNull`,
+    key: keyof typeof dataFacetFields,
     selection: FacetSelection
   ) {
-    setDraft((current) => setFacetDraft(current, value, set, isNull, selection))
+    setDraft((current) =>
+      setFacetSearchChoice(
+        dataFacetFields,
+        current,
+        key,
+        selectionFacetChoice(selection)
+      )
+    )
   }
+
+  const draftSelection = (key: keyof typeof dataFacetFields) =>
+    facetChoiceSelection(facetSearchChoice(dataFacetFields, draft, key))
 
   const facetProps = {
     enabled: filtersOpen,
     filters: facetContext,
   }
-  const ownerSelection = facetSelection(
-    draft.ownerId,
-    draft.ownerIdSet,
-    draft.ownerIdIsNull
-  )
+  const ownerSelection = draftSelection("ownerId")
   const ownerLabel =
-    draft.ownerId === activeOwnerId ? resolvedOwnerName : undefined
+    ownerSelection.kind === "value" && ownerSelection.value === activeOwnerId
+      ? resolvedOwnerName
+      : undefined
 
   return (
     <CollectionFilterPanel
@@ -602,9 +606,7 @@ export function DataFilters({
                 field="owner"
                 id="data-owner"
                 label="Owner"
-                onChange={(selection) =>
-                  setFacet("ownerId", "ownerIdSet", "ownerIdIsNull", selection)
-                }
+                onChange={(selection) => setFacet("ownerId", selection)}
                 selectedLabel={ownerLabel}
                 selection={ownerSelection}
               />
@@ -613,19 +615,8 @@ export function DataFilters({
                 field="sample_type"
                 id="data-sample-type"
                 label="Sample type"
-                onChange={(selection) =>
-                  setFacet(
-                    "sampleType",
-                    "sampleTypeSet",
-                    "sampleTypeIsNull",
-                    selection
-                  )
-                }
-                selection={facetSelection(
-                  draft.sampleType,
-                  draft.sampleTypeSet,
-                  draft.sampleTypeIsNull
-                )}
+                onChange={(selection) => setFacet("sampleType", selection)}
+                selection={draftSelection("sampleType")}
               />
             </>
           ) : (
@@ -635,9 +626,7 @@ export function DataFilters({
                 field="owner"
                 id="data-owner"
                 label="Owner"
-                onChange={(selection) =>
-                  setFacet("ownerId", "ownerIdSet", "ownerIdIsNull", selection)
-                }
+                onChange={(selection) => setFacet("ownerId", selection)}
                 selectedLabel={ownerLabel}
                 selection={ownerSelection}
               />
@@ -646,57 +635,24 @@ export function DataFilters({
                 field="measurement"
                 id="data-measurement"
                 label="Measurement"
-                onChange={(selection) =>
-                  setFacet(
-                    "measurement",
-                    "measurementSet",
-                    "measurementIsNull",
-                    selection
-                  )
-                }
-                selection={facetSelection(
-                  draft.measurement,
-                  draft.measurementSet,
-                  draft.measurementIsNull
-                )}
+                onChange={(selection) => setFacet("measurement", selection)}
+                selection={draftSelection("measurement")}
               />
               <DatasetFacetFilter
                 {...facetProps}
                 field="session"
                 id="data-session"
                 label="Session"
-                onChange={(selection) =>
-                  setFacet(
-                    "sessionName",
-                    "sessionNameSet",
-                    "sessionNameIsNull",
-                    selection
-                  )
-                }
-                selection={facetSelection(
-                  draft.sessionName,
-                  draft.sessionNameSet,
-                  draft.sessionNameIsNull
-                )}
+                onChange={(selection) => setFacet("sessionName", selection)}
+                selection={draftSelection("sessionName")}
               />
               <DatasetFacetFilter
                 {...facetProps}
                 field="data_format"
                 id="data-format"
                 label="Data format"
-                onChange={(selection) =>
-                  setFacet(
-                    "dataFormat",
-                    "dataFormatSet",
-                    "dataFormatIsNull",
-                    selection
-                  )
-                }
-                selection={facetSelection(
-                  draft.dataFormat,
-                  draft.dataFormatSet,
-                  draft.dataFormatIsNull
-                )}
+                onChange={(selection) => setFacet("dataFormat", selection)}
+                selection={draftSelection("dataFormat")}
               />
               <DatasetFacetFilter
                 {...facetProps}

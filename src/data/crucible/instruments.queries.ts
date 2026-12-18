@@ -1,3 +1,9 @@
+import {
+  instrumentFacetFields,
+  normalizeFacetChoices,
+  withoutFacetField,
+} from "./facet-fields"
+import type { InstrumentFacetChoices } from "./facet-fields"
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
 import {
@@ -31,13 +37,8 @@ export function instrumentsQueryOptions(
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
     includeTotal?: boolean
-    instrumentType?: string
+    facets?: InstrumentFacetChoices
     limit: number
-    location?: string
-    manufacturer?: string
-    instrumentTypeIsNull?: true
-    manufacturerIsNull?: true
-    ownerId?: string
     sort?: WorkspaceInstrumentSort
     status?: WorkspaceInstrumentStatus
   }
@@ -46,6 +47,7 @@ export function instrumentsQueryOptions(
   return queryOptions({
     queryKey: crucibleKeys.instruments(scope, {
       ...filters,
+      facets: normalizeFacetChoices(instrumentFacetFields, filters.facets),
       includeOwner: filters.includeOwner ?? true,
       includeTotal: filters.includeTotal ?? true,
     }),
@@ -72,13 +74,8 @@ export function instrumentsCursorQueryOptions(
     direction?: WorkspaceSortDirection
     includeOwner?: boolean
     includeTotal?: boolean
-    instrumentType?: string
+    facets?: InstrumentFacetChoices
     limit: number
-    location?: string
-    manufacturer?: string
-    instrumentTypeIsNull?: true
-    manufacturerIsNull?: true
-    ownerId?: string
     sort?: WorkspaceInstrumentSort
     status?: WorkspaceInstrumentStatus
   }
@@ -94,13 +91,8 @@ export function instrumentsCursorQueryOptions(
       includeOwner: filters.includeOwner ?? true,
       includeTotal: filters.includeTotal ?? true,
       initialCursor: filters.cursor ?? null,
-      instrumentType: filters.instrumentType,
+      facets: normalizeFacetChoices(instrumentFacetFields, filters.facets),
       limit: filters.limit,
-      location: filters.location,
-      manufacturer: filters.manufacturer,
-      instrumentTypeIsNull: filters.instrumentTypeIsNull,
-      manufacturerIsNull: filters.manufacturerIsNull,
-      ownerId: filters.ownerId,
       sort: filters.sort,
       status: filters.status,
     }),
@@ -115,13 +107,11 @@ export function instrumentsCursorQueryOptions(
             direction: filters.direction,
             includeOwner: filters.includeOwner,
             includeTotal: filters.includeTotal,
-            instrumentType: filters.instrumentType,
+            facets: normalizeFacetChoices(
+              instrumentFacetFields,
+              filters.facets
+            ),
             limit: filters.limit,
-            location: filters.location,
-            manufacturer: filters.manufacturer,
-            instrumentTypeIsNull: filters.instrumentTypeIsNull,
-            manufacturerIsNull: filters.manufacturerIsNull,
-            ownerId: filters.ownerId,
             scenario,
             sort: filters.sort,
             status: filters.status,
@@ -178,12 +168,7 @@ export type InstrumentFacetFilters = {
   affiliation?: InstrumentAffiliation
   createdFrom?: string
   createdTo?: string
-  instrumentType?: string
-  location?: string
-  manufacturer?: string
-  instrumentTypeIsNull?: true
-  manufacturerIsNull?: true
-  ownerId?: string
+  facets?: InstrumentFacetChoices
   status?: WorkspaceInstrumentStatus
 }
 
@@ -195,10 +180,17 @@ export function instrumentFacetQueryOptions(
   facetQuery?: string
 ) {
   const scenario = fixtureScenarioFromScope(scope)
+  const context = {
+    ...filters,
+    facets: normalizeFacetChoices(
+      instrumentFacetFields,
+      withoutFacetField(instrumentFacetFields, filters.facets, field)
+    ),
+  }
   return infiniteQueryOptions({
     initialPageParam: undefined as string | undefined,
     queryKey: crucibleKeys.instrumentFacets(scope, {
-      ...filters,
+      ...context,
       facetDirection: ordering.direction,
       facetQuery,
       facetSort: ordering.sort,
@@ -208,7 +200,7 @@ export function instrumentFacetQueryOptions(
       unwrapHubResult(
         await getWorkspaceInstrumentFacets({
           data: {
-            ...filters,
+            ...context,
             cursor: pageParam,
             direction: ordering.direction,
             facetQuery,

@@ -1,3 +1,4 @@
+import { facetChoicesSchema, instrumentFacetFields } from "./facet-fields"
 import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
@@ -65,28 +66,8 @@ export const instrumentListInputSchema = z.object({
   direction: sortDirectionSchema.optional(),
   includeOwner: z.boolean().optional(),
   includeTotal: z.boolean().optional(),
-  instrumentType: z
-    .string()
-    .trim()
-    .min(1)
-    .max(INSTRUMENT_TYPE_MAX_LENGTH)
-    .optional(),
+  facets: facetChoicesSchema(instrumentFacetFields).optional(),
   limit: z.number().int().min(1).max(1000),
-  location: z
-    .string()
-    .trim()
-    .min(1)
-    .max(INSTRUMENT_LOCATION_MAX_LENGTH)
-    .optional(),
-  manufacturer: z
-    .string()
-    .trim()
-    .min(1)
-    .max(INSTRUMENT_MANUFACTURER_MAX_LENGTH)
-    .optional(),
-  instrumentTypeIsNull: z.literal(true).optional(),
-  manufacturerIsNull: z.literal(true).optional(),
-  ownerId: z.string().trim().min(1).max(255).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: instrumentSortSchema.optional(),
   status: z.enum(instrumentStatuses).optional(),

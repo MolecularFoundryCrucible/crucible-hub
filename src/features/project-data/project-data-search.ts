@@ -7,7 +7,8 @@ import {
   resourceSortSchema,
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
-import { facetFilterSearchFields } from "@/data/crucible/facet-filter-search"
+import { facetSearchFields } from "@/data/crucible/facet-filter-search"
+import { dataFacetFields } from "@/data/crucible/facet-fields"
 
 const filterSearchValue = z.string().max(255).optional().catch("")
 
@@ -19,7 +20,9 @@ const selectedFacetSchema = z
 
 export const projectDataSearchSchema = resourcePreviewSearchSchema.extend({
   ...collectionBrowseSearchFields,
-  ...facetFilterSearchFields,
+  ...facetSearchFields(dataFacetFields),
+  sizeMax: z.string().max(32).optional().catch(undefined),
+  sizeMin: z.string().max(32).optional().catch(undefined),
   createdFrom: filterSearchValue,
   createdTo: filterSearchValue,
   direction: sortDirectionSchema.optional().catch(undefined),

@@ -1,3 +1,4 @@
+import { facetChoicesSchema, projectFacetFields } from "./facet-fields"
 import { createServerFn } from "@tanstack/react-start"
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
@@ -57,8 +58,7 @@ const projectListInputSchema = z.object({
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional(),
   includeTotal: z.boolean().optional(),
-  leadId: z.string().trim().min(1).max(255).optional(),
-  leadIsNull: z.literal(true).optional(),
+  facets: facetChoicesSchema(projectFacetFields).optional(),
   limit: z.number().int().min(1).max(100),
   memberRef: z
     .union([z.string().trim().min(1), z.array(z.string().trim().min(1))])
@@ -70,8 +70,6 @@ const projectListInputSchema = z.object({
     ])
     .optional(),
   privilegeMode: privilegeModeSchema.optional(),
-  role: projectMemberRoleFilterSchema.optional(),
-  roleIsNull: z.literal(true).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: projectSortSchema.optional(),
 })
@@ -84,11 +82,8 @@ const projectFacetInputSchema = projectListInputSchema
     createdTo: true,
     cursor: true,
     direction: true,
-    leadId: true,
-    leadIsNull: true,
+    facets: true,
     privilegeMode: true,
-    role: true,
-    roleIsNull: true,
     scenario: true,
   })
   .extend({

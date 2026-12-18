@@ -1,3 +1,9 @@
+import {
+  datasetFacetFields,
+  facetApiQuery,
+  matchesFacetChoice,
+  sampleFacetFields,
+} from "./facet-fields"
 import type {
   CollectionAffiliation,
   CollectionQueryOptions,
@@ -169,33 +175,15 @@ function fixtureCollectionRows<
   })
 }
 
-function matchesFacetValue(
-  value: string | null | undefined,
-  selected: string | undefined,
-  isNull: true | undefined
-) {
-  if (selected !== undefined) return value === selected
-  if (isNull) return value == null
-  return true
-}
-
 function fixtureSampleFacetRows(
   items: readonly WorkspaceSample[],
   input: SampleFacetFilters
 ) {
-  const filters = normalizeSampleFacetFilters(input)
+  const { facets = {} } = normalizeSampleFacetFilters(input)
   return items.filter(
     (item) =>
-      matchesFacetValue(
-        item.sample_type,
-        filters.sampleType,
-        filters.sampleTypeIsNull
-      ) &&
-      matchesFacetValue(
-        item.owner?.unique_id,
-        filters.ownerId,
-        filters.ownerIdIsNull
-      )
+      matchesFacetChoice(facets.sampleType, item.sample_type) &&
+      matchesFacetChoice(facets.ownerId, item.owner?.unique_id)
   )
 }
 
@@ -204,28 +192,13 @@ function fixtureDatasetFacetRows(
   input: DatasetFacetFilters
 ) {
   const filters = normalizeDatasetFacetFilters(input)
+  const facets = filters.facets ?? {}
   return items.filter(
     (item) =>
-      matchesFacetValue(
-        item.data_format,
-        filters.dataFormat,
-        filters.dataFormatIsNull
-      ) &&
-      matchesFacetValue(
-        item.measurement,
-        filters.measurement,
-        filters.measurementIsNull
-      ) &&
-      matchesFacetValue(
-        item.session_name,
-        filters.sessionName,
-        filters.sessionNameIsNull
-      ) &&
-      matchesFacetValue(
-        item.owner?.unique_id,
-        filters.ownerId,
-        filters.ownerIdIsNull
-      ) &&
+      matchesFacetChoice(facets.dataFormat, item.data_format) &&
+      matchesFacetChoice(facets.measurement, item.measurement) &&
+      matchesFacetChoice(facets.sessionName, item.session_name) &&
+      matchesFacetChoice(facets.ownerId, item.owner?.unique_id) &&
       (!filters.instrumentMfidIsNull || item.instrument == null) &&
       (filters.sizeMin === undefined ||
         (item.size != null && item.size >= filters.sizeMin)) &&
@@ -235,35 +208,14 @@ function fixtureDatasetFacetRows(
 }
 
 function sampleFacetQuery(filters: SampleFacetFilters) {
-  const normalized = normalizeSampleFacetFilters(filters)
-  return {
-    owner_is_null: normalized.ownerIdIsNull,
-    owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    sample_type:
-      normalized.sampleType === undefined ? undefined : [normalized.sampleType],
-    sample_type_is_null: normalized.sampleTypeIsNull,
-  }
+  return facetApiQuery(sampleFacetFields, filters.facets)
 }
 
 function datasetFacetQuery(filters: DatasetFacetFilters) {
   const normalized = normalizeDatasetFacetFilters(filters)
   return {
-    data_format:
-      normalized.dataFormat === undefined ? undefined : [normalized.dataFormat],
-    data_format_is_null: normalized.dataFormatIsNull,
+    ...facetApiQuery(datasetFacetFields, normalized.facets),
     instrument_mfid_is_null: normalized.instrumentMfidIsNull,
-    measurement:
-      normalized.measurement === undefined
-        ? undefined
-        : [normalized.measurement],
-    measurement_is_null: normalized.measurementIsNull,
-    owner_is_null: normalized.ownerIdIsNull,
-    owner_ref: normalized.ownerId ? [normalized.ownerId] : undefined,
-    session_name:
-      normalized.sessionName === undefined
-        ? undefined
-        : [normalized.sessionName],
-    session_name_is_null: normalized.sessionNameIsNull,
     size_gte: normalized.sizeMin,
     size_lte: normalized.sizeMax,
   }

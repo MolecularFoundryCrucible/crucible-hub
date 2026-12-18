@@ -92,9 +92,8 @@ describe("workspace project source", () => {
 
     const page = await readWorkspaceProjectFacets({
       field: "lead",
+      facets: { role: { unset: true, values: ["editor"] } },
       limit: 100,
-      role: "editor",
-      roleIsNull: true,
     })
 
     const url = new URL(requests[0]!.url)

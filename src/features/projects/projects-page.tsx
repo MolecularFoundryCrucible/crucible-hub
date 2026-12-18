@@ -66,6 +66,18 @@ import {
 } from "@/data/crucible/cursor-pages"
 import type { WorkspaceProject } from "@/data/crucible/workspace-source"
 import { useDefaultSort } from "@/features/preferences/data-group-by"
+import {
+  facetChoicesFromSearch,
+  facetSearchFromChoices,
+} from "@/data/crucible/facet-filter-search"
+import { projectFacetFields } from "@/data/crucible/facet-fields"
+import type { FacetChoice } from "@/data/crucible/facet-fields"
+import {
+  facetChoiceSelection,
+  facetChoiceSummary,
+  selectionFacetChoice,
+  setFacetSearchChoice,
+} from "@/data/crucible/filter-draft"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
 import {
@@ -74,10 +86,7 @@ import {
 } from "@/components/crucible/date-range-filter"
 import type { projectSortFieldSchema } from "@/data/crucible/preferences"
 import type { projectSearchSchema } from "@/features/projects/projects-search"
-import {
-  projectDirectoryFilters,
-  projectRoleFilterSchema,
-} from "@/features/projects/projects-search"
+import { projectDirectoryFilters } from "@/features/projects/projects-search"
 import { personQueryOptions } from "@/data/crucible/people.queries"
 
 const route = getRouteApi("/_app/projects/")
@@ -133,10 +142,7 @@ export function ProjectsPage() {
     search.affiliation ||
     search.createdFrom ||
     search.createdTo ||
-    search.leadId ||
-    search.leadIsNull ||
-    search.role ||
-    search.roleIsNull
+    Object.keys(facetChoicesFromSearch(projectFacetFields, search)).length
   )
 
   function handleSortChange(
@@ -195,7 +201,7 @@ export function ProjectsPage() {
             <ProjectCollection
               accountUserMfid={account.unique_id}
               affiliation={
-                projectDirectoryFilters(search).role === "owner"
+                isOwnerRoleOnly(projectDirectoryFilters(search).facets.role)
                   ? "owner"
                   : undefined
               }
@@ -278,6 +284,16 @@ function ProjectsPageHeader({
 
 type ProjectFilterValues = Omit<ProjectSearch, "cursor">
 
+function singleFacetValue(choice: FacetChoice | undefined) {
+  return choice && !choice.unset && choice.values.length === 1
+    ? choice.values[0]
+    : undefined
+}
+
+function isOwnerRoleOnly(choice: FacetChoice | undefined) {
+  return singleFacetValue(choice) === "owner"
+}
+
 function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   const navigate = route.useNavigate()
   const scope = useWorkspaceScope()
@@ -290,10 +306,10 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     createdFrom: values.createdFrom,
     createdTo: values.createdTo,
     direction: values.direction,
-    leadId: values.leadId,
-    leadIsNull: values.leadIsNull,
-    role: values.role,
-    roleIsNull: values.roleIsNull,
+    ...facetSearchFromChoices(
+      projectFacetFields,
+      facetChoicesFromSearch(projectFacetFields, values)
+    ),
     sort: values.sort,
   })
 
@@ -361,28 +377,31 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     }),
     enabled: open,
   })
+  const appliedLeadId = singleFacetValue(applied.facets.leadId)
   const lead = useQuery({
-    ...personQueryOptions(scope, values.leadId ?? ""),
-    enabled: Boolean(values.leadId),
+    ...personQueryOptions(scope, appliedLeadId ?? ""),
+    enabled: Boolean(appliedLeadId),
   })
   const leadName = lead.data ? personDisplayName(lead.data) : undefined
 
   const active = collectionActiveFilters(
     collectionActiveFilter(
       "role",
-      applied.roleIsNull
-        ? "Role: Not a member"
-        : applied.role
-          ? `Role: ${projectRoleLabel(applied.role)}`
-          : undefined
+      facetChoiceSummary(
+        "Role",
+        applied.facets.role,
+        projectRoleLabel,
+        "Not a member"
+      )
     ),
     collectionActiveFilter(
       "lead",
-      applied.leadIsNull
-        ? "Lead: No lead"
-        : applied.leadId
-          ? `Lead: ${leadName ?? applied.leadId}`
-          : undefined
+      facetChoiceSummary(
+        "Lead",
+        applied.facets.leadId,
+        (value) => (value === appliedLeadId && leadName) || value,
+        "No lead"
+      )
     ),
     collectionActiveFilter(
       "created",
@@ -410,10 +429,7 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
         createdTo: filters.createdTo,
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
-        leadId: filters.leadId,
-        leadIsNull: filters.leadIsNull,
-        role: filters.role,
-        roleIsNull: filters.roleIsNull,
+        ...facetSearchFromChoices(projectFacetFields, filters.facets),
         sort: next.sort,
       }),
       state: {},
@@ -450,13 +466,13 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   function removeFilter(id: string) {
     if (id === "role") {
       updateSearch({
-        ...values,
+        ...setFacetSearchChoice(projectFacetFields, values, "role", undefined),
         affiliation: undefined,
-        role: undefined,
-        roleIsNull: undefined,
       })
     } else if (id === "lead") {
-      updateSearch({ ...values, leadId: undefined, leadIsNull: undefined })
+      updateSearch(
+        setFacetSearchChoice(projectFacetFields, values, "leadId", undefined)
+      )
     } else if (id === "created") {
       updateSearch({ ...values, createdFrom: undefined, createdTo: undefined })
     } else if (id === "active-since") {
@@ -493,27 +509,20 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
             label="Role"
             onChange={(selection) =>
               setDraft((current) => ({
-                ...current,
+                ...setFacetSearchChoice(
+                  projectFacetFields,
+                  current,
+                  "role",
+                  selectionFacetChoice(selection)
+                ),
                 affiliation: undefined,
-                role:
-                  selection.kind === "value"
-                    ? projectRoleFilterSchema.safeParse(selection.value).data
-                    : undefined,
-                roleIsNull: selection.kind === "null" ? true : undefined,
               }))
             }
-            selectedLabel={
-              draftFilters.role
-                ? projectRoleLabel(draftFilters.role)
-                : undefined
-            }
-            selection={
-              draftFilters.roleIsNull
-                ? { kind: "null" }
-                : draftFilters.role
-                  ? { kind: "value", value: draftFilters.role }
-                  : { kind: "all" }
-            }
+            selectedLabel={(() => {
+              const role = singleFacetValue(draftFilters.facets.role)
+              return role ? projectRoleLabel(role) : undefined
+            })()}
+            selection={facetChoiceSelection(draftFilters.facets.role)}
           />
           <ProjectFacetFilter
             enabled={open}
@@ -522,23 +531,21 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
             id="project-filter-lead"
             label="Lead"
             onChange={(selection) =>
-              setDraft((current) => ({
-                ...current,
-                leadId:
-                  selection.kind === "value" ? selection.value : undefined,
-                leadIsNull: selection.kind === "null" ? true : undefined,
-              }))
+              setDraft((current) =>
+                setFacetSearchChoice(
+                  projectFacetFields,
+                  current,
+                  "leadId",
+                  selectionFacetChoice(selection)
+                )
+              )
             }
             selectedLabel={
-              draft.leadId === values.leadId ? leadName : undefined
+              singleFacetValue(draftFilters.facets.leadId) === appliedLeadId
+                ? leadName
+                : undefined
             }
-            selection={
-              draftFilters.leadIsNull
-                ? { kind: "null" }
-                : draftFilters.leadId
-                  ? { kind: "value", value: draftFilters.leadId }
-                  : { kind: "all" }
-            }
+            selection={facetChoiceSelection(draftFilters.facets.leadId)}
           />
         </FilterSection>
         <FilterSection title="Created">

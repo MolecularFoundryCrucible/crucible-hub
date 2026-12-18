@@ -19,6 +19,11 @@ import type {
   SampleFacetField,
   SampleFacetFilters,
 } from "./facets"
+import {
+  datasetFacetFields,
+  sampleFacetFields,
+  withoutFacetField,
+} from "./facet-fields"
 import { fixtureScenarioFromScope } from "./fixture-scenarios"
 import { sameKindPreviousData } from "./pagination"
 import type { IdentityScope } from "./query-keys"
@@ -163,18 +168,10 @@ function normalizeFacetContext(filters: FacetContext, omitProject: boolean) {
 function withoutSampleFacetField(
   field: SampleFacetField,
   filters: SampleFacetFilters
-) {
-  const { ownerId, ownerIdIsNull, sampleType, sampleTypeIsNull } = filters
-  switch (field) {
-    case "owner":
-      return { sampleType, sampleTypeIsNull }
-    case "sample_type":
-      return { ownerId, ownerIdIsNull }
-    case "project":
-      return { ownerId, ownerIdIsNull, sampleType, sampleTypeIsNull }
-    default:
-      return field satisfies never
-  }
+): SampleFacetFilters {
+  return normalizeSampleFacetFilters({
+    facets: withoutFacetField(sampleFacetFields, filters.facets, field),
+  })
 }
 
 function withoutDatasetFacetField(
@@ -182,100 +179,17 @@ function withoutDatasetFacetField(
   filters: DatasetFacetFilters &
     Pick<FacetContext, "instrumentMfid" | "instrumentMfidIsNull">
 ) {
-  const {
-    dataFormat,
-    dataFormatIsNull,
-    measurement,
-    measurementIsNull,
-    ownerId,
-    ownerIdIsNull,
-    sessionName,
-    sessionNameIsNull,
-    sizeMax,
-    sizeMin,
-  } = filters
-  const instrument = filters.instrumentMfid
-    ? { instrumentMfid: filters.instrumentMfid }
-    : filters.instrumentMfidIsNull
-      ? { instrumentMfidIsNull: true as const }
-      : {}
-  switch (field) {
-    case "owner":
-      return {
-        sizeMax,
-        sizeMin,
-        dataFormat,
-        dataFormatIsNull,
-        ...instrument,
-        measurement,
-        measurementIsNull,
-        sessionName,
-        sessionNameIsNull,
-      }
-    case "instrument":
-      return {
-        sizeMax,
-        sizeMin,
-        dataFormat,
-        dataFormatIsNull,
-        measurement,
-        measurementIsNull,
-        ownerId,
-        ownerIdIsNull,
-        sessionName,
-        sessionNameIsNull,
-      }
-    case "data_format":
-      return {
-        sizeMax,
-        sizeMin,
-        measurement,
-        measurementIsNull,
-        ...instrument,
-        ownerId,
-        ownerIdIsNull,
-        sessionName,
-        sessionNameIsNull,
-      }
-    case "measurement":
-      return {
-        sizeMax,
-        sizeMin,
-        dataFormat,
-        dataFormatIsNull,
-        ...instrument,
-        ownerId,
-        ownerIdIsNull,
-        sessionName,
-        sessionNameIsNull,
-      }
-    case "session":
-      return {
-        sizeMax,
-        sizeMin,
-        dataFormat,
-        dataFormatIsNull,
-        ...instrument,
-        measurement,
-        measurementIsNull,
-        ownerId,
-        ownerIdIsNull,
-      }
-    case "project":
-      return {
-        sizeMax,
-        sizeMin,
-        dataFormat,
-        dataFormatIsNull,
-        ...instrument,
-        measurement,
-        measurementIsNull,
-        ownerId,
-        ownerIdIsNull,
-        sessionName,
-        sessionNameIsNull,
-      }
-    default:
-      return field satisfies never
+  const omitInstrument = field === "instrument"
+  return {
+    ...normalizeDatasetFacetFilters({
+      ...filters,
+      facets: withoutFacetField(datasetFacetFields, filters.facets, field),
+      instrumentMfidIsNull: omitInstrument
+        ? undefined
+        : filters.instrumentMfidIsNull,
+    }),
+    ...(!omitInstrument && filters.instrumentMfid
+      ? { instrumentMfid: filters.instrumentMfid }
+      : {}),
   }
 }

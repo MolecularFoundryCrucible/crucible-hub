@@ -1,3 +1,9 @@
+import {
+  datasetFacetFields,
+  sampleFacetFields,
+  withFacetField,
+} from "./facet-fields"
+import type { FacetChoice } from "./facet-fields"
 import { z } from "zod"
 
 import { sortDirectionSchema } from "./collection-query"
@@ -221,6 +227,32 @@ export function clearCollectionGroupFilterSearch(
   return { projectMfid: undefined, projectScope: undefined }
 }
 
+function groupChoice(selection: FacetSelection): FacetChoice | undefined {
+  if (selection.kind === "value")
+    return { unset: false, values: [selection.value] }
+  if (selection.kind === "null") return { unset: true, values: [] }
+  return undefined
+}
+
+function withProjectGroup<
+  TFilters extends {
+    projectMfid?: string
+    projectMfidIsNull?: true
+    projectScope?: ProjectScope
+  },
+>(filters: TFilters, selection: FacetSelection): TFilters {
+  const next = { ...filters }
+  delete next.projectMfid
+  delete next.projectMfidIsNull
+  delete next.projectScope
+  if (selection.kind === "value") {
+    next.projectMfid = selection.value
+    next.projectScope = "assigned"
+  }
+  if (selection.kind === "null") next.projectMfidIsNull = true
+  return next
+}
+
 export function sampleFiltersForGroup<
   TFilters extends SampleFacetFilters & {
     direction?: SortDirection
@@ -230,30 +262,19 @@ export function sampleFiltersForGroup<
     sort?: ResourceSort
   },
 >(filters: TFilters, field: SampleFacetField, selection: FacetSelection) {
-  const next = { ...filters }
-  if (field === "sample_type") {
-    delete next.sampleType
-    delete next.sampleTypeIsNull
-    if (selection.kind === "value") next.sampleType = selection.value
-    if (selection.kind === "null") next.sampleTypeIsNull = true
-  }
-  if (field === "owner") {
-    delete next.ownerId
-    delete next.ownerIdIsNull
-    if (selection.kind === "value") next.ownerId = selection.value
-    if (selection.kind === "null") next.ownerIdIsNull = true
-  }
-  if (field === "project") {
-    delete next.projectMfid
-    delete next.projectMfidIsNull
-    delete next.projectScope
-    if (selection.kind === "value") {
-      next.projectMfid = selection.value
-      next.projectScope = "assigned"
-    }
-    if (selection.kind === "null") next.projectMfidIsNull = true
-  }
-  return withBrowseDefaultSort(next)
+  return withBrowseDefaultSort(
+    field === "project"
+      ? withProjectGroup(filters, selection)
+      : {
+          ...filters,
+          facets: withFacetField(
+            sampleFacetFields,
+            filters.facets,
+            field,
+            groupChoice(selection)
+          ),
+        }
+  )
 }
 
 export function datasetFiltersForGroup<
@@ -266,48 +287,26 @@ export function datasetFiltersForGroup<
     sort?: ResourceSort
   },
 >(filters: TFilters, field: DatasetFacetField, selection: FacetSelection) {
-  const next = { ...filters }
-  if (field === "measurement") {
-    delete next.measurement
-    delete next.measurementIsNull
-    if (selection.kind === "value") next.measurement = selection.value
-    if (selection.kind === "null") next.measurementIsNull = true
-  }
-  if (field === "session") {
-    delete next.sessionName
-    delete next.sessionNameIsNull
-    if (selection.kind === "value") next.sessionName = selection.value
-    if (selection.kind === "null") next.sessionNameIsNull = true
-  }
-  if (field === "data_format") {
-    delete next.dataFormat
-    delete next.dataFormatIsNull
-    if (selection.kind === "value") next.dataFormat = selection.value
-    if (selection.kind === "null") next.dataFormatIsNull = true
-  }
-  if (field === "owner") {
-    delete next.ownerId
-    delete next.ownerIdIsNull
-    if (selection.kind === "value") next.ownerId = selection.value
-    if (selection.kind === "null") next.ownerIdIsNull = true
+  if (field === "project") {
+    return withBrowseDefaultSort(withProjectGroup(filters, selection))
   }
   if (field === "instrument") {
+    const next = { ...filters }
     delete next.instrumentMfid
     delete next.instrumentMfidIsNull
     if (selection.kind === "value") next.instrumentMfid = selection.value
     if (selection.kind === "null") next.instrumentMfidIsNull = true
+    return withBrowseDefaultSort(next)
   }
-  if (field === "project") {
-    delete next.projectMfid
-    delete next.projectMfidIsNull
-    delete next.projectScope
-    if (selection.kind === "value") {
-      next.projectMfid = selection.value
-      next.projectScope = "assigned"
-    }
-    if (selection.kind === "null") next.projectMfidIsNull = true
-  }
-  return withBrowseDefaultSort(next)
+  return withBrowseDefaultSort({
+    ...filters,
+    facets: withFacetField(
+      datasetFacetFields,
+      filters.facets,
+      field,
+      groupChoice(selection)
+    ),
+  })
 }
 
 function withBrowseDefaultSort<

@@ -1,3 +1,10 @@
+import {
+  facetApiQuery,
+  matchesFacetChoice,
+  projectFacetFields,
+  withoutFacetField,
+} from "./facet-fields"
+import type { ProjectFacetChoices } from "./facet-fields"
 import "@tanstack/react-start/server-only"
 
 import { compareNullsLast, personSortKey, roleRank } from "./fixture-sort"
@@ -97,15 +104,12 @@ export async function readWorkspaceProjects(
     createdTo,
     cursor,
     direction,
+    facets,
     includeTotal,
-    leadId,
-    leadIsNull,
     limit,
     memberRef,
     memberRole,
     privilegeMode,
-    role,
-    roleIsNull,
     scenario,
     sort,
   }: {
@@ -115,17 +119,14 @@ export async function readWorkspaceProjects(
     createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
+    facets?: ProjectFacetChoices
     includeTotal?: boolean
-    leadId?: string
-    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       | components["schemas"]["AccessPermission"]
       | components["schemas"]["AccessPermission"][]
     privilegeMode?: WorkspacePrivilegeMode
-    role?: components["schemas"]["AccessPermission"]
-    roleIsNull?: true
     scenario?: FixtureScenario
     sort?: WorkspaceProjectSort
   },
@@ -193,11 +194,9 @@ export async function readWorkspaceProjects(
           project.owner?.unique_id === source.workspace.account.unique_id
       )
     }
-    if (leadId) {
-      projects = projects.filter(
-        (project) => project.owner?.unique_id === leadId
-      )
-    }
+    projects = projects.filter((project) =>
+      matchesFacetChoice(facets?.leadId, project.owner?.unique_id)
+    )
     const createdBounds = creationTimeBounds({ createdFrom, createdTo })
     projects = projects.filter((project) =>
       createdWithin(
@@ -205,16 +204,12 @@ export async function readWorkspaceProjects(
         createdBounds
       )
     )
-    if (leadIsNull) {
-      projects = projects.filter((project) => !project.owner)
-    }
-    if (role || roleIsNull) {
-      projects = projects.filter(
-        (project) =>
-          fixtureCallerRole(project, source.workspace.account.unique_id) ===
-          (roleIsNull ? null : role)
+    projects = projects.filter((project) =>
+      matchesFacetChoice(
+        facets?.role,
+        fixtureCallerRole(project, source.workspace.account.unique_id)
       )
-    }
+    )
     if (activeSinceTimestamp) {
       projects = projects.filter((project) => {
         const activityTime =
@@ -279,13 +274,10 @@ export async function readWorkspaceProjects(
         cursor,
         direction: sort ? direction : undefined,
         include_total: includeTotal ?? true,
-        lead_is_null: leadIsNull,
-        lead_ref: leadId ? [leadId] : undefined,
+        ...facetApiQuery(projectFacetFields, facets),
         limit,
         member_ref: memberRefs,
         member_role: memberRoles,
-        role: role ? [role] : undefined,
-        role_is_null: roleIsNull,
         sort: sort ?? undefined,
       },
     },
@@ -683,18 +675,20 @@ export async function readWorkspaceProjectFacets(
     cursor?: string
     direction?: WorkspaceSortDirection
     facetQuery?: string
+    facets?: ProjectFacetChoices
     field: ProjectFacetField
-    leadId?: string
-    leadIsNull?: true
     limit: number
     privilegeMode?: WorkspacePrivilegeMode
-    role?: components["schemas"]["AccessPermission"]
-    roleIsNull?: true
     scenario?: FixtureScenario
     sort?: FacetSort
   },
   requestSignal?: AbortSignal
 ): Promise<WorkspaceFacetPage> {
+  const facets = withoutFacetField(
+    projectFacetFields,
+    input.facets,
+    input.field
+  )
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
@@ -707,13 +701,10 @@ export async function readWorkspaceProjectFacets(
       affiliation: input.affiliation,
       createdFrom: input.createdFrom,
       createdTo: input.createdTo,
+      facets,
       includeTotal: false,
-      leadId: input.field === "lead" ? undefined : input.leadId,
-      leadIsNull: input.field === "lead" ? undefined : input.leadIsNull,
       limit: source.workspace.projects.length || 1,
       privilegeMode: input.privilegeMode,
-      role: input.field === "role" ? undefined : input.role,
-      roleIsNull: input.field === "role" ? undefined : input.roleIsNull,
       scenario: input.scenario,
     })
     const accountMfid = source.workspace.account.unique_id
@@ -745,12 +736,9 @@ export async function readWorkspaceProjectFacets(
         cursor: input.cursor,
         direction: input.direction,
         facet_query: input.facetQuery,
+        ...facetApiQuery(projectFacetFields, facets),
         field: input.field,
-        lead_is_null: input.leadIsNull,
-        lead_ref: input.leadId ? [input.leadId] : undefined,
         limit: input.limit,
-        role: input.role ? [input.role] : undefined,
-        role_is_null: input.roleIsNull,
         sort: input.sort,
       },
     },

@@ -1,3 +1,9 @@
+import {
+  normalizeFacetChoices,
+  projectFacetFields,
+  withoutFacetField,
+} from "./facet-fields"
+import type { ProjectFacetChoices } from "./facet-fields"
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query"
 
 import type { OwnershipAffiliation } from "./collection-query"
@@ -63,21 +69,19 @@ export function projectsQueryOptions(
     createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
+    facets?: ProjectFacetChoices
     includeTotal?: boolean
-    leadId?: string
-    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
-    role?: WorkspaceAccessPermission
-    roleIsNull?: true
     sort?: WorkspaceProjectSort
   }
 ) {
   return queryOptions({
     queryKey: crucibleKeys.projects(scope, {
       ...filters,
+      facets: normalizeFacetChoices(projectFacetFields, filters.facets),
       includeTotal: filters.includeTotal ?? true,
     }),
     queryFn: async ({ signal }) =>
@@ -117,15 +121,12 @@ export function projectsCursorQueryOptions(
     createdTo?: string
     cursor?: string
     direction?: WorkspaceSortDirection
+    facets?: ProjectFacetChoices
     includeTotal?: boolean
-    leadId?: string
-    leadIsNull?: true
     limit: number
     memberRef?: string | readonly string[]
     memberRole?:
       WorkspaceAccessPermission | readonly WorkspaceAccessPermission[]
-    role?: WorkspaceAccessPermission
-    roleIsNull?: true
     sort?: WorkspaceProjectSort
   }
 ) {
@@ -139,14 +140,11 @@ export function projectsCursorQueryOptions(
       createdTo: filters.createdTo,
       direction: filters.direction,
       includeTotal: filters.includeTotal ?? true,
+      facets: normalizeFacetChoices(projectFacetFields, filters.facets),
       initialCursor: filters.cursor ?? null,
-      leadId: filters.leadId,
-      leadIsNull: filters.leadIsNull,
       limit: filters.limit,
       memberRef: filters.memberRef,
       memberRole: filters.memberRole,
-      role: filters.role,
-      roleIsNull: filters.roleIsNull,
       sort: filters.sort,
     }),
     queryFn: async ({ pageParam, signal }) =>
@@ -159,9 +157,8 @@ export function projectsCursorQueryOptions(
             createdTo: filters.createdTo,
             cursor: pageParam,
             direction: filters.direction,
+            facets: normalizeFacetChoices(projectFacetFields, filters.facets),
             includeTotal: filters.includeTotal,
-            leadId: filters.leadId,
-            leadIsNull: filters.leadIsNull,
             limit: filters.limit,
             memberRef:
               typeof filters.memberRef === "string"
@@ -176,8 +173,6 @@ export function projectsCursorQueryOptions(
                   ? [...filters.memberRole]
                   : undefined,
             privilegeMode: privilegeModeFromScope(scope),
-            role: filters.role,
-            roleIsNull: filters.roleIsNull,
             scenario,
             sort: filters.sort,
           },
@@ -262,10 +257,7 @@ export type ProjectFacetFilters = {
   affiliation?: OwnershipAffiliation
   createdFrom?: string
   createdTo?: string
-  leadId?: string
-  leadIsNull?: true
-  role?: WorkspaceAccessPermission
-  roleIsNull?: true
+  facets?: ProjectFacetChoices
 }
 
 export function projectFacetQueryOptions(
@@ -275,10 +267,17 @@ export function projectFacetQueryOptions(
   ordering: FacetOrdering,
   facetQuery?: string
 ) {
+  const context = {
+    ...filters,
+    facets: normalizeFacetChoices(
+      projectFacetFields,
+      withoutFacetField(projectFacetFields, filters.facets, field)
+    ),
+  }
   return infiniteQueryOptions({
     initialPageParam: undefined as string | undefined,
     queryKey: crucibleKeys.projectFacets(scope, {
-      ...filters,
+      ...context,
       facetDirection: ordering.direction,
       facetQuery,
       facetSort: ordering.sort,
@@ -288,7 +287,7 @@ export function projectFacetQueryOptions(
       unwrapHubResult(
         await getWorkspaceProjectFacets({
           data: {
-            ...filters,
+            ...context,
             cursor: pageParam,
             direction: ordering.direction,
             facetQuery,

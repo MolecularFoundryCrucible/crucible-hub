@@ -1,3 +1,4 @@
+import type { FacetChoice } from "./facet-fields"
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
 import type { WorkspaceWorkerKind } from "./workspace-source"
 
@@ -15,7 +16,13 @@ export function privilegeModeFromScope(scope: IdentityScope) {
 export type ListFilters = Readonly<
   Record<
     string,
-    boolean | number | string | null | undefined | readonly string[]
+    | boolean
+    | number
+    | string
+    | null
+    | undefined
+    | readonly string[]
+    | Readonly<Partial<Record<string, FacetChoice>>>
   >
 >
 
