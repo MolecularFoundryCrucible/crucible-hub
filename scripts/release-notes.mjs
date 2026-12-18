@@ -6,17 +6,15 @@ if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(version ?? "")) {
   process.exit(1)
 }
 
-const changelog = readFileSync("CHANGELOG.md", "utf8")
-const heading = new RegExp(
-  `^## ${version.replaceAll(".", "\\.")}(?: |$).*$`,
-  "m"
+const lines = readFileSync("CHANGELOG.md", "utf8").split("\n")
+const start = lines.findIndex(
+  (line) => line === `## ${version}` || line.startsWith(`## ${version} `)
 )
-const start = changelog.search(heading)
 if (start === -1) {
   console.error(`CHANGELOG.md has no section for ${version}.`)
   process.exit(1)
 }
-const body = changelog.slice(start).split("\n").slice(1)
+const body = lines.slice(start + 1)
 const end = body.findIndex((line) => line.startsWith("## "))
 const changes = (end === -1 ? body : body.slice(0, end)).join("\n").trim()
 
