@@ -7399,7 +7399,7 @@ export interface components {
     headers: {
         /** @description Privilege mode applied to the authenticated request. */
         CruciblePrivilegeMode: "normal" | "elevated";
-        /** @description Server-generated request identifier for log correlation. */
+        /** @description Request identifier for log correlation: the request's own X-Request-ID when it is 1-128 letters, digits, periods, underscores, colons or hyphens, otherwise a server-generated UUID. */
         CrucibleRequestId: string;
         /** @description Private cache policy selected for the applied privilege mode. */
         PrivateCacheControl: string;

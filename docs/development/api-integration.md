@@ -47,7 +47,7 @@ type HubApiError = {
 
 `401`, `403`, `404`, `409`, `422`, and `429` map to their named kinds, other HTTP failures to `upstream`, and transport failures to `cancelled`, `timeout`, or `unexpected`. A numeric `Retry-After` becomes `retryAfterSeconds`. A `422` whose detail has type `unsupported_character` or `invalid_number` names the field. The envelope never carries headers, cookies, credentials, signed URLs, raw bodies, stack traces, or internal addresses.
 
-Hub creates a correlation ID for every document, server-function, and server-route request and returns it as `X-Correlation-ID`; it never trusts a browser value and does not yet reach API logs (see the handoff). A failed server operation logs one structured line with the correlation ID, operation name, status, error type, and contract issue paths, and never response or request values, credentials, full URLs, or personal or scientific content. Cancellation is not logged as a failure.
+Hub creates a correlation ID for every document, server-function, and server-route request and returns it as `X-Correlation-ID`; it never trusts a browser value, and API requests carry it as `X-Request-ID`, so the API's access log and audit entries share the reference. A failed server operation logs one structured line with the correlation ID, operation name, status, error type, and contract issue paths, and never response or request values, credentials, full URLs, or personal or scientific content. Cancellation is not logged as a failure.
 
 ## Server features
 

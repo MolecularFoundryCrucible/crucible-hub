@@ -1,5 +1,6 @@
 import "@tanstack/react-start/server-only"
 
+import { getResponseHeader } from "@tanstack/react-start/server"
 import createClient from "openapi-fetch"
 
 import type { WorkspacePrivilegeMode } from "@/data/crucible/privilege-mode"
@@ -31,6 +32,15 @@ class CruciblePrivilegeModeError extends Error {
   }
 }
 
+function hubRequestId() {
+  try {
+    const id = getResponseHeader("X-Correlation-ID")
+    return typeof id === "string" ? id : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export function createCrucibleClient(
   { baseUrl, bearerToken, fetch }: ClientConfiguration,
   authority: ClientAuthority = {}
@@ -42,11 +52,13 @@ export function createCrucibleClient(
     authority.privilegeMode === null
       ? null
       : (authority.privilegeMode ?? readGlobalPrivilegeMode())
+  const requestId = hubRequestId()
   const client = createClient<paths>({
     baseUrl,
     fetch,
     headers: {
       ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : {}),
+      ...(requestId ? { "X-Request-ID": requestId } : {}),
       ...(privilegeMode ? { "Crucible-Privilege-Mode": privilegeMode } : {}),
     },
   })
