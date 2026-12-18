@@ -25,13 +25,18 @@ export const instrumentFacetFieldSchema = z.enum([
   "manufacturer",
   "owner",
 ])
+export const projectFacetFieldSchema = z.enum(["lead", "role"])
 export const facetSortSchema = z.enum(["value", "label", "count"])
 
 export type SampleFacetField = z.infer<typeof sampleFacetFieldSchema>
 export type DatasetFacetField = z.infer<typeof datasetFacetFieldSchema>
 export type InstrumentFacetField = z.infer<typeof instrumentFacetFieldSchema>
+export type ProjectFacetField = z.infer<typeof projectFacetFieldSchema>
 export type FacetField =
-  DatasetFacetField | InstrumentFacetField | SampleFacetField
+  | DatasetFacetField
+  | InstrumentFacetField
+  | ProjectFacetField
+  | SampleFacetField
 export type FacetSort = z.infer<typeof facetSortSchema>
 export type FacetOrdering = {
   direction: SortDirection
@@ -71,6 +76,7 @@ export type WorkspaceFacetBucket = {
     unique_id: string
   } | null
   label?: string | null
+  lead?: WorkspacePerson | null
   owner?: WorkspacePerson | null
   project?: WorkspaceProjectReference | null
   value: string | null

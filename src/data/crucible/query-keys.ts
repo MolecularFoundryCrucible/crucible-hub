@@ -79,6 +79,14 @@ export const crucibleKeys = {
       "cursor-chain",
       normalizeFilters(filters),
     ] as const,
+  projectFacets: (scope: IdentityScope, filters: ListFilters) =>
+    [
+      ...scope,
+      "projects",
+      "list",
+      "facets",
+      normalizeFilters(filters),
+    ] as const,
   userProjects: (scope: IdentityScope, userRef: string, filters: ListFilters) =>
     [...scope, "projects", "user", userRef, normalizeFilters(filters)] as const,
   projectLists: (scope: IdentityScope) =>

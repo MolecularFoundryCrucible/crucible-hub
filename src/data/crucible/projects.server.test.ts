@@ -8,6 +8,7 @@ import {
   checkWorkspaceProjectIdExactMatch,
   patchWorkspaceProject,
   readWorkspaceProject,
+  readWorkspaceProjectFacets,
   readWorkspaceProjects,
   readWorkspaceUserProjects,
   removeWorkspaceProjectMember,
@@ -57,6 +58,57 @@ describe("workspace project source", () => {
       scientific_metadata: {
         context: { technique: "XAS", values: [1, true, null] },
       },
+    })
+  })
+
+  it("counts project leads under the role filter and labels them by profile", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    const requests: Request[] = []
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        requests.push(request)
+        return crucibleApiResponse({
+          field: "lead",
+          items: [
+            {
+              count: 3,
+              label: "Ada Lovelace",
+              lead: {
+                first_name: "Ada",
+                last_name: "Lovelace",
+                unique_id: "lead-mfid",
+              },
+              value: "lead-mfid",
+            },
+          ],
+          limit: 100,
+        })
+      })
+    )
+
+    const page = await readWorkspaceProjectFacets({
+      field: "lead",
+      limit: 100,
+      role: "editor",
+      roleIsNull: true,
+    })
+
+    const url = new URL(requests[0]!.url)
+    expect(url.pathname).toBe("/projects/facets")
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      field: "lead",
+      limit: "100",
+      role: "editor",
+      role_is_null: "true",
+    })
+    expect(page.items[0]).toMatchObject({
+      count: 3,
+      lead: { first_name: "Ada", unique_id: "lead-mfid" },
+      value: "lead-mfid",
     })
   })
 

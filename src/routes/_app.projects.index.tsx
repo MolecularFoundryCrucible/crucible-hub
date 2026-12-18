@@ -10,7 +10,10 @@ import {
   ProjectsRoutePending,
   ProjectsPage,
 } from "@/features/projects/projects-page"
-import { projectSearchSchema } from "@/features/projects/projects-search"
+import {
+  projectDirectoryFilters,
+  projectSearchSchema,
+} from "@/features/projects/projects-search"
 
 export const Route = createFileRoute("/_app/projects/")({
   head: () => ({ meta: [{ title: "Projects | Crucible Hub" }] }),
@@ -20,7 +23,10 @@ export const Route = createFileRoute("/_app/projects/")({
     affiliation: search.affiliation,
     cursor: search.cursor,
     direction: search.direction,
+    leadId: search.leadId,
+    leadIsNull: search.leadIsNull,
     role: search.role,
+    roleIsNull: search.roleIsNull,
     sort: search.sort,
   }),
   loader: async ({ cause, context, deps, parentMatchPromise }) => {
@@ -33,17 +39,13 @@ export const Route = createFileRoute("/_app/projects/")({
     const effectiveDirection =
       deps.direction ?? (deps.sort ? undefined : preferredSort.direction)
     const apiSort = effectiveSort === "name" ? "title" : effectiveSort
-    const accountUserMfid = source.scope[2]
 
     const options = projectsCursorQueryOptions(source.scope, {
-      activeSince: deps.activeSince,
-      affiliation: deps.role ? undefined : deps.affiliation,
+      ...projectDirectoryFilters(deps),
       cursor: deps.cursor,
       direction: effectiveDirection,
       includeTotal: true,
       limit: projectPageLimit,
-      memberRef: deps.role ? accountUserMfid : undefined,
-      memberRole: deps.role,
       sort: apiSort,
     })
     const request = prefetchInfiniteQueryWithReadableCache(

@@ -48,10 +48,12 @@ import { defaultDirectoryOrdering } from "@/data/crucible/preferences"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import { SyncProjectsButton } from "@/features/project-membership/sync-projects-button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Field, FieldLabel } from "@/components/ui/field"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import type { TableSortField } from "@/components/crucible/table-sort-control"
-import { capitalize } from "@/data/crucible/filter-draft"
+import {
+  ProjectFacetFilter,
+  projectRoleLabel,
+} from "@/components/crucible/collection-facet-filter"
+import { personDisplayName } from "@/components/crucible/person-identity"
 import {
   projectPageLimit,
   projectsCursorQueryOptions,
@@ -72,7 +74,11 @@ import {
 } from "@/components/crucible/date-range-filter"
 import type { projectSortFieldSchema } from "@/data/crucible/preferences"
 import type { projectSearchSchema } from "@/features/projects/projects-search"
-import { projectRoleFilterSchema } from "@/features/projects/projects-search"
+import {
+  projectDirectoryFilters,
+  projectRoleFilterSchema,
+} from "@/features/projects/projects-search"
+import { personQueryOptions } from "@/data/crucible/people.queries"
 
 const route = getRouteApi("/_app/projects/")
 
@@ -85,8 +91,6 @@ const sortFields = [
   { field: "created", kind: "date", label: "Created" },
   { field: "activity", kind: "date", label: "Last activity" },
 ] as const satisfies readonly TableSortField<ProjectSortField>[]
-
-type ProjectRoleFilter = z.infer<typeof projectRoleFilterSchema>
 
 type ProjectSearch = z.infer<typeof projectSearchSchema>
 
@@ -106,14 +110,11 @@ export function ProjectsPage() {
 
   const projectResult = useInfiniteQuery(
     projectsCursorQueryOptions(scope, {
-      activeSince: search.activeSince,
-      affiliation: search.role ? undefined : search.affiliation,
+      ...projectDirectoryFilters(search),
       cursor: search.cursor,
       direction: queryDirection,
       includeTotal: true,
       limit: projectPageLimit,
-      memberRef: search.role ? account.unique_id : undefined,
-      memberRole: search.role,
       sort: apiSort,
     })
   )
@@ -128,7 +129,12 @@ export function ProjectsPage() {
   const sort = effectiveSort
   const direction = queryDirection ?? "asc"
   const hasActiveFilters = Boolean(
-    search.activeSince || search.affiliation || search.role
+    search.activeSince ||
+    search.affiliation ||
+    search.leadId ||
+    search.leadIsNull ||
+    search.role ||
+    search.roleIsNull
   )
 
   function handleSortChange(
@@ -186,7 +192,11 @@ export function ProjectsPage() {
             ) : null}
             <ProjectCollection
               accountUserMfid={account.unique_id}
-              affiliation={search.affiliation}
+              affiliation={
+                projectDirectoryFilters(search).role === "owner"
+                  ? "owner"
+                  : undefined
+              }
               direction={direction}
               hasActiveFilters={hasActiveFilters}
               hasNextPage={Boolean(projectResult.hasNextPage)}
@@ -275,7 +285,10 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     activeSince: values.activeSince,
     affiliation: values.affiliation,
     direction: values.direction,
+    leadId: values.leadId,
+    leadIsNull: values.leadIsNull,
     role: values.role,
+    roleIsNull: values.roleIsNull,
     sort: values.sort,
   })
 
@@ -283,21 +296,15 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     setDraft(JSON.parse(valuesKey) as ProjectFilterValues)
   }, [valuesKey])
 
+  const draftFilters = projectDirectoryFilters(draft)
+  const applied = projectDirectoryFilters(values)
   const countKey = useDebouncedValue(
-    JSON.stringify({
-      activeSince: draft.activeSince,
-      affiliation: draft.role ? undefined : draft.affiliation,
-      memberRef: draft.role ? scope[2] : undefined,
-      memberRole: draft.role,
-    }),
+    JSON.stringify(draftFilters),
     searchDebounceMs
   )
   const count = useQuery({
     ...projectsQueryOptions(scope, {
-      ...(JSON.parse(countKey) as Pick<
-        Parameters<typeof projectsQueryOptions>[1],
-        "activeSince" | "affiliation" | "memberRef" | "memberRole"
-      >),
+      ...(JSON.parse(countKey) as typeof draftFilters),
       includeTotal: true,
       limit: 1,
     }),
@@ -305,10 +312,7 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   })
 
   const boundsFilters = {
-    ...(JSON.parse(countKey) as Pick<
-      Parameters<typeof projectsQueryOptions>[1],
-      "affiliation" | "memberRef" | "memberRole"
-    >),
+    ...(JSON.parse(countKey) as typeof draftFilters),
     activeSince: undefined,
     includeTotal: false,
     limit: 1,
@@ -329,14 +333,27 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     }),
     enabled: open,
   })
+  const lead = useQuery({
+    ...personQueryOptions(scope, values.leadId ?? ""),
+    enabled: Boolean(values.leadId),
+  })
+  const leadName = lead.data ? personDisplayName(lead.data) : undefined
 
   const active = collectionActiveFilters(
     collectionActiveFilter(
       "role",
-      values.role
-        ? `Role: ${capitalize(values.role)}`
-        : values.affiliation === "owner"
-          ? "Role: Led by me"
+      applied.roleIsNull
+        ? "Role: Not a member"
+        : applied.role
+          ? `Role: ${projectRoleLabel(applied.role)}`
+          : undefined
+    ),
+    collectionActiveFilter(
+      "lead",
+      applied.leadIsNull
+        ? "Lead: No lead"
+        : applied.leadId
+          ? `Lead: ${leadName ?? applied.leadId}`
           : undefined
     ),
     collectionActiveFilter(
@@ -350,13 +367,16 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
   }
 
   function updateSearch(next: ProjectFilterValues) {
+    const filters = projectDirectoryFilters(next)
     void navigate({
       search: () => ({
-        activeSince: next.activeSince || undefined,
-        affiliation: next.role ? undefined : next.affiliation,
+        activeSince: filters.activeSince || undefined,
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
-        role: next.role,
+        leadId: filters.leadId,
+        leadIsNull: filters.leadIsNull,
+        role: filters.role,
+        roleIsNull: filters.roleIsNull,
         sort: next.sort,
       }),
       state: {},
@@ -382,14 +402,19 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
 
   function removeFilter(id: string) {
     if (id === "role") {
-      updateSearch({ ...values, affiliation: undefined, role: undefined })
+      updateSearch({
+        ...values,
+        affiliation: undefined,
+        role: undefined,
+        roleIsNull: undefined,
+      })
+    } else if (id === "lead") {
+      updateSearch({ ...values, leadId: undefined, leadIsNull: undefined })
     } else if (id === "active-since") {
       updateSearch({ ...values, activeSince: undefined })
     }
   }
 
-  const draftRoleValue =
-    draft.role ?? (draft.affiliation === "owner" ? "owner" : "")
   const formId = "project-filters"
 
   return (
@@ -408,33 +433,61 @@ function ProjectDirectoryFilters({ values }: { values: ProjectFilterValues }) {
     >
       <FilterForm id={formId} onSubmit={apply}>
         <FilterSection title="Membership">
-          <Field>
-            <FieldLabel htmlFor="project-filter-role">Your role</FieldLabel>
-            <NativeSelect
-              className="w-full"
-              id="project-filter-role"
-              onChange={(event) => {
-                const nextValue = event.target.value
-                setDraft((current) => ({
-                  ...current,
-                  affiliation: nextValue === "owner" ? "owner" : undefined,
-                  role: projectRoleFilterSchema.safeParse(nextValue).success
-                    ? (nextValue as ProjectRoleFilter)
+          <ProjectFacetFilter
+            enabled={open}
+            field="role"
+            filters={draftFilters}
+            id="project-filter-role"
+            label="Role"
+            onChange={(selection) =>
+              setDraft((current) => ({
+                ...current,
+                affiliation: undefined,
+                role:
+                  selection.kind === "value"
+                    ? projectRoleFilterSchema.safeParse(selection.value).data
                     : undefined,
-                }))
-              }}
-              value={draftRoleValue}
-            >
-              <NativeSelectOption value="">Any role</NativeSelectOption>
-              <NativeSelectOption value="owner">Led by me</NativeSelectOption>
-              <NativeSelectOption value="admin">Admin</NativeSelectOption>
-              <NativeSelectOption value="editor">Editor</NativeSelectOption>
-              <NativeSelectOption value="contributor">
-                Contributor
-              </NativeSelectOption>
-              <NativeSelectOption value="viewer">Viewer</NativeSelectOption>
-            </NativeSelect>
-          </Field>
+                roleIsNull: selection.kind === "null" ? true : undefined,
+              }))
+            }
+            selectedLabel={
+              draftFilters.role
+                ? projectRoleLabel(draftFilters.role)
+                : undefined
+            }
+            selection={
+              draftFilters.roleIsNull
+                ? { kind: "null" }
+                : draftFilters.role
+                  ? { kind: "value", value: draftFilters.role }
+                  : { kind: "all" }
+            }
+          />
+          <ProjectFacetFilter
+            enabled={open}
+            field="lead"
+            filters={draftFilters}
+            id="project-filter-lead"
+            label="Lead"
+            onChange={(selection) =>
+              setDraft((current) => ({
+                ...current,
+                leadId:
+                  selection.kind === "value" ? selection.value : undefined,
+                leadIsNull: selection.kind === "null" ? true : undefined,
+              }))
+            }
+            selectedLabel={
+              draft.leadId === values.leadId ? leadName : undefined
+            }
+            selection={
+              draftFilters.leadIsNull
+                ? { kind: "null" }
+                : draftFilters.leadId
+                  ? { kind: "value", value: draftFilters.leadId }
+                  : { kind: "all" }
+            }
+          />
         </FilterSection>
         <FilterSection title="Last activity">
           <DateRangeFilter

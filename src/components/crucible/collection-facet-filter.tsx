@@ -23,12 +23,16 @@ import {
 import type { FacetContext } from "@/data/crucible/facets.queries"
 import { instrumentFacetQueryOptions } from "@/data/crucible/instruments.queries"
 import type { InstrumentFacetFilters } from "@/data/crucible/instruments.queries"
+import { projectFacetQueryOptions } from "@/data/crucible/projects.queries"
+import type { ProjectFacetFilters } from "@/data/crucible/projects.queries"
+import { accessRoleLabel } from "@/components/crucible/access-role-badge"
 import type {
   DatasetFacetField,
   DatasetFacetFilters,
   FacetField,
   FacetSelection,
   InstrumentFacetField,
+  ProjectFacetField,
   SampleFacetField,
   SampleFacetFilters,
   WorkspaceFacetBucket,
@@ -95,6 +99,28 @@ export function InstrumentFacetFilter({
       {...props}
     />
   )
+}
+
+export function ProjectFacetFilter({
+  enabled,
+  field,
+  filters,
+  ...props
+}: Omit<FacetFilterProps, "filters"> & {
+  field: ProjectFacetField
+  filters: ProjectFacetFilters
+}) {
+  const scope = useWorkspaceScope()
+  const query = useInfiniteQuery({
+    ...projectFacetQueryOptions(scope, field, filters, facetFilterOrdering),
+    enabled,
+  })
+  return <FacetFilter field={field} query={query} {...props} />
+}
+
+/** A project role as people read it; the owner is the project lead. */
+export function projectRoleLabel(role: string) {
+  return role === "owner" ? "Lead" : accessRoleLabel(role)
 }
 
 type FacetFilterProps = {
@@ -372,6 +398,8 @@ function facetValueLabel(value: string | null) {
 
 export function facetNullLabel(field: FacetField) {
   if (field === "owner") return "Unknown owner"
+  if (field === "lead") return "No lead"
+  if (field === "role") return "Not a member"
   if (field === "instrument") return "No registered instrument"
   if (field === "project") return "No primary project"
   return "Unspecified"
@@ -382,8 +410,12 @@ export function facetBucketLabel(
   field: FacetField
 ) {
   if (bucket.value === null) return facetNullLabel(field)
+  if (field === "role") return projectRoleLabel(bucket.value)
   if (bucket.label !== null && bucket.label !== undefined) {
     return bucket.label === "" ? facetValueLabel(bucket.value) : bucket.label
+  }
+  if (field === "lead" && bucket.lead) {
+    return personDisplayName(bucket.lead)
   }
   if (field === "owner" && bucket.owner) {
     const name = personDisplayName(bucket.owner)

@@ -15,11 +15,13 @@ import {
   checkWorkspaceProjectIdExactMatch,
   patchWorkspaceProject,
   readWorkspaceProject,
+  readWorkspaceProjectFacets,
   readWorkspaceProjects,
   readWorkspaceUserProjects,
   removeWorkspaceProjectMember as removeWorkspaceProjectMemberServer,
   updateWorkspaceProjectMemberRole as updateWorkspaceProjectMemberRoleServer,
 } from "./projects.server"
+import { facetSortSchema, projectFacetFieldSchema } from "./facets"
 import { projectIdSchema } from "./slugs"
 import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
@@ -49,6 +51,8 @@ const projectListInputSchema = z.object({
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional(),
   includeTotal: z.boolean().optional(),
+  leadId: z.string().trim().min(1).max(255).optional(),
+  leadIsNull: z.literal(true).optional(),
   limit: z.number().int().min(1).max(100),
   memberRef: z
     .union([z.string().trim().min(1), z.array(z.string().trim().min(1))])
@@ -60,9 +64,30 @@ const projectListInputSchema = z.object({
     ])
     .optional(),
   privilegeMode: privilegeModeSchema.optional(),
+  role: projectMemberRoleFilterSchema.optional(),
+  roleIsNull: z.literal(true).optional(),
   scenario: fixtureScenarioSchema.optional(),
   sort: projectSortSchema.optional(),
 })
+
+const projectFacetInputSchema = projectListInputSchema
+  .pick({
+    activeSince: true,
+    affiliation: true,
+    cursor: true,
+    direction: true,
+    leadId: true,
+    leadIsNull: true,
+    privilegeMode: true,
+    role: true,
+    roleIsNull: true,
+    scenario: true,
+  })
+  .extend({
+    field: projectFacetFieldSchema,
+    limit: z.number().int().min(1).max(1000),
+    sort: facetSortSchema.optional(),
+  })
 
 const userProjectListInputSchema = z
   .object({
@@ -165,6 +190,16 @@ export const getWorkspaceProjects = createServerFn({ method: "GET" })
     setResponseHeader("Cache-Control", "no-store")
     return safeCrucibleCall(context.correlationId, () =>
       readWorkspaceProjects(data, context.requestSignal)
+    )
+  })
+
+export const getWorkspaceProjectFacets = createServerFn({ method: "GET" })
+  .middleware([queryCancellationMiddleware])
+  .validator(projectFacetInputSchema)
+  .handler(async ({ context, data }) => {
+    setResponseHeader("Cache-Control", "no-store")
+    return safeCrucibleCall(context.correlationId, () =>
+      readWorkspaceProjectFacets(data, context.requestSignal)
     )
   })
 
