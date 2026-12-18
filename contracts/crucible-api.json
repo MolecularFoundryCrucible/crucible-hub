@@ -944,6 +944,9 @@
             "type": "string"
           },
           "size": {
+            "description": "Size in bytes, at most 10 TiB.",
+            "maximum": 10995116277760.0,
+            "minimum": 0.0,
             "title": "Size",
             "type": "integer"
           },
@@ -1089,6 +1092,9 @@
             "type": "string"
           },
           "size": {
+            "description": "Size in bytes, at most 10 TiB.",
+            "maximum": 10995116277760.0,
+            "minimum": 0.0,
             "title": "Size",
             "type": "integer"
           },

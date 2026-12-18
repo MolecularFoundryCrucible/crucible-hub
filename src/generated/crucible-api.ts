@@ -4010,7 +4010,10 @@ export interface components {
             filename: string;
             /** Sha256 Hash */
             sha256_hash: string;
-            /** Size */
+            /**
+             * Size
+             * @description Size in bytes, at most 10 TiB.
+             */
             size: number;
             /**
              * Storage Backend
@@ -4065,7 +4068,10 @@ export interface components {
             filename?: string;
             /** Sha256 Hash */
             sha256_hash?: string;
-            /** Size */
+            /**
+             * Size
+             * @description Size in bytes, at most 10 TiB.
+             */
             size?: number;
             /** Storage Backend */
             storage_backend?: string;
