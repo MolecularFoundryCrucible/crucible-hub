@@ -5,20 +5,19 @@ import {
   createdRange,
   dateOnlySchema,
 } from "@/data/crucible/collection-filters"
-import { selectedFacet } from "@/data/crucible/facet-filter-search"
+import {
+  facetChoicesFromSearch,
+  facetSearchFields,
+} from "@/data/crucible/facet-filter-search"
+import {
+  exactFacetChoice,
+  projectFacetFields,
+} from "@/data/crucible/facet-fields"
 import {
   ownershipAffiliationSchema,
   collectionCursorSchema,
   sortDirectionSchema,
 } from "@/data/crucible/collection-query"
-
-export const projectRoleFilterSchema = z.enum([
-  "owner",
-  "admin",
-  "editor",
-  "contributor",
-  "viewer",
-])
 
 export const projectSearchSchema = z.object({
   activeSince: dateOnlySchema.optional().catch(undefined),
@@ -27,10 +26,7 @@ export const projectSearchSchema = z.object({
   createdTo: dateOnlySchema.optional().catch(undefined),
   cursor: collectionCursorSchema,
   direction: sortDirectionSchema.optional().catch(undefined),
-  leadId: z.string().trim().min(1).max(255).optional().catch(undefined),
-  leadIsNull: selectedFacet,
-  role: projectRoleFilterSchema.optional().catch(undefined),
-  roleIsNull: selectedFacet,
+  ...facetSearchFields(projectFacetFields),
   sort: projectSortFieldSchema.optional().catch(undefined),
 })
 
@@ -38,24 +34,21 @@ export const projectSearchSchema = z.object({
  * Directory filters for the API. `affiliation=owner`, the older "Led by me"
  * link, reads as the owner role.
  */
-export function projectDirectoryFilters(search: {
-  activeSince?: string
-  affiliation?: "owner"
-  createdFrom?: string
-  createdTo?: string
-  leadId?: string
-  leadIsNull?: true
-  role?: z.infer<typeof projectRoleFilterSchema>
-  roleIsNull?: true
-}) {
+export function projectDirectoryFilters(
+  search: Readonly<Record<string, unknown>> & {
+    activeSince?: string
+    affiliation?: "owner"
+    createdFrom?: string
+    createdTo?: string
+  }
+) {
+  const facets = facetChoicesFromSearch(projectFacetFields, search)
   return {
     activeSince: search.activeSince,
     ...createdRange(search),
-    leadId: search.leadIsNull ? undefined : search.leadId,
-    leadIsNull: search.leadIsNull,
-    role: search.roleIsNull
-      ? undefined
-      : (search.role ?? (search.affiliation === "owner" ? "owner" : undefined)),
-    roleIsNull: search.roleIsNull,
-  } as const
+    facets:
+      !facets.role && search.affiliation === "owner"
+        ? { ...facets, role: exactFacetChoice("owner") }
+        : facets,
+  }
 }

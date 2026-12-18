@@ -10,11 +10,12 @@ import type { FacetSelection } from "./facets"
 export function facetChoiceSummary(
   label: string,
   choice: FacetChoice | undefined,
-  valueLabel: (value: string) => string = (value) => value || "Empty value"
+  valueLabel: (value: string) => string = (value) => value || "Empty value",
+  unsetLabel = "Unspecified"
 ) {
   if (!choice) return undefined
   const names = [
-    ...(choice.unset ? ["Unspecified"] : []),
+    ...(choice.unset ? [unsetLabel] : []),
     ...choice.values.map(valueLabel),
   ]
   if (names.length === 0) return undefined

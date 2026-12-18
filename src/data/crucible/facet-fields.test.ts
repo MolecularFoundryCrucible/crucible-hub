@@ -13,12 +13,17 @@ import type { FacetFieldTable } from "./facet-fields"
 
 type Parameter = {
   name: string
-  schema?: { anyOf?: { maxItems?: number; type?: string }[] }
+  schema?: {
+    anyOf?: { items?: { $ref?: string }; maxItems?: number; type?: string }[]
+  }
 }
 
 const contract = JSON.parse(
   readFileSync("contracts/crucible-api.json", "utf8")
-) as { paths: Record<string, { get: { parameters: Parameter[] } }> }
+) as {
+  components: { schemas: Record<string, { enum?: string[] }> }
+  paths: Record<string, { get: { parameters: Parameter[] } }>
+}
 
 describe("facet field tables", () => {
   it.each([
@@ -41,6 +46,12 @@ describe("facet field tables", () => {
             .get(spec.api)
             ?.schema?.anyOf?.find((option) => option.type === "array")
           expect(array?.maxItems, `${listPath} ${spec.api}`).toBe(spec.max)
+          const itemSchema = array?.items?.$ref?.split("/").at(-1)
+          expect(spec.options, `${listPath} ${spec.api}`).toEqual(
+            itemSchema
+              ? contract.components.schemas[itemSchema]?.enum
+              : undefined
+          )
           if (spec.nullApi) {
             expect(parameters.has(spec.nullApi), spec.nullApi).toBe(true)
           }

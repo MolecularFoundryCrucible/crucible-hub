@@ -5,7 +5,7 @@ import type { FacetField } from "./facets"
 /** The values chosen for one filter, ORed together with the unset bucket. */
 export type FacetChoice = { values: readonly string[]; unset: boolean }
 
-export type FacetFieldSpec = {
+type FacetFieldSpec = {
   /** The repeatable API filter. */
   api: string
   facet: FacetField
@@ -14,6 +14,8 @@ export type FacetFieldSpec = {
   max: number
   /** The `*_is_null` selector, where the API has one. */
   nullApi?: string
+  /** The accepted values, where the API takes an enum. */
+  options?: readonly string[]
 }
 
 export type FacetFieldTable = Record<string, FacetFieldSpec>
@@ -114,6 +116,7 @@ export const projectFacetFields = {
     label: "Role",
     max: 5,
     nullApi: "role_is_null",
+    options: ["viewer", "contributor", "editor", "admin", "owner"],
   },
 } as const satisfies FacetFieldTable
 
@@ -134,7 +137,13 @@ export function facetChoicesSchema<TTable extends FacetFieldTable>(
       z
         .object({
           unset: spec.nullApi ? z.boolean() : z.literal(false),
-          values: z.array(facetValueSchema).max(spec.max),
+          values: z
+            .array(
+              spec.options
+                ? z.enum(spec.options as [string, ...string[]])
+                : facetValueSchema
+            )
+            .max(spec.max),
         })
         .strict()
         .optional(),
@@ -164,14 +173,17 @@ export function normalizeFacetChoices<TTable extends FacetFieldTable>(
   )) {
     const choice = choices[key]
     if (!choice) continue
-    const values = [...new Set(choice.values)].sort().slice(0, spec.max)
+    const values = [...new Set(choice.values)]
+      .filter((value) => !spec.options || spec.options.includes(value))
+      .sort()
+      .slice(0, spec.max)
     const unset = Boolean(spec.nullApi && choice.unset)
     if (values.length > 0 || unset) normalized[key] = { unset, values }
   }
   return normalized
 }
 
-export function withoutFacetChoice<
+function withoutFacetChoice<
   TTable extends FacetFieldTable,
   TKey extends keyof TTable & string,
 >(choices: FacetChoices<TTable>, key: TKey): FacetChoices<TTable> {
@@ -227,8 +239,11 @@ export function facetApiQuery<TTable extends FacetFieldTable>(
 /** Whether a record's value matches a choice, as the API filters it. */
 export function matchesFacetChoice(
   choice: FacetChoice | undefined,
-  value: string | null | undefined
+  value: string | null | undefined,
+  { ignoreCase = false } = {}
 ) {
   if (!choice) return true
-  return value == null ? choice.unset : choice.values.includes(value)
+  if (value == null) return choice.unset
+  const fold = (text: string) => (ignoreCase ? text.toLowerCase() : text)
+  return choice.values.some((candidate) => fold(candidate) === fold(value))
 }

@@ -76,11 +76,20 @@ import {
 import { useDefaultSort } from "@/features/preferences/data-group-by"
 import { useDebouncedValue } from "@/hooks/use-debounced-value"
 import { searchDebounceMs } from "@/lib/timing"
+import {
+  facetChoicesFromSearch,
+  facetSearchFromChoices,
+} from "@/data/crucible/facet-filter-search"
+import { instrumentFacetFields } from "@/data/crucible/facet-fields"
+import {
+  facetChoiceSelection,
+  facetChoiceSummary,
+  facetSearchChoice,
+  selectionFacetChoice,
+  setFacetSearchChoice,
+} from "@/data/crucible/filter-draft"
 import { InstrumentFacetFilter } from "@/components/crucible/collection-facet-filter"
-import type {
-  FacetSelection,
-  InstrumentFacetField,
-} from "@/data/crucible/facets"
+import type { InstrumentFacetField } from "@/data/crucible/facets"
 import type { instrumentSortFieldSchema } from "@/data/crucible/preferences"
 import type {
   instrumentSearchSchema,
@@ -125,13 +134,8 @@ export function InstrumentsPage() {
       direction: queryDirection,
       includeOwner: true,
       includeTotal: true,
-      instrumentType: search.instrumentType,
+      facets: facetChoicesFromSearch(instrumentFacetFields, search),
       limit: instrumentPageLimit,
-      location: search.location,
-      manufacturer: search.manufacturer,
-      instrumentTypeIsNull: search.instrumentTypeIsNull,
-      manufacturerIsNull: search.manufacturerIsNull,
-      ownerId: search.ownerId,
       sort,
       status: status === "all" ? undefined : status,
     })
@@ -144,14 +148,9 @@ export function InstrumentsPage() {
   const updating =
     instrumentResult.isFetching && !instrumentResult.isFetchingNextPage
   const hasSecondaryFilters = Boolean(
-    search.ownerId ||
     search.createdFrom ||
     search.createdTo ||
-    search.instrumentType ||
-    search.instrumentTypeIsNull ||
-    search.manufacturerIsNull ||
-    search.location ||
-    search.manufacturer
+    Object.keys(facetChoicesFromSearch(instrumentFacetFields, search)).length
   )
 
   function handleSortChange(
@@ -262,31 +261,13 @@ export function InstrumentsRoutePending() {
 
 type InstrumentFilterValues = Omit<InstrumentSearch, "cursor">
 
-type InstrumentTextField = "instrumentType" | "location" | "manufacturer"
+type InstrumentFacetKey = keyof typeof instrumentFacetFields
 
-const instrumentNullKeys: Partial<
-  Record<
-    InstrumentTextField | "ownerId",
-    "instrumentTypeIsNull" | "manufacturerIsNull"
-  >
-> = {
-  instrumentType: "instrumentTypeIsNull",
-  manufacturer: "manufacturerIsNull",
-}
-
-/** Text filters ready for the API, with an unset selection winning. */
+/** Filters ready for the API. */
 function detailFilters(values: InstrumentFilterValues) {
   return {
     ...createdRange(values),
-    instrumentType: values.instrumentTypeIsNull
-      ? undefined
-      : values.instrumentType?.trim() || undefined,
-    instrumentTypeIsNull: values.instrumentTypeIsNull,
-    location: values.location?.trim() || undefined,
-    manufacturer: values.manufacturerIsNull
-      ? undefined
-      : values.manufacturer?.trim() || undefined,
-    manufacturerIsNull: values.manufacturerIsNull,
+    facets: facetChoicesFromSearch(instrumentFacetFields, values),
   }
 }
 
@@ -305,12 +286,10 @@ function InstrumentDirectoryFilters({
     createdFrom: values.createdFrom,
     createdTo: values.createdTo,
     direction: values.direction,
-    instrumentType: values.instrumentType,
-    location: values.location,
-    manufacturer: values.manufacturer,
-    instrumentTypeIsNull: values.instrumentTypeIsNull,
-    manufacturerIsNull: values.manufacturerIsNull,
-    ownerId: values.ownerId,
+    ...facetSearchFromChoices(
+      instrumentFacetFields,
+      facetChoicesFromSearch(instrumentFacetFields, values)
+    ),
     sort: values.sort,
     status: values.status,
   })
@@ -319,9 +298,14 @@ function InstrumentDirectoryFilters({
     setDraft(JSON.parse(valuesKey) as InstrumentFilterValues)
   }, [valuesKey])
 
+  const appliedFacets = facetChoicesFromSearch(instrumentFacetFields, values)
+  const appliedOwnerId =
+    appliedFacets.ownerId?.values.length === 1
+      ? appliedFacets.ownerId.values[0]
+      : undefined
   const ownerResult = useQuery({
-    ...personQueryOptions(scope, values.ownerId ?? ""),
-    enabled: Boolean(values.ownerId),
+    ...personQueryOptions(scope, appliedOwnerId ?? ""),
+    enabled: Boolean(appliedOwnerId),
   })
   const resolvedOwnerName = ownerResult.data
     ? `${ownerResult.data.first_name} ${ownerResult.data.last_name}`.trim()
@@ -329,7 +313,6 @@ function InstrumentDirectoryFilters({
   const draftStatus = draft.status ?? "active"
   const baseFilters = {
     affiliation: draft.affiliation,
-    ownerId: draft.ownerId,
     status: draftStatus === "all" ? undefined : draftStatus,
   }
   const countKey = useDebouncedValue(
@@ -342,7 +325,7 @@ function InstrumentDirectoryFilters({
   const count = useQuery({
     ...instrumentsQueryOptions(scope, {
       ...(JSON.parse(countKey) as typeof baseFilters &
-        Partial<Record<InstrumentTextField, string>>),
+        ReturnType<typeof detailFilters>),
       includeOwner: false,
       includeTotal: true,
       limit: 1,
@@ -351,7 +334,7 @@ function InstrumentDirectoryFilters({
   })
   const createdBoundsFilters = {
     ...(JSON.parse(countKey) as typeof baseFilters &
-      Partial<Record<InstrumentTextField, string>>),
+      ReturnType<typeof detailFilters>),
     createdFrom: undefined,
     createdTo: undefined,
     includeOwner: false,
@@ -398,18 +381,16 @@ function InstrumentDirectoryFilters({
           : undefined
     ),
     collectionActiveFilter(
-      "owner",
-      values.ownerId
-        ? `Manager: ${resolvedOwnerName ?? values.ownerId}`
-        : undefined
+      "ownerId",
+      facetChoiceSummary(
+        "Manager",
+        appliedFacets.ownerId,
+        (value) => (value === appliedOwnerId && resolvedOwnerName) || value
+      )
     ),
     collectionActiveFilter(
-      "instrument-type",
-      values.instrumentTypeIsNull
-        ? "Type: Unspecified"
-        : values.instrumentType
-          ? `Type: ${values.instrumentType}`
-          : undefined
+      "instrumentType",
+      facetChoiceSummary("Type", appliedFacets.instrumentType)
     ),
     collectionActiveFilter(
       "created",
@@ -420,15 +401,11 @@ function InstrumentDirectoryFilters({
     ),
     collectionActiveFilter(
       "location",
-      values.location ? `Location: ${values.location}` : undefined
+      facetChoiceSummary("Location", appliedFacets.location)
     ),
     collectionActiveFilter(
       "manufacturer",
-      values.manufacturerIsNull
-        ? "Manufacturer: Unspecified"
-        : values.manufacturer
-          ? `Manufacturer: ${values.manufacturer}`
-          : undefined
+      facetChoiceSummary("Manufacturer", appliedFacets.manufacturer)
     )
   )
   const defaults: InstrumentFilterValues = {
@@ -442,8 +419,11 @@ function InstrumentDirectoryFilters({
         affiliation: next.affiliation,
         cursor: undefined,
         direction: next.sort ? next.direction : undefined,
-        ...detailFilters(next),
-        ownerId: next.ownerId?.trim() || undefined,
+        ...createdRange(next),
+        ...facetSearchFromChoices(
+          instrumentFacetFields,
+          facetChoicesFromSearch(instrumentFacetFields, next)
+        ),
         sort: next.sort,
         status:
           !next.status || next.status === "active" ? undefined : next.status,
@@ -488,24 +468,17 @@ function InstrumentDirectoryFilters({
       updateSearch({ ...values, status: undefined })
     } else if (id === "affiliation") {
       updateSearch({ ...values, affiliation: undefined })
-    } else if (id === "owner") {
-      updateSearch({ ...values, ownerId: undefined })
-    } else if (id === "instrument-type") {
-      updateSearch({
-        ...values,
-        instrumentType: undefined,
-        instrumentTypeIsNull: undefined,
-      })
     } else if (id === "created") {
       updateSearch({ ...values, createdFrom: undefined, createdTo: undefined })
-    } else if (id === "location") {
-      updateSearch({ ...values, location: undefined })
-    } else if (id === "manufacturer") {
-      updateSearch({
-        ...values,
-        manufacturer: undefined,
-        manufacturerIsNull: undefined,
-      })
+    } else if (id in instrumentFacetFields) {
+      updateSearch(
+        setFacetSearchChoice(
+          instrumentFacetFields,
+          values,
+          id as InstrumentFacetKey,
+          undefined
+        )
+      )
     }
   }
 
@@ -515,19 +488,14 @@ function InstrumentDirectoryFilters({
 
   function facetPicker(
     field: InstrumentFacetField,
-    key: InstrumentTextField | "ownerId",
+    key: InstrumentFacetKey,
     id: string,
     label: string,
     selectedLabel?: string
   ) {
-    const value = draft[key]
-    const nullKey = instrumentNullKeys[key]
-    const selection: FacetSelection =
-      nullKey && draft[nullKey]
-        ? { kind: "null" }
-        : value
-          ? { kind: "value", value }
-          : { kind: "all" }
+    const selection = facetChoiceSelection(
+      facetSearchChoice(instrumentFacetFields, draft, key)
+    )
     return (
       <InstrumentFacetFilter
         enabled={open}
@@ -536,13 +504,14 @@ function InstrumentDirectoryFilters({
         id={id}
         label={label}
         onChange={(next) =>
-          setDraft((current) => ({
-            ...current,
-            [key]: next.kind === "value" ? next.value : undefined,
-            ...(nullKey
-              ? { [nullKey]: next.kind === "null" ? true : undefined }
-              : {}),
-          }))
+          setDraft((current) =>
+            setFacetSearchChoice(
+              instrumentFacetFields,
+              current,
+              key,
+              selectionFacetChoice(next)
+            )
+          )
         }
         selectedLabel={selectedLabel}
         selection={selection}
@@ -610,7 +579,10 @@ function InstrumentDirectoryFilters({
             "ownerId",
             "instrument-filter-owner",
             "Manager",
-            draft.ownerId === values.ownerId ? resolvedOwnerName : undefined
+            facetSearchChoice(instrumentFacetFields, draft, "ownerId")
+              ?.values[0] === appliedOwnerId
+              ? resolvedOwnerName
+              : undefined
           )}
         </FilterSection>
         <FilterSection title="Details">

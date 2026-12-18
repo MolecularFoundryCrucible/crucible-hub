@@ -132,11 +132,13 @@ describe("workspace instrument source", () => {
     )
 
     await readWorkspaceInstruments({
-      instrumentType: "X-ray microscope",
+      facets: {
+        instrumentType: { unset: false, values: ["X-ray microscope"] },
+        location: { unset: false, values: ["Beamline 5.3.2"] },
+        manufacturer: { unset: false, values: ["Example Instruments"] },
+        ownerId: { unset: false, values: ["0000-0000-0000-000X"] },
+      },
       limit: 20,
-      location: "Beamline 5.3.2",
-      manufacturer: "Example Instruments",
-      ownerId: "0000-0000-0000-000X",
       status: "decommissioned",
     })
 
@@ -177,11 +179,13 @@ describe("workspace instrument source", () => {
       createdFrom: "2026-01-01",
       direction: "desc",
       facetQuery: "beam 5",
+      facets: {
+        instrumentType: { unset: false, values: ["X-ray microscope"] },
+        location: { unset: false, values: ["Beamline 5.3.2"] },
+        manufacturer: { unset: true, values: [] },
+      },
       field: "location",
-      instrumentType: "X-ray microscope",
       limit: 100,
-      location: "Beamline 5.3.2",
-      manufacturerIsNull: true,
       sort: "count",
     })
 

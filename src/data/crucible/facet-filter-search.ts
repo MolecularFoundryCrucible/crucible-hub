@@ -3,7 +3,7 @@ import { z } from "zod"
 import { normalizeFacetChoices } from "./facet-fields"
 import type { FacetChoices, FacetFieldTable } from "./facet-fields"
 
-export const selectedFacet = z
+const selectedFacet = z
   .union([z.literal(true), z.literal("true")])
   .transform(() => true as const)
   .optional()

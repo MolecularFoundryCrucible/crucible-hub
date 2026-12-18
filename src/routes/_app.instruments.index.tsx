@@ -1,5 +1,7 @@
 import { createdRange } from "@/data/crucible/collection-filters"
 import { createFileRoute } from "@tanstack/react-router"
+import { facetChoicesFromSearch } from "@/data/crucible/facet-filter-search"
+import { instrumentFacetFields } from "@/data/crucible/facet-fields"
 import {
   instrumentPageLimit,
   instrumentsCursorQueryOptions,
@@ -22,12 +24,7 @@ export const Route = createFileRoute("/_app/instruments/")({
     createdTo: search.createdTo,
     cursor: search.cursor,
     direction: search.direction,
-    instrumentType: search.instrumentType,
-    location: search.location,
-    manufacturer: search.manufacturer,
-    instrumentTypeIsNull: search.instrumentTypeIsNull,
-    manufacturerIsNull: search.manufacturerIsNull,
-    ownerId: search.ownerId,
+    facets: facetChoicesFromSearch(instrumentFacetFields, search),
     sort: search.sort,
     status: search.status ?? "active",
   }),
@@ -48,13 +45,8 @@ export const Route = createFileRoute("/_app/instruments/")({
       direction: effectiveDirection,
       includeOwner: true,
       includeTotal: true,
-      instrumentType: deps.instrumentType,
+      facets: deps.facets,
       limit: instrumentPageLimit,
-      location: deps.location,
-      manufacturer: deps.manufacturer,
-      instrumentTypeIsNull: deps.instrumentTypeIsNull,
-      manufacturerIsNull: deps.manufacturerIsNull,
-      ownerId: deps.ownerId,
       sort: effectiveSort,
       status: deps.status === "all" ? undefined : deps.status,
     })
