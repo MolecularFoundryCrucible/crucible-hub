@@ -4,6 +4,8 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { ComboboxStatus } from "@/components/crucible/resource-search-combobox"
 import { useWorkspaceScope } from "@/components/crucible/workspace-provider"
 import { personDisplayName } from "@/components/crucible/person-identity"
+import { useDebouncedValue } from "@/hooks/use-debounced-value"
+import { searchDebounceMs } from "@/lib/timing"
 import { formatUsername } from "@/lib/username"
 import { cn } from "@/lib/utils"
 import { resourceDisplayName } from "@/lib/resource-name"
@@ -52,13 +54,26 @@ export function SampleFacetFilter({
   ...props
 }: FacetFilterProps & { field: SampleFacetField }) {
   const scope = useWorkspaceScope()
-  const query = useInfiniteQuery({
-    ...sampleFacetQueryOptions(scope, field, filters, {
+  const search = useFacetSearch()
+  const options = (facetQuery?: string) =>
+    sampleFacetQueryOptions(scope, field, filters, {
+      facetQuery,
       ordering: facetFilterOrdering,
-    }),
-    enabled,
+    })
+  const query = useInfiniteQuery({ ...options(), enabled })
+  const searched = useInfiniteQuery({
+    ...options(search.facetQuery),
+    enabled: enabled && Boolean(search.facetQuery),
   })
-  return <FacetFilter field={field} query={query} {...props} />
+  return (
+    <FacetFilter
+      field={field}
+      query={query}
+      search={search}
+      searched={searched}
+      {...props}
+    />
+  )
 }
 
 export function DatasetFacetFilter({
@@ -68,13 +83,26 @@ export function DatasetFacetFilter({
   ...props
 }: FacetFilterProps & { field: DatasetFacetField }) {
   const scope = useWorkspaceScope()
-  const query = useInfiniteQuery({
-    ...datasetFacetQueryOptions(scope, field, filters, {
+  const search = useFacetSearch()
+  const options = (facetQuery?: string) =>
+    datasetFacetQueryOptions(scope, field, filters, {
+      facetQuery,
       ordering: facetFilterOrdering,
-    }),
-    enabled,
+    })
+  const query = useInfiniteQuery({ ...options(), enabled })
+  const searched = useInfiniteQuery({
+    ...options(search.facetQuery),
+    enabled: enabled && Boolean(search.facetQuery),
   })
-  return <FacetFilter field={field} query={query} {...props} />
+  return (
+    <FacetFilter
+      field={field}
+      query={query}
+      search={search}
+      searched={searched}
+      {...props}
+    />
+  )
 }
 
 export function InstrumentFacetFilter({
@@ -87,15 +115,27 @@ export function InstrumentFacetFilter({
   filters: InstrumentFacetFilters
 }) {
   const scope = useWorkspaceScope()
-  const query = useInfiniteQuery({
-    ...instrumentFacetQueryOptions(scope, field, filters, facetFilterOrdering),
-    enabled,
+  const search = useFacetSearch()
+  const options = (facetQuery?: string) =>
+    instrumentFacetQueryOptions(
+      scope,
+      field,
+      filters,
+      facetFilterOrdering,
+      facetQuery
+    )
+  const query = useInfiniteQuery({ ...options(), enabled })
+  const searched = useInfiniteQuery({
+    ...options(search.facetQuery),
+    enabled: enabled && Boolean(search.facetQuery),
   })
   return (
     <FacetFilter
       field={field}
       omitNull={field === "location" || field === "owner"}
       query={query}
+      search={search}
+      searched={searched}
       {...props}
     />
   )
@@ -111,11 +151,29 @@ export function ProjectFacetFilter({
   filters: ProjectFacetFilters
 }) {
   const scope = useWorkspaceScope()
-  const query = useInfiniteQuery({
-    ...projectFacetQueryOptions(scope, field, filters, facetFilterOrdering),
-    enabled,
+  const search = useFacetSearch()
+  const options = (facetQuery?: string) =>
+    projectFacetQueryOptions(
+      scope,
+      field,
+      filters,
+      facetFilterOrdering,
+      facetQuery
+    )
+  const query = useInfiniteQuery({ ...options(), enabled })
+  const searched = useInfiniteQuery({
+    ...options(search.facetQuery),
+    enabled: enabled && Boolean(search.facetQuery),
   })
-  return <FacetFilter field={field} query={query} {...props} />
+  return (
+    <FacetFilter
+      field={field}
+      query={query}
+      search={search}
+      searched={searched}
+      {...props}
+    />
+  )
 }
 
 /** A project role as people read it; the owner is the project lead. */
@@ -134,6 +192,19 @@ type FacetFilterProps = {
   selection: FacetSelection
 }
 
+type FacetSearch = {
+  facetQuery: string | undefined
+  setTyped: (typed: string) => void
+  typed: string
+}
+
+/** The typed search and the debounced `facet_query` the API receives. */
+function useFacetSearch(): FacetSearch {
+  const [typed, setTyped] = useState("")
+  const debounced = useDebouncedValue(typed.trim(), searchDebounceMs)
+  return { facetQuery: debounced || undefined, setTyped, typed }
+}
+
 type FacetQuery = {
   data?: { pages: readonly { items: readonly WorkspaceFacetBucket[] }[] }
   fetchNextPage: () => Promise<unknown>
@@ -145,10 +216,16 @@ type FacetQuery = {
   refetch: () => Promise<unknown>
 }
 
+/**
+ * Values come from the API: typing searches them with `facet_query`, which
+ * leaves out the unset bucket, so that one is matched here by its label.
+ */
 function FacetFilter({
   field,
   omitNull = false,
   query,
+  search,
+  searched,
   selectedLabel,
   selection,
   ...props
@@ -156,30 +233,53 @@ function FacetFilter({
   field: FacetField
   omitNull?: boolean
   query: FacetQuery
+  search: FacetSearch
+  searched: FacetQuery
 }) {
-  const buckets = query.data?.pages.flatMap((page) => page.items) ?? []
-  const options = (
-    omitNull ? buckets.filter((bucket) => bucket.value !== null) : buckets
-  ).map((bucket): FilterValueOption => ({
+  const typed = search.typed.trim().toLowerCase()
+  const toOption = (bucket: WorkspaceFacetBucket): FilterValueOption => ({
     count: bucket.count,
     label: facetBucketLabel(bucket, field),
     selection:
       bucket.value === null
         ? { kind: "null" }
         : { kind: "value", value: bucket.value },
-  }))
+  })
+  const all = (query.data?.pages.flatMap((page) => page.items) ?? [])
+    .filter((bucket) => !omitNull || bucket.value !== null)
+    .map(toOption)
+  const active = search.facetQuery ? searched : query
+  const options = !typed
+    ? all
+    : [
+        ...all.filter(
+          (option) =>
+            option.selection.kind === "null" &&
+            option.label.toLowerCase().includes(typed)
+        ),
+        ...(search.facetQuery
+          ? (searched.data?.pages.flatMap((page) => page.items) ?? []).map(
+              toOption
+            )
+          : all.filter(
+              (option) =>
+                option.selection.kind === "value" &&
+                option.label.toLowerCase().includes(typed)
+            )),
+      ]
   return (
     <FilterValuePicker
       {...props}
-      hasMore={query.hasNextPage}
-      loadMore={() => void query.fetchNextPage()}
-      loadingMore={query.isFetchingNextPage}
-      loadMoreFailed={query.isFetchNextPageError}
+      hasMore={active.hasNextPage}
+      loadMore={() => void active.fetchNextPage()}
+      loadingMore={active.isFetchingNextPage}
+      loadMoreFailed={active.isFetchNextPageError}
       nullLabel={facetNullLabel(field)}
+      onSearchChange={search.setTyped}
       options={options}
-      pending={query.isPending}
-      retry={() => void query.refetch()}
-      failed={query.isError}
+      pending={active.isPending}
+      retry={() => void active.refetch()}
+      failed={active.isError}
       selectedLabel={selectedLabel}
       selection={selection}
     />
@@ -209,6 +309,7 @@ export function FilterValuePicker({
   loadingMore = false,
   nullLabel = "Unspecified",
   onChange,
+  onSearchChange,
   options,
   pending = false,
   retry,
@@ -224,6 +325,8 @@ export function FilterValuePicker({
   loadingMore?: boolean
   nullLabel?: string
   onChange: (selection: FacetSelection) => void
+  /** Searches on the server: options already match, so none are filtered. */
+  onSearchChange?: (search: string) => void
   options: readonly FilterValueOption[]
   pending?: boolean
   retry?: () => void
@@ -231,7 +334,11 @@ export function FilterValuePicker({
   selection: FacetSelection
 }) {
   const [open, setOpen] = useState(false)
-  const [typed, setTyped] = useState("")
+  const [typed, setTypedState] = useState("")
+  function setTyped(next: string) {
+    setTypedState(next)
+    onSearchChange?.(next)
+  }
   const loaded = options.map((option): PickerItem => ({
     ...option,
     key: encodeSelection(option.selection),
@@ -253,23 +360,30 @@ export function FilterValuePicker({
               : (selectedLabel ?? facetValueLabel(selection.value)),
           selection,
         })
-  if (selected && !all.some((item) => item.key === selected.key)) {
+  const search = typed.trim().toLowerCase()
+  if (
+    selected &&
+    !(search && onSearchChange) &&
+    !all.some((item) => item.key === selected.key)
+  ) {
     all.unshift(selected)
   }
-  const search = typed.trim().toLowerCase()
-  const items = search
-    ? all.filter((item) => item.label.toLowerCase().includes(search))
-    : all
+  const items =
+    search && !onSearchChange
+      ? all.filter((item) => item.label.toLowerCase().includes(search))
+      : all
   const canLoadMore = hasMore && !loadingMore && !failed && loadMore
   const [autoLoad, setAutoLoad] = useState({ count: 0, search })
   const autoLoaded = autoLoad.search === search ? autoLoad.count : 0
   const searchCapped =
+    !onSearchChange &&
     Boolean(search) &&
     items.length < searchMatchTarget &&
     autoLoaded >= searchAutoPageLimit
 
   useEffect(() => {
     if (
+      !onSearchChange &&
       open &&
       search &&
       items.length < searchMatchTarget &&
@@ -279,7 +393,15 @@ export function FilterValuePicker({
       setAutoLoad({ count: autoLoaded + 1, search })
       loadMore()
     }
-  }, [autoLoaded, canLoadMore, items.length, loadMore, open, search])
+  }, [
+    autoLoaded,
+    canLoadMore,
+    items.length,
+    loadMore,
+    onSearchChange,
+    open,
+    search,
+  ])
 
   function loadMoreNearEnd(element: HTMLElement) {
     const nearEnd =

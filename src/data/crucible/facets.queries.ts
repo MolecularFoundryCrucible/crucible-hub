@@ -42,7 +42,11 @@ export function sampleFacetQueryOptions(
   scope: IdentityScope,
   field: SampleFacetField,
   filters: FacetContext & SampleFacetFilters,
-  options: { excludeField?: boolean; ordering?: FacetOrdering } = {}
+  options: {
+    excludeField?: boolean
+    facetQuery?: string
+    ordering?: FacetOrdering
+  } = {}
 ) {
   const excludeField = options.excludeField ?? true
   const facetFilters = normalizeSampleFacetFilters(filters)
@@ -57,6 +61,7 @@ export function sampleFacetQueryOptions(
     initialPageParam: undefined as string | undefined,
     queryKey: crucibleKeys.sampleFacets(scope, {
       facetDirection: ordering.direction,
+      facetQuery: options.facetQuery,
       facetSort: ordering.sort,
       field,
       ...context,
@@ -68,6 +73,7 @@ export function sampleFacetQueryOptions(
             ...context,
             cursor: pageParam,
             direction: ordering.direction,
+            facetQuery: options.facetQuery,
             field,
             limit: facetPageLimit,
             scenario: fixtureScenarioFromScope(scope),
@@ -86,7 +92,11 @@ export function datasetFacetQueryOptions(
   scope: IdentityScope,
   field: DatasetFacetField,
   filters: FacetContext & DatasetFacetFilters,
-  options: { excludeField?: boolean; ordering?: FacetOrdering } = {}
+  options: {
+    excludeField?: boolean
+    facetQuery?: string
+    ordering?: FacetOrdering
+  } = {}
 ) {
   const excludeField = options.excludeField ?? true
   const facetFilters = {
@@ -105,6 +115,7 @@ export function datasetFacetQueryOptions(
     initialPageParam: undefined as string | undefined,
     queryKey: crucibleKeys.datasetFacets(scope, {
       facetDirection: ordering.direction,
+      facetQuery: options.facetQuery,
       facetSort: ordering.sort,
       field,
       ...context,
@@ -116,6 +127,7 @@ export function datasetFacetQueryOptions(
             ...context,
             cursor: pageParam,
             direction: ordering.direction,
+            facetQuery: options.facetQuery,
             field,
             limit: facetPageLimit,
             scenario: fixtureScenarioFromScope(scope),

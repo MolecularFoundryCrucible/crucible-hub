@@ -23,6 +23,7 @@ import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
 import {
   datasetFacetFieldSchema,
+  facetQuerySchema,
   facetSortSchema,
   sampleFacetFieldSchema,
 } from "./facets"
@@ -205,6 +206,7 @@ const facetPageInputFields = {
   affiliation: collectionAffiliationSchema.optional(),
   cursor: z.string().min(1).max(4096).optional(),
   direction: sortDirectionSchema.optional(),
+  facetQuery: facetQuerySchema,
   limit: z.number().int().min(1).max(1000),
   projectMfid: z.string().trim().min(1).max(255).optional(),
   projectMfidIsNull: nullSelector,

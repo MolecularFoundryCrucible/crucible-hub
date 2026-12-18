@@ -262,13 +262,15 @@ export function projectFacetQueryOptions(
   scope: IdentityScope,
   field: ProjectFacetField,
   filters: ProjectFacetFilters,
-  ordering: FacetOrdering
+  ordering: FacetOrdering,
+  facetQuery?: string
 ) {
   return infiniteQueryOptions({
     initialPageParam: undefined as string | undefined,
     queryKey: crucibleKeys.projectFacets(scope, {
       ...filters,
       facetDirection: ordering.direction,
+      facetQuery,
       facetSort: ordering.sort,
       field,
     }),
@@ -279,6 +281,7 @@ export function projectFacetQueryOptions(
             ...filters,
             cursor: pageParam,
             direction: ordering.direction,
+            facetQuery,
             field,
             limit: projectPageLimit,
             privilegeMode: privilegeModeFromScope(scope),

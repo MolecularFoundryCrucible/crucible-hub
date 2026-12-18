@@ -667,6 +667,7 @@ export async function readWorkspaceProjectFacets(
     affiliation?: OwnershipAffiliation
     cursor?: string
     direction?: WorkspaceSortDirection
+    facetQuery?: string
     field: ProjectFacetField
     leadId?: string
     leadIsNull?: true
@@ -725,6 +726,7 @@ export async function readWorkspaceProjectFacets(
           input.affiliation === "owner" ? [input.affiliation] : undefined,
         cursor: input.cursor,
         direction: input.direction,
+        facet_query: input.facetQuery,
         field: input.field,
         lead_is_null: input.leadIsNull,
         lead_ref: input.leadId ? [input.leadId] : undefined,

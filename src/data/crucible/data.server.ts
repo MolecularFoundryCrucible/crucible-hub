@@ -663,6 +663,7 @@ type FacetContextInput = CollectionFilters &
   ProjectFilterInput & {
     cursor?: string
     direction?: SortDirection
+    facetQuery?: string
     limit: number
     sort?: FacetSort
   }
@@ -719,6 +720,7 @@ export async function readWorkspaceSampleFacets(
         query: {
           affiliation: input.affiliation ? [input.affiliation] : undefined,
           cursor: input.cursor,
+          facet_query: input.facetQuery,
           direction: input.direction,
           field: input.field,
           limit: input.limit,
@@ -815,6 +817,7 @@ export async function readWorkspaceDatasetFacets(
         query: {
           affiliation: datasetAffiliationQuery(input),
           cursor: input.cursor,
+          facet_query: input.facetQuery,
           direction: input.direction,
           field: input.field,
           instrument_mfid: instrumentMfid ? [instrumentMfid] : undefined,

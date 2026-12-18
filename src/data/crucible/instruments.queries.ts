@@ -181,7 +181,8 @@ export function instrumentFacetQueryOptions(
   scope: IdentityScope,
   field: InstrumentFacetField,
   filters: InstrumentFacetFilters,
-  ordering: FacetOrdering
+  ordering: FacetOrdering,
+  facetQuery?: string
 ) {
   const scenario = fixtureScenarioFromScope(scope)
   return infiniteQueryOptions({
@@ -189,6 +190,7 @@ export function instrumentFacetQueryOptions(
     queryKey: crucibleKeys.instrumentFacets(scope, {
       ...filters,
       facetDirection: ordering.direction,
+      facetQuery,
       facetSort: ordering.sort,
       field,
     }),
@@ -199,6 +201,7 @@ export function instrumentFacetQueryOptions(
             ...filters,
             cursor: pageParam,
             direction: ordering.direction,
+            facetQuery,
             field,
             limit: instrumentFacetPageLimit,
             scenario,

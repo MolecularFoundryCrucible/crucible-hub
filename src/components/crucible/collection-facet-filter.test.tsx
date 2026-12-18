@@ -30,4 +30,31 @@ describe("FilterValuePicker", () => {
     fireEvent.click(screen.getByRole("button", { name: "Load more" }))
     expect(loadMore).toHaveBeenCalledTimes(4)
   })
+
+  it("leaves matching to the server when it searches", () => {
+    const loadMore = vi.fn()
+    const onSearchChange = vi.fn()
+    render(
+      <FilterValuePicker
+        hasMore
+        id="owner"
+        label="Owner"
+        loadMore={loadMore}
+        onChange={() => {}}
+        onSearchChange={onSearchChange}
+        options={[
+          { label: "Ada Lovelace", selection: { kind: "value", value: "ada" } },
+        ]}
+        selection={{ kind: "all" }}
+      />
+    )
+
+    const input = screen.getByRole("combobox", { name: "Owner" })
+    fireEvent.click(input)
+    fireEvent.change(input, { target: { value: "0000-0002" } })
+
+    expect(onSearchChange).toHaveBeenLastCalledWith("0000-0002")
+    expect(screen.getByRole("option", { name: /Ada Lovelace/ })).toBeTruthy()
+    expect(loadMore).not.toHaveBeenCalled()
+  })
 })
