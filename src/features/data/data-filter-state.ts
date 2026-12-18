@@ -11,6 +11,9 @@ import { z } from "zod"
 import {
   collectionFiltersSchema,
   normalizeCollectionFilters,
+  sizeBoundFields,
+  sizeBoundsSearch,
+  validateSizeBounds,
 } from "@/data/crucible/collection-filters"
 import type { CollectionFilters } from "@/data/crucible/collection-filters"
 import {
@@ -144,6 +147,7 @@ const domainFiltersSchema = z
     sampleTypeIsNull: z.literal(true).optional(),
     sessionName: exactFacetValueSchema,
     sessionNameIsNull: z.literal(true).optional(),
+    ...sizeBoundFields,
     sort: resourceSortSchema.optional(),
   })
   .superRefine((filters, context) => {
@@ -188,10 +192,13 @@ const domainFiltersSchema = z
         filters.measurement !== undefined ||
         filters.measurementIsNull ||
         filters.sessionName !== undefined ||
-        filters.sessionNameIsNull)
+        filters.sessionNameIsNull ||
+        filters.sizeMin !== undefined ||
+        filters.sizeMax !== undefined)
     ) {
       addIssue(context, "measurement", "Dataset facets apply only to datasets.")
     }
+    validateSizeBounds(filters, context)
   })
 
 export function resolveDataFilters(
@@ -241,6 +248,8 @@ export function resolveDataFilters(
       search.sessionNameIsNull
     ),
     sessionNameIsNull: search.sessionNameIsNull,
+    sizeMax: search.sizeMax || undefined,
+    sizeMin: search.sizeMin || undefined,
     sort: search.sort,
   })
   if (!collection.success || !domain.success) {
@@ -298,6 +307,8 @@ export function resolveDataFilters(
           ownerIdIsNull: domain.data.ownerIdIsNull,
           sessionName: domain.data.sessionName,
           sessionNameIsNull: domain.data.sessionNameIsNull,
+          sizeMax: domain.data.sizeMax,
+          sizeMin: domain.data.sizeMin,
         }
       : {}),
     kind: domain.data.kind,
@@ -388,6 +399,8 @@ const datasetOnlySearchFields = [
   "sessionName",
   "sessionNameIsNull",
   "sessionNameSet",
+  "sizeMax",
+  "sizeMin",
 ] as const
 
 /** The kind a data search without one opens: the one its fields imply, else the account's default data view. */
@@ -470,6 +483,7 @@ function facetSearchState(filters: DataFilterValues) {
     sessionName: filters.sessionName,
     sessionNameIsNull: filters.sessionNameIsNull,
     sessionNameSet: filters.sessionName !== undefined || undefined,
+    ...sizeBoundsSearch(filters),
   }
 }
 
@@ -489,6 +503,8 @@ const emptyFacetSearchState = {
   sessionName: undefined,
   sessionNameIsNull: undefined,
   sessionNameSet: undefined,
+  sizeMax: undefined,
+  sizeMin: undefined,
 }
 
 function facetSearchStateForKind(search: DataSearch, kind: DataKindFilter) {
@@ -518,6 +534,8 @@ function facetSearchStateForKind(search: DataSearch, kind: DataKindFilter) {
           sessionName: search.sessionName,
           sessionNameIsNull: search.sessionNameIsNull,
           sessionNameSet: search.sessionNameSet,
+          sizeMax: search.sizeMax,
+          sizeMin: search.sizeMin,
         }
       : {}),
   }
@@ -603,6 +621,8 @@ export function collectionQueryFilters(
     sampleTypeIsNull: filters.sampleTypeIsNull,
     sessionName: filters.sessionName,
     sessionNameIsNull: filters.sessionNameIsNull,
+    sizeMax: filters.sizeMax,
+    sizeMin: filters.sizeMin,
   }
   const instrumentFilter = filters.instrumentMfid
     ? { instrumentMfid: filters.instrumentMfid }

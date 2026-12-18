@@ -49,6 +49,8 @@ function projectDataFilterValues(
     sessionName: search.sessionName,
     sessionNameIsNull: search.sessionNameIsNull,
     sessionNameSet: search.sessionNameSet,
+    sizeMax: search.sizeMax,
+    sizeMin: search.sizeMin,
     publicData: search.publicData,
     sort: search.sort,
     visibility: search.visibility,

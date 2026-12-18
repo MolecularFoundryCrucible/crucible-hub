@@ -23,6 +23,8 @@ export const facetFilterSearchFields = {
   sessionName: facetSearchValue,
   sessionNameIsNull: selectedFacet,
   sessionNameSet: selectedFacet,
+  sizeMax: z.string().max(32).optional().catch(undefined),
+  sizeMin: z.string().max(32).optional().catch(undefined),
 }
 
 export function selectedFacetValue(

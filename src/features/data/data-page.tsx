@@ -409,6 +409,8 @@ function DataResults({
     filters.sampleTypeIsNull ||
     filters.sessionName !== undefined ||
     filters.sessionNameIsNull ||
+    filters.sizeMin !== undefined ||
+    filters.sizeMax !== undefined ||
     filters.visibility ||
     filters.affiliation
   )

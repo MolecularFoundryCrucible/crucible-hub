@@ -8,6 +8,8 @@ import { z } from "zod"
 import {
   collectionFiltersSchema,
   normalizeCollectionFilters,
+  sizeBoundFields,
+  validateSizeBounds,
 } from "@/data/crucible/collection-filters"
 import type { CollectionFilters } from "@/data/crucible/collection-filters"
 import {
@@ -59,6 +61,8 @@ export type ProjectDataFilterSearch = {
   sessionName?: string
   sessionNameIsNull?: true
   sessionNameSet?: true
+  sizeMax?: string
+  sizeMin?: string
   publicData?: PublicDataChoice
   sort?: string
   visibility?: string
@@ -97,9 +101,11 @@ const domainFiltersSchema = z
     sampleTypeIsNull: z.literal(true).optional(),
     sessionName: exactFacetValueSchema,
     sessionNameIsNull: z.literal(true).optional(),
+    ...sizeBoundFields,
     sort: resourceSortSchema.optional(),
   })
   .superRefine((filters, context) => {
+    validateSizeBounds(filters, context)
     if (filters.instrumentMfid && filters.instrumentMfidIsNull) {
       context.addIssue({
         code: "custom",
@@ -165,6 +171,8 @@ export function resolveProjectDataFilters(
       search.sessionNameIsNull
     ),
     sessionNameIsNull: search.sessionNameIsNull,
+    sizeMax: search.sizeMax || undefined,
+    sizeMin: search.sizeMin || undefined,
     sort: search.sort,
   })
   const issues = [
@@ -180,7 +188,9 @@ export function resolveProjectDataFilters(
       search.measurementSet ||
       search.measurementIsNull ||
       search.sessionNameSet ||
-      search.sessionNameIsNull)
+      search.sessionNameIsNull ||
+      search.sizeMin ||
+      search.sizeMax)
   ) {
     issues.push({
       code: "custom",
@@ -243,6 +253,8 @@ export function resolveProjectDataFilters(
             ownerIdIsNull: domain.data.ownerIdIsNull,
             sessionName: domain.data.sessionName,
             sessionNameIsNull: domain.data.sessionNameIsNull,
+            sizeMax: domain.data.sizeMax,
+            sizeMin: domain.data.sizeMin,
           }),
     },
     valid: true,

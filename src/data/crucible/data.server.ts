@@ -244,7 +244,11 @@ function fixtureDatasetFacetRows(
         filters.ownerId,
         filters.ownerIdIsNull
       ) &&
-      (!filters.instrumentMfidIsNull || item.instrument == null)
+      (!filters.instrumentMfidIsNull || item.instrument == null) &&
+      (filters.sizeMin === undefined ||
+        (item.size != null && item.size >= filters.sizeMin)) &&
+      (filters.sizeMax === undefined ||
+        (item.size != null && item.size <= filters.sizeMax))
   )
 }
 
@@ -416,6 +420,8 @@ function datasetFacetQuery(filters: DatasetFacetFilters) {
         ? undefined
         : [normalized.sessionName],
     session_name_is_null: normalized.sessionNameIsNull,
+    size_gte: normalized.sizeMin,
+    size_lte: normalized.sizeMax,
   }
 }
 

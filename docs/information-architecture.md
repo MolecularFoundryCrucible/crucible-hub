@@ -90,7 +90,7 @@ Recently viewed is scoped to the server and account. It comes from the account's
 
 ## Collections
 
-Data (`/data`), project Data, and instrument Data share one URL-backed collection toolbar: resource type, filters, `Group by` (owner, sample type, measurement, session, data format, instrument, or primary project where not redundant), and Refresh; table headers sort, defaulting to newest created. Choosing a group loads the API-backed group directory and fetches resources only after a group is chosen. Rows load in cursor pages as the person scrolls, with Load more and retry fallbacks.
+Data (`/data`), project Data, and instrument Data share one URL-backed collection toolbar: resource type, filters, `Group by` (owner, sample type, measurement, session, data format, instrument, or primary project where not redundant), and Refresh; table headers sort, defaulting to newest created. Dataset filters include Size, typed as `sizeMin` and `sizeMax` in decimal units such as `20 MB`. Choosing a group loads the API-backed group directory and fetches resources only after a group is chosen. Rows load in cursor pages as the person scrolls, with Load more and retry fallbacks.
 
 Lists, group counts, Home Recently added, and sample and dataset search hide records readable only because they are public. Include public data in Filters (or in an empty state) brings them back, shown as a **Public** pill; Clear returns to the saved default in Preferences. The choice is in the URL as `publicData` only when it differs from the default. Owned by me and Home's Mine turn it off, Administrator view always shows everything, and direct links, MFIDs, QR codes, the graph, and relationships are unaffected.
 

@@ -65,6 +65,10 @@ import {
   DateRangeFilter,
   dateRangeLabel,
 } from "@/components/crucible/date-range-filter"
+import {
+  SizeRangeFilter,
+  sizeRangeLabel,
+} from "@/components/crucible/size-range-filter"
 
 const dataFilterRemoval: Readonly<
   Partial<Record<string, Partial<DataFilterSearch>>>
@@ -102,6 +106,7 @@ const dataFilterRemoval: Readonly<
     sessionNameIsNull: undefined,
     sessionNameSet: undefined,
   },
+  size: { sizeMax: undefined, sizeMin: undefined },
   visibility: { visibility: undefined },
 }
 
@@ -121,6 +126,8 @@ const dataControlFields: Record<"datasets" | "samples", readonly string[]> = {
     "projectScope",
     "publicData",
     "sessionName",
+    "sizeMax",
+    "sizeMin",
     "visibility",
   ],
   samples: [
@@ -350,6 +357,7 @@ export function DataFilters({
       "data-format",
       facetSummary("Data format", applied.dataFormat, applied.dataFormatIsNull)
     ),
+    collectionActiveFilter("size", sizeRangeLabel("Size", applied)),
     collectionActiveFilter(
       "created",
       dateRangeLabel("Created", {
@@ -720,6 +728,25 @@ export function DataFilters({
             </>
           )}
         </FilterSection>
+        {kind === "datasets" ? (
+          <FilterSection title="Size">
+            <SizeRangeFilter
+              errors={{
+                max: fieldError("sizeMax"),
+                min: fieldError("sizeMin"),
+              }}
+              idPrefix="data-size"
+              onChange={({ max, min }) =>
+                setDraft((current) => ({
+                  ...current,
+                  sizeMax: max,
+                  sizeMin: min,
+                }))
+              }
+              value={{ max: draft.sizeMax, min: draft.sizeMin }}
+            />
+          </FilterSection>
+        ) : null}
         <FilterSection title="Created">
           <DateRangeFilter
             bounds={createdBounds}
@@ -789,6 +816,8 @@ function filterDraft(values: DataSearch): DataFilterSearch {
     sessionName: values.sessionName,
     sessionNameIsNull: values.sessionNameIsNull,
     sessionNameSet: values.sessionNameSet,
+    sizeMax: values.sizeMax,
+    sizeMin: values.sizeMin,
     sort: values.sort,
     visibility: values.visibility,
   }

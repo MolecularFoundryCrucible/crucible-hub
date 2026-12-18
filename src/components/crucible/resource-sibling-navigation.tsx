@@ -66,6 +66,8 @@ type ResourceSiblingSequenceFilters = {
   sampleTypeIsNull?: true
   sessionName?: string
   sessionNameIsNull?: true
+  sizeMax?: number
+  sizeMin?: number
   sort?: ResourceSort
 }
 
@@ -689,7 +691,9 @@ function hasSequenceFilters(filters: ResourceSiblingSequenceFilters) {
     filters.projectMfid ||
     filters.projectMfidIsNull ||
     filters.sessionName !== undefined ||
-    filters.sessionNameIsNull
+    filters.sessionNameIsNull ||
+    filters.sizeMin !== undefined ||
+    filters.sizeMax !== undefined
   )
 }
 
