@@ -43,9 +43,17 @@ import type {
   SampleFacetFilters,
 } from "@/data/crucible/facets"
 import {
-  facetFilterSearchFields,
-  selectedFacetValue,
+  facetChoicesFromSearch,
+  facetSearchFields,
+  facetSearchFromChoices,
 } from "@/data/crucible/facet-filter-search"
+import {
+  datasetFacetFields,
+  facetChoicesSchema,
+  sampleFacetFields,
+} from "@/data/crucible/facet-fields"
+
+export { dataFacetFields } from "@/data/crucible/facet-fields"
 
 const filterSearchValue = z.string().max(255).optional().catch("")
 const selectedFacetSchema = z
@@ -56,7 +64,10 @@ const selectedFacetSchema = z
 
 export const dataSearchSchema = z.object({
   ...collectionBrowseSearchFields,
-  ...facetFilterSearchFields,
+  ...facetSearchFields(sampleFacetFields),
+  ...facetSearchFields(datasetFacetFields),
+  sizeMax: z.string().max(32).optional().catch(undefined),
+  sizeMin: z.string().max(32).optional().catch(undefined),
   affiliation: filterSearchValue,
   createdFrom: filterSearchValue,
   createdTo: filterSearchValue,
@@ -126,27 +137,18 @@ const mfidSchema = z
   .max(255, "The resource identifier is too long.")
   .regex(/^[a-zA-Z0-9_-]+$/, "The resource identifier is not valid.")
   .optional()
-const exactFacetValueSchema = z.string().max(255).optional()
 
 const domainFiltersSchema = z
   .object({
     affiliation: ownershipAffiliationSchema.optional(),
-    dataFormat: exactFacetValueSchema,
-    dataFormatIsNull: z.literal(true).optional(),
+    datasetFacets: facetChoicesSchema(datasetFacetFields),
     direction: sortDirectionSchema.optional(),
     instrumentMfid: mfidSchema,
     instrumentMfidIsNull: z.literal(true).optional(),
     kind: dataKindSchema,
-    measurement: exactFacetValueSchema,
-    measurementIsNull: z.literal(true).optional(),
-    ownerId: exactFacetValueSchema,
-    ownerIdIsNull: z.literal(true).optional(),
     projectMfid: mfidSchema,
     projectScope: projectScopeSchema,
-    sampleType: exactFacetValueSchema,
-    sampleTypeIsNull: z.literal(true).optional(),
-    sessionName: exactFacetValueSchema,
-    sessionNameIsNull: z.literal(true).optional(),
+    sampleFacets: facetChoicesSchema(sampleFacetFields),
     ...sizeBoundFields,
     sort: resourceSortSchema.optional(),
   })
@@ -156,13 +158,6 @@ const domainFiltersSchema = z
         context,
         "instrumentMfid",
         "Choose either an instrument or the unspecified bucket."
-      )
-    }
-    if (filters.ownerId !== undefined && filters.ownerIdIsNull) {
-      addIssue(
-        context,
-        "ownerId",
-        "Choose either an owner or the unspecified bucket."
       )
     }
     if (
@@ -175,10 +170,7 @@ const domainFiltersSchema = z
         "Acquisition instrument filters apply only to datasets."
       )
     }
-    if (
-      filters.kind !== "samples" &&
-      (filters.sampleType !== undefined || filters.sampleTypeIsNull)
-    ) {
+    if (filters.kind !== "samples" && filters.sampleFacets.sampleType) {
       addIssue(
         context,
         "sampleType",
@@ -187,12 +179,9 @@ const domainFiltersSchema = z
     }
     if (
       filters.kind !== "datasets" &&
-      (filters.dataFormat !== undefined ||
-        filters.dataFormatIsNull ||
-        filters.measurement !== undefined ||
-        filters.measurementIsNull ||
-        filters.sessionName !== undefined ||
-        filters.sessionNameIsNull ||
+      (filters.datasetFacets.dataFormat ||
+        filters.datasetFacets.measurement ||
+        filters.datasetFacets.sessionName ||
         filters.sizeMin !== undefined ||
         filters.sizeMax !== undefined)
     ) {
@@ -212,42 +201,14 @@ export function resolveDataFilters(
   })
   const domain = domainFiltersSchema.safeParse({
     affiliation: search.affiliation,
-    dataFormat: selectedFacetValue(
-      search.dataFormat,
-      search.dataFormatSet,
-      search.dataFormatIsNull
-    ),
-    dataFormatIsNull: search.dataFormatIsNull,
+    datasetFacets: facetChoicesFromSearch(datasetFacetFields, search),
     direction: search.direction,
     instrumentMfid: search.instrumentMfid,
     instrumentMfidIsNull: search.instrumentMfidIsNull,
     kind: search.kind,
-    measurement: selectedFacetValue(
-      search.measurement,
-      search.measurementSet,
-      search.measurementIsNull
-    ),
-    measurementIsNull: search.measurementIsNull,
-    ownerId: selectedFacetValue(
-      search.ownerId,
-      search.ownerIdSet,
-      search.ownerIdIsNull
-    ),
-    ownerIdIsNull: search.ownerIdIsNull,
     projectMfid: search.projectMfid,
     projectScope: search.projectScope,
-    sampleType: selectedFacetValue(
-      search.sampleType,
-      search.sampleTypeSet,
-      search.sampleTypeIsNull
-    ),
-    sampleTypeIsNull: search.sampleTypeIsNull,
-    sessionName: selectedFacetValue(
-      search.sessionName,
-      search.sessionNameSet,
-      search.sessionNameIsNull
-    ),
-    sessionNameIsNull: search.sessionNameIsNull,
+    sampleFacets: facetChoicesFromSearch(sampleFacetFields, search),
     sizeMax: search.sizeMax || undefined,
     sizeMin: search.sizeMin || undefined,
     sort: search.sort,
@@ -288,25 +249,13 @@ export function resolveDataFilters(
       )
     ),
     ...(domain.data.kind === "samples"
-      ? {
-          ownerId: domain.data.ownerId,
-          ownerIdIsNull: domain.data.ownerIdIsNull,
-          sampleType: domain.data.sampleType,
-          sampleTypeIsNull: domain.data.sampleTypeIsNull,
-        }
+      ? { facets: domain.data.sampleFacets }
       : {}),
     ...(domain.data.kind === "datasets"
       ? {
-          dataFormat: domain.data.dataFormat,
-          dataFormatIsNull: domain.data.dataFormatIsNull,
+          facets: domain.data.datasetFacets,
           instrumentMfid: domain.data.instrumentMfid,
           instrumentMfidIsNull: domain.data.instrumentMfidIsNull,
-          measurement: domain.data.measurement,
-          measurementIsNull: domain.data.measurementIsNull,
-          ownerId: domain.data.ownerId,
-          ownerIdIsNull: domain.data.ownerIdIsNull,
-          sessionName: domain.data.sessionName,
-          sessionNameIsNull: domain.data.sessionNameIsNull,
           sizeMax: domain.data.sizeMax,
           sizeMin: domain.data.sizeMin,
         }
@@ -367,9 +316,6 @@ export function clearDataFilters(
     datasetCursor: undefined,
     instrumentMfid: undefined,
     instrumentMfidIsNull: undefined,
-    ownerId: undefined,
-    ownerIdIsNull: undefined,
-    ownerIdSet: undefined,
     kind: previous.kind === "datasets" ? "datasets" : "samples",
     projectMfid: undefined,
     projectScope: undefined,
@@ -468,75 +414,26 @@ export function setDataFilterProject(
 
 function facetSearchState(filters: DataFilterValues) {
   return {
-    dataFormat: filters.dataFormat,
-    dataFormatIsNull: filters.dataFormatIsNull,
-    dataFormatSet: filters.dataFormat !== undefined || undefined,
-    measurement: filters.measurement,
-    measurementIsNull: filters.measurementIsNull,
-    measurementSet: filters.measurement !== undefined || undefined,
-    ownerId: filters.ownerId,
-    ownerIdIsNull: filters.ownerIdIsNull,
-    ownerIdSet: filters.ownerId !== undefined || undefined,
-    sampleType: filters.sampleType,
-    sampleTypeIsNull: filters.sampleTypeIsNull,
-    sampleTypeSet: filters.sampleType !== undefined || undefined,
-    sessionName: filters.sessionName,
-    sessionNameIsNull: filters.sessionNameIsNull,
-    sessionNameSet: filters.sessionName !== undefined || undefined,
+    ...facetSearchFromChoices(sampleFacetFields, filters.facets),
+    ...facetSearchFromChoices(datasetFacetFields, filters.facets),
     ...sizeBoundsSearch(filters),
   }
 }
 
 const emptyFacetSearchState = {
-  dataFormat: undefined,
-  dataFormatIsNull: undefined,
-  dataFormatSet: undefined,
-  measurement: undefined,
-  measurementIsNull: undefined,
-  measurementSet: undefined,
-  ownerId: undefined,
-  ownerIdIsNull: undefined,
-  ownerIdSet: undefined,
-  sampleType: undefined,
-  sampleTypeIsNull: undefined,
-  sampleTypeSet: undefined,
-  sessionName: undefined,
-  sessionNameIsNull: undefined,
-  sessionNameSet: undefined,
+  ...facetSearchFromChoices(sampleFacetFields),
+  ...facetSearchFromChoices(datasetFacetFields),
   sizeMax: undefined,
   sizeMin: undefined,
 }
 
 function facetSearchStateForKind(search: DataSearch, kind: DataKindFilter) {
+  const table = kind === "samples" ? sampleFacetFields : datasetFacetFields
   return {
     ...emptyFacetSearchState,
-    ...(kind === "samples"
-      ? {
-          sampleType: search.sampleType,
-          sampleTypeIsNull: search.sampleTypeIsNull,
-          sampleTypeSet: search.sampleTypeSet,
-          ownerId: search.ownerId,
-          ownerIdIsNull: search.ownerIdIsNull,
-          ownerIdSet: search.ownerIdSet,
-        }
-      : {}),
+    ...facetSearchFromChoices(table, facetChoicesFromSearch(table, search)),
     ...(kind === "datasets"
-      ? {
-          dataFormat: search.dataFormat,
-          dataFormatIsNull: search.dataFormatIsNull,
-          dataFormatSet: search.dataFormatSet,
-          measurement: search.measurement,
-          measurementIsNull: search.measurementIsNull,
-          measurementSet: search.measurementSet,
-          ownerId: search.ownerId,
-          ownerIdIsNull: search.ownerIdIsNull,
-          ownerIdSet: search.ownerIdSet,
-          sessionName: search.sessionName,
-          sessionNameIsNull: search.sessionNameIsNull,
-          sessionNameSet: search.sessionNameSet,
-          sizeMax: search.sizeMax,
-          sizeMin: search.sizeMin,
-        }
+      ? { sizeMax: search.sizeMax, sizeMin: search.sizeMin }
       : {}),
   }
 }
@@ -610,17 +507,8 @@ export function collectionQueryFilters(
     sort: filters.sort,
   }
   const facetFilters: DatasetFacetFilters & SampleFacetFilters = {
-    dataFormat: filters.dataFormat,
-    dataFormatIsNull: filters.dataFormatIsNull,
+    facets: filters.facets,
     instrumentMfidIsNull: filters.instrumentMfidIsNull,
-    measurement: filters.measurement,
-    measurementIsNull: filters.measurementIsNull,
-    ownerId: filters.ownerId,
-    ownerIdIsNull: filters.ownerIdIsNull,
-    sampleType: filters.sampleType,
-    sampleTypeIsNull: filters.sampleTypeIsNull,
-    sessionName: filters.sessionName,
-    sessionNameIsNull: filters.sessionNameIsNull,
     sizeMax: filters.sizeMax,
     sizeMin: filters.sizeMin,
   }

@@ -396,19 +396,10 @@ function DataResults({
   const hasActiveFilters = Boolean(
     filters.createdFrom ||
     filters.createdTo ||
-    filters.dataFormat !== undefined ||
-    filters.dataFormatIsNull ||
+    Object.keys(filters.facets ?? {}).length > 0 ||
     filters.instrumentMfid ||
     filters.instrumentMfidIsNull ||
-    filters.ownerId !== undefined ||
-    filters.ownerIdIsNull ||
     filters.projectMfid ||
-    filters.measurement !== undefined ||
-    filters.measurementIsNull ||
-    filters.sampleType !== undefined ||
-    filters.sampleTypeIsNull ||
-    filters.sessionName !== undefined ||
-    filters.sessionNameIsNull ||
     filters.sizeMin !== undefined ||
     filters.sizeMax !== undefined ||
     filters.visibility ||

@@ -1,3 +1,4 @@
+import { exactFacetChoice } from "@/data/crucible/facet-fields"
 import type { QueryClient } from "@tanstack/react-query"
 
 import type {
@@ -130,9 +131,7 @@ function sampleFilters(
       ...base,
       projectMfid: resource.project.unique_id,
       projectScope: "assigned",
-      ...(resource.sample_type === null
-        ? { sampleTypeIsNull: true }
-        : { sampleType: resource.sample_type }),
+      facets: { sampleType: exactFacetChoice(resource.sample_type) },
     }
   }
   if (configuration.scope === "project") {
@@ -145,12 +144,16 @@ function sampleFilters(
   }
   if (configuration.scope === "owner") {
     if (!resource.owner) throw new Error("This sample has no readable owner.")
-    return { ...base, ownerId: resource.owner.unique_id }
+    return {
+      ...base,
+      facets: { ownerId: exactFacetChoice(resource.owner.unique_id) },
+    }
   }
   if (configuration.scope === "subtype") {
-    return resource.sample_type === null
-      ? { ...base, sampleTypeIsNull: true }
-      : { ...base, sampleType: resource.sample_type }
+    return {
+      ...base,
+      facets: { sampleType: exactFacetChoice(resource.sample_type) },
+    }
   }
   if (configuration.scope === "instrument") {
     throw new Error("Samples cannot be scoped by instrument.")
@@ -176,9 +179,7 @@ function datasetFilters(
       ...base,
       projectMfid: resource.project.unique_id,
       projectScope: "assigned",
-      ...(resource.measurement === null
-        ? { measurementIsNull: true }
-        : { measurement: resource.measurement }),
+      facets: { measurement: exactFacetChoice(resource.measurement) },
     }
   }
   if (configuration.scope === "project") {
@@ -191,12 +192,16 @@ function datasetFilters(
   }
   if (configuration.scope === "owner") {
     if (!resource.owner) throw new Error("This dataset has no readable owner.")
-    return { ...base, ownerId: resource.owner.unique_id }
+    return {
+      ...base,
+      facets: { ownerId: exactFacetChoice(resource.owner.unique_id) },
+    }
   }
   if (configuration.scope === "subtype") {
-    return resource.measurement === null
-      ? { ...base, measurementIsNull: true }
-      : { ...base, measurement: resource.measurement }
+    return {
+      ...base,
+      facets: { measurement: exactFacetChoice(resource.measurement) },
+    }
   }
   if (configuration.scope === "instrument") {
     return resource.instrument === null

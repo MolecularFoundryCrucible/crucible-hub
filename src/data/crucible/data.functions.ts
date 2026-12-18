@@ -19,6 +19,11 @@ import {
   readWorkspaceSampleFacets,
   readWorkspaceSamples,
 } from "./data.server"
+import {
+  datasetFacetFields,
+  facetChoicesSchema,
+  sampleFacetFields,
+} from "./facet-fields"
 import { queryCancellationMiddleware } from "./query-cancellation"
 import { fixtureScenarioSchema } from "./fixture-scenarios"
 import {
@@ -46,25 +51,13 @@ const cursorPageInputFields = {
   sort: resourceSortSchema.optional(),
 }
 
-const nullableFacetFilter = z.string().max(255).optional()
-
 const sampleFacetFilterFields = {
-  ownerId: nullableFacetFilter,
-  ownerIdIsNull: nullSelector,
-  sampleType: nullableFacetFilter,
-  sampleTypeIsNull: nullSelector,
+  facets: facetChoicesSchema(sampleFacetFields).optional(),
 }
 
 const datasetFacetFilterFields = {
-  dataFormat: nullableFacetFilter,
-  dataFormatIsNull: nullSelector,
+  facets: facetChoicesSchema(datasetFacetFields).optional(),
   instrumentMfidIsNull: nullSelector,
-  measurement: nullableFacetFilter,
-  measurementIsNull: nullSelector,
-  ownerId: nullableFacetFilter,
-  ownerIdIsNull: nullSelector,
-  sessionName: nullableFacetFilter,
-  sessionNameIsNull: nullSelector,
   sizeMax: z
     .number()
     .int()
@@ -136,7 +129,6 @@ function validateCursorInput(
   context: z.RefinementCtx
 ) {
   validateProjectScope(input, context)
-  validateFacetSelections(input, context)
   if (input.anchorMfid && input.cursor) {
     context.addIssue({
       code: "custom",
@@ -161,28 +153,6 @@ function validateCursorInput(
       message: "A sort field is required when selecting a direction.",
       path: ["direction"],
     })
-  }
-}
-
-function validateFacetSelections(
-  input: Record<string, unknown>,
-  context: z.RefinementCtx
-) {
-  const pairs = [
-    ["dataFormat", "dataFormatIsNull"],
-    ["measurement", "measurementIsNull"],
-    ["ownerId", "ownerIdIsNull"],
-    ["sampleType", "sampleTypeIsNull"],
-    ["sessionName", "sessionNameIsNull"],
-  ] as const
-  for (const [valueKey, nullKey] of pairs) {
-    if (input[valueKey] !== undefined && input[nullKey] === true) {
-      context.addIssue({
-        code: "custom",
-        message: "Choose either an exact value or the unspecified bucket.",
-        path: [valueKey],
-      })
-    }
   }
 }
 
@@ -221,10 +191,7 @@ const sampleFacetPageInputSchema = z
     ...sampleFacetFilterFields,
     field: sampleFacetFieldSchema,
   })
-  .superRefine((input, context) => {
-    validateProjectScope(input, context)
-    validateFacetSelections(input, context)
-  })
+  .superRefine(validateProjectScope)
   .transform(normalizeProjectScope)
 
 const datasetFacetPageInputSchema = z
@@ -235,10 +202,7 @@ const datasetFacetPageInputSchema = z
     includeInstrumentAccess: z.literal(true).optional(),
     instrumentMfid: z.string().trim().min(1).max(255).optional(),
   })
-  .superRefine((input, context) => {
-    validateProjectScope(input, context)
-    validateFacetSelections(input, context)
-  })
+  .superRefine(validateProjectScope)
   .transform(normalizeProjectScope)
 
 export const getWorkspaceSamples = createServerFn({ method: "GET" })

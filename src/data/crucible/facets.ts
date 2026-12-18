@@ -1,6 +1,12 @@
 import { z } from "zod"
 
 import type { SortDirection } from "./collection-query"
+import {
+  datasetFacetFields,
+  normalizeFacetChoices,
+  sampleFacetFields,
+} from "./facet-fields"
+import type { DatasetFacetChoices, SampleFacetChoices } from "./facet-fields"
 import type {
   WorkspacePerson,
   WorkspaceProjectReference,
@@ -47,23 +53,11 @@ export type FacetOrdering = {
 export type FacetSelection =
   { kind: "all" } | { kind: "null" } | { kind: "value"; value: string }
 
-export type SampleFacetFilters = {
-  ownerId?: string
-  ownerIdIsNull?: true
-  sampleType?: string
-  sampleTypeIsNull?: true
-}
+export type SampleFacetFilters = { facets?: SampleFacetChoices }
 
 export type DatasetFacetFilters = {
-  dataFormat?: string
-  dataFormatIsNull?: true
+  facets?: DatasetFacetChoices
   instrumentMfidIsNull?: true
-  measurement?: string
-  measurementIsNull?: true
-  ownerId?: string
-  ownerIdIsNull?: true
-  sessionName?: string
-  sessionNameIsNull?: true
   /** Inclusive dataset size bounds in bytes. */
   sizeMax?: number
   sizeMin?: number
@@ -93,69 +87,18 @@ export type WorkspaceFacetPage = {
 export function normalizeSampleFacetFilters(
   filters: SampleFacetFilters
 ): SampleFacetFilters {
-  return {
-    ...normalizeFacetValue(
-      "ownerId",
-      "ownerIdIsNull",
-      filters.ownerId,
-      filters.ownerIdIsNull
-    ),
-    ...normalizeFacetValue(
-      "sampleType",
-      "sampleTypeIsNull",
-      filters.sampleType,
-      filters.sampleTypeIsNull
-    ),
-  }
+  const facets = normalizeFacetChoices(sampleFacetFields, filters.facets)
+  return Object.keys(facets).length > 0 ? { facets } : {}
 }
 
 export function normalizeDatasetFacetFilters(
   filters: DatasetFacetFilters
 ): DatasetFacetFilters {
+  const facets = normalizeFacetChoices(datasetFacetFields, filters.facets)
   return {
-    ...normalizeFacetValue(
-      "ownerId",
-      "ownerIdIsNull",
-      filters.ownerId,
-      filters.ownerIdIsNull
-    ),
-    ...normalizeFacetValue(
-      "dataFormat",
-      "dataFormatIsNull",
-      filters.dataFormat,
-      filters.dataFormatIsNull
-    ),
-    ...normalizeFacetValue(
-      "measurement",
-      "measurementIsNull",
-      filters.measurement,
-      filters.measurementIsNull
-    ),
-    ...normalizeFacetValue(
-      "sessionName",
-      "sessionNameIsNull",
-      filters.sessionName,
-      filters.sessionNameIsNull
-    ),
+    ...(Object.keys(facets).length > 0 ? { facets } : {}),
     ...(filters.instrumentMfidIsNull ? { instrumentMfidIsNull: true } : {}),
     ...(filters.sizeMin !== undefined ? { sizeMin: filters.sizeMin } : {}),
     ...(filters.sizeMax !== undefined ? { sizeMax: filters.sizeMax } : {}),
   }
-}
-
-function normalizeFacetValue<TValueKey extends string, TNullKey extends string>(
-  valueKey: TValueKey,
-  nullKey: TNullKey,
-  value: string | undefined,
-  isNull: true | undefined
-): Partial<Record<TValueKey, string> & Record<TNullKey, true>> {
-  return value !== undefined
-    ? ({ [valueKey]: value } as Partial<
-        Record<TValueKey, string> & Record<TNullKey, true>
-      >)
-    : isNull
-      ? ({ [nullKey]: true } as Partial<
-          Record<TValueKey, string> & Record<TNullKey, true>
-        >)
-      : {}
 }
