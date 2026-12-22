@@ -4,34 +4,61 @@
   background-color: var(--graph-surface);
 }
 
-.resource-graph-canvas,
 .resource-graph-surface {
-  height: var(--spacing-graph-canvas);
+  display: flex;
+  min-height: var(--spacing-graph-canvas);
+  flex: 1;
+  flex-direction: column;
 }
 
-.resource-graph-surface[data-density="sparse"],
-.resource-graph-surface[data-density="sparse"] .resource-graph-canvas {
-  height: var(--spacing-graph-canvas-sparse);
+.resource-graph-canvas {
+  min-height: 0;
+  flex: 1;
 }
 
-.resource-graph-surface[data-density="dense"],
-.resource-graph-surface[data-density="dense"] .resource-graph-canvas {
-  height: var(--spacing-graph-canvas-dense);
+:root:fullscreen:has(.resource-graph-surface) {
+  overflow: hidden;
 }
 
-.resource-graph-surface:fullscreen,
-.resource-graph-surface:fullscreen .resource-graph-canvas {
-  width: 100%;
-  height: 100%;
+/* A size container is the containing block of fixed content in older browsers. */
+:root:fullscreen main:has(.resource-graph-surface) {
+  container-type: normal;
+}
+
+:root:fullscreen .resource-graph-surface {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-navigation) + var(--layer-raised));
   border: 0;
   border-radius: 0;
 }
 
-.resource-graph-surface:not(:fullscreen):not([data-touch-gesture-active])
+:root:fullscreen:has(.resource-graph-surface) [data-slot="sidebar"] {
+  display: none;
+}
+
+@media (width >= --theme(--breakpoint-wide)) {
+  :root:fullscreen:has(.resource-inspector[data-docked][data-open])
+    .resource-graph-surface {
+    right: var(--preview-pane-width);
+  }
+
+  :root:fullscreen:has(.resource-graph-surface):not(
+      :has(.resource-inspector[data-docked][data-open])
+    )
+    :is(.docked-preview-pane, .preview-pane-splitter) {
+    display: none;
+  }
+}
+
+:root:not(:fullscreen)
+  .resource-graph-surface:not([data-touch-gesture-active])
   .react-flow__renderer,
-.resource-graph-surface:not(:fullscreen):not([data-touch-gesture-active])
+:root:not(:fullscreen)
+  .resource-graph-surface:not([data-touch-gesture-active])
   .react-flow__pane,
-.resource-graph-surface:not(:fullscreen):not([data-touch-gesture-active])
+:root:not(:fullscreen)
+  .resource-graph-surface:not([data-touch-gesture-active])
   .react-flow__node {
   touch-action: pan-x pan-y;
 }
@@ -59,7 +86,7 @@
   border-radius: var(--radius-xl);
   background: var(--graph-card);
   color: var(--graph-foreground);
-  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
   transition:
@@ -278,30 +305,15 @@
 .resource-graph-expansion-action {
   position: absolute;
   z-index: var(--layer-graph-action);
-  opacity: 0;
-  pointer-events: none;
-  scale: 0.8;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
   border-radius: 9999px;
   box-shadow: var(--shadow-xs);
   transition:
-    opacity var(--motion-fast) var(--motion-ease-standard),
     scale var(--motion-fast) var(--motion-ease-standard),
     border-color var(--motion-fast) var(--motion-ease-standard),
     background-color var(--motion-fast) var(--motion-ease-standard),
     box-shadow var(--motion-fast) var(--motion-ease-standard);
-}
-
-.resource-graph-flow-node:hover .resource-graph-expansion-action,
-.resource-graph-flow-node:focus-within .resource-graph-expansion-action,
-.resource-graph-flow-node[data-highlighted] .resource-graph-expansion-action,
-.resource-graph-flow-node[data-inspected] .resource-graph-expansion-action,
-.react-flow__node-resource:hover .resource-graph-expansion-action,
-.react-flow__node-resource:focus-visible .resource-graph-expansion-action,
-.resource-graph-expansion-action[data-pending],
-.resource-graph-expansion-action[data-error] {
-  opacity: 1;
-  pointer-events: auto;
-  scale: 1;
 }
 
 .resource-graph-expansion-action:hover {
@@ -452,17 +464,7 @@
 
 @media (width < --theme(--breakpoint-md)) {
   .resource-graph-surface {
-    --graph-layout-layer-gap: 72;
-    --graph-layout-node-gap: 32;
     --graph-fit-padding: 32;
-    --graph-readable-zoom: 0.75;
-  }
-
-  .resource-graph-surface[data-density="dense"],
-  .resource-graph-surface[data-density="dense"] .resource-graph-canvas,
-  .resource-graph-surface[data-density="sparse"],
-  .resource-graph-surface[data-density="sparse"] .resource-graph-canvas {
-    height: var(--spacing-graph-canvas);
   }
 }
 

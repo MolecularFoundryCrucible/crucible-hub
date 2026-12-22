@@ -59,7 +59,6 @@ import {
   centerResourceGraph,
   fallbackResourceGraphLayout,
   fitAllViewportOptions,
-  graphDensity,
   graphNumberToken,
   graphViewportOptions,
   interpolateLayoutPositions,
@@ -266,7 +265,6 @@ function ResourceGraphFlow({
         inspectedMfid,
         layoutDirection,
         onExpand: stableRequestExpansion,
-        portalContainer: fullscreen ? surface : undefined,
         rootContext,
         thumbnails,
       }
@@ -307,22 +305,34 @@ function ResourceGraphFlow({
     let wasFullscreen = false
     let frame: number | null = null
     const updateFullscreen = () => {
-      const isFullscreen = document.fullscreenElement === surface.current
+      const isFullscreen = document.fullscreenElement !== null
       if (isFullscreen === wasFullscreen) return
       wasFullscreen = isFullscreen
       setFullscreen(isFullscreen)
       setFullscreenError(false)
       setTouchHintVisible(false)
       if (frame !== null) cancelAnimationFrame(frame)
+      // React Flow measures its new size after the first frame.
       frame = requestAnimationFrame(() => {
-        frame = null
-        void flow.fitView(fitAllViewportOptions(surface.current))
+        frame = requestAnimationFrame(() => {
+          frame = null
+          if (!surface.current) return
+          centerResourceGraph(
+            flow,
+            surface.current,
+            latestGraph.current.rootMfid,
+            displayedPositions.current,
+            false
+          )
+        })
       })
     }
     document.addEventListener("fullscreenchange", updateFullscreen)
     return () => {
       document.removeEventListener("fullscreenchange", updateFullscreen)
       if (frame !== null) cancelAnimationFrame(frame)
+      if (document.fullscreenElement)
+        void document.exitFullscreen().catch(() => undefined)
     }
   }, [flow])
 
@@ -535,7 +545,6 @@ function ResourceGraphFlow({
     setLayoutRevision((current) => current + 1)
   }, [onReset])
 
-  const portalContainer = fullscreen ? surface : undefined
   const zoomIn = useCallback(
     () => void flow.zoomIn(graphViewportOptions(surface.current)),
     [flow]
@@ -556,10 +565,11 @@ function ResourceGraphFlow({
   }, [flow, graph.rootMfid, layoutPositions])
 
   const toggleFullscreen = useCallback(() => {
-    const element = surface.current
-    if (!element) return
+    // The whole page goes fullscreen, with the graph covering it, so previews,
+    // menus and tooltips still render above the graph.
+    const element = document.documentElement
     setFullscreenError(false)
-    if (document.fullscreenElement === element) {
+    if (document.fullscreenElement) {
       if (typeof document.exitFullscreen !== "function") {
         setFullscreenError(true)
         return
@@ -587,7 +597,6 @@ function ResourceGraphFlow({
     display.thumbnails,
     expansionModesByNode,
     expansionStates,
-    fullscreen,
     graph,
     inspectedMfid,
     layoutDirection,
@@ -608,17 +617,6 @@ function ResourceGraphFlow({
     displayedPositions.current = next
     setLayoutPositions(next)
   }, [])
-
-  const inspect = useCallback(
-    (nodeMfid: string, trigger: HTMLElement) => {
-      // The inspector renders outside the fullscreen element, so leave it first.
-      if (document.fullscreenElement === surface.current) {
-        void document.exitFullscreen().catch(() => undefined)
-      }
-      onInspect(nodeMfid, trigger)
-    },
-    [onInspect]
-  )
 
   const cancelLayoutForDrag = useCallback(() => {
     if (layoutUnfinished.current) layoutDroppedByDrag.current = true
@@ -672,15 +670,15 @@ function ResourceGraphFlow({
         selectedMfid: validSelectedNode,
         twoTapMode: isMobile || recentTouch || coarsePointer,
       })
-      setSelectedNode(node.id)
+      setSelectedNode(action === "select" ? node.id : null)
       if (action === "select") {
         return
       }
       if (event.currentTarget instanceof HTMLElement) {
-        inspect(node.id, event.currentTarget)
+        onInspect(node.id, event.currentTarget)
       }
     },
-    [inspect, inspectedMfid, isMobile, validSelectedNode]
+    [inspectedMfid, isMobile, onInspect, validSelectedNode]
   )
   const handleNodeDoubleClick = useCallback<NodeMouseHandler<ResourceFlowNode>>(
     (event, node) => {
@@ -716,9 +714,9 @@ function ResourceGraphFlow({
         centerGraphNode(nodeMfid)
         return
       }
-      inspect(nodeMfid, node)
+      onInspect(nodeMfid, node)
     },
-    [centerGraphNode, inspect]
+    [centerGraphNode, onInspect]
   )
   const handleNodeDragStop = useCallback<OnNodeDrag<ResourceFlowNode>>(
     (_event, node) => {
@@ -838,19 +836,13 @@ function ResourceGraphFlow({
   return (
     <div
       className="resource-graph-surface relative overflow-hidden rounded-xl border"
-      data-density={graphDensity(graph.nodes.length)}
-      data-resource-preview-trigger=""
       onKeyDownCapture={(event) => {
         if (event.key === "Tab") setKeyboardNavigation(true)
       }}
       onPointerDownCapture={() => setKeyboardNavigation(false)}
       ref={surface}
     >
-      <GraphFilterMenu
-        display={display}
-        onDisplayChange={onDisplayChange}
-        portalContainer={portalContainer}
-      />
+      <GraphFilterMenu display={display} onDisplayChange={onDisplayChange} />
       <GraphViewToolbar
         display={display}
         fullscreen={fullscreen}
@@ -861,7 +853,6 @@ function ResourceGraphFlow({
         onToggleFullscreen={toggleFullscreen}
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
-        portalContainer={portalContainer}
       />
       <ReactFlow<ResourceFlowNode, ResourceFlowEdge>
         aria-describedby="resource-graph-instructions"
@@ -911,11 +902,11 @@ function ResourceGraphFlow({
         ancestors, descendants, or associated resources. Nodes can be
         repositioned by dragging. Hold Control, or Command on macOS, while
         scrolling to zoom. On touch screens, tap a node once to highlight its
-        connections and reveal expansion controls, and tap again to inspect it;
-        use two fingers to pan or pinch to zoom, or double-tap and hold then
-        drag vertically to zoom. Double-click a node, or focus it and press F,
-        to center it. Press Enter or Space on a focused node to inspect it.
-        Reset graph removes expanded resources and arranges the graph again.
+        connections, and tap again to inspect it; use two fingers to pan or
+        pinch to zoom, or double-tap and hold then drag vertically to zoom.
+        Double-click a node, or focus it and press F, to center it. Press Enter
+        or Space on a focused node to inspect it. Reset graph removes expanded
+        resources and arranges the graph again.
       </span>
       {touchHintVisible && !fullscreen ? (
         <div

@@ -36,17 +36,14 @@ function TooltipContent({
   align = "center",
   alignOffset = 0,
   children,
-  portalContainer,
   ...props
 }: TooltipPrimitive.Popup.Props &
   Pick<
     TooltipPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset"
-  > & {
-    portalContainer?: TooltipPrimitive.Portal.Props["container"]
-  }) {
+  >) {
   return (
-    <TooltipPrimitive.Portal container={portalContainer}>
+    <TooltipPrimitive.Portal>
       <TooltipPrimitive.Positioner
         align={align}
         alignOffset={alignOffset}

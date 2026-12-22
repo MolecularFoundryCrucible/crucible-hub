@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react"
+import type { ReactNode } from "react"
 
 import {
   EnterGraphFullscreenIcon,
@@ -46,8 +46,6 @@ import type {
 } from "./resource-graph-display"
 import { IconButton } from "@/components/ui/icon-button"
 
-type PortalContainer = RefObject<HTMLDivElement | null> | undefined
-
 const resourceKindOptions: {
   label: string
   legend: string
@@ -67,13 +65,11 @@ function GraphControl({
   children,
   label,
   onClick,
-  portalContainer,
   pressed,
 }: {
   children: ReactNode
   label: string
   onClick: () => void
-  portalContainer: PortalContainer
   pressed?: boolean
 }) {
   return (
@@ -84,7 +80,6 @@ function GraphControl({
       size="icon-sm"
       type="button"
       variant="outline"
-      tooltipProps={{ portalContainer }}
     >
       {children}
     </IconButton>
@@ -95,11 +90,9 @@ function GraphControl({
 export function GraphFilterMenu({
   display,
   onDisplayChange,
-  portalContainer,
 }: {
   display: ResourceGraphDisplay
   onDisplayChange: (changes: Partial<ResourceGraphDisplay>) => void
-  portalContainer: PortalContainer
 }) {
   const active = activeGraphFilterCount(display)
   const shown = (value: GraphHiddenValue) => !display.hidden.includes(value)
@@ -127,11 +120,7 @@ export function GraphFilterMenu({
           Filters
           {active ? <Badge variant="secondary">{active}</Badge> : null}
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="min-w-52"
-          portalContainer={portalContainer}
-        >
+        <DropdownMenuContent align="start" className="min-w-52">
           <DropdownMenuGroup>
             <DropdownMenuLabel>Resources</DropdownMenuLabel>
             {resourceKindOptions.map((option) => (
@@ -198,7 +187,6 @@ export function GraphViewToolbar({
   onToggleFullscreen,
   onZoomIn,
   onZoomOut,
-  portalContainer,
 }: {
   display: ResourceGraphDisplay
   fullscreen: boolean
@@ -209,37 +197,20 @@ export function GraphViewToolbar({
   onToggleFullscreen: () => void
   onZoomIn: () => void
   onZoomOut: () => void
-  portalContainer: PortalContainer
 }) {
   return (
     <div className="resource-graph-controls absolute top-3 right-3 flex gap-2">
       <ButtonGroup aria-label="Graph navigation">
-        <GraphControl
-          label="Zoom out"
-          onClick={onZoomOut}
-          portalContainer={portalContainer}
-        >
+        <GraphControl label="Zoom out" onClick={onZoomOut}>
           <ZoomOutGraphIcon aria-hidden="true" />
         </GraphControl>
-        <GraphControl
-          label="Zoom in"
-          onClick={onZoomIn}
-          portalContainer={portalContainer}
-        >
+        <GraphControl label="Zoom in" onClick={onZoomIn}>
           <ZoomInGraphIcon aria-hidden="true" />
         </GraphControl>
-        <GraphControl
-          label="Fit all resources"
-          onClick={onFit}
-          portalContainer={portalContainer}
-        >
+        <GraphControl label="Fit all resources" onClick={onFit}>
           <FitGraphIcon aria-hidden="true" />
         </GraphControl>
-        <GraphControl
-          label="Center current resource"
-          onClick={onCenter}
-          portalContainer={portalContainer}
-        >
+        <GraphControl label="Center current resource" onClick={onCenter}>
           <ExploreGraphFocusIcon aria-hidden="true" />
         </GraphControl>
       </ButtonGroup>
@@ -250,7 +221,7 @@ export function GraphViewToolbar({
               <IconButton
                 label="Display options"
                 size="icon-sm"
-                tooltipProps={{ portalContainer }}
+
                 type="button"
                 variant="outline"
               />
@@ -258,11 +229,7 @@ export function GraphViewToolbar({
           >
             <GraphDisplayOptionsIcon aria-hidden="true" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="min-w-48"
-            portalContainer={portalContainer}
-          >
+          <DropdownMenuContent align="end" className="min-w-48">
             <DropdownMenuRadioGroup
               onValueChange={(value) => {
                 if (value === "horizontal" || value === "vertical") {
@@ -302,7 +269,7 @@ export function GraphViewToolbar({
         <GraphControl
           label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
           onClick={onToggleFullscreen}
-          portalContainer={portalContainer}
+
           pressed={fullscreen}
         >
           {fullscreen ? (

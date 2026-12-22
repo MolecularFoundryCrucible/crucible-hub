@@ -97,3 +97,59 @@ test("resizes and closes the preview pane from its divider", async ({
   ).toBeFocused()
   await expect(divider).toHaveCount(0)
 })
+
+test("previews a graph record without leaving fullscreen", async ({ page }) => {
+  await page.setViewportSize({ height: 900, width: 1440 })
+  await page.goto(
+    "/hub/samples/01J6Y8N4Q2R7M9K3T5V0W1X2Z5/graph?scenario=populated"
+  )
+  const graph = page.locator(".resource-graph-surface")
+  const legend = page.getByLabel("Graph legend")
+  await expect(legend).toBeInViewport({ ratio: 1 })
+
+  await page.getByRole("button", { exact: true, name: "Fullscreen" }).click()
+  await expect(
+    page.getByRole("button", { name: "Exit fullscreen" })
+  ).toBeVisible()
+  await graph
+    .getByRole("group", { name: /^Dataset: / })
+    .first()
+    .click()
+
+  await expect(
+    page.getByRole("dialog").getByText("Open", { exact: true })
+  ).toBeInViewport()
+  expect(await page.evaluate(() => Boolean(document.fullscreenElement))).toBe(
+    true
+  )
+  await expect(graph.locator("[data-inspected]")).toBeVisible()
+})
+
+test("closes a floating preview from the empty graph canvas, not by panning", async ({
+  page,
+}) => {
+  await page.setViewportSize({ height: 900, width: 1100 })
+  await page.goto(
+    "/hub/samples/01J6Y8N4Q2R7M9K3T5V0W1X2Z5/graph?scenario=populated"
+  )
+  const graph = page.locator(".resource-graph-surface")
+  await graph
+    .getByRole("group", { name: /^Dataset: / })
+    .first()
+    .click()
+  await expect(pane(page)).toBeVisible()
+
+  const box = (await graph.boundingBox())!
+  const empty = { x: box.x + 12, y: box.y + box.height / 2 }
+  await page.mouse.move(empty.x, empty.y)
+  await page.mouse.down()
+  await page.mouse.move(empty.x + 40, empty.y + 20, { steps: 4 })
+  await page.mouse.up()
+  await expect(pane(page)).toBeVisible()
+
+  // The pan library swallows a click in the same instant as a pan's end.
+  await expect(async () => {
+    await page.mouse.click(empty.x, empty.y)
+    await expect(pane(page)).toHaveCount(0, { timeout: 1000 })
+  }).toPass()
+})

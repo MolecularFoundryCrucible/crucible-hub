@@ -177,10 +177,11 @@ export function ResourceGraphPending() {
   return (
     <div
       aria-label="Loading resource graph"
+      data-fill-window=""
       className="flex min-w-0 flex-col gap-4"
       role="status"
     >
-      <Skeleton className="min-h-graph-canvas w-full" />
+      <Skeleton className="min-h-graph-canvas w-full flex-1" />
     </div>
   )
 }
