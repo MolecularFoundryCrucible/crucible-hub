@@ -8,6 +8,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 - A pending deletion stays marked on a record when the API withholds who requested it.
 - Deletion requests list withdrawn requests.
+- Double-clicking a table column divider fits the column to its content.
+- Table columns you sized yourself give way last when another column is widened.
 - Widening a table column compacts the columns after it before the table scrolls, and a saved layout adapts to the width available.
 - Narrow table columns shorten dates and other text instead of overlapping.
 - The upload dialog names the default store only when the project and instrument settings can be read.

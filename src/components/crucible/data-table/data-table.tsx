@@ -262,12 +262,32 @@ export function DataTable<TData extends RowData>({
       session.columns.push({
         floor: readableWidth({ ...column, width: size }, primaryMinWidth),
         id: column.id,
+        sized: column.sized,
         width: size,
       })
     }
+    if (session.columns.length === 0) return undefined
     // Pins the first and last columns from the first drag on.
     element.setAttribute("data-customized", "true")
     return session
+  }
+
+  /** The width in rem that shows a column's header and loaded cells in full. */
+  function contentWidth(columnId: string) {
+    const element = tableRef.current
+    const container = element?.parentElement
+    if (!element || !container) return undefined
+    const { cssText } = element.style
+    const { scrollLeft } = container
+    for (const column of visible)
+      element.style.setProperty(`--col-${column.id}`, "auto")
+    element.style.tableLayout = "auto"
+    element.style.width = "max-content"
+    element.style.minWidth = "0"
+    const px = width(columnId)
+    element.style.cssText = cssText
+    container.scrollLeft = scrollLeft
+    return px ? Math.ceil((px / rootFontSize()) * 100) / 100 : undefined
   }
 
   function applyResize(session: ResizeSession, id: string, rem: number) {
@@ -299,15 +319,19 @@ export function DataTable<TData extends RowData>({
     rem: number | undefined,
     started: ResizeSession | undefined
   ) {
-    const size = rem ?? column.defaultWidth
-    const session =
-      started ?? (primary?.width === undefined ? undefined : startResize())
-    if (!session || size === undefined) {
+    const size =
+      rem ??
+      Math.min(
+        contentWidth(column.id) ?? column.defaultWidth ?? primaryMinWidth,
+        column.primary ? primaryMaxRem() : MAX_COLUMN_WIDTH
+      )
+    const session = started ?? startResize()
+    if (!session) {
       clearInlineWidths()
       onLayoutChange?.(
         (current) =>
           current.map((item) =>
-            item.id === column.id ? { ...item, width: rem } : item
+            item.id === column.id ? { ...item, sized: true, width: size } : item
           ),
         customized ? 0 : undefined
       )
@@ -325,7 +349,12 @@ export function DataTable<TData extends RowData>({
           if (session.unfitted.includes(item.id))
             return { ...item, hidden: true }
           const next = widths[item.id]
-          return next === undefined ? item : { ...item, width: next }
+          if (next === undefined) return item
+          return {
+            ...item,
+            sized: item.sized || item.id === column.id,
+            width: next,
+          }
         }),
       nextOverflow
     )

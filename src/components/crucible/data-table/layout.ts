@@ -11,6 +11,7 @@ const READABLE_DATE_WIDTH = 7.5
 export type ResolvedColumn<TColumn extends DataTableColumnLayout> = TColumn & {
   defaultWidth: number | undefined
   hidden: boolean
+  sized: boolean
   width: number | undefined
 }
 
@@ -33,11 +34,17 @@ export function readableWidth(column: SizedColumn, primaryMinWidth: number) {
   )
 }
 
-export type ResizableWidth = { id: string; floor: number; width: number }
+export type ResizableWidth = {
+  id: string
+  floor: number
+  sized?: boolean
+  width: number
+}
 
 /**
  * Widths after resizing one column in `room` rem: the columns after it give
  * way to their floors before the table grows, and take back what it frees.
+ * Columns the person sized give way last and grow only when no others can.
  */
 export function resizeColumns(
   columns: readonly ResizableWidth[],
@@ -48,27 +55,30 @@ export function resizeColumns(
   const at = columns.findIndex((column) => column.id === id)
   const change = width - (columns[at]?.width ?? width)
   const after = columns.slice(at + 1)
-  const sum = (of: (column: ResizableWidth) => number) =>
-    after.reduce((total, column) => total + of(column), 0)
+  const automatic = after.filter((column) => !column.sized)
+  const sized = after.filter((column) => column.sized)
   const spare =
     room - columns.reduce((total, column) => total + column.width, 0)
-  const taken = Math.max(0, change - Math.max(0, spare))
+  let taken = Math.max(0, change - Math.max(0, spare))
   const freed = Math.max(0, -change - Math.max(0, -spare))
-  const squeeze = Math.min(
-    1,
-    taken / (sum((column) => column.width - column.floor) || 1)
-  )
-  const stretch = freed / (sum((column) => column.width) || 1)
   const widths = Object.fromEntries(
     columns.map((column) => [column.id, column.width])
   )
-  for (const column of after) {
-    widths[column.id] = Math.min(
-      MAX_COLUMN_WIDTH,
-      column.width -
-        (column.width - column.floor) * squeeze +
-        column.width * stretch
-    )
+  for (const group of [automatic, sized]) {
+    const flex = group.reduce((sum, item) => sum + item.width - item.floor, 0)
+    const squeeze = Math.min(1, taken / (flex || 1))
+    taken = Math.max(0, taken - flex)
+    for (const column of group)
+      widths[column.id] = column.width - (column.width - column.floor) * squeeze
+  }
+  if (freed > 0) {
+    const growing = automatic.length > 0 ? automatic : sized
+    const total = growing.reduce((sum, column) => sum + column.width, 0)
+    for (const column of growing)
+      widths[column.id] = Math.min(
+        MAX_COLUMN_WIDTH,
+        column.width + (column.width * freed) / total
+      )
   }
   widths[id] = width
   return widths
@@ -149,6 +159,7 @@ export function resolveLayout<TColumn extends DataTableColumnLayout>(
       ...column,
       defaultWidth: columnWidth(column),
       hidden,
+      sized: savedWidth !== undefined && entry?.sized === true,
       width: savedWidth ?? columnWidth(column),
     }
   })
@@ -170,6 +181,7 @@ export function savedLayout<TColumn extends DataTableColumnLayout>(
     if (base && column.hidden !== base.hidden) entry.hidden = column.hidden
     if (base && column.width !== base.width && column.width !== undefined) {
       entry.width = column.width
+      if (column.sized) entry.sized = true
     }
     if (entry.hidden !== undefined || entry.width !== undefined) changed = true
     return entry

@@ -207,6 +207,25 @@ describe("resizeColumns", () => {
     })
   })
 
+  it("shrinks columns the person sized last and grows the others first", () => {
+    const chosen = columns.map((column) => ({
+      ...column,
+      sized: column.id === "owner",
+    }))
+    expect(resizeColumns(chosen, "project", 20, 59)).toMatchObject({
+      owner: 10,
+      created: 9,
+    })
+    expect(resizeColumns(chosen, "project", 24, 59)).toMatchObject({
+      owner: 8,
+      created: 7,
+    })
+    expect(resizeColumns(chosen, "project", 14, 59)).toMatchObject({
+      owner: 10,
+      created: 15,
+    })
+  })
+
   it("uses spare room first and gives freed room back only once the table fits", () => {
     expect(resizeColumns(columns, "project", 20, 63)).toMatchObject({
       owner: 10,
