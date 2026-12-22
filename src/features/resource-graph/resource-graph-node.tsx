@@ -44,6 +44,7 @@ const ResourceGraphNode = memo(function ResourceGraphNodeComponent({
       data-inspected={data.inspected ? "" : undefined}
       data-kind={data.node.kind}
       data-layout-direction={data.layoutDirection}
+      data-resource-preview-trigger=""
       data-root={data.isRoot ? "" : undefined}
       data-thumbnail={data.thumbnail ? "" : undefined}
     >

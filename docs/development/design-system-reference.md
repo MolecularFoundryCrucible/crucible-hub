@@ -221,7 +221,7 @@ Behavior is in [decision 0026](decisions/0026-explore-bounded-resource-graphs.md
 - Lineage edges are solid with rounded steps and open arrowheads; associations are dashed and undirected.
 - Expansion buttons (`icon-circle`) attach to the node edge in the direction they expand and are always visible.
 - The canvas grows to the bottom of the window (`data-fill-window`), with `--spacing-graph-canvas` as its minimum height. The first view never zooms out below `--graph-readable-zoom`; Fit all resources can.
-- Hovering a node fades the records it is not connected to. A previewed node keeps a ring and fades nothing.
+- Hovering a node fades the records it is not connected to. A previewed node keeps a ring and fades nothing. Clicking the empty canvas closes a preview that floats over it; a docked one stays.
 - On touch, one finger scrolls the page outside fullscreen and two fingers pan and zoom. Tapping an unselected node highlights it; a second tap opens the inspector.
 - Fullscreen puts the whole page in fullscreen with the graph covering it, so the inspector, menus, and tooltips work as usual.
 

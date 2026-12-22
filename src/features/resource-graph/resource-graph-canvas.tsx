@@ -836,7 +836,6 @@ function ResourceGraphFlow({
   return (
     <div
       className="resource-graph-surface relative overflow-hidden rounded-xl border"
-      data-resource-preview-trigger=""
       onKeyDownCapture={(event) => {
         if (event.key === "Tab") setKeyboardNavigation(true)
       }}
