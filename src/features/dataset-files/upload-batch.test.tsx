@@ -12,6 +12,10 @@ import {
   uploadReplaceTarget,
   useUploadBatch,
 } from "./upload-batch"
+import {
+  getWorkspaceDatasetIngestionRequests,
+  requestWorkspaceIngestion,
+} from "@/data/crucible/resources.functions"
 import type { WorkspaceDatasetFile } from "@/data/crucible/workspace-source"
 import type { UploadItem } from "./upload-batch"
 import { uploadDatasetFile } from "./upload-orchestrator"
@@ -19,6 +23,11 @@ import { uploadDatasetFile } from "./upload-orchestrator"
 vi.mock("./upload-orchestrator", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   uploadDatasetFile: vi.fn(),
+}))
+vi.mock("@/data/crucible/resources.functions", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getWorkspaceDatasetIngestionRequests: vi.fn(),
+  requestWorkspaceIngestion: vi.fn(),
 }))
 vi.mock("./upload-leave-guard", () => ({
   useUploadLeaveGuard: () => ({
@@ -205,6 +214,49 @@ describe("upload batch", () => {
     expect(result.current.items[0]!.state).toEqual({
       message: "File uploads aren't turned on for this Crucible server.",
       status: "error",
+    })
+  })
+
+  it("requests ingestion again when only the replaced content had a request", async () => {
+    vi.mocked(uploadDatasetFile).mockResolvedValue(
+      stored("a.h5", { mfid: "file-a" })[1]
+    )
+    vi.mocked(getWorkspaceDatasetIngestionRequests).mockResolvedValue({
+      data: { items: [{ fileMfid: "file-a", id: 1 }], total: 1 },
+      status: "ok",
+    } as never)
+    vi.mocked(requestWorkspaceIngestion)
+      .mockRejectedValueOnce(new Error("Lost."))
+      .mockResolvedValue({ data: {}, status: "ok" } as never)
+    const queryClient = new QueryClient()
+    const { result } = renderHook(() => useUploadBatch(), {
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={queryClient}>
+          <WorkspaceProvider
+            mode="fixture"
+            scope={identityScope("crucible-fixture:populated", "account")}
+            uploadIngestionEnabled
+          >
+            {children}
+          </WorkspaceProvider>
+        </QueryClientProvider>
+      ),
+    })
+    act(() =>
+      result.current.add([{ file: new File(["x"], "a.h5"), path: "a.h5" }])
+    )
+    const id = result.current.items[0]!.id
+    act(() =>
+      result.current.confirmReplace(id, { etag: "v1", fileMfid: "file-a" })
+    )
+    await act(async () => {
+      await result.current.start("dataset-1")
+    })
+    await act(() => result.current.retryIngestion("dataset-1", id))
+
+    expect(requestWorkspaceIngestion).toHaveBeenCalledTimes(2)
+    expect(result.current.items[0]!.state).toMatchObject({
+      ingestion: "requested",
     })
   })
 })

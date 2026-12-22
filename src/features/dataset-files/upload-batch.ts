@@ -50,7 +50,8 @@ export type UploadItemStatus =
     }
   | {
       file: WorkspaceDatasetFile
-      ingestion?: "requested" | { message: string }
+      earlierRequestIds?: ReadonlySet<number | null>
+      ingestion?: "requested" | "requesting" | { message: string }
       status: "done"
     }
   | { message: string; replaceable?: UploadReplaceTarget; status: "error" }
@@ -237,22 +238,40 @@ export function useUploadBatch({
     setUnavailableDefaultStores([])
   }, [])
 
+  async function ingestionRequestIds(datasetMfid: string) {
+    try {
+      const page = await queryClient.fetchQuery({
+        ...datasetIngestionRequestsQueryOptions(scope, datasetMfid),
+        staleTime: 0,
+      })
+      return new Set(page.items.map((request) => request.id))
+    } catch {
+      return undefined
+    }
+  }
+
   const requestIngestion = useCallback(
     async (
       datasetMfid: string,
       item: UploadItem,
       file: WorkspaceDatasetFile,
-      checkExisting: boolean
+      retry?: { earlierRequestIds?: ReadonlySet<number | null> }
     ) => {
       const scenario = fixtureScenarioFromScope(scope)
       const ingestionClass = ingestorClassName(item.ingestor)
       try {
-        if (checkExisting) {
+        if (retry) {
           const page = await queryClient.fetchQuery({
             ...datasetIngestionRequestsQueryOptions(scope, datasetMfid),
             staleTime: 0,
           })
-          if (page.items.some((request) => request.fileMfid === file.mfid)) {
+          if (
+            page.items.some(
+              (request) =>
+                request.fileMfid === file.mfid &&
+                !retry.earlierRequestIds?.has(request.id)
+            )
+          ) {
             return "requested" as const
           }
         }
@@ -282,12 +301,14 @@ export function useUploadBatch({
 
   async function retryIngestion(datasetMfid: string, id: string) {
     const item = items.find((candidate) => candidate.id === id)
-    if (item?.state.status !== "done") return
+    if (item?.state.status !== "done" || item.state.ingestion === "requesting")
+      return
+    setState(id, { ...item.state, ingestion: "requesting" })
     const ingestion = await requestIngestion(
       datasetMfid,
       item,
       item.state.file,
-      true
+      { earlierRequestIds: item.state.earlierRequestIds }
     )
     setState(id, { ...item.state, ingestion })
   }
@@ -369,13 +390,17 @@ export function useUploadBatch({
           queryKey: crucibleKeys.datasetFiles(scope, datasetMfid),
         })
         if (ingestionEnabled && item.ingestor.kind !== "none") {
-          const ingestion = await requestIngestion(
-            datasetMfid,
-            item,
+          // A replaced file keeps its MFID, so its earlier requests look the same.
+          const earlierRequestIds = item.replace
+            ? await ingestionRequestIds(datasetMfid)
+            : undefined
+          const ingestion = await requestIngestion(datasetMfid, item, file)
+          setState(item.id, {
+            earlierRequestIds,
             file,
-            false
-          )
-          setState(item.id, { file, ingestion, status: "done" })
+            ingestion,
+            status: "done",
+          })
           if (ingestion !== "requested") complete = false
         }
       } catch (error) {

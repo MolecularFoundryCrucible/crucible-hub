@@ -99,6 +99,27 @@ describe("workspace resource access source", () => {
     expect(requests[1]!.method).toBe("GET")
   })
 
+  it("reports a revoked grant as done when the list can no longer be read", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async (request: Request) =>
+          new Response(null, {
+            headers: { "Crucible-Privilege-Mode": "normal" },
+            status: request.method === "GET" ? 403 : 204,
+          })
+      )
+    )
+
+    await expect(
+      revokeWorkspaceResourceAccessGrant("resource-1", "users", "me")
+    ).resolves.toBeNull()
+  })
+
   it("publishes and unpublishes through API then rereads grants and detail", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")

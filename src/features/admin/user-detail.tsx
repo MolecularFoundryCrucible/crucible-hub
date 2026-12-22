@@ -89,6 +89,7 @@ import { ApiKeysSection } from "@/features/account-profile/api-keys-section"
 import { SessionsSection } from "@/features/account-profile/sessions-section"
 import { SignInHistorySection } from "@/features/account-profile/sign-in-history-section"
 import { formatSignInMethods } from "@/lib/sign-in-methods"
+import { useEditBaseline } from "@/components/forms/use-edit-baseline"
 import { useAppForm } from "@/components/forms/app-form"
 
 const platformRoleDescriptions = {
@@ -270,6 +271,7 @@ function UserProfileCard({
 }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const baseline = useEditBaseline(user, editing)
   const [saveError, setSaveError] = useState<React.ReactNode>()
   const usernameConflict = useSlugConflict()
   const emailConflict = useSlugConflict()
@@ -303,14 +305,14 @@ function UserProfileCard({
   })
 
   const form = useAppForm({
-    defaultValues: userFormValues(user),
+    defaultValues: userFormValues(baseline),
     validators: {
       onChange: editUserSchema,
       onSubmit: editUserSchema,
     },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = userChanges(user, value)
+      const changes = userChanges(baseline, value)
       if (Object.keys(changes).length === 0) {
         setEditing(false)
         return
@@ -354,12 +356,12 @@ function UserProfileCard({
   })
 
   const hasChanges = useStore(form.store, (state) =>
-    userHasChanges(user, state.values)
+    userHasChanges(baseline, state.values)
   )
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
 
   const discard = useDiscardProtection(hasChanges, () => {
-    form.reset(userFormValues(user))
+    form.reset(userFormValues(baseline))
     setSaveError(undefined)
     usernameConflict.reset()
     emailConflict.reset()

@@ -133,9 +133,29 @@ function seal(
   ].join(".")
 }
 
-function open(raw: string, storageKey: string) {
+/** State this Hub cannot read, such as one sealed with a retired key, counts as absent. */
+function open<T>(
+  schema: z.ZodType<T>,
+  raw: string | null,
+  storageKey: string
+): T | null {
+  if (!raw) return null
+  const { keys } = configuration()
+  try {
+    return schema.parse(unseal(keys, raw, storageKey))
+  } catch {
+    console.warn("[Crucible Hub] Stored session state could not be read")
+    return null
+  }
+}
+
+function unseal(
+  keys: ReturnType<typeof configuration>["keys"],
+  raw: string,
+  storageKey: string
+) {
   const [id, nonce, tag, payload] = raw.split(".")
-  const selected = configuration().keys.find((candidate) => candidate.id === id)
+  const selected = keys.find((candidate) => candidate.id === id)
   if (!selected || !nonce || !tag || !payload)
     throw new Error("Hub session state is unavailable.")
   const decipher = createDecipheriv(
@@ -199,7 +219,7 @@ export async function saveTransaction(
 export async function consumeTransaction(id: string) {
   const storageKey = key("transaction", id)
   const raw = await backend().take(storageKey)
-  return raw ? transactionSchema.parse(open(raw, storageKey)) : null
+  return open(transactionSchema, raw, storageKey)
 }
 
 export async function saveLink(sessionId: string, link: SharedLink) {
@@ -214,13 +234,13 @@ export async function saveLink(sessionId: string, link: SharedLink) {
 export async function readLink(sessionId: string) {
   const storageKey = key("link", sessionId)
   const raw = await backend().get(storageKey)
-  return raw ? linkSchema.parse(open(raw, storageKey)) : null
+  return open(linkSchema, raw, storageKey)
 }
 
 export async function takeLink(sessionId: string) {
   const storageKey = key("link", sessionId)
   const raw = await backend().take(storageKey)
-  return raw ? linkSchema.parse(open(raw, storageKey)) : null
+  return open(linkSchema, raw, storageKey)
 }
 
 export async function cancelTransaction(id: string) {
@@ -233,7 +253,7 @@ export async function cancelTransaction(id: string) {
   const issued = await store.take(key("issued", id))
   if (!issued) return null
   const raw = await store.take(issued)
-  return raw ? sessionSchema.parse(open(raw, issued)) : null
+  return open(sessionSchema, raw, issued)
 }
 
 export async function createSessionAfterCallback(
@@ -257,8 +277,8 @@ export async function createSessionAfterCallback(
 export async function readSession(id: string): Promise<StoredSession | null> {
   const storageKey = key("session", id)
   const raw = await backend().get(storageKey)
-  if (!raw) return null
-  const session = sessionSchema.parse(open(raw, storageKey))
+  const session = open(sessionSchema, raw, storageKey)
+  if (!raw || !session) return null
   if (
     session.expiresAt <= Date.now() ||
     session.idleExpiresAt <= Date.now() ||
@@ -319,5 +339,5 @@ export async function rotateSession(
 export async function closeSession(id: string) {
   const storageKey = key("session", id)
   const raw = await backend().take(storageKey)
-  return raw ? sessionSchema.parse(open(raw, storageKey)) : null
+  return open(sessionSchema, raw, storageKey)
 }

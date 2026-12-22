@@ -225,3 +225,30 @@ test("opens the created dataset after uploading its files without a leave prompt
     page.getByRole("row").filter({ hasText: `created-${runId}.h5` })
   ).toBeVisible()
 })
+
+test("does not create a dataset while a file in the list cannot be uploaded", async ({
+  page,
+}) => {
+  await page.goto("/hub/datasets/new")
+  await page.waitForLoadState("networkidle")
+  await page
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill(`Created with duplicates ${runId}`)
+  const file = {
+    buffer: Buffer.from("same name"),
+    mimeType: "application/octet-stream",
+    name: `duplicate-${runId}.h5`,
+  }
+  await page.getByLabel("Files to upload").setInputFiles([file, file])
+  const create = page
+    .getByRole("main")
+    .getByRole("button", { name: "Create", exact: true })
+  await expect(create).toBeDisabled()
+
+  await page
+    .getByRole("button", { name: /^Remove/ })
+    .first()
+    .click()
+  await create.click()
+  await expect(page).toHaveURL(/\/hub\/datasets\/(?!new)[^/?]+/)
+})

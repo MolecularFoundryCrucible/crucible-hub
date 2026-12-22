@@ -186,22 +186,25 @@ export function DatasetCreationForm({
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
   const discard = useDiscardProtection(
     () =>
-      !createdDataset && (form.state.isDirty || files.batch.items.length > 0),
+      createdDataset
+        ? files.unfinished.length > 0
+        : form.state.isDirty || files.batch.items.length > 0,
     () => {
       void navigate({ search: { kind: "datasets" }, to: "/data" })
     },
     true
   )
-  const incompleteStages =
-    metadata.failed ||
-    relationships.failures.length > 0 ||
-    files.failures.length > 0
   const busy =
     isSubmitting ||
     createMutation.isPending ||
     metadata.isPending ||
     relationships.isPending ||
     files.isPending
+  const incompleteStages =
+    !busy &&
+    (metadata.failed ||
+      relationships.failures.length > 0 ||
+      files.unfinished.length > 0)
   const formId = "dataset-creation"
   const projectMfid = useStore(
     form.store,
@@ -415,8 +418,8 @@ export function DatasetCreationForm({
                                 .map((draft) => draft.target.name)
                                 .join(", ")}`
                             : null,
-                          files.failures.length
-                            ? `files ${files.failures
+                          files.unfinished.length
+                            ? `files ${files.unfinished
                                 .map((failure) => failure.filename)
                                 .join(", ")}`
                             : null,
@@ -437,17 +440,16 @@ export function DatasetCreationForm({
                 createdDataset
                   ? incompleteStages
                     ? "Retry missing stages"
-                    : "Created"
+                    : busy
+                      ? "Created"
+                      : "Open dataset"
                   : busy
                     ? "Creating"
                     : "Create"
               }
               onCancel={discard.requestCancel}
               pending={busy}
-              submitDisabled={
-                uncertainOutcome ||
-                (Boolean(createdDataset) && !incompleteStages)
-              }
+              submitDisabled={uncertainOutcome || files.batch.blocked}
             />
           </Card>
           <div className="flex min-w-0 flex-col gap-page-section">

@@ -71,6 +71,9 @@ export function invalidateResourceMutationQueries(
       queryKey: crucibleKeys.resourceDetails(scope, resourceMfid),
     }),
     queryClient.invalidateQueries({
+      queryKey: crucibleKeys.resourceAccess(scope, resourceMfid),
+    }),
+    queryClient.invalidateQueries({
       queryKey: resourceListKey(kind, scope),
     }),
     queryClient.invalidateQueries({ queryKey: crucibleKeys.searches(scope) }),

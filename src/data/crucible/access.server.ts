@@ -246,6 +246,15 @@ export async function readWorkspaceResourceAccess(
   return result.data
 }
 
+/** The write already succeeded, so a failed read, such as after removing your own access, is not its failure. */
+async function readAfterWrite<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read
+  } catch {
+    return null
+  }
+}
+
 export async function setWorkspaceResourceAccessGrant(
   resourceMfid: string,
   kind: WorkspaceResourceAccessPrincipalKind,
@@ -253,7 +262,7 @@ export async function setWorkspaceResourceAccessGrant(
   permission: WorkspaceResourceAccessPermission,
   scenario?: FixtureScenario,
   requestSignal?: AbortSignal
-): Promise<readonly WorkspaceResourceAccessGrant[]> {
+): Promise<readonly WorkspaceResourceAccessGrant[] | null> {
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
@@ -291,7 +300,9 @@ export async function setWorkspaceResourceAccessGrant(
   if (!result.response.ok) {
     throw new CrucibleResponseError(result.response, result.error)
   }
-  return readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal)
+  return readAfterWrite(
+    readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal)
+  )
 }
 
 export async function revokeWorkspaceResourceAccessGrant(
@@ -300,7 +311,7 @@ export async function revokeWorkspaceResourceAccessGrant(
   principal: string,
   scenario?: FixtureScenario,
   requestSignal?: AbortSignal
-): Promise<readonly WorkspaceResourceAccessGrant[]> {
+): Promise<readonly WorkspaceResourceAccessGrant[] | null> {
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)
@@ -335,7 +346,9 @@ export async function revokeWorkspaceResourceAccessGrant(
   if (!result.response.ok) {
     throw new CrucibleResponseError(result.response, result.error)
   }
-  return readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal)
+  return readAfterWrite(
+    readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal)
+  )
 }
 
 async function mutateWorkspaceResourcePublicAccess(
@@ -380,10 +393,13 @@ async function mutateWorkspaceResourcePublicAccess(
     throw new CrucibleResponseError(result.response, result.error)
   }
   const [grants, resource] = await Promise.all([
-    readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal),
-    readWorkspaceResource(resourceMfid, scenario, requestSignal),
+    readAfterWrite(
+      readWorkspaceResourceAccess(resourceMfid, scenario, requestSignal)
+    ),
+    readAfterWrite(
+      readWorkspaceResource(resourceMfid, scenario, requestSignal)
+    ),
   ])
-  if (!resource) throw new CrucibleResponseError(404)
   return { grants, resource }
 }
 
