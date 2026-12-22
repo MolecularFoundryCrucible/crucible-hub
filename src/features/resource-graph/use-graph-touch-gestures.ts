@@ -82,7 +82,7 @@ export function useGraphTouchGestures({
     const handleTouchStart = (event: TouchEvent) => {
       lastTouchTime.current = performance.now()
       if (isInteractiveControl(event.target)) return
-      const isFullscreen = document.fullscreenElement === element
+      const isFullscreen = document.fullscreenElement !== null
       if (event.touches.length >= 2) {
         singleTouch = null
         doubleTapZoom = null
@@ -141,7 +141,7 @@ export function useGraphTouchGestures({
 
     const handleTouchMove = (event: TouchEvent) => {
       if (isInteractiveControl(event.target)) return
-      const isFullscreen = document.fullscreenElement === element
+      const isFullscreen = document.fullscreenElement !== null
       if (event.touches.length >= 2) {
         doubleTapZoom = null
         singleTouch = null
@@ -203,7 +203,7 @@ export function useGraphTouchGestures({
       lastTouchTime.current = performance.now()
       if (event.touches.length > 0) {
         if (
-          document.fullscreenElement !== element &&
+          !document.fullscreenElement &&
           event.touches.length === 1 &&
           !doubleTapZoom
         ) {

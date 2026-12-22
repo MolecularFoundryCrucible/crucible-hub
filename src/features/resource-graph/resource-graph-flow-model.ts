@@ -34,7 +34,6 @@ export type ResourceFlowNodeData = {
   layoutDirection: LayoutDirection
   node: WorkspaceResourceGraphNode
   onExpand: (nodeMfid: string, mode: GraphExpansionMode) => void
-  portalContainer?: React.RefObject<HTMLDivElement | null>
   thumbnail?: WorkspaceDatasetThumbnail
 }
 
@@ -56,7 +55,6 @@ export type ResourceFlowNodePresentation = {
   inspectedMfid: string | null
   layoutDirection: LayoutDirection
   onExpand: (nodeMfid: string, mode: GraphExpansionMode) => void
-  portalContainer?: React.RefObject<HTMLDivElement | null>
   rootContext: string | null
   thumbnails: Readonly<Partial<Record<string, WorkspaceDatasetThumbnail>>>
 }
@@ -232,7 +230,6 @@ function sameNodeData(left: ResourceFlowNodeData, right: ResourceFlowNodeData) {
     left.layoutDirection === right.layoutDirection &&
     left.node === right.node &&
     left.onExpand === right.onExpand &&
-    left.portalContainer === right.portalContainer &&
     left.thumbnail === right.thumbnail &&
     sameExpansions(left.expansions, right.expansions)
   )
@@ -259,7 +256,6 @@ function resourceFlowNodeData(
     layoutDirection: presentation.layoutDirection,
     node,
     onExpand: presentation.onExpand,
-    portalContainer: presentation.portalContainer,
     thumbnail:
       presentation.displayThumbnails && node.kind === "dataset"
         ? presentation.thumbnails[node.unique_id]

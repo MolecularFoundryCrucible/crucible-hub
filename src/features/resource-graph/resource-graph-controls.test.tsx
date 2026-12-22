@@ -13,7 +13,6 @@ describe("graph filters", () => {
       <GraphFilterMenu
         display={resolveResourceGraphDisplay({})}
         onDisplayChange={onDisplayChange}
-        portalContainer={undefined}
       />
     )
 
@@ -34,7 +33,6 @@ describe("graph filters", () => {
           hide: ["sample"],
         })}
         onDisplayChange={onDisplayChange}
-        portalContainer={undefined}
       />
     )
 

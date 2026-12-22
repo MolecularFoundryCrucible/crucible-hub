@@ -776,9 +776,7 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --spacing-dialog-viewport: calc(100dvh - 1rem);
   --spacing-dialog-media: calc(100dvh - 12rem);
   --spacing-metadata-editor-height: 20rem;
-  --spacing-graph-canvas: 38rem;
-  --spacing-graph-canvas-dense: 42rem;
-  --spacing-graph-canvas-sparse: 38rem;
+  --spacing-graph-canvas: 28rem;
   --spacing-pill-height: 1.5rem;
   --spacing-pill-inline: 0.625rem;
   --spacing-pill-icon-inline: 0.5rem;
@@ -892,6 +890,22 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Content marked `data-fill-window` grows to the bottom of the window, with
+   the footer below it. */
+main:has([data-fill-window]) {
+  min-height: calc(100svh - var(--spacing-app-header));
+}
+
+main:has([data-fill-window]),
+main :has([data-fill-window]) {
+  display: flex;
+  flex-direction: column;
+}
+
+main :is([data-fill-window], :has([data-fill-window])) {
+  flex: 1;
 }
 
 .auth-page {
@@ -1164,10 +1178,10 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --layer-graph-overlay: 1;
   --layer-graph-action: 2;
   --route-progress-height: 0.1875rem;
-  --graph-node-width: 272;
-  --graph-node-height: 88;
-  --graph-root-node-width: 272;
-  --graph-root-node-height: 96;
+  --graph-node-width: 232;
+  --graph-node-height: 72;
+  --graph-root-node-width: 232;
+  --graph-root-node-height: 92;
   --graph-node-border: 1;
   --graph-root-border: 3;
   --graph-root-overlay-opacity: 0.1;
@@ -1180,19 +1194,19 @@ html[data-splitter-dragging="sidebar"]:not([data-splitter-snap])
   --graph-expansion-control-position: 72%;
   --graph-fallback-spacing: 1.4;
   --graph-highlighted-edge-width: 3.25;
-  --graph-font-size: 13;
+  --graph-font-size: 14;
   --graph-icon-size: 16;
   --graph-icon-position-x: 14;
   --graph-icon-position-y: 22;
   --graph-label-width: 164;
   --graph-label-offset-x: 42;
   --graph-node-enter-scale: 0.96;
-  --graph-layout-layer-gap: 96;
-  --graph-layout-node-gap: 40;
+  --graph-layout-layer-gap: 56;
+  --graph-layout-node-gap: 24;
   --graph-fit-padding: 52;
   --graph-min-zoom: 0.35;
   --graph-max-zoom: 2.5;
-  --graph-readable-zoom: 0.62;
+  --graph-readable-zoom: 0.85;
   --graph-muted-opacity: 0.24;
   --graph-hover-overlay-opacity: 0.1;
   --graph-hover-overlay-padding: 6;

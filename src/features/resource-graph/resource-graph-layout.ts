@@ -438,12 +438,6 @@ export function resolveLayoutDirection(
   return "DOWN"
 }
 
-export function graphDensity(nodeCount: number) {
-  if (nodeCount <= 3) return "sparse"
-  if (nodeCount >= 12) return "dense"
-  return "standard"
-}
-
 export function resourceGraphLayoutSignature(graph: WorkspaceResourceGraph) {
   return [
     graph.rootMfid,

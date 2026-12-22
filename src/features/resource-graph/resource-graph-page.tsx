@@ -341,6 +341,7 @@ export function ResourceGraphPage({
         isExpanding
       }
       aria-label="Resource graph"
+      data-fill-window=""
       className="flex min-w-0 flex-col gap-4"
     >
       {query.isError || descendantQuery.isError ? (
@@ -445,7 +446,7 @@ function ResourceGraphCanvasSkeleton() {
   return (
     <Skeleton
       aria-label="Loading graph visualization"
-      className="min-h-graph-canvas w-full"
+      className="min-h-graph-canvas w-full flex-1"
     />
   )
 }

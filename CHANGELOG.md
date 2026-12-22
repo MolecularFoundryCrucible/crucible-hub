@@ -10,6 +10,9 @@ The public surface that versions protect is shareable URLs and their search para
 - Deletion requests list withdrawn requests.
 - Widening a table column compacts the columns after it before the table scrolls, and a saved layout adapts to the width available.
 - Narrow table columns shorten dates and other text instead of overlapping.
+- Graph records are larger and easier to read, and the graph fills the window.
+- Graph buttons that load more records are always visible.
+- Previewing a graph record no longer fades the others, and it works in fullscreen.
 - The upload dialog names the default store only when the project and instrument settings can be read.
 
 ## 1.10.5 - 2026-12-21

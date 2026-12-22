@@ -63,7 +63,7 @@ const ResourceGraphNode = memo(function ResourceGraphNodeComponent({
               type={data.node.kind}
             />
           </TooltipTrigger>
-          <TooltipContent portalContainer={data.portalContainer}>
+          <TooltipContent>
             {data.isRoot ? `Current ${data.node.kind}` : data.node.kind}
           </TooltipContent>
         </Tooltip>
@@ -100,7 +100,6 @@ const ResourceGraphNode = memo(function ResourceGraphNodeComponent({
           layoutDirection={data.layoutDirection}
           node={data.node}
           onExpand={data.onExpand}
-          portalContainer={data.portalContainer}
         />
       ))}
     </div>
@@ -196,13 +195,11 @@ function GraphNodeExpansionAction({
   layoutDirection,
   node,
   onExpand,
-  portalContainer,
 }: {
   expansion: GraphNodeExpansion
   layoutDirection: LayoutDirection
   node: WorkspaceResourceGraphNode
   onExpand: (nodeMfid: string, mode: GraphExpansionMode) => void
-  portalContainer?: React.RefObject<HTMLDivElement | null>
 }) {
   const { mode, status } = expansion
   const pending = status === "pending"
@@ -229,7 +226,6 @@ function GraphNodeExpansionAction({
       size="icon-circle"
       type="button"
       variant={status === "error" ? "destructive" : "outline"}
-      tooltipProps={{ portalContainer }}
     >
       {pending ? <PendingIcon /> : <Icon aria-hidden="true" />}
     </IconButton>
