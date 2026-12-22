@@ -16,7 +16,7 @@ import type { FixtureScenario } from "./fixture-scenarios"
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
 import type {
   WorkspaceDatasetDescriptiveUpdate,
-  WorkspaceDeletionRequest,
+  WorkspaceRecordDeletionRequest,
   WorkspaceLinkedResource,
   WorkspacePerson,
   WorkspaceResourceDetail,
@@ -68,7 +68,7 @@ const workspaceDeletionRequestSchema = z
     reason: z.string().nullable().optional(),
     request_time: z.string().nullable().optional(),
     requester: workspacePersonSchema.nullable().optional().default(null),
-    requester_id: z.string(),
+    requester_id: z.string().nullable(),
     resource_mfid: z.string(),
     resource_name: z.string().nullable().optional(),
     resource_type: z.string().nullable().optional(),
@@ -82,7 +82,7 @@ const workspaceDeletionRequestSchema = z
 
 export function workspaceDeletionRequest(
   value: unknown
-): WorkspaceDeletionRequest | null {
+): WorkspaceRecordDeletionRequest | null {
   const result = workspaceDeletionRequestSchema.safeParse(value)
   if (!result.success) return null
   return {

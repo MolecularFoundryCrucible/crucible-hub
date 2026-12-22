@@ -2,9 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { crucibleApiResponse } from "@/test/crucible-api-response"
 
-import { readWorkspaceDeletionAudit } from "./deletion-requests.server"
+import {
+  readWorkspaceDeletionAudit,
+  readWorkspaceDeletionRequests,
+} from "./deletion-requests.server"
 
-describe("workspace deletion audit source", () => {
+describe("workspace deletion request sources", () => {
   afterEach(() => {
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
@@ -52,5 +55,41 @@ describe("workspace deletion audit source", () => {
       "project",
       "instrument",
     ])
+  })
+
+  it("lists a withdrawn request and ignores capabilities it does not know", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        crucibleApiResponse({
+          items: [
+            {
+              capabilities: { can_review: false, can_withdraw: false },
+              id: 1,
+              requester: null,
+              requester_id: "requester",
+              resource_mfid: "sample-1",
+              reviewer: null,
+              status: "withdrawn",
+            },
+          ],
+          limit: 50,
+        })
+      )
+    )
+
+    const page = await readWorkspaceDeletionRequests({
+      direction: "desc",
+      limit: 50,
+      privilegeMode: "normal",
+      scope: "submitted",
+      sort: "request_time",
+    })
+
+    expect(page.items.map((item) => item.status)).toEqual(["withdrawn"])
   })
 })

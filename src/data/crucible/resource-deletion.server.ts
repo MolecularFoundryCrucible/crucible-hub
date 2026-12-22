@@ -10,7 +10,7 @@ import type { FixtureScenario } from "./fixture-scenarios"
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
 import type {
   WorkspaceDeletionPreview,
-  WorkspaceDeletionRequest,
+  WorkspaceRecordDeletionRequest,
 } from "./workspace-source"
 
 import {
@@ -62,7 +62,7 @@ export async function requestWorkspaceResourceDeletion(
   scenario?: FixtureScenario,
   requestSignal?: AbortSignal,
   privilegeMode?: WorkspacePrivilegeMode
-): Promise<WorkspaceDeletionRequest> {
+): Promise<WorkspaceRecordDeletionRequest> {
   const configuration = readWorkspaceConfiguration()
   if (configuration.mode === "unavailable") {
     throw new Error(configuration.reason)

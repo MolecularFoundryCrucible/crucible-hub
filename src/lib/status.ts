@@ -22,6 +22,7 @@ const catalogue: Record<StatusDomain, Partial<Record<string, StatusEntry>>> = {
     approved: { tone: "success" },
     pending: { tone: "warning" },
     rejected: { tone: "destructive" },
+    withdrawn: { tone: "outline" },
   },
   "join-request": {
     approved: { tone: "success" },

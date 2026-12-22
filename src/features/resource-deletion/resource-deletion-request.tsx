@@ -20,7 +20,7 @@ import { createWorkspaceResourceDeletionRequest } from "@/data/crucible/resource
 import { resourceQueryOptions } from "@/data/crucible/resources.queries"
 import { HubApiClientError, unwrapHubResult } from "@/data/crucible/result"
 import type {
-  WorkspaceDeletionRequest,
+  WorkspaceRecordDeletionRequest,
   WorkspaceResourceDetail,
 } from "@/data/crucible/workspace-source"
 import { ConfirmationDialog } from "@/components/crucible/confirmation-dialog"
@@ -32,7 +32,7 @@ type DeletableResource = Extract<
 
 function mergeResourceDeletionRequest(
   resource: WorkspaceResourceDetail | null | undefined,
-  deletionRequest: WorkspaceDeletionRequest
+  deletionRequest: WorkspaceRecordDeletionRequest
 ): WorkspaceResourceDetail | null | undefined {
   if (
     !resource ||
