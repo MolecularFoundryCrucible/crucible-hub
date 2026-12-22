@@ -1,9 +1,15 @@
+const byteUnits = ["kB", "MB", "GB", "TB"] as const
+
 export function formatBytes(bytes: number | null | undefined) {
   if (bytes == null) return "Unknown"
   if (bytes < 1_000) return `${bytes} B`
-  if (bytes < 1_000_000) return `${(bytes / 1_000).toFixed(1)} kB`
-  if (bytes < 1_000_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`
-  return `${(bytes / 1_000_000_000).toFixed(1)} GB`
+  let value = bytes / 1_000
+  let unit = 0
+  while (Number(value.toFixed(1)) >= 1_000 && unit < byteUnits.length - 1) {
+    value /= 1_000
+    unit += 1
+  }
+  return `${value.toFixed(1)} ${byteUnits[unit]}`
 }
 
 const sizeUnits: Record<string, number> = {

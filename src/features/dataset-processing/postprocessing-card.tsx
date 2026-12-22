@@ -321,6 +321,7 @@ function RunPipelineDialog({
                   onChange={(event) => {
                     setPipelineName(event.target.value)
                     setValues({})
+                    setIdempotencyKey(crypto.randomUUID())
                   }}
                   value={pipelineName}
                 >
@@ -346,12 +347,13 @@ function RunPipelineDialog({
                 <ParameterInput
                   field={field}
                   key={field.name}
-                  onChange={(value) =>
+                  onChange={(value) => {
                     setValues((current) => ({
                       ...current,
                       [field.name]: value,
                     }))
-                  }
+                    setIdempotencyKey(crypto.randomUUID())
+                  }}
                   value={values[field.name]}
                 />
               ))}

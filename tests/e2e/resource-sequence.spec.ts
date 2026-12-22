@@ -21,6 +21,7 @@ test("does not carry an open edit over to the next record", async ({
   page,
 }) => {
   await page.goto("/hub/samples/01J6Y8N4Q2R7M9K3T5V0W1X2Z5")
+  await page.waitForLoadState("networkidle")
   await page.getByRole("button", { name: "Edit summary" }).click()
   await page.getByRole("textbox", { name: "Name" }).fill("Edited on A")
   await page.getByRole("button", { name: /^Next item/ }).click()

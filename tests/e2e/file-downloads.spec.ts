@@ -150,6 +150,14 @@ test("opens stored files inline through a fresh link per visit", async ({
     )
   }
 
+  await page.goto(
+    "/hub/files/unavailable?reason=unauthenticated&returnTo=%2Fhub%2Ffiles%2Fa%2Fopen"
+  )
+  await expect(page.getByRole("button", { name: "Sign in" })).toHaveAttribute(
+    "href",
+    "/hub/auth/sign-in?returnTo=%2Fhub%2Ffiles%2Fa%2Fopen"
+  )
+
   await page.goto("/hub/files/unavailable?reason=unavailable")
   await expect(
     page.getByRole("heading", { name: "File unavailable" })

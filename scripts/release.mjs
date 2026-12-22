@@ -134,7 +134,11 @@ git(["commit", "-m", `chore(release): ${nextVersion}`])
 git(["tag", "-a", tag, "-m", `Crucible Hub ${nextVersion}`])
 
 if (push) {
-  execFileSync("git", ["push", "origin", branch, tag], { stdio: "inherit" })
+  execFileSync("git", ["push", "--atomic", "origin", branch, tag], {
+    stdio: "inherit",
+  })
 } else {
-  console.log(`Prepared ${tag}. Push with: git push origin HEAD ${tag}`)
+  console.log(
+    `Prepared ${tag}. Push with: git push --atomic origin HEAD ${tag}`
+  )
 }

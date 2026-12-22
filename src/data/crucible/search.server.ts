@@ -620,6 +620,36 @@ const kindSearches: Record<
   },
 }
 
+/** A record this account may not read is no match, not a failed search. */
+async function visibleOrNull<T>(read: Promise<T>): Promise<T | null> {
+  try {
+    return await read
+  } catch (error) {
+    if (
+      error instanceof CrucibleResponseError &&
+      (error.status === 403 || error.status === 404)
+    ) {
+      return null
+    }
+    throw error
+  }
+}
+
+async function readPerson(
+  client: ReturnType<typeof createCrucibleClient>,
+  input: SearchInput,
+  signal: AbortSignal
+) {
+  const result = await client.GET("/users/{user_ref}", {
+    params: { path: { user_ref: input.query } },
+    signal,
+  })
+  if (!result.data)
+    throw new CrucibleResponseError(result.response, result.error)
+  if (input.serviceAccountsOnly && !result.data.is_service_account) return null
+  return personResult(result.data)
+}
+
 export async function searchWorkspace(
   input: SearchInput,
   requestSignal?: AbortSignal
@@ -631,12 +661,23 @@ export async function searchWorkspace(
   if (configuration.mode === "fixture") return fixtureSearch(input)
 
   if (!input.projectMfid && mfidPattern.test(input.query)) {
-    const resource = await readWorkspaceResource(
-      input.query,
-      input.scenario,
-      requestSignal
-    )
-    const result = resource ? detailResult(resource) : null
+    const [resource, person] = await Promise.all([
+      input.kinds.some((kind) => kind !== "person")
+        ? visibleOrNull(
+            readWorkspaceResource(input.query, input.scenario, requestSignal)
+          )
+        : null,
+      input.kinds.includes("person")
+        ? visibleOrNull(
+            readPerson(
+              createCrucibleClient(configuration),
+              input,
+              crucibleRequestSignal(requestSignal)
+            )
+          )
+        : null,
+    ])
+    const result = person ?? (resource ? detailResult(resource) : null)
     return {
       query: input.query,
       groups: input.kinds.map((kind) =>

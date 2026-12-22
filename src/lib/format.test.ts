@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  formatBytes,
   formatDateInZone,
   formatRecentActivity,
   formatZonedDateTimeInZone,
@@ -87,5 +88,13 @@ describe("time zone aware formatting", () => {
     expect(
       formatRecentActivity("2026-08-30T21:00:00Z", now, "Europe/Zurich")
     ).toBe("Yesterday")
+  })
+})
+
+describe("file sizes", () => {
+  it("moves to the next unit when rounding reaches it", () => {
+    expect(formatBytes(999)).toBe("999 B")
+    expect(formatBytes(999_999)).toBe("1.0 MB")
+    expect(formatBytes(2_500_000_000_000)).toBe("2.5 TB")
   })
 })

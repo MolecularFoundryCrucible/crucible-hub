@@ -99,7 +99,10 @@ export async function readWorkspaceFromApi({
       username: accountResult.data.username,
       first_name: accountResult.data.first_name,
       is_service_account: accountResult.data.is_service_account ?? false,
+      last_active_at: accountResult.data.last_active_at,
       last_name: accountResult.data.last_name,
+      orcid: accountResult.data.orcid,
+      orcid_verified: accountResult.data.orcid_verified,
       sign_in_methods: accountResult.data.sign_in_methods ?? null,
     }
     const workspace: Workspace = {

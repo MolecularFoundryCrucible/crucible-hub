@@ -54,6 +54,8 @@ export function useAccountPreferences() {
           preferences: previous.preferences,
         }))
       }
+      // A failed change queued earlier may be part of that snapshot.
+      void queryClient.invalidateQueries({ queryKey: options.queryKey })
       // eslint-disable-next-line no-restricted-syntax -- preferences save in the background from many controls
       notifyError(
         "Preference not saved",
