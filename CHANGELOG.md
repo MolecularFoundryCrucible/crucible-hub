@@ -6,6 +6,9 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Moving to another record closes an open edit form instead of keeping its values for the next record.
+- Metadata fields stay as they are, with a message, when switching to JSON or merging a file while a field is invalid.
+- Metadata with whole numbers too long to keep exactly cannot be edited in the Hub, and such a number typed as a field is kept as text.
 - Pinned the contract to crucible-api `v4.5.0` (`80ca9dd`); it matches `v4.4.2`, so Crucible API 4.4.2 or later is still supported.
 - Data, Instruments, and Projects filter links accept several values per field and match any of them.
 - The script that applies the system theme before the page loads is a fixed string instead of one built from the saved theme.

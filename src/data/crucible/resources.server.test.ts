@@ -4,6 +4,7 @@ import { crucibleApiResponse } from "@/test/crucible-api-response"
 
 import {
   patchWorkspaceDatasetDescription,
+  readWorkspaceResourceMetadata,
   writeWorkspaceResourceMetadata,
   patchWorkspaceSampleDescription,
   readWorkspaceResource,
@@ -235,6 +236,35 @@ describe("workspace resource sources", () => {
       await expect(requests[0]!.json()).resolves.toEqual(metadata)
     }
   )
+
+  it("says when stored metadata has integers it could not read exactly", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    const respond = (value: string) =>
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response(
+              `{"unique_id":"x","scientific_metadata":{"value":${value}}}`,
+              { headers: { "Crucible-Privilege-Mode": "normal" } }
+            )
+        )
+      )
+
+    respond("1734712345123456789")
+    await expect(readWorkspaceResourceMetadata("x")).resolves.toMatchObject({
+      inexact: true,
+    })
+    respond("1e+19")
+    await expect(readWorkspaceResourceMetadata("x")).resolves.toEqual({
+      etag: null,
+      scientific_metadata: { value: 1e19 },
+      unique_id: "x",
+    })
+  })
 
   it("rejects unavailable API configuration and unsafe response bodies", async () => {
     vi.stubEnv("NODE_ENV", "production")

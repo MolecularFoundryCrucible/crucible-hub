@@ -16,7 +16,7 @@ import {
 } from "@/data/crucible/resources.functions"
 import type { WorkspaceResourceDetail } from "@/data/crucible/workspace-source"
 
-import { draftFromMetadata } from "./metadata-input"
+import { draftFromMetadata, metadataFieldValue } from "./metadata-input"
 import { ScientificMetadataForm } from "./scientific-metadata-form"
 
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
@@ -56,9 +56,12 @@ function sample(
   }
 }
 
-function renderForm(resource: ReturnType<typeof sample>) {
+function renderForm(
+  resource: ReturnType<typeof sample>,
+  { inexact = false } = {}
+) {
   vi.mocked(getWorkspaceResourceMetadata).mockResolvedValue(
-    stored(resource.scientific_metadata!, '"v1"')
+    stored(resource.scientific_metadata!, '"v1"', inexact)
   )
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -77,9 +80,18 @@ function renderForm(resource: ReturnType<typeof sample>) {
   )
 }
 
-function stored(metadata: Record<string, unknown>, etag: string) {
+function stored(
+  metadata: Record<string, unknown>,
+  etag: string,
+  inexact = false
+) {
   return {
-    data: { etag, scientific_metadata: metadata, unique_id: "sample-mfid" },
+    data: {
+      etag,
+      inexact,
+      scientific_metadata: metadata,
+      unique_id: "sample-mfid",
+    },
     status: "ok",
   } as never
 }
@@ -96,6 +108,13 @@ describe("metadata drafts", () => {
       Array.from({ length: 31 }, (_, index) => [`field_${index}`, index])
     )
     expect(draftFromMetadata(many).mode).toBe("json")
+  })
+
+  it("keeps an integer too long for a number as text", () => {
+    expect(metadataFieldValue("1734712345123456789")).toBe(
+      "1734712345123456789"
+    )
+    expect(metadataFieldValue("1000000000000000000")).toBe(1e18)
   })
 })
 
@@ -188,5 +207,34 @@ describe("scientific metadata editing", () => {
           .map((input) => (input as HTMLInputElement).value)
       ).toEqual(["phase", "solid", "pressure", "5", "gas", "argon"])
     )
+  })
+
+  it("keeps the fields instead of clearing them when one is invalid", async () => {
+    renderForm(sample({ phase: "solid" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Add field" }))
+    fireEvent.change(screen.getByLabelText("Field 2 value"), {
+      target: { value: "5" },
+    })
+
+    fireEvent.click(screen.getByText("JSON"))
+    expect(await screen.findByText(/Then switch to JSON/)).toBeTruthy()
+
+    fireEvent.change(
+      document.querySelector<HTMLInputElement>('input[type="file"]')!,
+      { target: { files: [new File(['{"gas": "argon"}'], "run.json")] } }
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Merge" }))
+    expect(await screen.findByText(/before merging a file/)).toBeTruthy()
+    expect(screen.getByLabelText<HTMLInputElement>("Field 1 value").value).toBe(
+      "solid"
+    )
+  })
+
+  it("does not open metadata whose integers would be rounded", async () => {
+    renderForm(sample({ phase: "solid" }), { inexact: true })
+
+    expect(await screen.findByText(/without rounding them/)).toBeTruthy()
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull()
   })
 })

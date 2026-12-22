@@ -266,7 +266,7 @@ export function ResourceWorkspace({
           resource={resource}
           siblingSessionId={siblingNavigation?.id}
         />
-        <ResourceSectionPanel>
+        <ResourceSectionPanel recordId={resource.unique_id}>
           <Outlet />
         </ResourceSectionPanel>
       </PageLayout>

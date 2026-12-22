@@ -145,7 +145,7 @@ function ServiceAccountAdminDetail({
           Sign-in history
         </Link>
       </ResourceSectionNavigation>
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={serviceAccountMfid}>
         <Outlet />
       </ResourceSectionPanel>
     </PageLayout>

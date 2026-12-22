@@ -169,7 +169,7 @@ export function ProjectWorkspace() {
         ) : null}
       </ResourceSectionNavigation>
 
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={projectMfid}>
         <Outlet />
       </ResourceSectionPanel>
     </PageLayout>

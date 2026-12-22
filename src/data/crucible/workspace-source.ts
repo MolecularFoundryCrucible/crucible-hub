@@ -477,6 +477,8 @@ export type WorkspaceScientificMetadataWrite =
 
 export type WorkspaceScientificMetadataUpdate = {
   etag: string | null
+  /** The stored metadata has integers this copy rounded, so it must not be written back. */
+  inexact?: boolean
   scientific_metadata: WorkspaceScientificMetadata
   unique_id: string
 }

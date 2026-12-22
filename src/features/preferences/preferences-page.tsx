@@ -649,7 +649,7 @@ export function PreferencesPage() {
           </Link>
         ))}
       </ResourceSectionNavigation>
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={null}>
         <ContentBoundary width="reading">
           <Card>
             <CardContent>

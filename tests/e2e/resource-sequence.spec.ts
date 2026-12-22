@@ -16,3 +16,18 @@ test("steps through the default sequence and keeps it", async ({ page }) => {
   await expect(page).toHaveURL(/samples\/01J6Y8N4Q2R7M9K3T5V0W1X2Z5/)
   await expect(trigger).toHaveText(label!)
 })
+
+test("does not carry an open edit over to the next record", async ({
+  page,
+}) => {
+  await page.goto("/hub/samples/01J6Y8N4Q2R7M9K3T5V0W1X2Z5")
+  await page.getByRole("button", { name: "Edit summary" }).click()
+  await page.getByRole("textbox", { name: "Name" }).fill("Edited on A")
+  await page.getByRole("button", { name: /^Next item/ }).click()
+  await page.getByRole("button", { name: /^Discard/ }).click()
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "NiFe oxide catalyst B" })
+  ).toBeVisible()
+  await expect(page.getByRole("textbox", { name: "Name" })).toHaveCount(0)
+})

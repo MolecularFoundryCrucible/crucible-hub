@@ -3,6 +3,7 @@ import type {
   WorkspaceMetadataValue,
   WorkspaceScientificMetadata,
 } from "@/data/crucible/workspace-source"
+import { inexactIntegerMessage, parseJsonIntegers } from "@/lib/json-integers"
 
 export type ScientificMetadataParseResult =
   | { metadata: WorkspaceScientificMetadata; ok: true }
@@ -36,12 +37,14 @@ function isMetadataObject(
 export function parseScientificMetadata(
   input: string
 ): ScientificMetadataParseResult {
-  let value: unknown
+  let parsed: ReturnType<typeof parseJsonIntegers>
   try {
-    value = JSON.parse(input)
+    parsed = parseJsonIntegers(input)
   } catch {
     return { message: "Enter valid JSON.", ok: false }
   }
+  if (parsed.inexact) return { message: inexactIntegerMessage, ok: false }
+  const { value } = parsed
   if (!isMetadataObject(value)) {
     return {
       message:
