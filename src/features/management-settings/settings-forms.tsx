@@ -14,6 +14,7 @@ import {
   DiscardChangesDialog,
   useDiscardProtection,
 } from "@/components/forms/discard-changes"
+import { useEditBaseline } from "@/components/forms/use-edit-baseline"
 import { useAppForm } from "@/components/forms/app-form"
 import {
   INSTRUMENT_DESCRIPTION_MAX_LENGTH,
@@ -234,6 +235,7 @@ export function ProjectSettingsForm({
   scope: IdentityScope
 }) {
   const queryClient = useQueryClient()
+  const baseline = useEditBaseline(project)
   const [saveError, setSaveError] = useState<string>()
   const projectIdConflict = useSlugConflict()
   const mutation = useMutation({
@@ -249,11 +251,11 @@ export function ProjectSettingsForm({
       ),
   })
   const form = useAppForm({
-    defaultValues: projectValues(project),
+    defaultValues: projectValues(baseline),
     validators: { onChange: projectSettingsSchema },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = projectSettingsChanges(project, value)
+      const changes = projectSettingsChanges(baseline, value)
       if (Object.keys(changes).length === 0) return
       try {
         const update = await mutation.mutateAsync(changes)
@@ -381,6 +383,7 @@ export function InstrumentSettingsForm({
   scope: IdentityScope
 }) {
   const queryClient = useQueryClient()
+  const baseline = useEditBaseline(instrument)
   const [saveError, setSaveError] = useState<string>()
   const instrumentIdConflict = useSlugConflict()
   const mutation = useMutation({
@@ -396,11 +399,11 @@ export function InstrumentSettingsForm({
       ),
   })
   const form = useAppForm({
-    defaultValues: instrumentValues(instrument),
+    defaultValues: instrumentValues(baseline),
     validators: { onChange: instrumentSettingsSchema },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = instrumentSettingsChanges(instrument, value)
+      const changes = instrumentSettingsChanges(baseline, value)
       if (Object.keys(changes).length === 0) return
       try {
         const update = await mutation.mutateAsync(changes)

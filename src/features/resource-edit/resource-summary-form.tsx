@@ -61,6 +61,7 @@ import { FacetCombobox } from "@/components/crucible/facet-combobox"
 import { SaveError } from "@/components/crucible/form-error"
 import { SummaryFields, contextFields } from "./resource-summary-card"
 import type { DatasetDetail, SampleDetail } from "./resource-summary-card"
+import { useEditBaseline } from "@/components/forms/use-edit-baseline"
 import { useAppForm } from "@/components/forms/app-form"
 
 const sampleSummaryFormSchema = z.object({
@@ -324,6 +325,7 @@ export function SampleSummaryForm({
   scope: IdentityScope
 }) {
   const queryClient = useQueryClient()
+  const baseline = useEditBaseline(resource)
   const [saveError, setSaveError] = useState<string>()
   const mutation = useMutation({
     mutationFn: async (changes: SampleSummaryChanges) =>
@@ -338,11 +340,11 @@ export function SampleSummaryForm({
       ),
   })
   const form = useAppForm({
-    defaultValues: sampleFormValues(resource),
+    defaultValues: sampleFormValues(baseline),
     validators: { onChange: sampleSummaryFormSchema },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = sampleSummaryChanges(resource, value)
+      const changes = sampleSummaryChanges(baseline, value)
       if (Object.keys(changes).length === 0) return
 
       try {
@@ -385,7 +387,7 @@ export function SampleSummaryForm({
     form.store,
     (state) =>
       state.isDirty &&
-      hasSummaryChanges(() => sampleSummaryChanges(resource, state.values))
+      hasSummaryChanges(() => sampleSummaryChanges(baseline, state.values))
   )
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
   const discard = useDiscardProtection(isDirty, onCancel)
@@ -512,6 +514,7 @@ export function DatasetSummaryForm({
   scope: IdentityScope
 }) {
   const queryClient = useQueryClient()
+  const baseline = useEditBaseline(resource)
   const [saveError, setSaveError] = useState<string>()
   const mutation = useMutation({
     mutationFn: async (changes: DatasetSummaryChanges) =>
@@ -526,11 +529,11 @@ export function DatasetSummaryForm({
       ),
   })
   const form = useAppForm({
-    defaultValues: datasetFormValues(resource),
+    defaultValues: datasetFormValues(baseline),
     validators: { onChange: datasetSummaryFormSchema },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = datasetSummaryChanges(resource, value)
+      const changes = datasetSummaryChanges(baseline, value)
       if (Object.keys(changes).length === 0) return
 
       try {
@@ -575,7 +578,7 @@ export function DatasetSummaryForm({
     form.store,
     (state) =>
       state.isDirty &&
-      hasSummaryChanges(() => datasetSummaryChanges(resource, state.values))
+      hasSummaryChanges(() => datasetSummaryChanges(baseline, state.values))
   )
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
   const discard = useDiscardProtection(isDirty, onCancel)

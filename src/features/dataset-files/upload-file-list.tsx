@@ -657,6 +657,8 @@ function RowDetail({
         {item.replace ? <span>· Replaced existing file</span> : null}
         {state.ingestion === "requested" ? (
           <span>· Ingestion requested</span>
+        ) : state.ingestion === "requesting" ? (
+          <span>· Requesting ingestion</span>
         ) : state.ingestion ? (
           <>
             <span className="text-destructive">

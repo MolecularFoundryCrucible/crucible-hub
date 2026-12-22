@@ -30,8 +30,9 @@ export function CreationFilesField({
 
 export function useCreationFileSubmission() {
   const batch = useUploadBatch()
-  const failures = batch.items.filter(
+  const unfinished = batch.items.filter(
     (item) =>
+      item.state.status === "staged" ||
       item.state.status === "error" ||
       item.state.status === "aborted" ||
       (item.state.status === "done" &&
@@ -43,7 +44,7 @@ export function useCreationFileSubmission() {
     apply: (resourceMfid: string) =>
       batch.items.length ? batch.start(resourceMfid) : Promise.resolve(true),
     batch,
-    failures,
+    unfinished,
     isPending: batch.uploading,
   }
 }

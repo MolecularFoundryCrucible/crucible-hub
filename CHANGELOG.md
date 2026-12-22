@@ -6,6 +6,13 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- Saving an edit form sends only the fields you changed, even when the record was refreshed while you edited.
+- Removing a session encryption key signs its sessions out instead of failing every page and the next sign-in.
+- Create dataset stays off while a listed file has a problem, and files that did not upload can be retried after the dataset is created.
+- Removing your own access, or making a resource private that you then cannot read, is reported as done.
+- Retry ingestion after replacing a file sends a new request instead of counting one made for the earlier content.
+- Leaving a page or changing a search cancels its reads to the API.
+- Transferring ownership refreshes the access list.
 - Moving to another record closes an open edit form instead of keeping its values for the next record.
 - Metadata fields stay as they are, with a message, when switching to JSON or merging a file while a field is invalid.
 - Metadata with whole numbers too long to keep exactly cannot be edited in the Hub, and such a number typed as a field is kept as text.

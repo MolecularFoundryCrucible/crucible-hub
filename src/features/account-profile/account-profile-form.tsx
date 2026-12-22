@@ -46,6 +46,7 @@ import {
 } from "./account-profile-fields"
 import { UsernameField } from "@/components/forms/identifier-fields"
 import { useSlugConflict } from "@/components/forms/slug-availability"
+import { useEditBaseline } from "@/components/forms/use-edit-baseline"
 import { useAppForm } from "@/components/forms/app-form"
 
 export function AccountProfileForm({
@@ -57,6 +58,7 @@ export function AccountProfileForm({
 }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const baseline = useEditBaseline(account, editing)
   const [saveError, setSaveError] = useState<string>()
   const usernameConflict = useSlugConflict()
   const [rejectedEmail, setRejectedEmail] = useState<string>()
@@ -72,18 +74,18 @@ export function AccountProfileForm({
       ),
   })
   const profileSchema = useMemo(
-    () => accountProfileFormSchema(account),
-    [account]
+    () => accountProfileFormSchema(baseline),
+    [baseline]
   )
   const form = useAppForm({
-    defaultValues: accountProfileValues(account),
+    defaultValues: accountProfileValues(baseline),
     validators: {
       onChange: profileSchema,
       onSubmit: profileSchema,
     },
     onSubmit: async ({ value }) => {
       setSaveError(undefined)
-      const changes = accountProfileChanges(account, value)
+      const changes = accountProfileChanges(baseline, value)
       if (Object.keys(changes).length === 0) {
         setEditing(false)
         return
@@ -118,7 +120,7 @@ export function AccountProfileForm({
     },
   })
   const hasChanges = useStore(form.store, (state) =>
-    accountProfileHasChanges(account, state.values)
+    accountProfileHasChanges(baseline, state.values)
   )
   const isSubmitting = useStore(form.store, (state) => state.isSubmitting)
   const discard = useDiscardProtection(hasChanges, () => {
@@ -218,7 +220,7 @@ export function AccountProfileForm({
               state.canSubmit &&
                 !matchesRejectedValue(state.values.email, rejectedEmail) &&
                 !usernameConflict.isTaken(state.values.username),
-              accountProfileHasChanges(account, state.values),
+              accountProfileHasChanges(baseline, state.values),
               state.isSubmitting,
             ] as const
           }

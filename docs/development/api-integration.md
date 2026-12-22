@@ -79,7 +79,7 @@ Collection rows, search results, detail, relationships, files, and capabilities 
 
 Server rendering dehydrates only successful, approved, identity-scoped Query families, including elevated ones (their keys carry the privilege mode) and the caller's preferences, so the first browser render matches the server. It never dehydrates errors, session data, credentials, raw search text, unknown families, or one-time keys. Public person data carries only display name and canonical identity.
 
-Query functions pass the abort signal through the server function, which combines it with the timeout. Cancellation-sensitive views use `useQuery` with local pending state rather than Suspense, and a changed search or filter aborts superseded work.
+Query functions pass the abort signal through the server function, which combines it with the timeout. Cancellation-sensitive views use `useQuery` with local pending state rather than Suspense, and a changed search or filter aborts superseded work. Only reads take the signal: a write runs to its end even when the browser leaves.
 
 ## Reads and pagination
 

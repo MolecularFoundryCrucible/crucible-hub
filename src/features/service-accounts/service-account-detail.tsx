@@ -49,6 +49,7 @@ import {
   hubActionError,
   withReauthentication,
 } from "@/components/crucible/reauthentication"
+import { useEditBaseline } from "@/components/forms/use-edit-baseline"
 import { useAppForm } from "@/components/forms/app-form"
 
 const serviceAccountProfileSchema = z.object({
@@ -142,6 +143,7 @@ export function ServiceAccountProfileCard({
 }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const baseline = useEditBaseline(account, editing)
   const [error, setError] = useState<string>()
   const [roleDialogOpen, setRoleDialogOpen] = useState(false)
   const [roleUpdated, setRoleUpdated] = useState(false)
@@ -158,11 +160,11 @@ export function ServiceAccountProfileCard({
       ),
   })
   const form = useAppForm({
-    defaultValues: profileValues(account),
-    validators: { onChange: serviceAccountProfileFormSchema(account) },
+    defaultValues: profileValues(baseline),
+    validators: { onChange: serviceAccountProfileFormSchema(baseline) },
     onSubmit: async ({ value }) => {
       setError(undefined)
-      const changes = profileChanges(account, value)
+      const changes = profileChanges(baseline, value)
       if (Object.keys(changes).length === 0) return
       try {
         const updated = await mutation.mutateAsync(changes)

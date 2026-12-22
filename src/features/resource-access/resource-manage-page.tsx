@@ -56,6 +56,7 @@ import {
   unpublishWorkspaceResource,
 } from "@/data/crucible/access.functions"
 import { resourceAccessQueryOptions } from "@/data/crucible/access.queries"
+import { invalidateResourceMutationQueries } from "@/data/crucible/cache-effects"
 import { fixtureScenarioFromScope } from "@/data/crucible/fixture-scenarios"
 import type { IdentityScope } from "@/data/crucible/query-keys"
 import {
@@ -219,7 +220,18 @@ export function ResourceAccessCard({
   const mutationPending = savingAnything || changingPublic
   const canGrant = roles.length > 0
 
-  function applyGrants(nextGrants: readonly WorkspaceResourceAccessGrant[]) {
+  function applyGrants(
+    nextGrants: readonly WorkspaceResourceAccessGrant[] | null
+  ) {
+    if (!nextGrants) {
+      void invalidateResourceMutationQueries(
+        queryClient,
+        scope,
+        resource.kind,
+        resource.unique_id
+      )
+      return
+    }
     queryClient.setQueryData(
       resourceAccessQueryOptions(scope, resource.unique_id).queryKey,
       nextGrants
@@ -309,10 +321,12 @@ export function ResourceAccessCard({
             }))
       )
       applyGrants(result.grants)
-      queryClient.setQueryData(
-        resourceQueryOptions(scope, resource.unique_id).queryKey,
-        result.resource
-      )
+      if (result.resource) {
+        queryClient.setQueryData(
+          resourceQueryOptions(scope, resource.unique_id).queryKey,
+          result.resource
+        )
+      }
       setPendingPublic(undefined)
     } catch (mutationError) {
       setError({

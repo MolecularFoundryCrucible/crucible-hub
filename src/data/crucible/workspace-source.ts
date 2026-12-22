@@ -360,8 +360,8 @@ export type WorkspaceResourceAccessPermission = Exclude<
 export type WorkspaceResourceAccessPrincipalKind = Schema<"AccessPrincipalKind">
 
 export type WorkspaceResourcePublicAccessMutation = {
-  grants: readonly WorkspaceResourceAccessGrant[]
-  resource: WorkspaceResourceDetail
+  grants: readonly WorkspaceResourceAccessGrant[] | null
+  resource: WorkspaceResourceDetail | null
 }
 
 type WorkspaceRelationshipOperationBase = {

@@ -181,7 +181,8 @@ export async function readSystemStatus(
     const status = unreachableStatus(latencyMs)
     cachedStatus = { status, expiresAt: Date.now() + CACHE_TTL_MS }
     return status
-  } catch {
+  } catch (error) {
+    if (requestSignal?.aborted) throw error
     const status = unreachableStatus(
       Math.round(Date.now() - startTime),
       configuration.publicUrl
