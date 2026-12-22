@@ -7,7 +7,7 @@ const graphOrientations = ["horizontal", "vertical"] as const
 export type GraphOrientation = (typeof graphOrientations)[number]
 
 const graphResourceKinds = ["sample", "dataset"] as const
-export const graphLineageTypes = [
+const graphLineageTypes = [
   "is_derived_from",
   "is_part_of",
   "unspecified",
@@ -16,6 +16,7 @@ const graphHiddenValues = [...graphResourceKinds, ...graphLineageTypes] as const
 
 export type GraphResourceKind = (typeof graphResourceKinds)[number]
 export type GraphLineageType = (typeof graphLineageTypes)[number]
+export type GraphEdgeKind = GraphLineageType | "associated"
 export type GraphHiddenValue = (typeof graphHiddenValues)[number]
 
 export type ResourceGraphDisplay = {
@@ -56,6 +57,14 @@ export function resolveResourceGraphDisplay(search: {
     orientation: search.orientation ?? resourceGraphDisplayDefaults.orientation,
     thumbnails: search.thumbnails ?? resourceGraphDisplayDefaults.thumbnails,
   }
+}
+
+export function graphEdgeKind(
+  edge: WorkspaceResourceGraph["edges"][number]
+): GraphEdgeKind {
+  return edge.relationship === "associated"
+    ? "associated"
+    : (edge.relationshipType ?? "unspecified")
 }
 
 export function activeGraphFilterCount(display: ResourceGraphDisplay) {

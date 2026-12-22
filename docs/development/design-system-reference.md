@@ -218,10 +218,13 @@ Behavior is in [decision 0026](decisions/0026-explore-bounded-resource-graphs.md
 
 - React Flow with ELK Layered in a worker, on a recessed `--graph-surface` with `--graph-card` nodes. All dimensions, colors, line styles, zoom limits, and spacing come from tokens.
 - Nodes are neutral with a `--border-strong` edge; the resource icon badge carries type, hover tints the edge with the resource role, and the current resource has the selection edge and a Current label.
-- Lineage edges are solid with rounded steps and open arrowheads; associations are dashed and undirected.
+- The line style shows the relationship: a solid arrow for derived from, a solid line with a diamond at the whole for part of (as in UML composition), a dotted arrow for unspecified lineage, and a dashed line without direction for associations. The legend lists the ones shown.
+- Associated datasets sit beside their sample (`groupAssociatedResources`): to its right from top to bottom, or indented below it from left to right. A dataset whose own lineage is shown gets a clear path to its relatives, so no line passes behind an unrelated record.
+- The toolbar and legend are bars above and below the canvas, so they never cover a record.
+- Scrolling over the canvas scrolls the page and shows a hint to hold Ctrl or Command to zoom; in fullscreen, scrolling zooms.
 - Expansion buttons (`icon-circle`) attach to the node edge in the direction they expand and are always visible.
 - The canvas grows to the bottom of the window (`data-fill-window`), with `--spacing-graph-canvas` as its minimum height. The first view never zooms out below `--graph-readable-zoom`; Fit all resources can.
-- Hovering a node fades the records it is not connected to. A previewed node keeps a ring and fades nothing. Clicking the empty canvas closes a preview that floats over it; a docked one stays.
+- Hovering a node highlights all its ancestors and descendants and its direct associations, and fades the rest. A previewed node keeps a ring and fades nothing. Clicking the empty canvas closes a preview that floats over it; a docked one stays.
 - On touch, one finger scrolls the page outside fullscreen and two fingers pan and zoom. Tapping an unselected node highlights it; a second tap opens the inspector.
 - Fullscreen puts the whole page in fullscreen with the graph covering it, so the inspector, menus, and tooltips work as usual.
 

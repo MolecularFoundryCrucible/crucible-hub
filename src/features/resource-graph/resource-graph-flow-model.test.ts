@@ -50,7 +50,7 @@ function presentation(
 ): ResourceFlowNodePresentation {
   return {
     activeHighlightMfid: null,
-    activeNeighbours: undefined,
+    activeLineage: undefined,
     displayThumbnails: true,
     expansionModesByNode: new Map([["b", ["ancestors"]]]),
     expansionStates: new Map(),
@@ -86,7 +86,7 @@ describe("presentResourceFlowNodes", () => {
       graph,
       presentation({
         activeHighlightMfid: "a",
-        activeNeighbours: new Set(["a", "b"]),
+        activeLineage: new Set(["a", "b"]),
       })
     )
     expect(hovered[0]).not.toBe(nodes[0])

@@ -48,7 +48,7 @@ export type ResourceFlowEdge = Edge<ResourceFlowEdgeData>
 
 export type ResourceFlowNodePresentation = {
   activeHighlightMfid: string | null
-  activeNeighbours: ReadonlySet<string> | undefined
+  activeLineage: ReadonlySet<string> | undefined
   displayThumbnails: boolean
   expansionStates: ReadonlyMap<string, GraphExpansionState>
   expansionModesByNode: ReadonlyMap<string, readonly GraphExpansionMode[]>
@@ -245,8 +245,8 @@ function resourceFlowNodeData(
     context:
       node.unique_id === rootMfid ? presentation.rootContext : node.context,
     dimmed: Boolean(
-      presentation.activeNeighbours &&
-      !presentation.activeNeighbours.has(node.unique_id)
+      presentation.activeLineage &&
+      !presentation.activeLineage.has(node.unique_id)
     ),
     entering,
     expansions: nodeExpansions(node, presentation),

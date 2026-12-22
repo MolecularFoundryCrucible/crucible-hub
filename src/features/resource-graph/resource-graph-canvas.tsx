@@ -34,6 +34,7 @@ import {
   GraphViewToolbar,
   ResourceGraphLegend,
 } from "./resource-graph-controls"
+import { graphEdgeKind } from "./resource-graph-display"
 import type { ResourceGraphDisplay } from "./resource-graph-display"
 import {
   graphExpansionPending,
@@ -64,19 +65,24 @@ import {
   interpolateLayoutPositions,
   layoutAnimationStartPositions,
   layoutResourceGraph,
+  hangsBelow,
+  lineageBendPosition,
   resolveAssociationHandleIds,
   resolveLayoutDirection,
   resourceGraphLayoutSignature,
 } from "./resource-graph-layout"
 import type { LayoutDirection, LayoutPosition } from "./resource-graph-layout"
 import { LayoutSupersededError } from "./resource-graph-layout-queue"
+import { graphHintMs } from "@/lib/timing"
 import { nodeTypes } from "./resource-graph-node"
+import { resourceLineage } from "./resource-graph-topology"
 import { useGraphTouchGestures } from "./use-graph-touch-gestures"
 
 export { warmResourceGraphLayoutEngine } from "./resource-graph-layout"
 
 type EdgeMetrics = {
   cornerRadius: number
+  layerGap: number
   markerSize: number
 }
 
@@ -204,29 +210,26 @@ function ResourceGraphFlow({
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenError, setFullscreenError] = useState(false)
   const [touchHintVisible, setTouchHintVisible] = useState(false)
+  const [zoomHint, setZoomHint] = useState<string | null>(null)
+  const zoomHintTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const [keyboardNavigation, setKeyboardNavigation] = useState(false)
   const [flowNodes, setFlowNodes, handleNodesChange] =
     useNodesState<ResourceFlowNode>([])
 
-  const neighboursByNode = useMemo(() => {
-    const neighbours = new Map<string, Set<string>>()
-    for (const node of graph.nodes) {
-      neighbours.set(node.unique_id, new Set([node.unique_id]))
-    }
-    for (const edge of graph.edges) {
-      neighbours.get(edge.source)?.add(edge.target)
-      neighbours.get(edge.target)?.add(edge.source)
-    }
-    return neighbours
-  }, [graph.edges, graph.nodes])
-
   const validSelectedNode =
-    selectedNode && neighboursByNode.has(selectedNode) ? selectedNode : null
+    selectedNode && graph.nodes.some((node) => node.unique_id === selectedNode)
+      ? selectedNode
+      : null
   const activeHighlightMfid =
     hoveredNode ?? validSelectedNode ?? highlightedMfid ?? null
-  const activeNeighbours = activeHighlightMfid
-    ? neighboursByNode.get(activeHighlightMfid)
-    : undefined
+  const highlight = useMemo(
+    () =>
+      activeHighlightMfid
+        ? resourceLineage(graph, activeHighlightMfid)
+        : undefined,
+    [activeHighlightMfid, graph]
+  )
+  const activeLineage = highlight?.nodes
 
   const requestExpansion = useCallback(
     (nodeMfid: string, mode: GraphExpansionMode) => {
@@ -258,7 +261,7 @@ function ResourceGraphFlow({
   nodePresentation.current = layoutDirection
     ? {
         activeHighlightMfid,
-        activeNeighbours,
+        activeLineage,
         displayThumbnails: display.thumbnails,
         expansionModesByNode,
         expansionStates,
@@ -277,10 +280,12 @@ function ResourceGraphFlow({
       setLayoutDirection(resolveLayoutDirection(display.orientation))
       const nextEdgeMetrics = {
         cornerRadius: graphNumberToken(element, "--graph-edge-corner-radius"),
+        layerGap: graphNumberToken(element, "--graph-layout-layer-gap"),
         markerSize: graphNumberToken(element, "--graph-arrow-size"),
       }
       setEdgeMetrics((current) =>
         current?.cornerRadius === nextEdgeMetrics.cornerRadius &&
+        current.layerGap === nextEdgeMetrics.layerGap &&
         current.markerSize === nextEdgeMetrics.markerSize
           ? current
           : nextEdgeMetrics
@@ -593,7 +598,7 @@ function ResourceGraphFlow({
     )
   }, [
     activeHighlightMfid,
-    activeNeighbours,
+    activeLineage,
     display.thumbnails,
     expansionModesByNode,
     expansionStates,
@@ -653,6 +658,14 @@ function ResourceGraphFlow({
     lastHandledFocusNonce.current = focusRequest.nonce
     centerGraphNode(focusRequest.mfid)
   }, [centerGraphNode, flowReady, focusRequest, layoutPending])
+
+  const showZoomHint = () => {
+    const key = /Mac/.test(navigator.userAgent) ? "Command" : "Ctrl"
+    setZoomHint(`Hold ${key} and scroll to zoom`)
+    clearTimeout(zoomHintTimer.current)
+    zoomHintTimer.current = setTimeout(() => setZoomHint(null), graphHintMs)
+  }
+  useEffect(() => () => clearTimeout(zoomHintTimer.current), [])
 
   const handleInit = useCallback(() => setFlowReady(true), [])
   const handleNodeClick = useCallback<NodeMouseHandler<ResourceFlowNode>>(
@@ -763,33 +776,41 @@ function ResourceGraphFlow({
       graph.edges.flatMap((edge) => {
         const sourcePosition = layoutPositions.get(edge.source)
         const targetPosition = layoutPositions.get(edge.target)
-        if (!edgeMetrics || !sourcePosition || !targetPosition) {
+        if (
+          !edgeMetrics ||
+          !layoutDirection ||
+          !sourcePosition ||
+          !targetPosition
+        ) {
           return []
         }
-        const highlighted = Boolean(
-          activeHighlightMfid &&
-          (edge.source === activeHighlightMfid ||
-            edge.target === activeHighlightMfid)
-        )
-        const dimmed = Boolean(activeHighlightMfid && !highlighted)
+        const highlighted = highlight?.edges.has(edge.id) ?? false
+        const dimmed = highlight !== undefined && !highlighted
         const edgeColor = highlighted
           ? "var(--graph-highlight)"
           : "var(--graph-edge)"
         const isAssociated = edge.relationship === "associated"
-        const associationHandles = isAssociated
-          ? resolveAssociationHandleIds(sourcePosition, targetPosition)
-          : null
-        const sourceHandle = associationHandles
-          ? associationHandles.sourceHandle
-          : "lineage-source"
-        const targetHandle = associationHandles
-          ? associationHandles.targetHandle
-          : "lineage-target"
+        const kind = graphEdgeKind(edge)
+        const reversed =
+          isAssociated &&
+          hangsBelow(targetPosition, sourcePosition, layoutDirection)
+        const hanging =
+          reversed ||
+          (isAssociated &&
+            hangsBelow(sourcePosition, targetPosition, layoutDirection))
+        const { sourceHandle, targetHandle } = hanging
+          ? {
+              sourceHandle: "association-source-trunk",
+              targetHandle: "association-target-left",
+            }
+          : isAssociated
+            ? resolveAssociationHandleIds(sourcePosition, targetPosition)
+            : { sourceHandle: "lineage-source", targetHandle: "lineage-target" }
         return [
           {
             animated: false,
             className: [
-              `resource-graph-edge-${edge.relationship}`,
+              `resource-graph-edge-${kind}`,
               enteringEdgeIds.has(edge.id)
                 ? "resource-graph-edge-entering"
                 : "",
@@ -801,8 +822,14 @@ function ResourceGraphFlow({
             data: { highlighted, relationship: edge.relationship },
             deletable: false,
             id: edge.id,
+            markerStart:
+              kind === "is_part_of"
+                ? highlighted
+                  ? "resource-graph-part-of-highlighted"
+                  : "resource-graph-part-of"
+                : undefined,
             markerEnd:
-              edge.relationship === "parent"
+              kind === "is_derived_from" || kind === "unspecified"
                 ? {
                     color: edgeColor,
                     height: edgeMetrics.markerSize,
@@ -812,25 +839,38 @@ function ResourceGraphFlow({
                 : undefined,
             pathOptions:
               edge.relationship === "parent"
-                ? { borderRadius: edgeMetrics.cornerRadius }
-                : undefined,
+                ? {
+                    borderRadius: edgeMetrics.cornerRadius,
+                    stepPosition: lineageBendPosition(
+                      sourcePosition,
+                      targetPosition,
+                      layoutDirection,
+                      edgeMetrics.layerGap
+                    ),
+                  }
+                : { borderRadius: edgeMetrics.cornerRadius },
             reconnectable: false,
             selectable: false,
-            source: edge.source,
+            source: reversed ? edge.target : edge.source,
             sourceHandle,
-            target: edge.target,
+            target: reversed ? edge.source : edge.target,
             targetHandle,
-            type: isAssociated ? "default" : "smoothstep",
+            type: isAssociated && !hanging ? "default" : "smoothstep",
           },
         ]
       }),
     [
-      activeHighlightMfid,
       edgeMetrics,
       enteringEdgeIds,
       graph.edges,
+      highlight,
+      layoutDirection,
       layoutPositions,
     ]
+  )
+  const edgeKinds = useMemo(
+    () => new Set(graph.edges.map(graphEdgeKind)),
+    [graph.edges]
   )
 
   return (
@@ -840,107 +880,150 @@ function ResourceGraphFlow({
         if (event.key === "Tab") setKeyboardNavigation(true)
       }}
       onPointerDownCapture={() => setKeyboardNavigation(false)}
-      ref={surface}
     >
-      <GraphFilterMenu display={display} onDisplayChange={onDisplayChange} />
-      <GraphViewToolbar
-        display={display}
-        fullscreen={fullscreen}
-        onCenter={centerCurrent}
-        onDisplayChange={onDisplayChange}
-        onFit={fitAll}
-        onResetLayout={resetLayout}
-        onToggleFullscreen={toggleFullscreen}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-      />
-      <ReactFlow<ResourceFlowNode, ResourceFlowEdge>
-        aria-describedby="resource-graph-instructions"
-        aria-label={`Graph of ${graph.nodes.length} resources and ${graph.edges.length} relationships`}
-        ariaLabelConfig={graphAriaLabels}
-        forceColorMode={theme === "system" ? undefined : theme}
-        className="resource-graph-canvas"
-        edges={flowEdges}
-        edgesFocusable={false}
-        elementsSelectable={false}
-        maxZoom={zoomRange.max}
-        minZoom={zoomRange.min}
-        nodeTypes={nodeTypes}
-        nodes={flowNodes}
-        nodesConnectable={false}
-        nodesDraggable
-        onKeyDown={handleGraphKeyDown}
-        onInit={handleInit}
-        onNodeDoubleClick={handleNodeDoubleClick}
-        onNodeDragStart={handleNodeDragStart}
-        onNodeDragStop={handleNodeDragStop}
-        onNodesChange={handleNodesChange}
-        onNodeClick={handleNodeClick}
-        onNodeMouseEnter={handleNodeMouseEnter}
-        onNodeMouseLeave={handleNodeMouseLeave}
-        onPaneClick={handlePaneClick}
-        onlyRenderVisibleElements={
-          !keyboardNavigation &&
-          graph.nodes.length >= GRAPH_VIEWPORT_CULLING_NODE_THRESHOLD
-        }
-        preventScrolling={false}
-        proOptions={reactFlowProOptions}
-        zoomOnScroll={false}
-        zoomOnDoubleClick={false}
-      >
-        <Background
-          color="var(--graph-grid)"
-          gap={20}
-          size={1.25}
-          variant={BackgroundVariant.Dots}
+      <div className="resource-graph-toolbar">
+        <GraphFilterMenu display={display} onDisplayChange={onDisplayChange} />
+        <GraphViewToolbar
+          display={display}
+          fullscreen={fullscreen}
+          onCenter={centerCurrent}
+          onDisplayChange={onDisplayChange}
+          onFit={fitAll}
+          onResetLayout={resetLayout}
+          onToggleFullscreen={toggleFullscreen}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
         />
-      </ReactFlow>
-      <span className="sr-only" id="resource-graph-instructions">
-        The current resource is centered. Lineage flows from parent to child
-        from top to bottom unless horizontal orientation is selected. Dashed
-        edges show sample and dataset associations. Expansion controls load
-        ancestors, descendants, or associated resources. Nodes can be
-        repositioned by dragging. Hold Control, or Command on macOS, while
-        scrolling to zoom. On touch screens, tap a node once to highlight its
-        connections, and tap again to inspect it; use two fingers to pan or
-        pinch to zoom, or double-tap and hold then drag vertically to zoom.
-        Double-click a node, or focus it and press F, to center it. Press Enter
-        or Space on a focused node to inspect it. Reset graph removes expanded
-        resources and arranges the graph again.
-      </span>
-      {touchHintVisible && !fullscreen ? (
-        <div
-          aria-live="polite"
-          className="resource-graph-touch-hint pointer-events-none absolute top-14 left-1/2 -translate-x-1/2 rounded-lg border bg-card/95 px-3 py-1.5 text-label-compact text-foreground shadow-sm"
-          role="status"
+      </div>
+      <GraphEdgeMarkers />
+      <div
+        className="resource-graph-viewport"
+        onWheel={(event) => {
+          if (fullscreen || event.ctrlKey || event.metaKey) return
+          showZoomHint()
+        }}
+        ref={surface}
+      >
+        <ReactFlow<ResourceFlowNode, ResourceFlowEdge>
+          aria-describedby="resource-graph-instructions"
+          aria-label={`Graph of ${graph.nodes.length} resources and ${graph.edges.length} relationships`}
+          ariaLabelConfig={graphAriaLabels}
+          forceColorMode={theme === "system" ? undefined : theme}
+          className="resource-graph-canvas"
+          edges={flowEdges}
+          edgesFocusable={false}
+          elementsSelectable={false}
+          maxZoom={zoomRange.max}
+          minZoom={zoomRange.min}
+          nodeTypes={nodeTypes}
+          nodes={flowNodes}
+          nodesConnectable={false}
+          nodesDraggable
+          onKeyDown={handleGraphKeyDown}
+          onInit={handleInit}
+          onNodeDoubleClick={handleNodeDoubleClick}
+          onNodeDragStart={handleNodeDragStart}
+          onNodeDragStop={handleNodeDragStop}
+          onNodesChange={handleNodesChange}
+          onNodeClick={handleNodeClick}
+          onNodeMouseEnter={handleNodeMouseEnter}
+          onNodeMouseLeave={handleNodeMouseLeave}
+          onPaneClick={handlePaneClick}
+          onlyRenderVisibleElements={
+            !keyboardNavigation &&
+            graph.nodes.length >= GRAPH_VIEWPORT_CULLING_NODE_THRESHOLD
+          }
+          preventScrolling={fullscreen}
+          proOptions={reactFlowProOptions}
+          zoomOnScroll={fullscreen}
+          zoomOnDoubleClick={false}
         >
-          Use two fingers to move the graph
-        </div>
-      ) : null}
-      {fullscreenError ? (
-        <div
-          className="resource-graph-layout-status absolute right-3 bottom-3 rounded-lg border border-destructive/40 bg-card px-2 py-1 text-label-compact text-destructive shadow-sm"
-          role="alert"
-        >
-          Fullscreen is unavailable.
-        </div>
-      ) : loading || layoutPending ? (
-        <div
-          className="resource-graph-layout-status absolute right-3 bottom-3 flex items-center gap-1.5 rounded-lg border bg-card px-2 py-1 text-label-compact shadow-sm"
-          role="status"
-        >
-          <PendingIcon />
-          {loading ? "Loading" : "Arranging"}
-        </div>
-      ) : null}
+          <Background
+            color="var(--graph-grid)"
+            gap={20}
+            size={1.25}
+            variant={BackgroundVariant.Dots}
+          />
+        </ReactFlow>
+        <span className="sr-only" id="resource-graph-instructions">
+          The current resource is centered. Lineage flows from parent to child
+          from top to bottom unless horizontal orientation is selected. An arrow
+          points to a derived resource, a diamond marks the whole that a part
+          belongs to, and a dotted arrow has no specified type. Dashed edges
+          show sample and dataset associations, and associated datasets sit
+          beside their sample. Expansion controls load ancestors, descendants,
+          or associated resources. Nodes can be repositioned by dragging. Hold
+          Control, or Command on macOS, while scrolling to zoom; in fullscreen,
+          scrolling zooms by itself. On touch screens, tap a node once to
+          highlight its connections, and tap again to inspect it; use two
+          fingers to pan or pinch to zoom, or double-tap and hold then drag
+          vertically to zoom. Double-click a node, or focus it and press F, to
+          center it. Press Enter or Space on a focused node to inspect it. Reset
+          graph removes expanded resources and arranges the graph again.
+        </span>
+        {(touchHintVisible || zoomHint) && !fullscreen ? (
+          <div
+            aria-live="polite"
+            className="resource-graph-hint pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-lg border bg-card/95 px-3 py-1.5 text-label-compact text-foreground shadow-sm"
+            role="status"
+          >
+            {touchHintVisible ? "Use two fingers to move the graph" : zoomHint}
+          </div>
+        ) : null}
+        {fullscreenError ? (
+          <div
+            className="resource-graph-layout-status absolute right-3 bottom-3 rounded-lg border border-destructive/40 bg-card px-2 py-1 text-label-compact text-destructive shadow-sm"
+            role="alert"
+          >
+            Fullscreen is unavailable.
+          </div>
+        ) : loading || layoutPending ? (
+          <div
+            className="resource-graph-layout-status absolute right-3 bottom-3 flex items-center gap-1.5 rounded-lg border bg-card px-2 py-1 text-label-compact shadow-sm"
+            role="status"
+          >
+            <PendingIcon />
+            {loading ? "Loading" : "Arranging"}
+          </div>
+        ) : null}
+      </div>
       <ResourceGraphLegend
         display={display}
+        edgeKinds={edgeKinds}
         expandable={[...expansionModesByNode.values()].some(
           (modes) => modes.length > 0
         )}
         hiddenCount={hiddenCount}
       />
     </div>
+  )
+}
+
+/** The diamond at the whole's end of a part-of edge, as in UML composition. */
+function GraphEdgeMarkers() {
+  return (
+    <svg aria-hidden="true" className="resource-graph-markers">
+      <defs>
+        {["resource-graph-part-of", "resource-graph-part-of-highlighted"].map(
+          (id) => (
+            <marker
+              className={id}
+              id={id}
+              key={id}
+              markerHeight="10"
+              markerUnits="userSpaceOnUse"
+              markerWidth="16"
+              orient="auto"
+              refX="0"
+              refY="5"
+              viewBox="0 0 16 10"
+            >
+              <path d="M0,5 L8,0 L16,5 L8,10 Z" />
+            </marker>
+          )
+        )}
+      </defs>
+    </svg>
   )
 }
 

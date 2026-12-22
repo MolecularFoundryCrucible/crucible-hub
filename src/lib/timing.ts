@@ -19,8 +19,8 @@ export const copyFeedbackMs = 2_000
 export const toastDurationMs = 5_000
 /** Time allowed for the second key of a G shortcut sequence. */
 export const shortcutSequenceTimeoutMs = 1_000
-/** How long the graph's touch gesture hint stays. */
-export const touchHintMs = 1_800
+/** How long a graph gesture hint stays. */
+export const graphHintMs = 1_800
 /** Longest a column change may wait for its layout to commit before its view transition runs, or a dropped column settles, anyway. */
 export const layoutCommitTimeoutMs = 500
 /** Minimum time between upload progress updates. */

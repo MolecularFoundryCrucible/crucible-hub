@@ -34,11 +34,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-import {
-  activeGraphFilterCount,
-  graphLineageTypes,
-} from "./resource-graph-display"
+import { activeGraphFilterCount } from "./resource-graph-display"
 import type {
+  GraphEdgeKind,
   GraphHiddenValue,
   GraphLineageType,
   GraphResourceKind,
@@ -104,7 +102,7 @@ export function GraphFilterMenu({
     })
 
   return (
-    <div className="resource-graph-controls absolute top-3 left-3">
+    <div className="resource-graph-controls">
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -199,7 +197,7 @@ export function GraphViewToolbar({
   onZoomOut: () => void
 }) {
   return (
-    <div className="resource-graph-controls absolute top-3 right-3 flex gap-2">
+    <div className="resource-graph-controls flex gap-2">
       <ButtonGroup aria-label="Graph navigation">
         <GraphControl label="Zoom out" onClick={onZoomOut}>
           <ZoomOutGraphIcon aria-hidden="true" />
@@ -285,10 +283,13 @@ export function GraphViewToolbar({
 
 export function ResourceGraphLegend({
   display,
+  edgeKinds,
   expandable,
   hiddenCount,
 }: {
   display: ResourceGraphDisplay
+  /** The relationship kinds shown. */
+  edgeKinds: ReadonlySet<GraphEdgeKind>
   expandable: boolean
   hiddenCount: number
 }) {
@@ -299,13 +300,10 @@ export function ResourceGraphLegend({
   const DescendantsIcon = vertical
     ? GraphDescendantsVerticalIcon
     : GraphDescendantsIcon
-  const lineageShown = !graphLineageTypes.every((value) =>
-    display.hidden.includes(value)
-  )
   return (
     <div
       aria-label="Graph legend"
-      className="resource-graph-legend absolute bottom-3 left-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-supporting text-muted-foreground"
+      className="resource-graph-legend flex flex-wrap items-center gap-x-3 gap-y-1.5 text-supporting text-muted-foreground"
     >
       {resourceKindOptions
         .filter((option) => !display.hidden.includes(option.value))
@@ -319,24 +317,21 @@ export function ResourceGraphLegend({
         <span aria-hidden="true" className="resource-graph-legend-current" />
         Current
       </span>
-      {lineageShown ? (
-        <span className="flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="resource-graph-legend-edge resource-graph-legend-edge-lineage"
-          />
-          Lineage
-        </span>
-      ) : null}
-      {display.associations ? (
-        <span className="flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="resource-graph-legend-edge resource-graph-legend-edge-associated"
-          />
-          Associated
-        </span>
-      ) : null}
+      {[
+        ...lineageTypeOptions,
+        { label: "Associated", value: "associated" as const },
+      ]
+        .filter((option) => edgeKinds.has(option.value))
+        .map((option) => (
+          <span className="flex items-center gap-1.5" key={option.value}>
+            <span
+              aria-hidden="true"
+              className="resource-graph-legend-edge"
+              data-kind={option.value}
+            />
+            {option.label}
+          </span>
+        ))}
       {expandable ? (
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="flex items-center">

@@ -15,6 +15,10 @@ The public surface that versions protect is shareable URLs and their search para
 - Graph records are larger and easier to read, and the graph fills the window.
 - Graph buttons that load more records are always visible.
 - Previewing a graph record no longer fades the others, and it works in fullscreen.
+- Graphs place datasets beside their sample and draw each relationship type differently.
+- Hovering a graph record highlights all its ancestors and descendants.
+- The graph toolbar and legend no longer cover records.
+- Scrolling over a graph shows how to zoom, and zooms in fullscreen.
 - Clicking the empty graph canvas closes a preview that covers it.
 - The upload dialog names the default store only when the project and instrument settings can be read.
 

@@ -8,6 +8,7 @@ import type {
 
 import { resolveGraphNodeClickAction } from "./resource-graph-canvas"
 import {
+  besideCells,
   fallbackResourceGraphLayout,
   layoutResourceGraph,
   resolveAssociationHandleIds,
@@ -137,6 +138,31 @@ describe("resource graph fallback layout", () => {
     )
 
     expect(positions.get("loose")).toMatchObject({ x: 260, y: 0 })
+  })
+})
+
+describe("besideCells", () => {
+  const edges = [
+    createMockEdge("e1", "sample", "d1", "associated"),
+    createMockEdge("e2", "d1", "d1-child"),
+    createMockEdge("e3", "d2", "d2-child"),
+    createMockEdge("e4", "d3-parent", "d3"),
+  ]
+  const group = { beside: ["d1", "d2", "d3", "d4"], main: "sample" }
+
+  it("leaves a clear path to the relatives of each dataset", () => {
+    expect(Object.fromEntries(besideCells(group, edges, "DOWN"))).toEqual({
+      d3: { column: 0, row: 0 },
+      d4: { column: 0, row: 1 },
+      d1: { column: 1, row: 2 },
+      d2: { column: 0, row: 3 },
+    })
+    expect(Object.fromEntries(besideCells(group, edges, "RIGHT"))).toEqual({
+      d3: { column: 0, row: 0 },
+      d4: { column: 0, row: 1 },
+      d1: { column: 0, row: 2 },
+      d2: { column: 0, row: 3 },
+    })
   })
 })
 
