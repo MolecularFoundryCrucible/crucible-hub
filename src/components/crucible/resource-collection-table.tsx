@@ -100,6 +100,7 @@ export function ResourceCollectionTable({
   const {
     columns: layout,
     customized,
+    overflow,
     save,
   } = useTableLayout(kind === "dataset" ? "datasets" : "samples", columns)
 
@@ -169,6 +170,7 @@ export function ResourceCollectionTable({
       hiddenColumns={hiddenColumns}
       layout={layout}
       onLayoutChange={save}
+      overflow={overflow}
       primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
       rowClassName={(row) => enterClassName(row.unique_id)}
       sort={tableSort}

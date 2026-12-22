@@ -72,7 +72,11 @@ const tableLayoutColumnSchema = z
   })
   .strict()
 const tableLayoutPreferenceSchema = z
-  .object({ columns: z.array(tableLayoutColumnSchema).max(32) })
+  .object({
+    columns: z.array(tableLayoutColumnSchema).max(32),
+    /** Rem by which the columns exceeded the pane, negative when they left room. */
+    overflow: z.number().finite().optional(),
+  })
   .strict()
 const tablesPreferenceSchema = z.record(
   z.string(),

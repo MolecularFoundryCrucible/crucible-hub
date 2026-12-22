@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react"
 
+import { readableWidth } from "./layout"
 import type { ResolvedColumn } from "./layout"
 import { CARD_BREAKPOINT, tableScope } from "./columns"
 import type { DataTableColumnLayout } from "./columns"
@@ -7,7 +8,7 @@ import type { DataTableColumnLayout } from "./columns"
 type LayoutColumn = ResolvedColumn<DataTableColumnLayout>
 
 /** The largest share of the pane, in percent, a customized table's pinned
-    primary column takes, so a narrow pane leaves room to scroll the rest. */
+    primary column takes when the table scrolls. */
 export const PINNED_PRIMARY_SHARE = 40
 
 function visibleColumns<TColumn extends Pick<LayoutColumn, "hidden">>(
@@ -16,24 +17,65 @@ function visibleColumns<TColumn extends Pick<LayoutColumn, "hidden">>(
   return columns.filter((column) => !column.hidden)
 }
 
+const round = (value: number) => Math.round(value * 10_000) / 10_000
+
+/**
+ * A customized table's column widths. In a pane narrower than the one they
+ * were chosen in, the columns give way together down to their readable widths;
+ * in a wider one, the primary column takes the extra room.
+ */
+function customizedWidths(
+  columns: readonly LayoutColumn[],
+  primaryMinWidth: number,
+  overflow: number
+) {
+  const sized = columns.map((column) => {
+    const width = column.width ?? (column.primary ? primaryMinWidth : 0)
+    const flex =
+      column.kind === "action"
+        ? 0
+        : width - readableWidth({ ...column, width }, primaryMinWidth)
+    return { column, flex, width }
+  })
+  const total = sized.reduce((sum, { width }) => sum + width, 0)
+  const flex = sized.reduce((sum, item) => sum + item.flex, 0)
+  const squeeze = `clamp(0rem, ${round(total - Math.max(overflow, 0))}rem - 100cqi, ${round(flex)}rem)`
+  const fitted = (width: number, itemFlex: number) =>
+    itemFlex > 0
+      ? `${round(width)}rem - ${squeeze} * ${round(itemFlex / flex)}`
+      : `${round(width)}rem`
+  return sized
+    .filter(({ column }) => column.width !== undefined)
+    .map(({ column, flex: itemFlex, width }) => {
+      const own = fitted(width, itemFlex)
+      if (!column.primary) return `--col-${column.id}: calc(${own});`
+      const spare = `max(0rem, 100cqi - ${round(total - Math.min(overflow, 0))}rem)`
+      const others = fitted(total - width, flex - itemFlex)
+      return `--col-${column.id}: min(${own} + ${spare}, max(${primaryMinWidth}rem, ${PINNED_PRIMARY_SHARE}cqi, 100cqi - (${others})));`
+    })
+}
+
 export function tableWidthCss(
   scope: string,
   columns: readonly LayoutColumn[],
   {
     customized = false,
+    overflow = 0,
     primaryMinWidth = 0,
-  }: { customized?: boolean; primaryMinWidth?: number } = {}
+  }: {
+    customized?: boolean
+    overflow?: number | undefined
+    primaryMinWidth?: number
+  } = {}
 ): string {
   const selector = `[data-table-scope="${tableScope(scope)}"]`
   const visible = visibleColumns(columns)
   const rules: string[] = []
-  const declarations = visible
-    .filter((column) => column.width !== undefined)
-    .map((column) =>
-      customized && column.primary
-        ? `--col-${column.id}: min(${column.width}rem, max(${primaryMinWidth}rem, ${PINNED_PRIMARY_SHARE}cqi));`
-        : `--col-${column.id}: ${column.width}rem;`
-    )
+  const declarations = customized
+    ? customizedWidths(visible, primaryMinWidth, overflow)
+    : visible
+        .filter((column) => column.width !== undefined)
+        .map((column) => `--col-${column.id}: ${column.width}rem;`)
   if (declarations.length > 0) {
     rules.push(`${selector} { ${declarations.join(" ")} }`)
   }

@@ -51,6 +51,7 @@ export function DirectoryCollectionTable<
   const {
     columns: resolved,
     customized,
+    overflow,
     save,
   } = useTableLayout(tableId, columns)
   const tableSort = useMemo<DataTableSort>(
@@ -81,6 +82,7 @@ export function DirectoryCollectionTable<
       getRowId={rowId}
       layout={resolved}
       onLayoutChange={save}
+      overflow={overflow}
       primaryMinWidth={DIRECTORY_PRIMARY_MIN_WIDTH}
       rowClassName={(row) => enterClassName(row.unique_id)}
       sort={tableSort}

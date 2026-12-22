@@ -48,8 +48,15 @@ import {
   tableScope,
 } from "./columns"
 import type { DataTableColumn } from "./columns"
-import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, moveColumn } from "./layout"
-import type { ResolvedColumn } from "./layout"
+import {
+  MAX_COLUMN_WIDTH,
+  MIN_COLUMN_WIDTH,
+  moveColumn,
+  readableWidth,
+  resizeColumns,
+} from "./layout"
+import type { ResizableWidth, ResolvedColumn } from "./layout"
+
 import { DataTableColumnMenu } from "./column-menu"
 import { beginHeaderDrag, canStartHeaderDrag } from "./header-drag"
 import type { DragProps } from "./header-drag"
@@ -72,8 +79,11 @@ type DataTableProps<TData> = {
   ariaLabel: string
   layout: TableLayout<TData>
   onLayoutChange?: (
-    update: (current: TableLayout<TData>) => TableLayout<TData> | null
+    update: (current: TableLayout<TData>) => TableLayout<TData> | null,
+    overflow?: number
   ) => void
+  /** Rem by which the columns exceeded the pane when last resized. */
+  overflow?: number | undefined
   data: readonly TData[]
   getRowId: (row: TData) => string
   customized?: boolean
@@ -95,6 +105,7 @@ export function DataTable<TData extends RowData>({
   ariaLabel,
   layout,
   onLayoutChange,
+  overflow,
   data,
   getRowId,
   customized = false,
@@ -146,6 +157,7 @@ export function DataTable<TData extends RowData>({
 
   const widthCss = tableWidthCss(scope, visible, {
     customized,
+    overflow,
     primaryMinWidth,
   })
   const css = [
@@ -165,13 +177,18 @@ export function DataTable<TData extends RowData>({
       if (name.startsWith("--col-")) element.style.removeProperty(name)
     }
     element.style.removeProperty("min-width")
+    if (!customized) element.removeAttribute("data-customized")
   }
 
   useLayoutEffect(clearInlineWidths, [widthCss])
 
   const commit = useRef<(() => void) | undefined>(undefined)
+  const resized = useRef<string>(undefined)
   useLayoutEffect(() => {
     commit.current?.()
+    const id = resized.current
+    resized.current = undefined
+    if (id) revealColumnEnd(tableRef.current, id)
   }, [layout])
 
   useEffect(() => () => commit.current?.(), [])
@@ -215,37 +232,125 @@ export function DataTable<TData extends RowData>({
       : undefined
   const primary = visible.find((column) => column.primary)
 
-  function freezeWidths(): FrozenWidths | undefined {
+  const width = (columnId: string) =>
+    tableRef.current
+      ?.querySelector(`th[data-column="${columnId}"]`)
+      ?.getBoundingClientRect().width
+
+  function startResize(): ResizeSession | undefined {
     const element = tableRef.current
-    if (!element || !primary || primary.width !== undefined) return undefined
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    const widths: Record<string, number> = {}
-    const unfitted: string[] = []
-    let total = 0
+    if (!element || !primary) return undefined
+    const rem = rootFontSize()
+    const session: ResizeSession = {
+      action: 0,
+      columns: [],
+      pane: (element.parentElement?.clientWidth ?? 0) / rem,
+      unfitted: [],
+    }
     for (const column of visible) {
       if (!isResizable(column)) {
+        session.action += column.width ?? 0
         element.style.setProperty(`--col-${column.id}`, "auto")
-        const actionPx = element
-          .querySelector(`th[data-column="${column.id}"]`)
-          ?.getBoundingClientRect().width
-        total += (actionPx ?? 0) / rem
         continue
       }
-      const px = element
-        .querySelector(`th[data-column="${column.id}"]`)
-        ?.getBoundingClientRect().width
+      const px = width(column.id)
       if (!px) {
-        unfitted.push(column.id)
+        session.unfitted.push(column.id)
         continue
       }
-      const width = Math.floor((px / rem) * 100 + 1e-6) / 100
-      widths[column.id] = width
-      total += width
-      element.style.setProperty(`--col-${column.id}`, `${width}rem`)
+      const size = Math.floor((px / rem) * 100 + 1e-6) / 100
+      session.columns.push({
+        floor: readableWidth({ ...column, width: size }, primaryMinWidth),
+        id: column.id,
+        width: size,
+      })
     }
-    if (!customized)
-      element.style.minWidth = `${Math.round(total * 100) / 100}rem`
-    return { unfitted, widths }
+    // Pins the first and last columns from the first drag on.
+    element.setAttribute("data-customized", "true")
+    return session
+  }
+
+  function applyResize(session: ResizeSession, id: string, rem: number) {
+    const min = id === primary?.id ? primaryMinWidth : MIN_COLUMN_WIDTH
+    const widths = resizeColumns(
+      session.columns,
+      id,
+      Math.min(MAX_COLUMN_WIDTH, Math.max(min, rem)),
+      session.pane - session.action
+    )
+    let total = session.action
+    for (const [columnId, value] of Object.entries(widths)) {
+      widths[columnId] = Math.floor(value * 100 + 1e-6) / 100
+      total += widths[columnId]
+      tableRef.current?.style.setProperty(
+        `--col-${columnId}`,
+        `${widths[columnId]}rem`
+      )
+    }
+    total = Math.round(total * 100) / 100
+    tableRef.current?.style.setProperty("min-width", `${total}rem`)
+    // Rounding each width down can leave a sliver of the pane unused.
+    const excess = Math.round((total - session.pane) * 100) / 100
+    return { overflow: Math.abs(excess) < 0.15 ? 0 : excess, widths }
+  }
+
+  function saveResize(
+    column: ResolvedColumn<DataTableColumn<TData>>,
+    rem: number | undefined,
+    started: ResizeSession | undefined
+  ) {
+    const size = rem ?? column.defaultWidth
+    const session =
+      started ?? (primary?.width === undefined ? undefined : startResize())
+    if (!session || size === undefined) {
+      clearInlineWidths()
+      onLayoutChange?.(
+        (current) =>
+          current.map((item) =>
+            item.id === column.id ? { ...item, width: rem } : item
+          ),
+        customized ? 0 : undefined
+      )
+      return
+    }
+    const { overflow: nextOverflow, widths } = applyResize(
+      session,
+      column.id,
+      size
+    )
+    if (!column.primary) resized.current = column.id
+    onLayoutChange?.(
+      (current) =>
+        current.map((item) => {
+          if (session.unfitted.includes(item.id))
+            return { ...item, hidden: true }
+          const next = widths[item.id]
+          return next === undefined ? item : { ...item, width: next }
+        }),
+      nextOverflow
+    )
+  }
+
+  function primaryMaxRem() {
+    const pane =
+      (tableRef.current?.parentElement?.clientWidth ?? 0) / rootFontSize()
+    const others = visible
+      .filter((column) => !column.primary)
+      .reduce(
+        (total, column) =>
+          total +
+          (column.kind === "action"
+            ? (column.width ?? 0)
+            : readableWidth(column, primaryMinWidth)),
+        0
+      )
+    const container = tableRef.current?.parentElement
+    const scrolls = container && container.scrollWidth > container.clientWidth
+    return Math.max(
+      primaryMinWidth,
+      (pane * PINNED_PRIMARY_SHARE) / 100,
+      scrolls ? 0 : pane - others
+    )
   }
 
   const showEmpty = data.length === 0 && Boolean(empty)
@@ -293,34 +398,15 @@ export function DataTable<TData extends RowData>({
               resize={
                 onLayoutChange && primary && isResizable(column)
                   ? {
-                      customized,
-                      freeze: freezeWidths,
+                      apply: (session, rem) =>
+                        void applyResize(session, column.id, rem),
+                      maxRem: column.primary ? primaryMaxRem : undefined,
                       onCancel: clearInlineWidths,
-                      onSave: (rem, frozen) =>
-                        onLayoutChange((current) =>
-                          current.map((item) => {
-                            if (frozen?.unfitted.includes(item.id))
-                              return { ...item, hidden: true }
-                            const width =
-                              item.id === column.id
-                                ? rem
-                                : frozen?.widths[item.id]
-                            if (item.id !== column.id && width === undefined)
-                              return item
-                            return {
-                              ...item,
-                              width:
-                                width === undefined
-                                  ? undefined
-                                  : Math.min(
-                                      MAX_COLUMN_WIDTH,
-                                      Math.max(MIN_COLUMN_WIDTH, width)
-                                    ),
-                            }
-                          })
-                        ),
+                      onSave: (rem, session) =>
+                        saveResize(column, rem, session),
                       primaryMinWidth,
                       scope,
+                      start: startResize,
                       table: tableRef,
                     }
                   : undefined
@@ -373,16 +459,42 @@ export function DataTable<TData extends RowData>({
   )
 }
 
-type FrozenWidths = { unfitted: string[]; widths: Record<string, number> }
+type ResizeSession = {
+  action: number
+  /** The widths a resize starts from, in rem and display order. */
+  columns: ResizableWidth[]
+  pane: number
+  /** Columns the fit rules had dropped, saved as hidden. */
+  unfitted: string[]
+}
 
 type ResizeProps = {
-  customized: boolean
-  freeze: () => FrozenWidths | undefined
+  apply: (session: ResizeSession, rem: number) => void
+  maxRem?: (() => number) | undefined
   onCancel: () => void
-  onSave: (rem: number | undefined, frozen: FrozenWidths | undefined) => void
+  onSave: (rem: number | undefined, session: ResizeSession | undefined) => void
   primaryMinWidth: number
   scope: string
+  start: () => ResizeSession | undefined
   table: RefObject<HTMLTableElement | null>
+}
+
+function rootFontSize() {
+  return parseFloat(getComputedStyle(document.documentElement).fontSize)
+}
+
+/** Scrolls a column widened past the pane back until its handle is in reach. */
+function revealColumnEnd(table: HTMLTableElement | null, id: string) {
+  const container = table?.parentElement
+  const cell = table?.querySelector(`th[data-column="${id}"]`)
+  if (!container || !cell) return
+  const pinned =
+    table.querySelector("th[data-action]")?.getBoundingClientRect().width ?? 0
+  const hidden =
+    cell.getBoundingClientRect().right -
+    (container.getBoundingClientRect().right - pinned)
+  if (hidden > 0 && container.scrollWidth > container.clientWidth)
+    container.scrollLeft += hidden
 }
 
 function HeaderCell<TData extends RowData>({
@@ -473,14 +585,14 @@ function ColumnResizeHandle<TData>({
   const variable = `--col-${column.id}`
   const keyboard = useRef(false)
   const committed = useRef(false)
-  const frozen = useRef<FrozenWidths>(undefined)
+  const session = useRef<ResizeSession>(undefined)
   const pending = useRef<{ rem: number | undefined }>(undefined)
 
   function save(rem: number | undefined) {
     committed.current = true
-    const widths = frozen.current
-    frozen.current = undefined
-    resize.onSave(rem, widths)
+    const started = session.current
+    session.current = undefined
+    resize.onSave(rem, started)
   }
 
   function flush() {
@@ -498,7 +610,7 @@ function ColumnResizeHandle<TData>({
       }}
       onLostPointerCapture={() => {
         if (!committed.current) {
-          frozen.current = undefined
+          session.current = undefined
           resize.onCancel()
         }
         committed.current = false
@@ -508,39 +620,31 @@ function ColumnResizeHandle<TData>({
         className="data-table-splitter"
         controls={`${resize.scope}-${column.id}`}
         label={`Resize ${column.header} column`}
-        maxPx={() => {
-          const rem = parseFloat(
-            getComputedStyle(document.documentElement).fontSize
-          )
-          const max = MAX_COLUMN_WIDTH * rem
-          const pane = resize.table.current?.parentElement?.clientWidth
-          if (!column.primary || !resize.customized || !pane) return max
-          return Math.min(
-            max,
-            Math.max(
-              resize.primaryMinWidth * rem,
-              (pane * PINNED_PRIMARY_SHARE) / 100
-            )
-          )
-        }}
+        maxPx={() =>
+          Math.min(MAX_COLUMN_WIDTH, resize.maxRem?.() ?? MAX_COLUMN_WIDTH) *
+          rootFontSize()
+        }
         minRem={column.primary ? resize.primaryMinWidth : undefined}
         minToken="--spacing-column-min"
         name="data-table-column"
         onBlur={flush}
         onDragStart={() => {
           committed.current = false
-          frozen.current = resize.freeze()
+          session.current = resize.start()
         }}
         onKeyUp={flush}
+        onMove={(rem) => {
+          if (session.current) resize.apply(session.current, rem)
+        }}
         onResize={(rem) => {
-          if (keyboard.current && frozen.current === undefined) {
-            frozen.current = resize.freeze()
+          if (!keyboard.current) {
+            save(rem)
+            return
           }
-          if (rem === undefined)
-            resize.table.current?.style.removeProperty(variable)
-          else resize.table.current?.style.setProperty(variable, `${rem}rem`)
-          if (keyboard.current) pending.current = { rem }
-          else save(rem)
+          session.current ??= resize.start()
+          if (session.current && rem !== undefined)
+            resize.apply(session.current, rem)
+          pending.current = { rem }
         }}
         pane={() => cell.current}
         side="start"
