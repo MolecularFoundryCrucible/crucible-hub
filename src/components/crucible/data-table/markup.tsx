@@ -21,8 +21,9 @@ const round = (value: number) => Math.round(value * 10_000) / 10_000
 
 /**
  * A customized table's column widths. In a pane narrower than the one they
- * were chosen in, the columns give way together down to their readable widths;
- * in a wider one, the primary column takes the extra room.
+ * were chosen in, the columns give way together down to their readable widths,
+ * those the person sized last; in a wider one, the primary column takes the
+ * extra room.
  */
 function customizedWidths(
   columns: readonly LayoutColumn[],
@@ -38,19 +39,37 @@ function customizedWidths(
     return { column, flex, width }
   })
   const total = sized.reduce((sum, { width }) => sum + width, 0)
-  const flex = sized.reduce((sum, item) => sum + item.flex, 0)
-  const squeeze = `clamp(0rem, ${round(total - Math.max(overflow, 0))}rem - 100cqi, ${round(flex)}rem)`
-  const fitted = (width: number, itemFlex: number) =>
-    itemFlex > 0
-      ? `${round(width)}rem - ${squeeze} * ${round(itemFlex / flex)}`
-      : `${round(width)}rem`
+  const flexOf = (items: typeof sized) =>
+    [false, true].map((chosen) =>
+      items
+        .filter(({ column }) => column.sized === chosen)
+        .reduce((sum, item) => sum + item.flex, 0)
+    )
+  const flex = flexOf(sized)
+  let needed = total - Math.max(overflow, 0)
+  const squeezes = flex.map((most) => {
+    const squeeze = `clamp(0rem, ${round(needed)}rem - 100cqi, ${round(most)}rem)`
+    needed -= most
+    return squeeze
+  })
+  const fitted = (items: typeof sized) => {
+    const width = items.reduce((sum, item) => sum + item.width, 0)
+    return flexOf(items).reduce(
+      (css, part, index) =>
+        part > 0
+          ? `${css} - ${squeezes[index]} * ${round(part / (flex[index] ?? part))}`
+          : css,
+      `${round(width)}rem`
+    )
+  }
   return sized
     .filter(({ column }) => column.width !== undefined)
-    .map(({ column, flex: itemFlex, width }) => {
-      const own = fitted(width, itemFlex)
+    .map((item) => {
+      const { column } = item
+      const own = fitted([item])
       if (!column.primary) return `--col-${column.id}: calc(${own});`
       const spare = `max(0rem, 100cqi - ${round(total - Math.min(overflow, 0))}rem)`
-      const others = fitted(total - width, flex - itemFlex)
+      const others = fitted(sized.filter((other) => other !== item))
       return `--col-${column.id}: min(${own} + ${spare}, max(${primaryMinWidth}rem, ${PINNED_PRIMARY_SHARE}cqi, 100cqi - (${others})));`
     })
 }

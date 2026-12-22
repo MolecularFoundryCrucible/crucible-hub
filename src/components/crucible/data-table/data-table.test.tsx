@@ -417,21 +417,6 @@ describe("DataTable", () => {
     ])
   })
 
-  it("resets a column to its default width on double-click", () => {
-    const onLayoutChange = vi.fn()
-    const saved = resolveLayout(columns, {
-      columns: [{ id: "owner", width: 20 }],
-    })
-    renderTable({ layout: saved, onLayoutChange })
-    fireEvent.doubleClick(
-      screen.getByRole("separator", { name: "Resize Owner column" })
-    )
-    expect(onLayoutChange).toHaveBeenCalledTimes(1)
-    const update = onLayoutChange.mock.calls[0]?.[0]
-    const next = update(saved)
-    expect(savedLayout(columns, next)).toBeNull()
-  })
-
   it("clears the inline width once a new layout commits", () => {
     const { container, rerender } = renderTable({
       onLayoutChange: vi.fn(),
@@ -585,7 +570,7 @@ describe("DataTable", () => {
           { id: "name", width: 20 },
           { id: "type" },
           { id: "created" },
-          { id: "owner", width: 11 },
+          { id: "owner", sized: true, width: 11 },
           { id: "updated", hidden: true },
           { id: "open" },
         ],

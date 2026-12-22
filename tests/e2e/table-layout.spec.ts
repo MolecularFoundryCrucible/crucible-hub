@@ -139,6 +139,34 @@ test("resizing a column compacts the columns after it, then scrolls the table si
     .toBeLessThanOrEqual(2)
 })
 
+test("double-clicking a divider fits the column to its content", async ({
+  page,
+}) => {
+  await openData(page)
+  const name = page.locator('main th[data-column="name"]')
+  const project = page.locator('main th[data-column="project"]')
+  const cut = () =>
+    page
+      .locator('main td[data-column="project"] *')
+      .evaluateAll((elements) =>
+        elements.some(
+          (element) => element.scrollWidth > element.clientWidth + 1
+        )
+      )
+  await settle(project)
+  await drag(page, "Resize Project column", -160)
+  await page.waitForLoadState("networkidle")
+  expect(await cut()).toBe(true)
+  const before = (await name.boundingBox())!.width
+
+  await page
+    .getByRole("separator", { name: "Resize Project column" })
+    .dblclick()
+  await expect.poll(cut).toBe(false)
+  expect((await project.boundingBox())!.width).toBeLessThan(256)
+  expect(Math.abs((await name.boundingBox())!.width - before)).toBeLessThan(2)
+})
+
 test("shows a column turned on in the menu next to the default columns", async ({
   page,
 }) => {

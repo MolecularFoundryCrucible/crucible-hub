@@ -68,6 +68,8 @@ const tableLayoutColumnSchema = z
   .object({
     id: z.string().min(1).max(64),
     hidden: z.boolean().optional(),
+    /** Whether the person set this width, rather than it giving way to another. */
+    sized: z.boolean().optional(),
     width: z.number().finite().optional(),
   })
   .strict()
