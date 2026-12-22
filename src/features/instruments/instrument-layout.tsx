@@ -154,7 +154,7 @@ export function InstrumentPage() {
         ) : null}
       </ResourceSectionNavigation>
 
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={instrumentMfid}>
         <Outlet />
       </ResourceSectionPanel>
     </PageLayout>

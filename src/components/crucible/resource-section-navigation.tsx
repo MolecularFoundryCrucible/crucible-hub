@@ -32,10 +32,17 @@ export function ResourceSectionNavigation({
   )
 }
 
+/** Remounts its content when `recordId` changes, so no edit carries over to another record. */
 export function ResourceSectionPanel({
   children,
+  recordId,
 }: {
   children: React.ReactNode
+  recordId: string | null
 }) {
-  return <div className="min-w-0">{children}</div>
+  return (
+    <div className="min-w-0" key={recordId}>
+      {children}
+    </div>
+  )
 }

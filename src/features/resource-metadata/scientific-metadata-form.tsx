@@ -135,7 +135,12 @@ export function ScientificMetadataForm({
     ...resourceMetadataQueryOptions(props.scope, props.resource.unique_id),
     refetchOnMount: "always",
   })
-  if (stored.isError) {
+  const unavailable = stored.isError
+    ? "The scientific metadata could not be loaded for editing."
+    : stored.data?.inexact && stored.isFetchedAfterMount
+      ? "This metadata has whole numbers with too many digits to edit here without rounding them. Edit it with the Crucible Python client instead."
+      : undefined
+  if (unavailable) {
     return (
       <Card>
         <CardHeader>
@@ -147,9 +152,7 @@ export function ScientificMetadataForm({
           </CardAction>
         </CardHeader>
         <CardContent>
-          <InlineError role="alert">
-            The scientific metadata could not be loaded for editing.
-          </InlineError>
+          <InlineError role="alert">{unavailable}</InlineError>
         </CardContent>
       </Card>
     )
@@ -237,6 +240,12 @@ function ScientificMetadataDraft({
         ...resourceMetadataQueryOptions(scope, resource.unique_id),
         staleTime: 0,
       })
+      if (latest.inexact) {
+        setSaveError(
+          "The scientific metadata changed and now has whole numbers too long to edit here. Cancel to see it."
+        )
+        return
+      }
       setStored(latest)
       showStoredMetadata(latest.scientific_metadata)
     } catch (error) {

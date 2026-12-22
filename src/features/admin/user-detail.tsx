@@ -1,6 +1,6 @@
 import { InlineError } from "@/components/crucible/form-error"
 import { Navigate, useNavigate } from "@tanstack/react-router"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { useStore } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
@@ -273,8 +273,6 @@ function UserProfileCard({
   const [saveError, setSaveError] = useState<React.ReactNode>()
   const usernameConflict = useSlugConflict()
   const emailConflict = useSlugConflict()
-  const resetUsernameConflict = usernameConflict.reset
-  const resetEmailConflict = emailConflict.reset
   const [roleDialogOpen, setRoleDialogOpen] = useState(false)
   const [roleUpdated, setRoleUpdated] = useState(false)
 
@@ -368,21 +366,9 @@ function UserProfileCard({
     setEditing(false)
   })
 
-  const userRef = useRef(user.unique_id)
   useEffect(() => {
-    if (userRef.current !== user.unique_id) {
-      userRef.current = user.unique_id
-      form.reset(userFormValues(user))
-      setEditing(false)
-      setSaveError(undefined)
-      resetUsernameConflict()
-      resetEmailConflict()
-      setRoleDialogOpen(false)
-      setRoleUpdated(false)
-    } else if (!editing) {
-      form.reset(userFormValues(user))
-    }
-  }, [editing, form, resetEmailConflict, resetUsernameConflict, user])
+    if (!editing) form.reset(userFormValues(user))
+  }, [editing, form, user])
 
   const formId = `user-profile-${user.unique_id}`
 

@@ -72,7 +72,7 @@ function AccountLayout() {
           Sessions
         </Link>
       </ResourceSectionNavigation>
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={null}>
         <Outlet />
       </ResourceSectionPanel>
     </PageLayout>

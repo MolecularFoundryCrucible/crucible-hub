@@ -181,7 +181,7 @@ export function UserPage() {
         </ResourceSectionNavigation>
       ) : null}
 
-      <ResourceSectionPanel>
+      <ResourceSectionPanel recordId={userId}>
         <Outlet />
       </ResourceSectionPanel>
     </PageLayout>

@@ -10,6 +10,7 @@ import { crucibleRequestSignal } from "../../server/crucible/request-signal.serv
 import { readWorkspaceConfiguration } from "./workspace-config.server"
 import { readWorkspaceFixture } from "./workspace-fixture.server"
 import { normalizeScientificMetadata } from "./scientific-metadata"
+import { parseJsonIntegers } from "@/lib/json-integers"
 import { workspacePersonSchema } from "./people.schema"
 import type { FixtureScenario } from "./fixture-scenarios"
 import type { WorkspacePrivilegeMode } from "./privilege-mode"
@@ -556,17 +557,22 @@ export async function readWorkspaceResourceMetadata(
     "/resources/{mfid}/metadata",
     {
       params: { path: { mfid: resourceMfid } },
+      parseAs: "text",
       signal: crucibleRequestSignal(requestSignal),
     }
   )
-  if (!result.data) {
+  if (result.data === undefined) {
     throw new CrucibleResponseError(result.response, result.error)
   }
-  return workspaceScientificMetadataUpdate(
-    result.data,
-    result.response,
-    resourceMfid
-  )
+  const { inexact, value } = parseJsonIntegers(result.data)
+  return {
+    ...workspaceScientificMetadataUpdate(
+      value as Schema<"ScientificMetadataBinaryRead">,
+      result.response,
+      resourceMfid
+    ),
+    ...(inexact ? { inexact } : {}),
+  }
 }
 
 export async function writeWorkspaceResourceMetadata(

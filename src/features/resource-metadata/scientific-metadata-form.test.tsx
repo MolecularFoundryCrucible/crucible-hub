@@ -67,6 +67,12 @@ describe("scientific metadata editor", () => {
         "Scientific metadata must be a JSON object with finite JSON values.",
       ok: false,
     })
+    expect(
+      parseScientificMetadata('{"start_ns": 1734712345123456789}').ok
+    ).toBe(false)
+    expect(parseScientificMetadata('{"flux": 1e19, "n": 6.022e23}').ok).toBe(
+      true
+    )
     expect(parseScientificMetadata('{"  ": true}')).toEqual({
       message: "Metadata keys must not be blank.",
       ok: false,

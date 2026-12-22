@@ -16,6 +16,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { scientificMetadataValidationError } from "@/data/crucible/resources.functions"
 import type { WorkspaceScientificMetadata } from "@/data/crucible/workspace-source"
+import { isInexactInteger } from "@/lib/json-integers"
 import { parseScientificMetadata } from "./scientific-metadata-parse"
 
 export type MetadataRow = { id: string; name: string; value: string }
@@ -45,6 +46,8 @@ export function metadataFieldValue(raw: string) {
   const value = raw.trim()
   if (value === "true") return true
   if (value === "false") return false
+  // Kept as text: a JavaScript number would round it.
+  if (isInexactInteger(value)) return value
   if (numberPattern.test(value)) return Number(value)
   return value
 }
@@ -162,9 +165,13 @@ export function MetadataInput({
     if (mode === value.mode) return
     if (mode === "json") {
       const result = rowsMetadata(value.rows)
+      if (!result.ok) {
+        setNotice(`${result.message} Then switch to JSON.`)
+        return
+      }
       onChange({
         ...value,
-        json: JSON.stringify(result.ok ? (result.metadata ?? {}) : {}, null, 2),
+        json: JSON.stringify(result.metadata ?? {}, null, 2),
         mode,
       })
       return
@@ -202,13 +209,16 @@ export function MetadataInput({
 
   function applyUpload(kind: "merge" | "replace") {
     if (!uploaded) return
-    const existing = current.ok ? (current.metadata ?? {}) : {}
-    onChange(
-      draftFromMetadata(
-        kind === "merge" ? { ...existing, ...uploaded } : uploaded
-      )
-    )
     setUploaded(undefined)
+    if (kind === "replace") {
+      onChange(draftFromMetadata(uploaded))
+      return
+    }
+    if (!current.ok) {
+      setNotice("Fix the current metadata before merging a file into it.")
+      return
+    }
+    onChange(draftFromMetadata({ ...current.metadata, ...uploaded }))
   }
 
   function updateRow(id: string, change: Partial<MetadataRow>) {
