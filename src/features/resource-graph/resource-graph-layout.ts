@@ -1,6 +1,11 @@
 import ELK from "elkjs/lib/elk-api.js"
 import ELKWorker from "elkjs/lib/elk-worker.min.js?worker"
-import type { ELK as ELKInstance, ElkNode } from "elkjs/lib/elk-api.js"
+import type {
+  ELK as ELKInstance,
+  ElkExtendedEdge,
+  ElkNode,
+  ElkPort,
+} from "elkjs/lib/elk-api.js"
 import type { ReactFlowInstance } from "@xyflow/react"
 
 import type { WorkspaceResourceGraph } from "@/data/crucible/workspace-source"
@@ -11,6 +16,8 @@ import type {
   ResourceFlowNode,
 } from "./resource-graph-flow-model"
 import type { GraphOrientation } from "./resource-graph-display"
+import { groupAssociatedResources } from "./resource-graph-topology"
+import type { ResourceGroup } from "./resource-graph-topology"
 import { createLayoutQueue } from "./resource-graph-layout-queue"
 import { graphLayoutTimeoutMs } from "@/lib/timing"
 
@@ -18,6 +25,8 @@ export type LayoutDirection = "DOWN" | "RIGHT"
 
 export type LayoutPosition = {
   height: number
+  /** How far into its layer the resource starts, along the lineage. */
+  leading?: number
   width: number
   x: number
   y: number
@@ -93,7 +102,10 @@ export function resolveAssociationHandleIds(
     (sourcePosition.height + targetPosition.height) / 2,
     1
   )
-  if (Math.abs(dx) / avgWidth >= Math.abs(dy) / avgHeight) {
+  if (
+    Math.abs(dx) >= avgWidth ||
+    Math.abs(dx) / avgWidth >= Math.abs(dy) / avgHeight
+  ) {
     return dx >= 0
       ? {
           sourceHandle: "association-source-right",
@@ -128,48 +140,100 @@ export async function layoutResourceGraph(
   const layerGap = graphNumberToken(element, "--graph-layout-layer-gap")
   const nodeGap = graphNumberToken(element, "--graph-layout-node-gap")
 
-  const nodeIds = new Set(graph.nodes.map((node) => node.unique_id))
-  const validEdges = graph.edges.filter(
-    (edge) => nodeIds.has(edge.source) && nodeIds.has(edge.target)
+  const datasetGap = graphNumberToken(element, "--graph-layout-dataset-gap")
+
+  const blocks = groupAssociatedResources(graph).map((group) =>
+    placeGroup(
+      group,
+      graph.edges,
+      (id) =>
+        id === graph.rootMfid
+          ? { height: rootHeight, width: rootWidth }
+          : { height: nodeHeight, width: nodeWidth },
+      direction,
+      nodeGap,
+      datasetGap
+    )
   )
+  const blockOf = new Map(
+    blocks.flatMap((block) =>
+      [...block.members.keys()].map((id) => [id, block])
+    )
+  )
+  const edges: ElkExtendedEdge[] = []
+  const ports = new Map<string, Map<string, ElkPort>>()
+  const port = (mfid: string, side: "in" | "out") => {
+    const block = blockOf.get(mfid)!
+    const member = block.members.get(mfid)!
+    const id = `${mfid}:${side}`
+    const list = ports.get(block.id) ?? new Map<string, ElkPort>()
+    ports.set(block.id, list)
+    list.set(
+      id,
+      direction === "DOWN"
+        ? {
+            id,
+            layoutOptions: {
+              "elk.port.side": side === "in" ? "NORTH" : "SOUTH",
+            },
+            x: member.x + member.width / 2,
+            y: side === "in" ? 0 : block.height,
+          }
+        : {
+            id,
+            layoutOptions: { "elk.port.side": side === "in" ? "WEST" : "EAST" },
+            x: side === "in" ? 0 : block.width,
+            y: member.y + member.height / 2,
+          }
+    )
+    return id
+  }
+  const joined = new Map(blocks.map((block) => [block.id, block.id]))
+  const componentOf = (id: string): string => {
+    const parent = joined.get(id)!
+    return parent === id ? id : componentOf(parent)
+  }
+  // Associations between groups steer the layout only where no lineage does.
+  for (const edge of [...graph.edges].sort(
+    (a, b) =>
+      Number(a.relationship === "associated") -
+      Number(b.relationship === "associated")
+  )) {
+    const source = blockOf.get(edge.source)
+    const target = blockOf.get(edge.target)
+    if (!source || !target || source === target) continue
+    const from = componentOf(source.id)
+    const to = componentOf(target.id)
+    if (edge.relationship === "associated" && from === to) continue
+    joined.set(from, to)
+    edges.push({
+      id: edge.id,
+      sources: [port(edge.source, "out")],
+      targets: [port(edge.target, "in")],
+    })
+  }
 
   const layout = await layoutQueue.run({
-    children: graph.nodes.map((node) => {
-      const isRoot = node.unique_id === graph.rootMfid
-      const width = isRoot ? rootWidth : nodeWidth
-      const height = isRoot ? rootHeight : nodeHeight
-      const prev = previousPositions?.get(node.unique_id)
-      return {
-        height,
-        id: node.unique_id,
-        width,
-        ...(prev
-          ? {
-              layoutOptions: {
-                "elk.position": `(${prev.x}, ${prev.y})`,
-              },
-              x: prev.x,
-              y: prev.y,
-            }
-          : {}),
+    children: blocks.map((block) => {
+      const previous = previousPositions?.get(block.id)
+      const main = block.members.get(block.id)!
+      const at = previous && {
+        x: previous.x - main.x,
+        y: previous.y - main.y,
       }
-    }),
-    edges: validEdges.map((edge) => {
-      const isAssociated = edge.relationship === "associated"
       return {
-        id: edge.id,
-        sources: [edge.source],
-        targets: [edge.target],
+        height: block.height,
+        id: block.id,
         layoutOptions: {
-          "org.eclipse.elk.edge.type": isAssociated
-            ? "ASSOCIATION"
-            : "DIRECTED",
-          "org.eclipse.elk.layered.priority.direction": isAssociated
-            ? "0"
-            : "10",
+          "elk.portConstraints": "FIXED_POS",
+          ...(at ? { "elk.position": `(${at.x}, ${at.y})` } : {}),
         },
+        ports: [...(ports.get(block.id)?.values() ?? [])],
+        width: block.width,
+        ...at,
       }
     }),
+    edges,
     id: "resource-graph",
     layoutOptions: {
       "elk.algorithm": "layered",
@@ -187,17 +251,181 @@ export async function layoutResourceGraph(
     },
   })
 
-  return new Map(
-    (layout.children ?? []).map((node) => [
-      node.id,
-      {
-        height: node.height ?? 0,
-        width: node.width ?? 0,
-        x: node.x ?? 0,
-        y: node.y ?? 0,
-      },
-    ])
+  const positions = new Map<string, LayoutPosition>()
+  const start = (node: ElkNode) => (direction === "DOWN" ? node.y : node.x) ?? 0
+  const size = (node: ElkNode) =>
+    (direction === "DOWN" ? node.height : node.width) ?? 0
+  let layerStart = 0
+  let layerEnd = -Infinity
+  for (const node of [...(layout.children ?? [])].sort(
+    (a, b) => start(a) - start(b)
+  )) {
+    if (start(node) >= layerEnd) layerStart = start(node)
+    layerEnd = Math.max(layerEnd, start(node) + size(node))
+    for (const [mfid, member] of blockOf.get(node.id)?.members ?? []) {
+      const x = (node.x ?? 0) + member.x
+      const y = (node.y ?? 0) + member.y
+      positions.set(mfid, {
+        ...member,
+        leading: (direction === "DOWN" ? y : x) - layerStart,
+        x,
+        y,
+      })
+    }
+  }
+  return positions
+}
+
+type Size = { height: number; width: number }
+
+type Cell = { column: number; row: number }
+
+/**
+ * Grid cells for the resources beside a group's main one. One whose lineage
+ * leaves the group gets a row to itself, and top to bottom also a clear column
+ * towards its relatives, so no line passes behind an unrelated resource.
+ */
+export function besideCells(
+  group: ResourceGroup,
+  edges: WorkspaceResourceGraph["edges"],
+  direction: LayoutDirection
+): Map<string, Cell> {
+  const members = new Set([group.main, ...group.beside])
+  const leaving = new Set<string>()
+  const arriving = new Set<string>()
+  const parents = new Map<string, string>()
+  for (const edge of edges) {
+    if (edge.relationship === "associated") continue
+    const inside = members.has(edge.source) && members.has(edge.target)
+    if (inside) parents.set(edge.target, edge.source)
+    else if (members.has(edge.source)) leaving.add(edge.source)
+    else if (members.has(edge.target)) arriving.add(edge.target)
+  }
+  const depth = (id: string) => {
+    let steps = 0
+    for (let at = parents.get(id); at && steps < members.size; steps++)
+      at = parents.get(at)
+    return steps
+  }
+  const last = group.beside.filter((id) => leaving.has(id))
+  const first = group.beside.filter(
+    (id) => arriving.has(id) && !leaving.has(id)
   )
+  const others = group.beside
+    .filter((id) => !leaving.has(id) && !arriving.has(id))
+    .sort((a, b) => depth(a) - depth(b))
+  const columns = others.some((id) => parents.has(id))
+    ? 1
+    : Math.max(1, Math.round(Math.sqrt(others.length / 3)))
+  const rows = Math.ceil(others.length / columns)
+  const down = direction === "DOWN"
+  const cells = new Map<string, Cell>()
+  first.forEach((id, index) =>
+    cells.set(id, { column: down ? index : 0, row: index })
+  )
+  others.forEach((id, index) =>
+    cells.set(id, {
+      column: Math.floor(index / rows),
+      row: first.length + (index % rows),
+    })
+  )
+  last.forEach((id, index) =>
+    cells.set(id, {
+      column: down ? last.length - 1 - index : 0,
+      row: first.length + rows + index,
+    })
+  )
+  return cells
+}
+
+/**
+ * Lays out one group: its main resource, with the others to its right, or
+ * below and indented when the lineage runs left to right.
+ */
+function placeGroup(
+  group: ResourceGroup,
+  edges: WorkspaceResourceGraph["edges"],
+  sizeOf: (mfid: string) => Size,
+  direction: LayoutDirection,
+  gap: number,
+  besideGap: number
+) {
+  const down = direction === "DOWN"
+  const main = sizeOf(group.main)
+  const cells = [...besideCells(group, edges, direction)]
+  const cell = {
+    height: Math.max(0, ...cells.map(([id]) => sizeOf(id).height)),
+    width: Math.max(0, ...cells.map(([id]) => sizeOf(id).width)),
+  }
+  const span = (count: number, size: number) =>
+    count > 0 ? count * (size + gap) - gap : 0
+  const grid = {
+    height: span(
+      Math.max(0, ...cells.map(([, { row }]) => row + 1)),
+      cell.height
+    ),
+    width: span(
+      Math.max(0, ...cells.map(([, { column }]) => column + 1)),
+      cell.width
+    ),
+  }
+  const height =
+    cells.length === 0
+      ? main.height
+      : down
+        ? Math.max(main.height, grid.height)
+        : main.height + gap + grid.height
+  const width =
+    cells.length === 0
+      ? main.width
+      : down
+        ? main.width + besideGap + grid.width
+        : Math.max(main.width, besideGap + grid.width)
+  const left = down ? main.width + besideGap : besideGap
+  const top = down ? (height - grid.height) / 2 : main.height + gap
+  const members = new Map<string, LayoutPosition>([
+    [group.main, { ...main, x: 0, y: down ? (height - main.height) / 2 : 0 }],
+  ])
+  for (const [id, { column, row }] of cells) {
+    members.set(id, {
+      ...sizeOf(id),
+      x: left + column * (cell.width + gap),
+      y: top + row * (cell.height + gap),
+    })
+  }
+  return { height, id: group.main, members, width }
+}
+
+/** Whether `lower` hangs indented below `upper`, as in a left-to-right group. */
+export function hangsBelow(
+  upper: LayoutPosition,
+  lower: LayoutPosition,
+  direction: LayoutDirection
+) {
+  return (
+    direction === "RIGHT" &&
+    lower.y >= upper.y + upper.height &&
+    lower.x > upper.x &&
+    lower.x < upper.x + upper.width / 2
+  )
+}
+
+/**
+ * Where a lineage edge bends, as a share of its length: in the gap before the
+ * target's layer, clear of resources placed beside the source or target.
+ */
+export function lineageBendPosition(
+  source: LayoutPosition,
+  target: LayoutPosition,
+  direction: LayoutDirection,
+  layerGap: number
+) {
+  const down = direction === "DOWN"
+  const from = down ? source.y + source.height : source.x + source.width
+  const to = down ? target.y : target.x
+  if (to <= from) return 0.5
+  const bend = to - (target.leading ?? 0) - layerGap / 2
+  return Math.min(0.9, Math.max(0.1, (bend - from) / (to - from)))
 }
 
 /**

@@ -137,6 +137,12 @@ const ResourceGraphNodeHandles = memo(
           type="source"
         />
         <Handle
+          className="resource-graph-handle resource-graph-handle-trunk"
+          id="association-source-trunk"
+          position={Position.Bottom}
+          type="source"
+        />
+        <Handle
           className="resource-graph-handle resource-graph-handle-association-source"
           id="association-source-top"
           position={Position.Top}

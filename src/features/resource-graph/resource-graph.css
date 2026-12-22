@@ -11,9 +11,48 @@
   flex-direction: column;
 }
 
+.resource-graph-viewport {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
 .resource-graph-canvas {
   min-height: 0;
   flex: 1;
+}
+
+.resource-graph-toolbar,
+.resource-graph-legend {
+  background-color: var(--card);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+}
+
+.resource-graph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+  border-bottom: 1px solid var(--border);
+}
+
+.resource-graph-legend {
+  border-top: 1px solid var(--border);
+}
+
+.resource-graph-markers {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.resource-graph-part-of {
+  fill: var(--graph-edge);
+}
+
+.resource-graph-part-of-highlighted {
+  fill: var(--graph-highlight);
 }
 
 :root:fullscreen:has(.resource-graph-surface) {
@@ -63,16 +102,14 @@
   touch-action: pan-x pan-y;
 }
 
-.resource-graph-surface[data-touch-gesture-active] .react-flow__renderer,
-.resource-graph-surface[data-touch-gesture-active] .react-flow__pane,
-.resource-graph-surface[data-touch-gesture-active] .react-flow__node {
+.resource-graph-viewport[data-touch-gesture-active] .react-flow__renderer,
+.resource-graph-viewport[data-touch-gesture-active] .react-flow__pane,
+.resource-graph-viewport[data-touch-gesture-active] .react-flow__node {
   touch-action: none;
 }
 
-.resource-graph-controls,
 .resource-graph-layout-status,
-.resource-graph-legend,
-.resource-graph-touch-hint {
+.resource-graph-hint {
   z-index: var(--layer-graph-overlay);
 }
 
@@ -373,6 +410,10 @@
   pointer-events: none;
 }
 
+.resource-graph-handle-trunk {
+  left: calc(var(--spacing) * 5);
+}
+
 .resource-graph-surface .react-flow__edge-path {
   stroke: var(--graph-edge);
   stroke-width: var(--graph-edge-width);
@@ -398,6 +439,12 @@
 }
 
 .resource-graph-surface
+  .resource-graph-edge-unspecified
+  .react-flow__edge-path {
+  stroke-dasharray: 0.1 6;
+}
+
+.resource-graph-surface
   .resource-graph-edge-highlighted
   .react-flow__edge-path {
   stroke: var(--graph-highlight);
@@ -410,20 +457,6 @@
 
 .resource-graph-surface .react-flow__attribution {
   display: none;
-}
-
-.resource-graph-controls button,
-.resource-graph-legend {
-  background-color: color-mix(in srgb, var(--card) 88%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.resource-graph-legend {
-  max-width: calc(100% - calc(var(--spacing) * 6));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
-  box-shadow: var(--shadow-sm);
 }
 
 .resource-graph-legend-current {
@@ -445,7 +478,8 @@
   border-top: 2.25px solid var(--graph-edge);
 }
 
-.resource-graph-legend-edge-lineage::after {
+.resource-graph-legend-edge[data-kind="is_derived_from"]::after,
+.resource-graph-legend-edge[data-kind="unspecified"]::after {
   position: absolute;
   top: -4.5px;
   right: -1px;
@@ -457,14 +491,29 @@
   content: "";
 }
 
-.resource-graph-legend-edge-associated {
+.resource-graph-legend-edge[data-kind="unspecified"] {
+  border-top-style: dotted;
+}
+
+.resource-graph-legend-edge[data-kind="is_part_of"]::before {
+  position: absolute;
+  top: -4.5px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  background-color: var(--graph-edge);
+  rotate: 45deg;
+  content: "";
+}
+
+.resource-graph-legend-edge[data-kind="associated"] {
   border-top-style: dashed;
   border-top-color: var(--graph-association-edge);
 }
 
 @media (width < --theme(--breakpoint-md)) {
   .resource-graph-surface {
-    --graph-fit-padding: 32;
+    --graph-fit-padding: 16;
   }
 }
 

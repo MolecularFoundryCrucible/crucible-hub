@@ -1203,7 +1203,8 @@ main :is([data-fill-window], :has([data-fill-window])) {
   --graph-node-enter-scale: 0.96;
   --graph-layout-layer-gap: 56;
   --graph-layout-node-gap: 24;
-  --graph-fit-padding: 52;
+  --graph-layout-dataset-gap: 48;
+  --graph-fit-padding: 24;
   --graph-min-zoom: 0.35;
   --graph-max-zoom: 2.5;
   --graph-readable-zoom: 0.85;
