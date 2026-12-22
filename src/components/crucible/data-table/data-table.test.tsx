@@ -562,7 +562,7 @@ describe("DataTable", () => {
       expect(table.style.getPropertyValue("--col-name")).toBe("20rem")
       expect(table.style.getPropertyValue("--col-owner")).toBe("11rem")
       expect(table.style.getPropertyValue("--col-open")).toBe("auto")
-      expect(table.style.minWidth).toBe("52.5rem")
+      expect(table.style.minWidth).toBe("53.5rem")
       expect(onLayoutChange).not.toHaveBeenCalled()
       fireEvent.keyUp(separator, { key: "ArrowRight" })
       expect(onLayoutChange).toHaveBeenCalledTimes(1)

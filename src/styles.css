@@ -569,6 +569,12 @@ html {
   background-color: var(--color-border);
 }
 
+/* The pinned last column would cover the outer half of its neighbor's handle. */
+.data-table th:has(+ [data-action]) .data-table-splitter {
+  justify-content: flex-end;
+  transform: none;
+}
+
 @media (hover: none) {
   .data-table .window-splitter {
     display: none;
@@ -1604,6 +1610,11 @@ body {
 }
 
 @container (width >= --theme(--container-table)) {
+  .data-table td:not([data-primary], [data-action], [colspan]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .data-table[data-customized] [data-primary] {
     position: sticky;
     inset-inline-start: 0;

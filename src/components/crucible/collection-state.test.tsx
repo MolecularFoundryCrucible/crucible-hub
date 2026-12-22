@@ -53,7 +53,7 @@ describe("CollectionTablePending", () => {
     const css = custom.querySelector("style")?.textContent ?? ""
     expect(css).not.toContain("display: none")
     expect(css).toContain("min-width: calc(var(--col-name, 12.5rem)")
-    expect(css).toContain("--col-name: min(30rem, max(12.5rem, 40cqi));")
+    expect(css).toContain("--col-name: min(30rem - ")
     expect(custom.querySelector("table")?.hasAttribute("data-customized")).toBe(
       true
     )

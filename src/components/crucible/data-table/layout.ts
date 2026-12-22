@@ -4,14 +4,74 @@ import type { TableLayoutPreference } from "@/data/crucible/preferences"
 
 export const MIN_COLUMN_WIDTH = 4
 export const MAX_COLUMN_WIDTH = 60
+/** Columns give way down to this width before the table scrolls. */
+const READABLE_COLUMN_WIDTH = 7
+const READABLE_DATE_WIDTH = 7.5
 
 export type ResolvedColumn<TColumn extends DataTableColumnLayout> = TColumn & {
+  defaultWidth: number | undefined
   hidden: boolean
   width: number | undefined
 }
 
 function clampWidth(width: number): number {
   return Math.min(MAX_COLUMN_WIDTH, Math.max(MIN_COLUMN_WIDTH, width))
+}
+
+type SizedColumn = {
+  kind?: string
+  primary?: boolean
+  width?: number | undefined
+}
+
+export function readableWidth(column: SizedColumn, primaryMinWidth: number) {
+  if (column.primary)
+    return Math.min(column.width ?? primaryMinWidth, primaryMinWidth)
+  return Math.min(
+    column.width ?? 0,
+    column.kind === "date" ? READABLE_DATE_WIDTH : READABLE_COLUMN_WIDTH
+  )
+}
+
+export type ResizableWidth = { id: string; floor: number; width: number }
+
+/**
+ * Widths after resizing one column in `room` rem: the columns after it give
+ * way to their floors before the table grows, and take back what it frees.
+ */
+export function resizeColumns(
+  columns: readonly ResizableWidth[],
+  id: string,
+  width: number,
+  room: number
+): Record<string, number> {
+  const at = columns.findIndex((column) => column.id === id)
+  const change = width - (columns[at]?.width ?? width)
+  const after = columns.slice(at + 1)
+  const sum = (of: (column: ResizableWidth) => number) =>
+    after.reduce((total, column) => total + of(column), 0)
+  const spare =
+    room - columns.reduce((total, column) => total + column.width, 0)
+  const taken = Math.max(0, change - Math.max(0, spare))
+  const freed = Math.max(0, -change - Math.max(0, -spare))
+  const squeeze = Math.min(
+    1,
+    taken / (sum((column) => column.width - column.floor) || 1)
+  )
+  const stretch = freed / (sum((column) => column.width) || 1)
+  const widths = Object.fromEntries(
+    columns.map((column) => [column.id, column.width])
+  )
+  for (const column of after) {
+    widths[column.id] = Math.min(
+      MAX_COLUMN_WIDTH,
+      column.width -
+        (column.width - column.floor) * squeeze +
+        column.width * stretch
+    )
+  }
+  widths[id] = width
+  return widths
 }
 
 function orderColumns<TColumn extends DataTableColumnLayout>(
@@ -87,6 +147,7 @@ export function resolveLayout<TColumn extends DataTableColumnLayout>(
         : undefined
     return {
       ...column,
+      defaultWidth: columnWidth(column),
       hidden,
       width: savedWidth ?? columnWidth(column),
     }
@@ -95,7 +156,8 @@ export function resolveLayout<TColumn extends DataTableColumnLayout>(
 
 export function savedLayout<TColumn extends DataTableColumnLayout>(
   columns: readonly TColumn[],
-  resolved: readonly ResolvedColumn<TColumn>[]
+  resolved: readonly ResolvedColumn<TColumn>[],
+  overflow?: number
 ): TableLayoutPreference | null {
   const defaults = resolveLayout(columns, undefined)
   const byId = new Map(defaults.map((column) => [column.id, column]))
@@ -112,5 +174,6 @@ export function savedLayout<TColumn extends DataTableColumnLayout>(
     if (entry.hidden !== undefined || entry.width !== undefined) changed = true
     return entry
   })
-  return changed ? { columns: entries } : null
+  if (!changed) return null
+  return { columns: entries, ...(overflow === undefined ? {} : { overflow }) }
 }

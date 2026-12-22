@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { accountPreferencesSchema } from "@/data/crucible/preferences"
 
 import type { DataTableColumnLayout } from "./columns"
-import { moveColumn, resolveLayout, savedLayout } from "./layout"
+import { moveColumn, resolveLayout, savedLayout, resizeColumns } from "./layout"
 
 const name: DataTableColumnLayout = {
   id: "name",
@@ -178,5 +178,47 @@ describe("accountPreferencesSchema tables", () => {
     expect(parsed.hub?.tables?.datasets).toBeUndefined()
     expect(parsed.hub?.tables?.samples).toEqual({ columns: [{ id: "name" }] })
     expect(parsed.hub?.include_public_data).toBe(true)
+  })
+})
+
+describe("resizeColumns", () => {
+  const columns = [
+    { id: "name", floor: 12, width: 20 },
+    { id: "project", floor: 7, width: 16 },
+    { id: "owner", floor: 7, width: 10 },
+    { id: "created", floor: 7, width: 13 },
+  ]
+
+  it("takes the room from the columns after the resized one, by what each can spare", () => {
+    expect(resizeColumns(columns, "project", 19, 59)).toEqual({
+      name: 20,
+      project: 19,
+      owner: 9,
+      created: 11,
+    })
+  })
+
+  it("stops at the readable widths, so a wider column makes the table scroll", () => {
+    expect(resizeColumns(columns, "project", 40, 59)).toEqual({
+      name: 20,
+      project: 40,
+      owner: 7,
+      created: 7,
+    })
+  })
+
+  it("uses spare room first and gives freed room back only once the table fits", () => {
+    expect(resizeColumns(columns, "project", 20, 63)).toMatchObject({
+      owner: 10,
+      created: 13,
+    })
+    expect(resizeColumns(columns, "project", 10, 53)).toMatchObject({
+      owner: 10,
+      created: 13,
+    })
+    expect(resizeColumns(columns, "project", 11.4, 59)).toMatchObject({
+      owner: 12,
+      created: 15.6,
+    })
   })
 })

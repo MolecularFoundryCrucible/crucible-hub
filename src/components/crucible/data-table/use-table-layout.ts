@@ -27,20 +27,26 @@ export function useTableLayout<TColumn extends DataTableColumnLayout>(
   const save = (
     updater: (
       current: ResolvedColumn<TColumn>[]
-    ) => readonly ResolvedColumn<TColumn>[] | null
+    ) => readonly ResolvedColumn<TColumn>[] | null,
+    overflow?: number
   ) => {
     const queryKey = accountPreferencesQueryOptions(
       workspaceScope ?? identityScope("anonymous", "anonymous", "normal")
     ).queryKey
     const document = queryClient.getQueryData(queryKey)
-    const current = resolveLayout(
-      columns,
-      document?.preferences.hub?.tables?.[tableId]
-    )
+    const stored = document?.preferences.hub?.tables?.[tableId]
+    const current = resolveLayout(columns, stored)
     const next = updater(current)
-    const layout = next ? savedLayout(columns, next) : null
+    const layout = next
+      ? savedLayout(columns, next, overflow ?? stored?.overflow)
+      : null
     update({ hub: { tables: { [tableId]: layout } } })
   }
 
-  return { columns: resolved, customized: saved !== undefined, save }
+  return {
+    columns: resolved,
+    customized: saved !== undefined,
+    overflow: saved?.overflow,
+    save,
+  }
 }

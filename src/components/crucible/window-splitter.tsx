@@ -11,6 +11,8 @@ type SplitterMeasure = {
   startX: number
   /** The pane's fixed edge, read before any pull moves it. */
   edge: number
+  /** How far past the pane's moving edge the pointer took hold. */
+  grab: number
   maxPx: number
   minPx: number
   pane: HTMLElement
@@ -51,6 +53,7 @@ export function WindowSplitter({
   onDragStart,
   onHide,
   onKeyUp,
+  onMove,
   onResize,
   onShow,
   onSnap,
@@ -78,6 +81,8 @@ export function WindowSplitter({
    */
   onHide?: ((drag?: HideDrag) => void) | undefined
   onKeyUp?: (() => void) | undefined
+  /** Called with each width a drag writes, in rem. */
+  onMove?: ((rem: number) => void) | undefined
   /** Commits a width in rem, or undefined for the default. */
   onResize: (rem: number | undefined) => void
   /**
@@ -124,6 +129,7 @@ export function WindowSplitter({
       snapped: Boolean(onShow),
       startX: 0,
       edge: side === "start" ? box.left : box.right,
+      grab: 0,
       maxPx: maxPx(holder),
       minPx:
         minRem === undefined
@@ -247,6 +253,10 @@ export function WindowSplitter({
         drag.current = measure()
         if (!drag.current) return
         drag.current.startX = event.clientX
+        drag.current.grab =
+          (side === "start"
+            ? event.clientX - drag.current.edge
+            : drag.current.edge - event.clientX) - drag.current.sizePx
         event.currentTarget.setPointerCapture(event.pointerId)
         drag.current.target.setAttribute("data-splitter-dragging", name)
         setDragging(true)
@@ -262,8 +272,8 @@ export function WindowSplitter({
         if (!onSnap) onShow?.()
         const size =
           side === "start"
-            ? event.clientX - current.edge
-            : current.edge - event.clientX
+            ? event.clientX - current.edge - current.grab
+            : current.edge - event.clientX - current.grab
         const pull =
           onHide || onSnap
             ? Math.min(
@@ -285,10 +295,9 @@ export function WindowSplitter({
         if (pull === 1)
           current.target.setAttribute("data-splitter-collapsing", name)
         else current.target.removeAttribute("data-splitter-collapsing")
-        current.target.style.setProperty(
-          variable,
-          `${toRem(Math.min(size, current.maxPx), current.rem)}rem`
-        )
+        const width = toRem(Math.min(size, current.maxPx), current.rem)
+        current.target.style.setProperty(variable, `${width}rem`)
+        onMove?.(width)
       }}
       role="separator"
       tabIndex={0}

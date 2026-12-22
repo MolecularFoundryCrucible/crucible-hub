@@ -46,7 +46,12 @@ async function settle(locator: Locator) {
     .toBe(true)
 }
 
-async function drag(page: Page, name: string, dx: number) {
+async function drag(
+  page: Page,
+  name: string,
+  dx: number,
+  whileHeld?: () => Promise<void>
+) {
   const separator = page.getByRole("separator", { name })
   await settle(separator)
   const box = (await separator.boundingBox())!
@@ -55,6 +60,7 @@ async function drag(page: Page, name: string, dx: number) {
   await page.mouse.move(x, y)
   await page.mouse.down()
   await page.mouse.move(x + dx, y, { steps: 8 })
+  await whileHeld?.()
   await page.mouse.up()
 }
 
@@ -73,7 +79,7 @@ test.afterEach(async ({ page }) => {
   await page.waitForLoadState("networkidle")
 })
 
-test("resizing one column leaves the others in place and scrolls the table sideways", async ({
+test("resizing a column compacts the columns after it, then scrolls the table sideways", async ({
   page,
 }) => {
   await openData(page)
@@ -89,7 +95,14 @@ test("resizing one column leaves the others in place and scrolls the table sidew
     project: (await project.boundingBox())!,
   }
 
-  await drag(page, "Resize Project column", 80)
+  const open = page.locator('main th[data-column="open"]')
+  const overflow = () =>
+    container.evaluate((element) => element.scrollWidth - element.clientWidth)
+
+  await drag(page, "Resize Project column", 80, async () => {
+    expect((await open.boundingBox())!.width).toBeGreaterThan(40)
+    expect(await overflow()).toBe(0)
+  })
   await expect.poll(() => saves.length).toBe(1)
   await page.waitForLoadState("networkidle")
   expect(saves).toHaveLength(1)
@@ -102,14 +115,19 @@ test("resizing one column leaves the others in place and scrolls the table sidew
   expect(
     Math.abs(after.project.width - before.project.width - 80)
   ).toBeLessThanOrEqual(2)
+  expect(await overflow()).toBe(0)
+
+  for (const width of [1240, 1700]) {
+    await page.setViewportSize({ height: 900, width })
+    await settle(open)
+    expect(await overflow()).toBe(0)
+    expect((await open.boundingBox())!.width).toBeLessThan(56)
+  }
+  await page.setViewportSize({ height: 900, width: 1440 })
 
   await drag(page, "Resize Project column", 2000)
   await page.waitForLoadState("networkidle")
-  expect(
-    await container.evaluate(
-      (element) => element.scrollWidth - element.clientWidth
-    )
-  ).toBeGreaterThan(0)
+  expect(await overflow()).toBeGreaterThan(0)
   expect(await visibleColumns(headers)).toEqual(expect.arrayContaining(columns))
 
   await container.evaluate((element) => {

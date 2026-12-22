@@ -332,7 +332,11 @@ function ResourceCollectionPendingTable({
   resourceKind?: "dataset" | "sample"
   subtypeLabel?: string
 }) {
-  const { columns: resolved, customized } = useTableLayout(
+  const {
+    columns: resolved,
+    customized,
+    overflow,
+  } = useTableLayout(
     resourceKind === "dataset" ? "datasets" : "samples",
     resourceCollectionLayout(resourceKind)
   )
@@ -347,6 +351,7 @@ function ResourceCollectionPendingTable({
       header={(column) => (column.id === "type" ? subtypeLabel : column.header)}
       label={label}
       layout={layout}
+      overflow={overflow}
       primaryMinWidth={RESOURCE_COLLECTION_PRIMARY_MIN_WIDTH}
     />
   )
@@ -361,12 +366,13 @@ function DirectoryLayoutPendingTable({
   layout: readonly DataTableColumnLayout[]
   tableId: string
 }) {
-  const { columns, customized } = useTableLayout(tableId, layout)
+  const { columns, customized, overflow } = useTableLayout(tableId, layout)
   return (
     <LayoutPendingTable
       customized={customized}
       label={label}
       layout={columns}
+      overflow={overflow}
       primaryMinWidth={DIRECTORY_PRIMARY_MIN_WIDTH}
     />
   )
@@ -377,18 +383,21 @@ function LayoutPendingTable({
   header = (column) => column.header,
   label,
   layout,
+  overflow,
   primaryMinWidth,
 }: {
   customized: boolean
   header?: (column: DataTableColumnLayout) => string
   label: string
   layout: readonly ResolvedColumn<DataTableColumnLayout>[]
+  overflow: number | undefined
   primaryMinWidth: number
 }) {
   const scope = tableScope(useId())
   const columns = layout.filter((column) => !column.hidden)
   const widthCss = tableWidthCss(scope, layout, {
     customized,
+    overflow,
     primaryMinWidth,
   })
   const css = customized
