@@ -419,14 +419,16 @@ export type WorkspaceDeletionRequest = Pick<
   | "reviewer"
   | "reviewer_id"
   | "reviewer_notes"
-  | "status"
->
+> & { status: Schema<"DeletionRequestStatus"> | "withdrawn" }
 
 /** On a record, the API names the requester only to them and to reviewers. */
 export type WorkspaceRecordDeletionRequest = Omit<
   WorkspaceDeletionRequest,
-  "requester_id"
-> & { requester_id: string | null }
+  "requester_id" | "status"
+> & {
+  requester_id: string | null
+  status: Schema<"DeletionRequestStatus">
+}
 
 export type WorkspaceDeletionRequestSort = Schema<"DeletionRequestSort">
 

@@ -46,7 +46,7 @@ export type WorkspaceDeletionRequestFilters = {
 
 const deletionRequestSchema = z
   .object({
-    capabilities: z.object({ can_review: z.boolean() }).strict(),
+    capabilities: z.object({ can_review: z.boolean() }),
     id: z.number().int().positive(),
     project_id: z.string().nullable().optional(),
     project_mfid: z.string().nullable().optional(),
@@ -64,7 +64,7 @@ const deletionRequestSchema = z
     reviewer: workspacePersonSchema.nullable(),
     reviewer_id: z.string().nullable().optional(),
     reviewer_notes: z.string().nullable().optional(),
-    status: z.enum(["pending", "approved", "rejected"]),
+    status: z.enum(["pending", "approved", "rejected", "withdrawn"]),
   })
   .passthrough()
 
@@ -356,7 +356,12 @@ function deletionRequestSortValues(
     ]
   }
   if (sort === "status") {
-    const order = { approved: 1, pending: 0, rejected: 2 } as const
+    const order = {
+      approved: 1,
+      pending: 0,
+      rejected: 2,
+      withdrawn: 3,
+    } as const
     return [[order[left.status], order[right.status]]]
   }
   if (sort === "resource_name")

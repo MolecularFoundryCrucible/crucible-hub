@@ -157,7 +157,9 @@ export function DeletionRequestDialog({
               </div>
               {request.review_time ? (
                 <div>
-                  <dt className="text-label text-muted-foreground">Reviewed</dt>
+                  <dt className="text-label text-muted-foreground">
+                    {request.status === "withdrawn" ? "Withdrawn" : "Reviewed"}
+                  </dt>
                   <dd className="mt-1">
                     <LocalDateTime value={request.review_time} />
                   </dd>

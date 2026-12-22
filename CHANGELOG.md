@@ -7,6 +7,7 @@ The public surface that versions protect is shareable URLs and their search para
 ## Unreleased
 
 - A pending deletion stays marked on a record when the API withholds who requested it.
+- Deletion requests list withdrawn requests.
 - The upload dialog names the default store only when the project and instrument settings can be read.
 
 ## 1.10.5 - 2026-12-21
