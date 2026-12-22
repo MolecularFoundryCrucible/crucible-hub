@@ -6,6 +6,8 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+## 1.10.5 - 2026-12-21
+
 - Saving an edit form sends only the fields you changed, even when the record was refreshed while you edited.
 - Removing a session encryption key signs its sessions out instead of failing every page and the next sign-in.
 - Create dataset stays off while a listed file has a problem, and files that did not upload can be retried after the dataset is created.
