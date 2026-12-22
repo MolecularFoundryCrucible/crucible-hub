@@ -16,7 +16,7 @@ describe("workspace resource sources", () => {
     vi.unstubAllGlobals()
   })
 
-  it("normalizes the opaque deletion request detail field", async () => {
+  it("keeps a deletion request whose requester is withheld", async () => {
     vi.stubEnv("NODE_ENV", "development")
     vi.stubEnv("HUB_DATA_SOURCE", "api")
     vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
@@ -29,7 +29,7 @@ describe("workspace resource sources", () => {
           creation_time: null,
           deletion_request: {
             id: 12,
-            requester_id: "user-1",
+            requester_id: null,
             resource_mfid: "sample-1",
             status: "pending",
             extra: "discarded",
@@ -53,7 +53,7 @@ describe("workspace resource sources", () => {
     await expect(readWorkspaceResource("sample-1")).resolves.toMatchObject({
       deletion_request: {
         id: 12,
-        requester_id: "user-1",
+        requester_id: null,
         resource_mfid: "sample-1",
         status: "pending",
       },

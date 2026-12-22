@@ -16,7 +16,7 @@ function useRecordDefault(kind: "project" | "instrument", mfid?: string) {
   return useQuery({
     ...resourceSettingsQueryOptions(scope, kind, mfid ?? ""),
     enabled: Boolean(mfid),
-  }).data?.defaultStoreId
+  })
 }
 
 function useEffectiveDefault(
@@ -36,11 +36,12 @@ function useEffectiveDefault(
   const instrumentDefault = useRecordDefault("instrument", relations.instrument)
   const configured = (id: string | null | undefined) =>
     stores.find((store) => store.id === id)
-  return (
-    configured(projectDefault) ??
-    configured(instrumentDefault) ??
-    stores.find((store) => store.default)
-  )
+  for (const setting of [projectDefault, instrumentDefault]) {
+    if (setting.isLoadingError) return undefined
+    const store = configured(setting.data?.defaultStoreId)
+    if (store) return store
+  }
+  return stores.find((store) => store.default)
 }
 
 export function UploadStoreField({

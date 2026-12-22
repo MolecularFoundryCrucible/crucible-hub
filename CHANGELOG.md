@@ -6,6 +6,9 @@ The public surface that versions protect is shareable URLs and their search para
 
 ## Unreleased
 
+- A pending deletion stays marked on a record when the API withholds who requested it.
+- The upload dialog names the default store only when the project and instrument settings can be read.
+
 ## 1.10.5 - 2026-12-21
 
 - Saving an edit form sends only the fields you changed, even when the record was refreshed while you edited.

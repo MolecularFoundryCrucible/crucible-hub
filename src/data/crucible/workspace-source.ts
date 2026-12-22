@@ -422,6 +422,12 @@ export type WorkspaceDeletionRequest = Pick<
   | "status"
 >
 
+/** On a record, the API names the requester only to them and to reviewers. */
+export type WorkspaceRecordDeletionRequest = Omit<
+  WorkspaceDeletionRequest,
+  "requester_id"
+> & { requester_id: string | null }
+
 export type WorkspaceDeletionRequestSort = Schema<"DeletionRequestSort">
 
 export type WorkspaceDeletionRequestPage = {
@@ -487,7 +493,7 @@ export type WorkspaceResourceDetail =
   | (WorkspaceResourceBase & {
       data_format: string | null
       data_type: string | null
-      deletion_request?: WorkspaceDeletionRequest | null
+      deletion_request?: WorkspaceRecordDeletionRequest | null
       instrument: Schema<"InstrumentReferenceRead"> | null
       instrument_id: string | null
       kind: "dataset"
@@ -501,7 +507,7 @@ export type WorkspaceResourceDetail =
       timestamp: string | null
     })
   | (WorkspaceResourceBase & {
-      deletion_request?: WorkspaceDeletionRequest | null
+      deletion_request?: WorkspaceRecordDeletionRequest | null
       description: string | null
       kind: "sample"
       links: readonly WorkspaceLinkedResource[] | null
