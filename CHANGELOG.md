@@ -13,6 +13,15 @@ The public surface that versions protect is shareable URLs and their search para
 - Retry ingestion after replacing a file sends a new request instead of counting one made for the earlier content.
 - Leaving a page or changing a search cancels its reads to the API.
 - Transferring ownership refreshes the access list.
+- Pasting a person's MFID into a people picker finds them.
+- Next and Previous no longer pull you back to a record when you moved on while more were loading.
+- A searched filter value keeps its name after you choose it.
+- Signing in again from an expired file link opens the file.
+- A default store changed by someone else keeps your choice and shows the message.
+- Changing a pipeline's inputs after a failed start sends a new request.
+- Dropped files that cannot be read show a message, and a failed thumbnail deletion shows its error in the dialog.
+- File sizes of 1 TB and more are shown in TB.
+- The `main` and `X.Y` image tags never move back to an older build.
 - Moving to another record closes an open edit form instead of keeping its values for the next record.
 - Metadata fields stay as they are, with a message, when switching to JSON or merging a file while a field is invalid.
 - Metadata with whole numbers too long to keep exactly cannot be edited in the Hub, and such a number typed as a field is kept as text.

@@ -7,11 +7,19 @@ import { safeCrucibleCall } from "@/server/crucible/safe-call.server"
 
 const fileMfidPattern = /^[a-zA-Z0-9_-]{1,255}$/
 
-function fileUnavailable(reason: string) {
+const fileSignInReasons = new Set([
+  "unauthenticated",
+  "reauthentication-required",
+])
+
+function fileUnavailable(reason: string, returnTo?: string) {
+  const search = new URLSearchParams({ reason })
+  if (returnTo && fileSignInReasons.has(reason))
+    search.set("returnTo", returnTo)
   return new Response(null, {
     status: 303,
     headers: {
-      Location: `/hub/files/unavailable?reason=${encodeURIComponent(reason)}`,
+      Location: `/hub/files/unavailable?${search}`,
       "Cache-Control": "no-store",
     },
   })
@@ -37,7 +45,11 @@ export const Route = createFileRoute("/files/$fileMfid/open")({
             ),
           { operation: "file-open" }
         )
-        if (result.status === "error") return fileUnavailable(result.error.kind)
+        if (result.status === "error")
+          return fileUnavailable(
+            result.error.kind,
+            `/hub/files/${params.fileMfid}/open`
+          )
         if (result.data.status === "unavailable")
           return fileUnavailable("unavailable")
         return new Response(null, {

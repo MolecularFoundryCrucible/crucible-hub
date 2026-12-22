@@ -124,6 +124,7 @@ export function UploadDropZone({
   const folderInput = useRef<HTMLInputElement>(null)
   const dragDepth = useRef(0)
   const [dragging, setDragging] = useState(false)
+  const [unreadable, setUnreadable] = useState(false)
 
   function acceptsDrag(event: React.DragEvent) {
     return !disabled && event.dataTransfer.types.includes("Files")
@@ -160,9 +161,13 @@ export function UploadDropZone({
         dragDepth.current = 0
         setDragging(false)
         if (disabled) return
-        void sourcesFromDataTransfer(event.dataTransfer).then((sources) => {
-          if (sources.length) onAdd(sources)
-        })
+        setUnreadable(false)
+        void sourcesFromDataTransfer(event.dataTransfer).then(
+          (sources) => {
+            if (sources.length) onAdd(sources)
+          },
+          () => setUnreadable(true)
+        )
       }}
     >
       {compact ? null : (
@@ -176,6 +181,11 @@ export function UploadDropZone({
           ? "Drag more files or folders here, or"
           : "Drag files or folders here, or"}
       </p>
+      {unreadable ? (
+        <InlineError role="alert">
+          The dropped items could not be read. Choose them with the buttons.
+        </InlineError>
+      ) : null}
       <div className="flex flex-wrap justify-center gap-2">
         <Button
           disabled={disabled}

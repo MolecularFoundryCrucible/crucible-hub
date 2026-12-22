@@ -26,6 +26,8 @@ export function applyPersonProfileUpdate(
     first_name: person.first_name,
     is_service_account: person.is_service_account,
     last_name: person.last_name,
+    orcid: person.orcid,
+    orcid_verified: person.orcid_verified,
     unique_id: person.unique_id,
     username: person.username,
   })

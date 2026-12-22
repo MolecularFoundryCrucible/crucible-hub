@@ -7,6 +7,7 @@ import { hubPageTitle } from "@/lib/page-title"
 
 const fileUnavailableSearchSchema = z.object({
   reason: z.string().max(64).optional().catch(undefined),
+  returnTo: z.string().max(1024).optional().catch(undefined),
 })
 
 const descriptions: Record<string, string> = {
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/files/unavailable")({
 })
 
 function FileUnavailable() {
-  const { reason } = Route.useSearch()
+  const { reason, returnTo } = Route.useSearch()
   const signIn =
     reason === "unauthenticated" || reason === "reauthentication-required"
   return (
@@ -42,7 +43,11 @@ function FileUnavailable() {
           <Button
             className="w-full"
             nativeButton={false}
-            render={<a href="/hub/auth/sign-in" />}
+            render={
+              <a
+                href={`/hub/auth/sign-in${returnTo ? `?${new URLSearchParams({ returnTo })}` : ""}`}
+              />
+            }
             size="lg"
           >
             Sign in

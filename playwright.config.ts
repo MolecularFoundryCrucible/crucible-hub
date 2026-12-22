@@ -1,5 +1,13 @@
 import { defineConfig, devices } from "@playwright/test"
 
+const chrome = {
+  ...devices["Desktop Chrome"],
+  channel: process.env.CI ? "chrome" : undefined,
+}
+
+// Every test shares one fixture account, so a saved theme reaches other tests.
+const savesTheme = /(first-paint|shell)\.spec\.ts$/
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -11,12 +19,13 @@ export default defineConfig({
     trace: process.env.CI ? "retain-on-failure" : "on-first-retry",
   },
   projects: [
+    { name: "chromium", testIgnore: savesTheme, use: chrome },
     {
-      name: "chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        channel: process.env.CI ? "chrome" : undefined,
-      },
+      dependencies: ["chromium"],
+      name: "saved-theme",
+      testMatch: savesTheme,
+      use: chrome,
+      workers: 1,
     },
   ],
   webServer: {

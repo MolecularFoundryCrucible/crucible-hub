@@ -368,7 +368,10 @@ function ThumbnailEditor({
                   </Button>
                   <Button
                     pending={mutation.isPending}
-                    onClick={() => setDeleting(thumbnail)}
+                    onClick={() => {
+                      setError(undefined)
+                      setDeleting(thumbnail)
+                    }}
                     size="sm"
                     type="button"
                     variant="destructive"
@@ -386,18 +389,23 @@ function ThumbnailEditor({
         </ul>
       )}
 
-      {error ? <InlineError>{error}</InlineError> : null}
+      {error && !deletingRequest ? <InlineError>{error}</InlineError> : null}
 
       <ConfirmationDialog
         kind="alert"
         confirmLabel="Delete thumbnail"
+        error={error}
         description={
           <>
             This permanently removes{" "}
             {deleting?.thumbnail_name ?? "the thumbnail"} from the dataset.
           </>
         }
-        onOpenChange={(open) => !open && setDeleting(undefined)}
+        onOpenChange={(open) => {
+          if (open) return
+          setDeleting(undefined)
+          setError(undefined)
+        }}
         onConfirm={() => void deleteThumbnail()}
         onOpenChangeComplete={deletingExit.onOpenChangeComplete}
         open={Boolean(deletingRequest)}

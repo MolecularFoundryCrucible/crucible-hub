@@ -69,7 +69,6 @@ export function DefaultStoreCard({
   }
   return (
     <DefaultStoreForm
-      key={settings.data.etag}
       kind={kind}
       mfid={mfid}
       settings={settings.data}
@@ -94,7 +93,8 @@ function DefaultStoreForm({
   const formId = useId()
   const selectId = useId()
   const current = settings.defaultStoreId ?? ""
-  const [value, setValue] = useState(current)
+  const [draft, setDraft] = useState<string>()
+  const value = draft ?? current
   const [error, setError] = useState<string>()
   const serverDefault = stores.find((store) => store.default)
   const unconfigured =
@@ -115,6 +115,7 @@ function DefaultStoreForm({
       ),
     onSuccess: (next) => {
       queryClient.setQueryData(crucibleKeys.resourceSettings(scope, mfid), next)
+      setDraft(undefined)
       notifySuccess("Default store saved")
     },
     onError: (cause) => {
@@ -152,7 +153,7 @@ function DefaultStoreForm({
               className="w-full"
               disabled={save.isPending}
               id={selectId}
-              onChange={(event) => setValue(event.target.value)}
+              onChange={(event) => setDraft(event.target.value)}
               value={value}
             >
               <NativeSelectOption value="">
@@ -190,7 +191,7 @@ function DefaultStoreForm({
           dirty={value !== current}
           formId={formId}
           onCancel={() => {
-            setValue(current)
+            setDraft(undefined)
             setError(undefined)
           }}
           pending={save.isPending}

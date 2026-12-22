@@ -117,17 +117,25 @@ jobs:
           echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           version="${REF_NAME#v}"
           sources=()
+          repository="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           for digest in digests/*; do sources+=("$IMAGE@sha256:$(basename "$digest")"); done
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             primary="$version"
             tags=(--tag "$IMAGE:$version")
             case "$version" in
               *-*) ;;
-              *) tags+=(--tag "$IMAGE:${version%.*}") ;;
+              *)
+                minor="${version%.*}"
+                newest="$(git ls-remote --tags --refs "$repository" "refs/tags/v$minor.*" \
+                  | sed -e 's|.*refs/tags/v||' -e '/-/d' | sort -V | tail -n 1)"
+                if [ "$newest" = "$version" ]; then tags+=(--tag "$IMAGE:$minor"); fi
+                ;;
             esac
           else
             primary="sha-$GITHUB_SHA"
-            tags=(--tag "$IMAGE:$primary" --tag "$IMAGE:main")
+            tags=(--tag "$IMAGE:$primary")
+            head="$(git ls-remote "$repository" refs/heads/main | cut -f 1)"
+            if [ "$head" = "$GITHUB_SHA" ]; then tags+=(--tag "$IMAGE:main"); fi
           fi
           docker buildx imagetools create "${tags[@]}" "${sources[@]}"
           docker buildx imagetools inspect "$IMAGE:$primary"

@@ -265,4 +265,36 @@ describe("workspace search source", () => {
       unique_id: "user-1",
     })
   })
+
+  it("finds a person by MFID even when no resource with it is readable", async () => {
+    vi.stubEnv("NODE_ENV", "development")
+    vi.stubEnv("HUB_DATA_SOURCE", "api")
+    vi.stubEnv("CRUCIBLE_API_BASE_URL", "https://api.example.test")
+    vi.stubEnv("CRUCIBLE_API_KEY", "local-test-key")
+    const mfid = "01J6Y8N4Q2R7M9K3T5V0W1X2Z5"
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) =>
+        new URL(request.url).pathname === `/users/${mfid}`
+          ? crucibleApiResponse({
+              first_name: "Alice",
+              last_name: "Smith",
+              unique_id: mfid,
+              username: "asmith",
+            })
+          : new Response(null, {
+              headers: { "Crucible-Privilege-Mode": "normal" },
+              status: 403,
+            })
+      )
+    )
+
+    const result = await searchWorkspace({
+      kinds: ["project", "person"],
+      limit: 8,
+      query: mfid,
+    })
+
+    expect(result.groups.map((group) => group.items.length)).toEqual([0, 1])
+  })
 })

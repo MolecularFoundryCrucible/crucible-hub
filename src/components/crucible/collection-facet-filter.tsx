@@ -335,6 +335,7 @@ export function FilterValuePicker({
 }) {
   const [open, setOpen] = useState(false)
   const [typed, setTypedState] = useState("")
+  const [chosen, setChosen] = useState<PickerItem | null>(null)
   function setTyped(next: string) {
     setTypedState(next)
     onSearchChange?.(next)
@@ -352,7 +353,8 @@ export function FilterValuePicker({
   const selected =
     selection.kind === "all"
       ? null
-      : (all.find((item) => item.key === selectedKey) ?? {
+      : (all.find((item) => item.key === selectedKey) ??
+        (chosen?.key === selectedKey ? chosen : undefined) ?? {
           key: encodeSelection(selection),
           label:
             selection.kind === "null"
@@ -428,6 +430,7 @@ export function FilterValuePicker({
           if (!nextOpen) setTyped("")
         }}
         onValueChange={(item) => {
+          setChosen(item)
           onChange(item ? item.selection : { kind: "all" })
           setTyped("")
         }}

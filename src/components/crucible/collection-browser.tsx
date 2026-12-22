@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { useEffect, useId, useRef, useState } from "react"
 
@@ -672,6 +673,7 @@ function GroupSwitcher({
   selection: FacetSelection
   selectionLabel: string
 }) {
+  const router = useRouter()
   const index = items.findIndex((bucket) =>
     sameSelection(selection, bucketSelection(bucket))
   )
@@ -691,10 +693,12 @@ function GroupSwitcher({
 
   async function goNext() {
     if (next) return onSelect(bucketSelection(next))
+    const from = router.state.location.href
     const result = await query.fetchNextPage()
     const loaded = result.data?.pages.flatMap((page) => page.items)
     const following = loaded?.[index + 1]
-    if (following) onSelect(bucketSelection(following))
+    if (following && router.state.location.href === from)
+      onSelect(bucketSelection(following))
   }
 
   return (

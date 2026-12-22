@@ -9,7 +9,12 @@ import {
   useRef,
   useState,
 } from "react"
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router"
+import {
+  Link,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router"
 
 import {
   NextSiblingIcon,
@@ -389,6 +394,7 @@ export function ResourceSiblingNavigationControls({
   pending?: boolean
 }) {
   const navigate = useNavigate()
+  const router = useRouter()
   const navigateTo = useCallback(
     (target: ResourceSibling) => {
       const common = {
@@ -417,8 +423,11 @@ export function ResourceSiblingNavigationControls({
       void navigateTo(navigation.previous)
       return
     }
+    const from = router.state.location.href
     void navigation.loadPrevious().then((target) => {
-      if (target) void navigateTo(target)
+      if (target && router.state.location.href === from) {
+        void navigateTo(target)
+      }
     })
   }
   const moveNext = async () => {
@@ -427,8 +436,9 @@ export function ResourceSiblingNavigationControls({
       await navigateTo(navigation.next)
       return
     }
+    const from = router.state.location.href
     const target = await navigation.loadNext()
-    if (target) await navigateTo(target)
+    if (target && router.state.location.href === from) await navigateTo(target)
   }
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (
